@@ -136,7 +136,8 @@ public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyL
 /// <param name="CanLeave">False for the last member with edit rights.</param>
 public sealed record MyTeamDto(
     Guid PreparationId, string TournamentName, string TournamentSlug, DateOnly? StartDate, DateOnly? EndDate,
-    string TeamName, string TeamSlug, string Access, string? PlayerName, bool CanLeave);
+    string TeamName, string TeamSlug, string Access, string? PlayerName, bool CanLeave,
+    Guid TournamentId = default, bool IsPinned = false);
 
 public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams);
 
@@ -164,3 +165,24 @@ public sealed record CreateShareLinkRequest(string Level, string? Label);
 public sealed record PersonDto(Guid UserId, string Name);
 
 public sealed record SetMemberRequest(string Level);
+
+/// <param name="Kind">opentournament | pickplayer | checknewlist | rate | open</param>
+/// <param name="OpponentSlug">Set for checknewlist and rate.</param>
+public sealed record NextStepDto(string Kind, string? OpponentName = null, string? OpponentSlug = null);
+
+/// <summary>The tournament on top of the start page.</summary>
+/// <param name="DaysUntil">Days until the first day; negative once begun, null without a date.</param>
+public sealed record FeaturedTeamDto(
+    Guid TournamentId, string TournamentName, string TournamentSlug, string TeamName, string TeamSlug, int? TeamSize,
+    bool IsPinned, int? DaysUntil, bool Running, bool Over, ProgressDto Team, ProgressDto? Mine, NextStepDto Next);
+
+/// <param name="Kind">pickplayer | newlist | unrated | listshidden</param>
+/// <param name="Opponents">unrated: how many opponents are still open.</param>
+public sealed record ToDoDto(
+    string Kind, string TournamentName, string TournamentSlug, string TeamName, string TeamSlug,
+    string? OpponentName, string? OpponentSlug, int Opponents);
+
+public sealed record StartDto(bool HasTeams, FeaturedTeamDto? Featured, IReadOnlyList<ToDoDto> ToDos);
+
+/// <summary>Null: show the most urgent tournament again.</summary>
+public sealed record PinTournamentRequest(Guid? TournamentId);

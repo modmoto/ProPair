@@ -1,5 +1,11 @@
-<button class="card" disabled="@Disabled" @onclick="OnClick">
-    <strong>@Tournament.Name</strong>
+<button class="card" @onclick="OnClick">
+    <span class="cardhead">
+        <strong>@Tournament.Name</strong>
+        @if (MyTeam is not null)
+        {
+            <span class="badge mine">@MyTeam</span>
+        }
+    </span>
     <span class="muted">
         @Dates · @Tournament.TeamCount Teams@(Tournament.TeamSize is { } n ? $" · {n}v{n}" : "")
     </span>
@@ -15,7 +21,8 @@
 
 @code {
     [Parameter, EditorRequired] public TournamentSummaryDto Tournament { get; set; } = null!;
-    [Parameter] public bool Disabled { get; set; }
+    /// <summary>The team we have there, if any.</summary>
+    [Parameter] public string? MyTeam { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
 
     private string Dates => (Tournament.StartDate, Tournament.EndDate) switch

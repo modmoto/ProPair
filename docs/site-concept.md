@@ -1,6 +1,6 @@
 # ProPair – Site concept
 
-Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Agreed points are in `design.md` (decisions 28–32); the rest here is still a proposal.
+Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34), e-mail invites (#39).
 
 ## Problems today
 

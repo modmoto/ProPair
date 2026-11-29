@@ -1,0 +1,60 @@
+@* The tournament on top of the start page: where we stand and the next step. *@
+
+<section class="featured">
+    <div class="featured-head">
+        <small>@(Featured.IsPinned ? "PINNED" : "NEXT UP · MOST URGENT")</small>
+        <button class="pin @(Featured.IsPinned ? "on" : "")" aria-pressed="@Featured.IsPinned" disabled="@Busy" @onclick="OnTogglePin">
+            <PinIcon /> @(Featured.IsPinned ? "Pinned" : "Pin")
+        </button>
+    </div>
+    <a class="featured-name" href="@Routes.Preparation(At)">
+        <strong>@Featured.TournamentName</strong>
+        <span>@Featured.TeamName · @When@(Featured.TeamSize is { } n ? $" · {n}v{n}" : "")</span>
+    </a>
+    @if (Featured.Team.Total > 0)
+    {
+        <div class="bars">
+            <span class="muted">Team</span>
+            <span class="progress"><span style="width:@(Percent(Featured.Team))%"></span></span>
+            <span class="num">@Percent(Featured.Team) %</span>
+            @if (Featured.Mine is { Total: > 0 } mine)
+            {
+                <span class="muted">You</span>
+                <span class="progress mine"><span style="width:@(Percent(mine))%"></span></span>
+                <span class="num">@mine.Rated/@mine.Total</span>
+            }
+        </div>
+    }
+    <a class="btn primary" href="@NextUrl">@NextLabel</a>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public FeaturedTeamDto Featured { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnTogglePin { get; set; }
+
+    private PrepAddress At => new(Featured.TournamentSlug, Featured.TeamSlug, null);
+
+    private static int Percent(ProgressDto p) => 100 * p.Rated / p.Total;
+
+    private string When => Featured switch
+    {
+        { Over: true } => "finished",
+        { Running: true } => "running now",
+        { DaysUntil: 0 } => "today",
+        { DaysUntil: 1 } => "tomorrow",
+        { DaysUntil: { } days } => $"in {days} days",
+        _ => "no date",
+    };
+
+    private string NextLabel => Featured.Next.Kind switch
+    {
+        "opentournament" => "Open tournament",
+        "pickplayer" => "Pick who you are",
+        "checknewlist" => $"Check new list → {Featured.Next.OpponentName}",
+        "rate" => $"Continue rating → {Featured.Next.OpponentName}",
+        _ => "Open preparation",
+    };
+
+    private string NextUrl => Featured.Next.OpponentSlug is { } opponent ? Routes.Matrix(At, opponent) : Routes.Preparation(At);
+}

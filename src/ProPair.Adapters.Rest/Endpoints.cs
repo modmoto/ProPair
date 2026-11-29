@@ -124,6 +124,16 @@ internal static class Endpoints
         me.MapGet("", async (Caller caller, GetProfile uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(caller.Required, ct)).ToDto(caller.Required));
 
+        // featured tournament and to-dos across all my teams
+        me.MapGet("/start", async (Caller caller, GetStartPage uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(caller.Required, ct)).ToDto());
+
+        me.MapPut("/pinned", async (PinTournamentRequest req, Caller caller, PinTournament uc, CancellationToken ct) =>
+        {
+            await uc.ExecuteAsync(caller.Required, req.TournamentId is { } id ? new TournamentId(id) : null, ct);
+            return Results.NoContent();
+        });
+
         me.MapDelete("/teams/{preparationId:guid}",
             async (Guid preparationId, Caller caller, LeaveTeam uc, CancellationToken ct) =>
             {

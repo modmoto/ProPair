@@ -38,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<SearchPeople>();
         services.AddScoped<SetMemberAccess>();
         services.AddScoped<RemoveMember>();
+        services.AddScoped<GetStartPage>();
+        services.AddScoped<PinTournament>();
         services.AddScoped<RequestUpcomingSync>();
         services.AddScoped<SetCellNote>();
         services.AddScoped<GetCellHistory>();

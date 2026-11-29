@@ -42,6 +42,11 @@ else
                         @t.TeamName · @(t.PlayerName is null ? "player not picked yet" : $"you are {t.PlayerName}")@(t.Access == "read" ? " · read only" : "")
                     </span>
                 </a>
+                <button class="pin @(t.IsPinned ? "on" : "")" aria-pressed="@t.IsPinned" disabled="@_busy"
+                        aria-label="Pin @t.TournamentName" title="@(t.IsPinned ? "Pinned on the start page" : "Pin on the start page")"
+                        @onclick="() => PinAsync(t)">
+                    <PinIcon />
+                </button>
                 @if (t.CanLeave && _leaving != t.PreparationId)
                 {
                     <button class="x" aria-label="Remove @t.TournamentName" @onclick="() => _leaving = t.PreparationId">✕</button>
@@ -99,6 +104,20 @@ else
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = "No connection – your profile needs the network."; }
+    }
+
+    private async Task PinAsync(MyTeamDto team)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Api.PinTournamentAsync(team.IsPinned ? null : team.TournamentId);
+            await LoadAsync();
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection."; }
+        finally { _busy = false; }
     }
 
     private async Task SignOutAsync()

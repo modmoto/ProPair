@@ -1,0 +1,29 @@
+@* What is left to do across all my teams, most urgent first (the server's order). *@
+
+<h2>To do</h2>
+<div class="cards">
+    @foreach (var t in ToDos)
+    {
+        var at = new PrepAddress(t.TournamentSlug, t.TeamSlug, null);
+        @* new list and unrated lead straight to the matrix, the rest to the overview *@
+        <a class="card todo" href="@(t.OpponentSlug is null ? Routes.Preparation(at) : Routes.Matrix(at, t.OpponentSlug))">
+            <span class="dot @t.Kind" aria-hidden="true"></span>
+            <span class="text">
+                <small>@t.TournamentName · @t.TeamName</small>
+                <span>@Text(t)</span>
+            </span>
+        </a>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ToDoDto> ToDos { get; set; } = [];
+
+    private static string Text(ToDoDto t) => t.Kind switch
+    {
+        "pickplayer" => "Pick who you are",
+        "newlist" => $"New list for {t.OpponentName} – check your rating",
+        "unrated" => t.Opponents == 1 ? "1 opponent not rated by you" : $"{t.Opponents} opponents not rated by you",
+        _ => "Lists not visible yet",
+    };
+}

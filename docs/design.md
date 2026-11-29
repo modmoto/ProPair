@@ -296,6 +296,8 @@ Tactical DDD after Evans/Vernon:
 | 50 | Sign-in and offline | Anonymous visitors never wait for the identity provider. When a signed-in user's token cannot be had, calls with `?k=` go out without it, others count as "no network" (the offline pairing keeps working). Members without a token download the PDF through the app. |
 | 51 | Share links (build) | A preparation starts with one edit link; more are made on demand (label up to 40 characters, at most 30). The two fixed tokens became "Edit link" and "Read-only link" at startup. Revoking stops the token at once; members who came in through it stay. Refused: revoking the link you are using (unless you are a member with edit rights) and the last way to edit. |
 | 52 | Share sheet (build) | For edit rights, also without sign-in (links and "Who has access"); adding people needs a sign-in, the default tab People says so. Read-only access no longer sees any link. People search: 3+ letters of the display name, names only, the avatar is the initial. |
+| 53 | Start page (build) | Signed in: the pinned tournament, otherwise the soonest one with something to do, otherwise the soonest upcoming one; while it runs the next step is "Open tournament". Pin on the card and in the profile. Without sign-in: up to 5 recently opened preparations of the device with a sign-in hint. First visit: short explanation and "How it works", no demo link. No system filter or badge yet (#36), the "T9A Pairing" header tag is gone. |
+| 54 | To-dos (build) | `GET /api/me/start`, soonest tournament first: pick who you are · new list of an opponent (until rated) · opponents not rated by you (placeholders not counted) · lists not visible yet (information). Nothing for finished tournaments and read-only access. |
 
 ## Open questions
 

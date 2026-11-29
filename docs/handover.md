@@ -1,6 +1,6 @@
 # Handover
 
-Status: 27.11.2026, commit `092579a` on `main`. For a new session (e.g. cloud) that continues without prior history.
+Status: 29.11.2026, site concept built (decisions 40–54). For a new session (e.g. cloud) that continues without prior history.
 
 ## What is ProPair
 
@@ -20,7 +20,9 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (87 domain + 13 application, all green).
+- Tests: `dotnet test` (145 domain + 55 application, all green).
+- Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
+- UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
 ### New Recruit access
 
@@ -74,7 +76,7 @@ For Claude on the Windows PC: run these steps in order, or check them. Steps the
 
 ```
 src/
-  ProPair.Domain              Aggregates (Team, Tournament, Preparation, Matrix, PairingSession), pairing rules,
+  ProPair.Domain              Aggregates (Team, Tournament, Preparation, Matrix, PairingSession, User), pairing rules,
                               solver/advisor, ArmyDetector. Also runs in the browser.
   ProPair.Application         Use cases + ports (repositories, ITournamentSource, ISyncQueue, IClock).
   ProPair.Contracts           DTOs.
@@ -110,7 +112,9 @@ src/
 - Reserve players: choose yourself who plays (currently the first lists count).
 - Single sync of a new tournament has no date (only via search).
 - The local DB still contains the 2v2 "Warpi cup" (imported before the filter).
-- Sync rules from NR (`id_book`?), admin UI with login, PDF export, table/scenario choice.
+- Sync rules from NR (`id_book`?), table/scenario choice.
+- The client `pro-pair` must be registered at the production identity provider (the test one has it).
+- Future: tournament day with New Recruit round pairings (#34), e-mail invites (#39), game systems (#36).
 - Further open questions: design doc, section "Open questions".
 
 ## Pitfalls

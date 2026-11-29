@@ -102,6 +102,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
 - `/demo`: demo matrix straight away, nothing is saved (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
+- Start page: tournament search; recently opened preparations, or signed in the next tournament with progress and the to-dos over all teams.
 - URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`, opened with `?k={token}`; old `/preparation/{token}` links redirect.
 - Share (preparation page): revocable links (edit or read, with a label) and registered users; "Who has access" with remove and revoke.
 - Edit/read link without login; signed in, opening a link adds the team to the profile (`/me`).

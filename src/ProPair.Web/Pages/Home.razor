@@ -1,36 +1,86 @@
 @page "/"
 @inject ProPairApi Api
+@inject Session Session
+@inject KnownPreparations Known
 @inject NavigationManager Nav
 
-<PageTitle>ProPair – Choose tournament</PageTitle>
+@*
+    Start page, grows with the visitor: signed in the featured tournament and to-dos; without a sign-in what was
+    opened on this device; on a first visit a short explanation. The tournament search is always there.
+*@
 
-<h1>Choose a tournament</h1>
-<p class="muted">Team tournaments from New Recruit (The 9th Age), updated daily.</p>
+<PageTitle>ProPair – Team pairing matrix</PageTitle>
 
+@if (_start?.Featured is { } featured)
+{
+    <FeaturedTeam Featured="featured" Busy="_busy" OnTogglePin="() => TogglePinAsync(featured)" />
+}
+@if (_start is { ToDos.Count: > 0 })
+{
+    <ToDoList ToDos="_start.ToDos" />
+}
+
+@if (_showRecent && _recent.Count > 0)
+{
+    <h2>Recently opened</h2>
+    <div class="cards">
+        @foreach (var r in _recent.Take(RecentShown))
+        {
+            <a class="card" href="@Routes.Preparation(new PrepAddress(r.Tournament, r.Team, r.Key))">
+                <strong>@r.TournamentName</strong>
+                <span class="muted">@r.TeamName@(r.CanEdit ? "" : " · read only")</span>
+            </a>
+        }
+    </div>
+    @if (!_signedIn)
+    {
+        <div class="hint">
+            <span>Sign in to see your to-dos on every device.</span>
+            <SignInButton Class="" />
+        </div>
+    }
+}
+
+@if (_firstVisit)
+{
+    <section class="hero">
+        <h1>Your team's pairing matrix</h1>
+        <p>Rate the opponents together, then pair at the table on your phone – with recommendations, also offline.</p>
+    </section>
+}
+
+<h2>@(_firstVisit ? "Find your tournament" : "Tournaments")</h2>
 @if (_tournaments is null)
 {
     <p>Loading…</p>
 }
 else
 {
-    <input class="search" type="search" placeholder="Search…" @bind="_query" @bind:event="oninput" />
+    <input class="search" type="search" placeholder="Search tournament" aria-label="Search tournament"
+           @bind="_query" @bind:event="oninput" />
+    var upcoming = Filtered(upcoming: true).ToList();
+    var past = Filtered(upcoming: false).ToList();
     <div class="cards">
-        @foreach (var t in Filtered(upcoming: true))
+        @foreach (var t in upcoming)
         {
-            <TournamentCard Tournament="t" OnClick="() => Open(t.Slug)" />
+            <TournamentCard Tournament="t" MyTeam="@_myTeams.GetValueOrDefault(t.Slug)" OnClick="() => Open(t.Slug)" />
         }
     </div>
-    @if (Filtered(upcoming: false).Any())
+    @if (past.Count > 0)
     {
         <details class="past">
             <summary>Past tournaments</summary>
             <div class="cards">
-                @foreach (var t in Filtered(upcoming: false))
+                @foreach (var t in past)
                 {
-                    <TournamentCard Tournament="t" OnClick="() => Open(t.Slug)" />
+                    <TournamentCard Tournament="t" MyTeam="@_myTeams.GetValueOrDefault(t.Slug)" OnClick="() => Open(t.Slug)" />
                 }
             </div>
         </details>
+    }
+    @if (upcoming.Count == 0 && past.Count == 0 && _error is null)
+    {
+        <p class="muted">No tournament found.</p>
     }
 }
 
@@ -39,8 +89,27 @@ else
     <p class="error">@_error</p>
 }
 
+@if (_firstVisit)
+{
+    <h2>How it works</h2>
+    <ol class="steps">
+        <li><span class="no">1</span><span><strong>Find the tournament</strong>Teams and lists come from New Recruit.</span></li>
+        <li><span class="no">2</span><span><strong>Rate together</strong>Every player rates the matchups, with notes and list marks.</span></li>
+        <li><span class="no">3</span><span><strong>Pair at the table</strong>Tap through defender, attackers, choice.</span></li>
+    </ol>
+}
+
 @code {
+    private const int RecentShown = 5;
+
     private IReadOnlyList<TournamentSummaryDto>? _tournaments;
+    private IReadOnlyList<KnownPreparation> _recent = [];
+    private StartDto? _start;
+    private Dictionary<string, string> _myTeams = [];   // tournament slug → team name
+    private bool _signedIn;
+    private bool _showRecent;
+    private bool _firstVisit;
+    private bool _busy;
     private string _query = "";
     private string? _error;
 
@@ -48,19 +117,72 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // the search must not wait for the identity provider
+        await Task.WhenAll(LoadTournamentsAsync(), LoadMineAsync());
+    }
+
+    private async Task LoadTournamentsAsync()
+    {
+        try { _tournaments = (await Api.GetTournamentsAsync()).Where(t => !t.IsDemo).ToList(); }
+        catch (ApiException e) { (_tournaments, _error) = ([], e.Message); }
+        catch (HttpRequestException) { (_tournaments, _error) = ([], "No connection – the tournament search needs the network."); }
+        StateHasChanged();
+    }
+
+    private async Task LoadMineAsync()
+    {
+        _recent = await Known.AllAsync();
+        foreach (var r in _recent) _myTeams.TryAdd(r.Tournament, r.TeamName);
+        if (!await Session.WasSignedInAsync()) ShowDevice(); // at once; a sign-in elsewhere may still show up
+
+        if (await Session.UserAsync() is not null)
+        {
+            _signedIn = true;
+            await LoadStartAsync();
+        }
+        if (_start is null) ShowDevice(); // anonymous, or no connection to the profile
+        StateHasChanged();
+    }
+
+    private void ShowDevice()
+    {
+        _showRecent = true;
+        _firstVisit = _recent.Count == 0;
+        StateHasChanged();
+    }
+
+    private async Task LoadStartAsync()
+    {
         try
         {
-            _tournaments = (await Api.GetTournamentsAsync()).Where(t => !t.IsDemo).ToList();
+            _start = await Api.GetStartAsync();
+            var mine = (await Api.GetMeAsync()).Teams;
+            foreach (var t in mine) _myTeams[t.TournamentSlug] = t.TeamName;
+            _showRecent = false;
+            _firstVisit = !_start.HasTeams;
+        }
+        catch (ApiException e) when (e.IsSignedOut) { _signedIn = false; }
+        catch (Exception e) when (e is ApiException or HttpRequestException) { /* the device's list stands in */ }
+    }
+
+    private async Task TogglePinAsync(FeaturedTeamDto featured)
+    {
+        _busy = true;
+        try
+        {
+            await Api.PinTournamentAsync(featured.IsPinned ? null : featured.TournamentId);
+            await LoadStartAsync();
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { (_tournaments, _error) = ([], "No connection – the tournament search needs the network."); }
+        catch (HttpRequestException) { _error = "No connection."; }
+        finally { _busy = false; }
     }
 
     /// <summary>Upcoming: soonest first. Past: most recent first.</summary>
     private IEnumerable<TournamentSummaryDto> Filtered(bool upcoming)
     {
         var hits = (_tournaments ?? [])
-            .Where(t => _query.Length == 0 || t.Name.Contains(_query, StringComparison.OrdinalIgnoreCase))
+            .Where(t => _query.Length == 0 || t.Name.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase))
             .Where(t => ((t.EndDate ?? t.StartDate ?? Today) >= Today) == upcoming);
         return upcoming ? hits.OrderBy(t => t.StartDate) : hits.OrderByDescending(t => t.StartDate);
     }

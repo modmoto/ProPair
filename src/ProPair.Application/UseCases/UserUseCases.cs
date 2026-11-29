@@ -31,7 +31,8 @@ public sealed class SignInUser(IUserRepository users)
 
 /// <param name="CanLeave">False for the last member with edit rights.</param>
 public sealed record MyTeam(
-    Preparation Preparation, Tournament Tournament, Participant Own, AccessLevel Access, Player? Player, bool CanLeave);
+    Preparation Preparation, Tournament Tournament, Participant Own, AccessLevel Access, Player? Player, bool CanLeave,
+    bool IsPinned);
 
 /// <summary>The teams of a user: every preparation they are a member of, soonest tournament first.</summary>
 public sealed class GetProfile(IPreparationRepository preparations, ITournamentRepository tournaments)
@@ -46,7 +47,8 @@ public sealed class GetProfile(IPreparationRepository preparations, ITournamentR
             if (own is null) continue; // the team is gone from the tournament
             teams.Add(new MyTeam(preparation, tournament!, own, preparation.AccessOf(user.Id),
                 user.PlayerIn(preparation.Id, own),
-                preparation.CanRemove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id)))));
+                preparation.CanRemove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id))),
+                user.PinnedTournamentId == preparation.TournamentId));
         }
         return teams.OrderBy(t => t.Tournament.StartDate ?? DateOnly.MaxValue).ThenBy(t => t.Tournament.Name).ToList();
     }

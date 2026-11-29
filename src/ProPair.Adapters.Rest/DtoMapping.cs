@@ -67,7 +67,17 @@ internal static class DtoMapping
     public static MeDto ToDto(this IReadOnlyList<MyTeam> teams, User user) => new(user.DisplayName,
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
             t.Tournament.StartDate, t.Tournament.EndDate, t.Own.Name, t.Own.Slug,
-            t.Access.ToString().ToLowerInvariant(), t.Player?.Name, t.CanLeave)).ToList());
+            t.Access.ToString().ToLowerInvariant(), t.Player?.Name, t.CanLeave, t.Tournament.Id.Value, t.IsPinned))
+        .ToList());
+
+    public static StartDto ToDto(this StartPage page) => new(page.HasTeams, page.Featured?.ToDto(),
+        page.ToDos.Select(t => new ToDoDto(t.ToDo.Kind.ToString().ToLowerInvariant(), t.Tournament.Name,
+            t.Tournament.Slug, t.Own.Name, t.Own.Slug, t.Opponent?.Name, t.Opponent?.Slug, t.ToDo.Opponents)).ToList());
+
+    private static FeaturedTeamDto ToDto(this FeaturedTeam f) => new(f.Tournament.Id.Value, f.Tournament.Name,
+        f.Tournament.Slug, f.Own.Name, f.Own.Slug, f.Tournament.TeamSize?.Value, f.IsPinned, f.DaysUntil, f.Running,
+        f.Over, f.Status.Team.ToDto(), f.Status.Mine?.ToDto(),
+        new NextStepDto(f.Next.Kind.ToString().ToLowerInvariant(), f.Next.Opponent?.Name, f.Next.Opponent?.Slug));
 
     public static AccessDto ToDto(this AccessList a) => new(
         a.Members.Select(m => new MemberDto(m.UserId.Value, m.Name, Level(m.Level), m.IsCreator, m.IsYou, m.CanRemove)).ToList(),
