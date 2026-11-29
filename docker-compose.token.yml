@@ -17,7 +17,7 @@ services:
       - db
 
   mongo-db:
-    image: mongo:6
+    image: mongo:latest
     container_name: mongo-db-pro-pair-${CONTAINER_SUFFIX}
     restart: unless-stopped
     ports:
