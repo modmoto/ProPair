@@ -21,7 +21,6 @@ services:
     container_name: mongo-db-pro-pair-${CONTAINER_SUFFIX}
     restart: unless-stopped
     ports:
-      # for access with Compass from outside; protected by the admin password only
       - ${DB_PORT}:27017
     command: --wiredTigerCacheSizeGB=1
     environment:
@@ -30,7 +29,7 @@ services:
       - MONGO_INITDB_ROOT_PASSWORD=${DB_SECRET}
     volumes:
       - mongo-db-pro-pair:/data/db
-    # not in the caddy network
+    # no published port and not in the caddy network: only the app reaches the database
     networks:
       - db
 
