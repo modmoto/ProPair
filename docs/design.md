@@ -280,11 +280,12 @@ Tactical DDD after Evans/Vernon:
 | 35 | Login (build) | Part of the next build step, via the existing identity provider; profile page with my teams and sign out. |
 | 36 | Game systems (later) | Only T9A for now. The UI keeps room for a system filter, the registry per system comes later. |
 | 37 | Demo | `/demo` opens a demo matrix straight away, but is not linked anywhere – only reachable if you know the link. |
+| 38 | URLs with token | Speaking URLs, token kept as the key: `/tournaments/{tour}/{team}-{token}/{opp}[/pairing[/lists]]`, e.g. `/tournaments/etc-2027/germany-7kx2m9qpwd/austria`. Token: 10 chars Crockford base32 (50 bits), separate edit and read tokens. Only the token counts; wrong names redirect. Same URLs with or without account – an account only remembers links. Replaces the page URLs of decision 26. |
 | 33 | PDF export | Server side with QuestPDF (Community licence: free below USD 1M yearly revenue). Layout see "PDF export". Needs network to create; the file is then offline. |
 
 ## Open questions
 
-- Site concept: open points (token on slug URLs, who sets the next opponent) in [site-concept.md](site-concept.md).
+- Site concept: open points ("That's us" vs. token) in [site-concept.md](site-concept.md).
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 

@@ -48,18 +48,22 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 ```
 /                                   Start: to-dos (if any) + tournament search
 /tournaments/{tour}                 Tournament page: teams, armies → "That's us"
-/tournaments/{tour}/{team}          Preparation overview (opponents, progress)
-/tournaments/{tour}/{team}/{opp}             Matrix
-/tournaments/{tour}/{team}/{opp}/pairing     Pairing
-/tournaments/{tour}/{team}/{opp}/pairing/lists
+/tournaments/{tour}/{team}-{token}  Preparation overview (opponents, progress)
+/tournaments/{tour}/{team}-{token}/{opp}            Matrix
+/tournaments/{tour}/{team}-{token}/{opp}/pairing    Pairing
+/tournaments/{tour}/{team}-{token}/{opp}/pairing/lists
 /demo                               Demo matrix straight away (not linked, only via known link)
 /me                                 Profile: my teams, player links, logout
 /login                              → identity provider
 /admin                              Sync, dashboard (login + role)
 ```
 
-- Tournament first in the URL, matches the entry flow. Slugs instead of GUIDs (`/tournaments/etc-2027/germany/austria`).
-- Without login the edit/read token is still needed for access. Open question: token as query (`?k=…`) on the slug URLs, or keep `/preparation/{token}` for link users.
+- Speaking URLs: names instead of GUIDs, e.g. `/tournaments/etc-2027/germany-7kx2m9qpwd/austria/pairing`.
+- The token stays the key and sits in the team segment: `germany-7kx2m9qpwd`. 10 characters, lower case, Crockford base32 (no i/l/o/u) = 50 bits, readable and typeable.
+- Edit and read link have different tokens of the same form; the server knows which is which.
+- Only the token counts. The names are cosmetic: a wrong or outdated name (team renamed) redirects to the current URL.
+- Same URLs with and without account. An account only remembers the links (my teams); it grants no access of its own.
+- Old `/preparation/{token}` links redirect to the new URL.
 - No game system in the URL.
 
 ## Navigation
@@ -187,6 +191,6 @@ Content as today. Header:
 
 ## Open questions
 
-- Token on the new slug URLs (`?k=`) or keep `/preparation/{token}` for link users?
+- "That's us" vs. token: if anyone can claim a team and land in its preparation, the token protects nothing. Option: "That's us" on a team that already has a preparation asks for the link (from a team mate) instead of opening it.
 - Does the NR API deliver round pairings for team tournaments? (needed for the pinned opponent)
 - Sync interval on tournament days (e.g. every 5 min from start to end date).
