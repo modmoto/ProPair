@@ -10,7 +10,7 @@ internal sealed record TestPreparation(Preparation Preparation, PreparationRef E
 {
     public static async Task<TestPreparation> StartAsync(InMemoryStore store, Tournament tournament, ParticipantId own)
     {
-        var started = await new StartPreparation(store, store, store).ExecuteAsync(tournament.Id, own);
+        var started = await new StartPreparation(store, store, store, new FixedClock()).ExecuteAsync(tournament.Id, own);
         var at = new PreparationRef(tournament.Slug, started.Own.Slug, null);
         return new TestPreparation(started.Preparation, at with { Key = started.Preparation.EditToken.Value },
             at with { Key = started.Preparation.ReadToken.Value });

@@ -157,6 +157,12 @@ public sealed class RequestTournamentSync(ITournamentRepository tournaments, ISy
     }
 }
 
+/// <summary>"Sync now" for everything upcoming (admins).</summary>
+public sealed class RequestUpcomingSync(ISyncQueue queue)
+{
+    public void Execute() => queue.RequestUpcomingSync();
+}
+
 public sealed class ListTournaments(ITournamentRepository tournaments)
 {
     public Task<IReadOnlyList<Tournament>> ExecuteAsync(CancellationToken ct = default) => tournaments.ListAsync(ct);

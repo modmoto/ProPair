@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@implements IDisposable
+@inject Session Session
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+
+@* Top bar: "Sign in", or the way to the profile. *@
+
+@if (_signedIn)
+{
+    <a class="avatar" href="@Routes.Profile" aria-label="My profile">@Initial</a>
+}
+else
+{
+    <button class="signin" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+}
+
+@code {
+    private bool _signedIn;
+    private string? _name;
+
+    private string Initial => _name is { Length: > 0 } ? _name[..1].ToUpperInvariant() : "…";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // the layout stays while signing in returns to a page, so it has to follow the change
+        AuthState.AuthenticationStateChanged += OnChanged;
+        Session.SignedOut += OnSignedOut;
+        _signedIn = await Session.WasSignedInAsync(); // no flicker while the provider is asked
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var user = await Session.UserAsync();
+        _name = user?.Identity?.Name;
+        _signedIn = user is not null || await Session.WasSignedInAsync();
+    }
+
+    private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
+    {
+        var user = (await state).User;
+        _signedIn = user.Identity?.IsAuthenticated == true;
+        _name = user.Identity?.Name;
+        StateHasChanged();
+    });
+
+    private void OnSignedOut() => _ = InvokeAsync(() =>
+    {
+        (_signedIn, _name) = (false, null);
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        AuthState.AuthenticationStateChanged -= OnChanged;
+        Session.SignedOut -= OnSignedOut;
+    }
+}

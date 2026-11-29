@@ -30,6 +30,12 @@ public readonly record struct ParticipantId(Guid Value)
     public override string ToString() => Value.ToString();
 }
 
+public readonly record struct UserId(Guid Value)
+{
+    public static UserId New() => new(Guid.CreateVersion7());
+    public override string ToString() => Value.ToString();
+}
+
 public readonly record struct PlayerId(Guid Value)
 {
     public static PlayerId New() => new(Guid.CreateVersion7());

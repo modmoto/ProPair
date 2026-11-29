@@ -5,6 +5,7 @@ using ProPair.Domain.Matrices;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Adapters.Rest;
 
@@ -40,7 +41,8 @@ internal static class DtoMapping
             canEdit ? v.Preparation.EditToken.Value : null, v.Preparation.ReadToken.Value,
             v.Own.ToDto(),
             v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
-            v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, IsDemo(t), t.Slug);
+            v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, IsDemo(t), t.Slug,
+            v.Caller?.Name, v.Caller?.Player?.Value);
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
@@ -60,7 +62,12 @@ internal static class DtoMapping
                 .SelectMany(p => v.Preparation.MarksFor(p.Id, p.ListText).Select(m => new ListMarkDto(
                     p.Id.Value, m.LineIndex, m.Color.ToString().ToLowerInvariant(), m.Note, m.Author, m.UpdatedAt)))
                 .ToList(),
-            v.Tournament.Slug);
+            v.Tournament.Slug, v.Caller?.Name, v.Caller?.Player?.Value);
+
+    public static MeDto ToDto(this IReadOnlyList<MyTeam> teams, User user) => new(user.DisplayName,
+        teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
+            t.Tournament.StartDate, t.Tournament.EndDate, t.Own.Name, t.Own.Slug,
+            t.Access.ToString().ToLowerInvariant(), t.Player?.Name, t.CanLeave)).ToList());
 
     public static NoteDto ToDto(this Domain.Common.Note n) => new(n.Text, n.Author, n.UpdatedAt);
 

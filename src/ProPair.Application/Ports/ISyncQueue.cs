@@ -4,4 +4,5 @@ namespace ProPair.Application.Ports;
 public interface ISyncQueue
 {
     void RequestTournamentSync(string externalId);
+    void RequestUpcomingSync();
 }

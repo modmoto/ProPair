@@ -47,6 +47,13 @@ public sealed class KnownPreparations(Preferences store)
         if (all.RemoveAll(p => Is(p, at.Tournament, at.Team) && p.Key == at.Key) > 0) await SaveAsync(all);
     }
 
+    /// <summary>Drops whatever opens this team's preparation.</summary>
+    public async Task ForgetTeamAsync(string tournament, string team)
+    {
+        var all = (await AllAsync()).ToList();
+        if (all.RemoveAll(p => Is(p, tournament, team)) > 0) await SaveAsync(all);
+    }
+
     /// <summary>
     /// A page opened without ?k= gets the token this device remembers, so its address can be copied.
     /// True when it navigates: the page is called again with the token.

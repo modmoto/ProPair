@@ -28,6 +28,11 @@ public static class DependencyInjection
         services.AddScoped<GetDemoMatrix>();
         services.AddScoped<FindLinkTarget>();
         services.AddScoped<AssignMissingSlugs>();
+        services.AddScoped<SignInUser>();
+        services.AddScoped<GetProfile>();
+        services.AddScoped<SetMyPlayer>();
+        services.AddScoped<LeaveTeam>();
+        services.AddScoped<RequestUpcomingSync>();
         services.AddScoped<SetCellNote>();
         services.AddScoped<GetCellHistory>();
         services.AddScoped<SetPlayerNote>();

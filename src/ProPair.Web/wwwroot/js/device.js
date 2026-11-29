@@ -1,0 +1,26 @@
+// Small browser helpers Blazor cannot do on its own.
+window.proPair = window.proPair || {};
+
+window.proPair.online = () => navigator.onLine;
+
+// whether a server answers at all (the content is not read)
+window.proPair.reachable = async url => {
+    try {
+        await fetch(`${url}/.well-known/openid-configuration`, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(3000) });
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+// saves a file the app fetched itself (a download link cannot carry the sign-in)
+window.proPair.download = async (name, content) => {
+    const url = URL.createObjectURL(new Blob([await content.arrayBuffer()], { type: 'application/pdf' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+};

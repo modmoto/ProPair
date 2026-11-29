@@ -4,11 +4,19 @@ using ProPair.Domain.Matrices;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Application.UseCases;
 
-/// <summary>How a request points at a preparation: the URL slugs, and the token of the link if it brings one.</summary>
-public sealed record PreparationRef(string Tournament, string Team, string? Key);
+/// <summary>
+/// A request for a preparation: where it is (URL slugs) and what the caller brings to get in – the token of a link,
+/// a sign-in, or both.
+/// </summary>
+public sealed record PreparationRef(string Tournament, string Team, string? Key, User? Caller = null)
+{
+    /// <summary>Signed in, the display name signs every change; otherwise the name the device sends.</summary>
+    public string Author(string requested) => Caller?.DisplayName ?? requested;
+}
 
 public sealed record StartedPreparation(Preparation Preparation, Tournament Tournament, Participant Own);
 
@@ -17,12 +25,13 @@ public sealed record StartedPreparation(Preparation Preparation, Tournament Tour
 /// this way – team mates need the link.
 /// </summary>
 public sealed class StartPreparation(
-    ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations)
+    ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations, IClock clock)
 {
     public const string AlreadyPreparing = "Your team is already preparing – ask a team mate for the link.";
 
+    /// <param name="caller">Signed in: becomes creator and member, so no link is needed later.</param>
     public async Task<StartedPreparation> ExecuteAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
-        CancellationToken ct = default)
+        User? caller = null, CancellationToken ct = default)
     {
         var tournament = await tournaments.GetAsync(tournamentId, ct) ?? throw new NotFoundException("Tournament");
         var participant = tournament.GetParticipant(ownParticipantId);
@@ -40,14 +49,22 @@ public sealed class StartPreparation(
             throw new ConflictException(AlreadyPreparing);
 
         var preparation = Preparation.Start(team, tournament, ownParticipantId);
+        if (caller is not null) preparation.CreatedByUser(caller.Id, clock.Now);
         await preparations.SaveAsync(preparation, ct);
         return new StartedPreparation(preparation, tournament, participant);
     }
 }
 
+/// <summary>The signed-in caller of a request and the player they are in this preparation (if known).</summary>
+public sealed record CallerView(string Name, PlayerId? Player)
+{
+    internal static CallerView? Of(PreparationRef at, Preparation preparation, Participant own) =>
+        at.Caller is { } user ? new CallerView(user.DisplayName, user.PlayerIn(preparation.Id, own)?.Id) : null;
+}
+
 public sealed record PreparationView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own,
-    IReadOnlyList<OpponentView> Opponents);
+    IReadOnlyList<OpponentView> Opponents, CallerView? Caller = null);
 
 /// <param name="Team">Progress of the whole team against this opponent.</param>
 /// <param name="Mine">Progress of one player's row; null when we don't know who is asking.</param>
@@ -58,16 +75,17 @@ public sealed record OpponentView(Participant Participant, RatingProgress Team, 
 }
 
 public sealed class GetPreparation(
-    IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices)
+    IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices, IClock clock)
 {
     /// <summary>Opponents that are not done come first, otherwise the tournament order stays.</summary>
-    /// <param name="me">The own player who is asking; ignored when not in our roster.</param>
+    /// <param name="me">The own player the device says is asking; a signed-in caller's player comes first.</param>
     public async Task<PreparationView> ExecuteAsync(PreparationRef at, PlayerId? me = null, CancellationToken ct = default)
     {
-        var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, ct);
+        var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
         var ownIds = own.Roster.Select(p => p.Id).ToList();
-        PlayerId[]? mine = me is { } id && ownIds.Contains(id) ? [id] : null;
+        var caller = CallerView.Of(at, preparation, own);
+        PlayerId[]? mine = (caller?.Player ?? me) is { } id && ownIds.Contains(id) ? [id] : null;
         var rated = (await matrices.ListAsync(preparation.Id, ct))
             .ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
 
@@ -83,22 +101,22 @@ public sealed class GetPreparation(
             .OrderBy(o => o.IsDone) // stable: unfinished first
             .ToList();
 
-        return new PreparationView(preparation, access, tournament, own, opponents);
+        return new PreparationView(preparation, access, tournament, own, opponents, caller);
     }
 }
 
 public sealed record MatrixView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own, Participant Opponent,
-    Matrix Matrix);
+    Matrix Matrix, CallerView? Caller = null);
 
 /// <summary>Loads the matrix against one opponent; creates it on first access.</summary>
 public sealed class GetMatrix(
-    IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices)
+    IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices, IClock clock)
 {
     /// <param name="opponent">Slug of the opposing team.</param>
     public async Task<MatrixView> ExecuteAsync(PreparationRef at, string opponent, CancellationToken ct = default)
     {
-        var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, ct);
+        var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
         var them = tournament.FindParticipant(opponent) ?? throw new NotFoundException("Opponent");
         if (them.Id == own.Id) throw new DomainException("Opponent must not be the own team.");
@@ -117,7 +135,7 @@ public sealed class GetMatrix(
             await matrices.SaveAsync(matrix, ct);
         }
 
-        return new MatrixView(preparation, access, tournament, own, them, matrix);
+        return new MatrixView(preparation, access, tournament, own, them, matrix, CallerView.Of(at, preparation, own));
     }
 }
 
@@ -126,7 +144,7 @@ public sealed class SetRating(GetMatrix getMatrix, IMatrixRepository matrices, I
     public Task<Matrix> ExecuteAsync(PreparationRef at, string opponent, CellKey cell, string? levelKey,
         string author, CancellationToken ct = default) =>
         MatrixUpdate.RunAsync(getMatrix, matrices, at, opponent,
-            view => view.Matrix.SetRating(cell, levelKey, author, view.Preparation.RatingScale, clock.Now), ct);
+            view => view.Matrix.SetRating(cell, levelKey, at.Author(author), view.Preparation.RatingScale, clock.Now), ct);
 }
 
 /// <summary>Load → change → save with optimistic concurrency; on conflict reload and apply again (last write wins).</summary>
@@ -158,15 +176,37 @@ internal static class MatrixUpdate
 /// <summary>The one way into a preparation: every use case goes through here.</summary>
 internal static class Access
 {
+    private const int MaxAttempts = 5;
+
+    /// <summary>
+    /// Link token or membership, whichever allows more. A signed-in caller who comes with a link becomes a member
+    /// with the link's rights.
+    /// </summary>
     public static async Task<(Preparation Preparation, AccessLevel Level, Tournament Tournament)> OpenAsync(
-        IPreparationRepository preparations, ITournamentRepository tournaments, PreparationRef at, CancellationToken ct)
+        IPreparationRepository preparations, ITournamentRepository tournaments, PreparationRef at, IClock clock,
+        CancellationToken ct)
     {
         var tournament = await tournaments.FindBySlugAsync(at.Tournament.ToLowerInvariant(), ct);
         var team = tournament?.FindParticipant(at.Team.ToLowerInvariant());
-        var preparation = team is null ? null : await preparations.FindByParticipantAsync(tournament!.Id, team.Id, ct);
-        var level = preparation?.AccessFor(at.Key) ?? AccessLevel.None;
-        if (level == AccessLevel.None) throw ForbiddenException.NoAccess();
-        return (preparation!, level, tournament!);
+
+        for (var attempt = 1; ; attempt++)
+        {
+            var preparation = team is null ? null
+                : await preparations.FindByParticipantAsync(tournament!.Id, team.Id, ct);
+            if (preparation is null) throw ForbiddenException.NoAccess();
+
+            var byLink = preparation.AccessFor(at.Key);
+            var byMembership = at.Caller is { } user ? preparation.AccessOf(user.Id) : AccessLevel.None;
+            var level = byLink > byMembership ? byLink : byMembership;
+            if (level == AccessLevel.None) throw ForbiddenException.NoAccess();
+
+            if (at.Caller is not null && preparation.Join(at.Caller.Id, byLink, clock.Now))
+            {
+                try { await preparations.SaveAsync(preparation, ct); }
+                catch (ConcurrencyException) when (attempt < MaxAttempts) { continue; } // changed meanwhile: look again
+            }
+            return (preparation, level, tournament!);
+        }
     }
 }
 

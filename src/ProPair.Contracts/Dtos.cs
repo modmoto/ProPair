@@ -44,7 +44,7 @@ public sealed record PreparationDto(
     string TournamentName, int TeamSize, bool CanEdit, string? EditToken, string ReadToken,
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
-    string TournamentSlug = "");
+    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null);
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 
@@ -52,7 +52,7 @@ public sealed record MatrixDto(
     string TournamentName, bool CanEdit, bool IsDemo, ParticipantDto Own, ParticipantDto Opponent,
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
-    string TournamentSlug = "");
+    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null);
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);
@@ -126,3 +126,18 @@ public sealed record AttackersRequest(IReadOnlyList<Guid> Own, IReadOnlyList<Gui
 
 /// <summary>OwnAccepts: their attacker we take. OpponentAccepts: our attacker they take.</summary>
 public sealed record ChoicesRequest(Guid OwnAccepts, Guid OpponentAccepts);
+
+/// <summary>How the app signs in (public client, authorization code with PKCE).</summary>
+public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyList<string> Scopes);
+
+/// <param name="Access">edit | read</param>
+/// <param name="PlayerName">The player the user is in this team; null when not known.</param>
+/// <param name="CanLeave">False for the last member with edit rights.</param>
+public sealed record MyTeamDto(
+    Guid PreparationId, string TournamentName, string TournamentSlug, DateOnly? StartDate, DateOnly? EndDate,
+    string TeamName, string TeamSlug, string Access, string? PlayerName, bool CanLeave);
+
+public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams);
+
+/// <summary>"That's me": the roster player the signed-in user is; null removes the link.</summary>
+public sealed record SetMyPlayerRequest(Guid? PlayerId);

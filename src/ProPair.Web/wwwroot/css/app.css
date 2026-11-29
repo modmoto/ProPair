@@ -591,3 +591,24 @@ button, input, select { font: inherit; }
 .btn.thats-us:disabled { opacity: .45; cursor: default; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .refused { flex: 1 0 100%; margin: 0; padding: .5rem .7rem; border-radius: 8px; background: #fff7d6; font-size: .85rem; }
+
+/* ---- sign-in and profile ---- */
+.topbar .signin {
+    margin-left: auto; align-self: center; min-height: 2.25rem; padding: 0 .8rem; border: 1px solid #4a5263;
+    border-radius: 8px; background: transparent; color: #fff; font-weight: 600; cursor: pointer;
+}
+.avatar {
+    flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 800; text-decoration: none;
+}
+.topbar { align-items: center; }
+.topbar .avatar { margin-left: auto; }
+.avatar.large { width: 3.5rem; height: 3.5rem; font-size: 1.4rem; }
+.profile { display: flex; align-items: center; gap: .9rem; }
+.profile h1 { margin: 0; overflow-wrap: anywhere; }
+.card.team a.teaminfo { color: inherit; text-decoration: none; }
+.card.team .x { flex: none; width: var(--tap); height: var(--tap); border: none; background: transparent; color: var(--muted); cursor: pointer; }
+.confirm { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .7rem; border-radius: 8px; background: #fff7d6; font-size: .85rem; }
+.confirm span { flex: 1 0 100%; }
+.btn.danger { border-color: #b3261e; color: #b3261e; }
+.account { display: flex; flex-wrap: wrap; gap: .5rem; }

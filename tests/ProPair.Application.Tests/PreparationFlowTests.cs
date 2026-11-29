@@ -11,7 +11,7 @@ public class PreparationFlowTests
     private readonly InMemoryStore _store = new();
     private readonly FakeTournamentSource _source = new();
 
-    private GetMatrix GetMatrix => new(_store, _store, _store);
+    private GetMatrix GetMatrix => new(_store, _store, _store, new FixedClock());
 
     [Fact]
     public async Task Fake_source_offers_all_demo_tournaments_and_they_import()
@@ -59,7 +59,7 @@ public class PreparationFlowTests
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             setRating.ExecuteAsync(prep.Read, opp.Slug, cell, "minus", "Eve"));
 
-        var overview = await new GetPreparation(_store, _store, _store).ExecuteAsync(prep.Edit);
+        var overview = await new GetPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(prep.Edit);
         Assert.Equal(5, overview.Opponents.Count);
         Assert.Equal(1, overview.Opponents.Single(o => o.Participant.Id == opp.Id).Team.Rated);
     }
@@ -68,7 +68,7 @@ public class PreparationFlowTests
     public async Task Only_the_first_of_a_team_starts_its_preparation()
     {
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-dtm-2026"))!;
-        var start = new StartPreparation(_store, _store, _store);
+        var start = new StartPreparation(_store, _store, _store, new FixedClock());
         await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
 
         var again = await Assert.ThrowsAsync<ConflictException>(() =>
@@ -84,7 +84,7 @@ public class PreparationFlowTests
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-dtm-2026"))!;
         var mine = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
         var theirs = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[1].Id);
-        var get = new GetPreparation(_store, _store, _store);
+        var get = new GetPreparation(_store, _store, _store, new FixedClock());
 
         Assert.Equal(AccessLevel.Edit, (await get.ExecuteAsync(mine.Edit)).Access);
         Assert.Equal(AccessLevel.Read, (await get.ExecuteAsync(mine.Read)).Access);
@@ -122,5 +122,5 @@ public class PreparationFlowTests
     [Fact]
     public async Task Unknown_preparation_gives_no_access() =>
         await Assert.ThrowsAsync<ForbiddenException>(() =>
-            new GetPreparation(_store, _store, _store).ExecuteAsync(new PreparationRef("nope", "nope", "nope")));
+            new GetPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(new PreparationRef("nope", "nope", "nope")));
 }

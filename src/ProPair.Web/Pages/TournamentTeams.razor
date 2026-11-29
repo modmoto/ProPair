@@ -2,6 +2,7 @@
 @inject ProPairApi Api
 @inject NavigationManager Nav
 @inject KnownPreparations Known
+@inject Session Session
 @using ProPair.Domain.Tournaments
 
 @* One tournament: "That's us" starts a team's preparation; teams this device has a link for open directly. *@
@@ -25,7 +26,7 @@ else
     <div class="cards">
         @foreach (var (p, hit) in hits)
         {
-            var known = _known.GetValueOrDefault(p.Slug);
+            var mine = _mine.GetValueOrDefault(p.Slug);
             <div class="card team" @key="p.Id">
                 <div class="teaminfo">
                     <strong>@p.Name</strong>
@@ -45,9 +46,9 @@ else
                     }
                     <RosterWarning Team="p" />
                 </div>
-                @if (known is not null)
+                @if (mine is not null)
                 {
-                    <a class="btn primary" href="@Routes.Preparation(new PrepAddress(_tournament.Slug, p.Slug, known.Key))">Open</a>
+                    <a class="btn primary" href="@Routes.Preparation(mine)">Open</a>
                 }
                 else
                 {
@@ -75,7 +76,7 @@ else
     [Parameter] public string Tour { get; set; } = "";
 
     private TournamentDto? _tournament;
-    private Dictionary<string, KnownPreparation> _known = [];   // by team slug
+    private Dictionary<string, PrepAddress> _mine = [];   // teams we can open, by team slug
     private (Guid Team, string Message)? _refused;
     private bool _busy;
     private string _query = "";
@@ -92,13 +93,26 @@ else
         try
         {
             var tournament = await Api.GetTournamentAsync(Tour);
-            _known = (await Known.AllAsync()).Where(k => k.Tournament == tournament.Slug)
-                .ToDictionary(k => k.Team);
+            _mine = (await Known.AllAsync()).Where(k => k.Tournament == tournament.Slug)
+                .ToDictionary(k => k.Team, k => new PrepAddress(k.Tournament, k.Team, k.Key));
             _tournament = tournament;
             if (tournament.Slug != Tour) Nav.NavigateTo(Routes.Tournament(tournament.Slug), replace: true); // renamed
         }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = "No connection – the tournament needs the network."; }
+        await AddMyTeamsAsync();
+    }
+
+    /// <summary>Signed in, the teams of the profile open too, without any link on this device.</summary>
+    private async Task AddMyTeamsAsync()
+    {
+        if (_tournament is null || await Session.UserAsync() is null) return;
+        try
+        {
+            foreach (var t in (await Api.GetMeAsync()).Teams.Where(t => t.TournamentSlug == _tournament.Slug))
+                _mine.TryAdd(t.TeamSlug, new PrepAddress(t.TournamentSlug, t.TeamSlug, null));
+        }
+        catch (Exception e) when (e is ApiException or HttpRequestException) { /* the page works without */ }
     }
 
     /// <summary>Our own teams first, then the tournament order.</summary>
@@ -106,7 +120,7 @@ else
         _tournament!.Participants
             .Select(p => (p, hit: TeamSearch.Match(_query, p.Name, p.Players.Select(x => x.Name))))
             .Where(x => x.hit is not null)
-            .OrderByDescending(x => _known.ContainsKey(x.p.Slug))
+            .OrderByDescending(x => _mine.ContainsKey(x.p.Slug))
             .Select(x => (x.p, x.hit!))
             .ToList();
 

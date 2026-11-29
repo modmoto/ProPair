@@ -10,6 +10,8 @@ public sealed record PrepAddress(string Tournament, string Team, string? Key);
 public static class Routes
 {
     public const string Tournaments = "";
+    public const string Profile = "me";
+    public const string Admin = "admin";
     public static string Tournament(string slug) => $"tournaments/{slug}";
     public static string Preparation(PrepAddress at) => Page(at, "");
     public static string Matrix(PrepAddress at, string opponent) => Page(at, $"/{opponent}");

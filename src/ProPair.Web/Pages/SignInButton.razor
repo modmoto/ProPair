@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Nav
+
+@* Signs in and comes back to the current page. *@
+
+<button class="btn @Class" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">@Text</button>
+
+@code {
+    [Parameter] public string Text { get; set; } = "Sign in";
+    [Parameter] public string Class { get; set; } = "primary";
+}

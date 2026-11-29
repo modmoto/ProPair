@@ -28,6 +28,7 @@ internal sealed class MongoContext
         Preparations = db.GetCollection<PreparationDoc>("preparations");
         Matrices = db.GetCollection<MatrixDoc>("matrices");
         PairingSessions = db.GetCollection<PairingSessionDoc>("pairingSessions");
+        Users = db.GetCollection<UserDoc>("users");
     }
 
     public IMongoCollection<TeamDoc> Teams { get; }
@@ -35,6 +36,7 @@ internal sealed class MongoContext
     public IMongoCollection<PreparationDoc> Preparations { get; }
     public IMongoCollection<MatrixDoc> Matrices { get; }
     public IMongoCollection<PairingSessionDoc> PairingSessions { get; }
+    public IMongoCollection<UserDoc> Users { get; }
 
     public async Task EnsureIndexesAsync()
     {
@@ -46,7 +48,10 @@ internal sealed class MongoContext
                 { Unique = true, PartialFilterExpression = Builders<TournamentDoc>.Filter.Gt(d => d.Slug, "") }),
             new(Builders<TournamentDoc>.IndexKeys.Ascending(d => d.PreviousSlugs)),
         ]);
+        await Users.Indexes.CreateOneAsync(new CreateIndexModel<UserDoc>(
+            Builders<UserDoc>.IndexKeys.Ascending(d => d.Subject), new() { Unique = true }));
         await Preparations.Indexes.CreateManyAsync([
+            new(Builders<PreparationDoc>.IndexKeys.Ascending("Members.UserId")),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TournamentId).Ascending(d => d.OwnParticipantId)),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.EditToken), new() { Unique = true }),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.ReadToken), new() { Unique = true }),

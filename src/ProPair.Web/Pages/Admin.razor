@@ -1,0 +1,75 @@
+@page "/admin"
+@inject ProPairApi Api
+@inject Session Session
+@inject NavigationManager Nav
+
+<PageTitle>ProPair – Admin</PageTitle>
+
+<h1>Admin</h1>
+
+@if (!_loaded)
+{
+    <p>Loading…</p>
+}
+else if (!_signedIn)
+{
+    <p>Sign in with an admin account.</p>
+    <SignInButton />
+}
+else if (!_admin)
+{
+    <p>This page is for admins.</p>
+}
+else
+{
+    <h2>New Recruit</h2>
+    <p class="muted">The sync runs daily. This queues a run for all upcoming tournaments now.</p>
+    <button class="btn primary" disabled="@_busy" @onclick="SyncAsync">Sync upcoming tournaments</button>
+
+    <h2>Jobs</h2>
+    <p class="muted">The Hangfire dashboard, open for one hour.</p>
+    <button class="btn" disabled="@_busy" @onclick="DashboardAsync">Open job dashboard</button>
+}
+
+@if (_message is not null)
+{
+    <p role="status">@_message</p>
+}
+
+@code {
+    private bool _loaded;
+    private bool _signedIn;
+    private bool _admin;
+    private bool _busy;
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await Session.UserAsync();
+        _signedIn = user is not null;
+        _admin = user?.IsInRole("admin") == true;
+        _loaded = true;
+    }
+
+    private Task SyncAsync() => RunAsync(async () =>
+    {
+        await Api.RequestUpcomingSyncAsync();
+        _message = "Queued.";
+    });
+
+    private Task DashboardAsync() => RunAsync(async () =>
+    {
+        await Api.OpenDashboardSessionAsync();
+        Nav.NavigateTo("hangfire", forceLoad: true); // a server page, not part of the app
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _message = null;
+        try { await action(); }
+        catch (ApiException e) { _message = e.Message; }
+        catch (HttpRequestException) { _message = "No connection."; }
+        finally { _busy = false; }
+    }
+}

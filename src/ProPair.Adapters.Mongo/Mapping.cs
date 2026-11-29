@@ -6,6 +6,7 @@ using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Adapters.Mongo;
 
@@ -62,6 +63,9 @@ internal static class Mapping
             PlayerId = m.Key.PlayerId.Value, LineIndex = m.Value.LineIndex, LineText = m.Value.LineText,
             Color = m.Value.Color.ToString(), Note = m.Value.Note, Author = m.Value.Author, UpdatedAt = m.Value.UpdatedAt,
         }).ToList(),
+        Members = p.Members.Select(m => new MemberDoc
+            { UserId = m.UserId.Value, Level = m.Level.ToString(), JoinedAt = m.JoinedAt }).ToList(),
+        CreatedBy = p.CreatedBy?.Value,
     };
 
     public static Preparation ToDomain(PreparationDoc d) => WithVersion(new Preparation(
@@ -70,8 +74,23 @@ internal static class Mapping
         new ShareToken(d.EditToken), new ShareToken(d.ReadToken),
         (d.PlayerNotes ?? []).ToDictionary(n => new PlayerId(n.PlayerId), n => ToDomain(n.Note)),
         (d.ListMarks ?? []).ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
-            m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt))),
+            m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt)),
+        (d.Members ?? []).Select(m => new Member(new UserId(m.UserId), Enum.Parse<AccessLevel>(m.Level), m.JoinedAt)),
+        d.CreatedBy is { } creator ? new UserId(creator) : null),
         d.Version);
+
+    public static UserDoc ToDoc(User u) => new()
+    {
+        Id = u.Id.Value, Version = u.Version, Subject = u.Subject, DisplayName = u.DisplayName,
+        PinnedTournamentId = u.PinnedTournamentId?.Value,
+        PlayerLinks = u.PlayerLinks
+            .Select(l => new PlayerLinkDoc { PreparationId = l.Key.Value, PlayerName = l.Value }).ToList(),
+    };
+
+    public static User ToDomain(UserDoc d) => WithVersion(new User(
+        new UserId(d.Id), d.Subject, d.DisplayName,
+        d.PinnedTournamentId is { } pinned ? new TournamentId(pinned) : null,
+        d.PlayerLinks.ToDictionary(l => new PreparationId(l.PreparationId), l => l.PlayerName)), d.Version);
 
     public static MatrixDoc ToDoc(Matrix m) => new()
     {

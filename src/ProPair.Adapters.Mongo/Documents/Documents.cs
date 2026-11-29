@@ -107,6 +107,32 @@ public sealed class PreparationDoc : IVersionedDocument
     public string ReadToken { get; set; } = "";
     public List<PlayerNoteDoc> PlayerNotes { get; set; } = [];
     public List<ListMarkDoc> ListMarks { get; set; } = [];
+    /// <summary>Null in documents written before the login.</summary>
+    public List<MemberDoc>? Members { get; set; }
+    public Guid? CreatedBy { get; set; }
+}
+
+public sealed class MemberDoc
+{
+    public Guid UserId { get; set; }
+    public string Level { get; set; } = "";
+    public DateTimeOffset JoinedAt { get; set; }
+}
+
+public sealed class PlayerLinkDoc
+{
+    public Guid PreparationId { get; set; }
+    public string PlayerName { get; set; } = "";
+}
+
+public sealed class UserDoc : IVersionedDocument
+{
+    [BsonId] public Guid Id { get; set; }
+    public long Version { get; set; }
+    public string Subject { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public Guid? PinnedTournamentId { get; set; }
+    public List<PlayerLinkDoc> PlayerLinks { get; set; } = [];
 }
 
 public sealed class CellDoc

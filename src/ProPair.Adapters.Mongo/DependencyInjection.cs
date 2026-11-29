@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<ITeamRepository, TeamRepository>();
         services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<IPreparationRepository, PreparationRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IMatrixRepository, MatrixRepository>();
         services.AddScoped<IPairingSessionRepository, PairingSessionRepository>();
         return services;

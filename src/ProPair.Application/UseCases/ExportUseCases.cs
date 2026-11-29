@@ -14,7 +14,7 @@ public sealed class ExportPreparationPdf(
     public async Task<ExportedFile> ExecuteAsync(PreparationRef at, IReadOnlyCollection<ParticipantId> selected,
         CancellationToken ct = default)
     {
-        var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, ct);
+        var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
         var byOpponent = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(m => m.OpponentParticipantId);
 

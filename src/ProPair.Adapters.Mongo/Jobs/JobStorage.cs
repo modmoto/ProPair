@@ -30,4 +30,6 @@ internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
 {
     public void RequestTournamentSync(string externalId) =>
         jobs.Enqueue<TournamentSyncJob>(j => j.SyncOneAsync(externalId));
+
+    public void RequestUpcomingSync() => jobs.Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync());
 }

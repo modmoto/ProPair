@@ -1,4 +1,7 @@
-@* PDF for offline use: a flyout to pick the opponents, then a plain download link (the server builds the file). *@
+@inject ProPairApi Api
+@inject IJSRuntime Js
+
+@* PDF for offline use: a flyout to pick the opponents, then the download (the server builds the file). *@
 
 <button class="btn pdf-trigger" disabled="@(Teams.Count == 0)" @onclick="Open">PDF export</button>
 @if (Teams.Count == 0)
@@ -33,10 +36,19 @@
             {
                 <button class="btn primary" disabled>Pick at least one team</button>
             }
-            else
+            else if (At.Key is not null)
             {
                 @* "download" also keeps the Blazor router from treating the link as a page *@
                 <a class="btn primary" href="@Url" download>Download PDF</a>
+            }
+            else
+            {
+                @* a member without link token: only the app can send the sign-in along *@
+                <button class="btn primary" disabled="@_busy" @onclick="DownloadAsync">@(_busy ? "Creating…" : "Download PDF")</button>
+            }
+            @if (_error is not null)
+            {
+                <p class="error">@_error</p>
             }
         </div>
     </section>
@@ -50,6 +62,8 @@
 
     private bool _open;
     private HashSet<Guid> _selected = [];
+    private bool _busy;
+    private string? _error;
 
     private bool AllSelected => _selected.Count == Teams.Count;
 
@@ -68,4 +82,18 @@
     }
 
     private void ToggleAll() => _selected = AllSelected ? [] : Teams.Select(t => t.Id).ToHashSet();
+
+    private async Task DownloadAsync()
+    {
+        (_busy, _error) = (true, null);
+        try
+        {
+            var (content, name) = await Api.DownloadAsync(Url);
+            using var stream = new DotNetStreamReference(new MemoryStream(content));
+            await Js.InvokeVoidAsync("proPair.download", name, stream);
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection."; }
+        finally { _busy = false; }
+    }
 }

@@ -30,7 +30,7 @@ else
     <RosterWarning Team="_prep.Own" ShowName="true" />
     @if (_prep.CanEdit)
     {
-        <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" />
+        <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null" />
     }
 
     <section class="share">
@@ -105,8 +105,11 @@ else
     private PlayerDto? _me;
     private string _query = "";
 
-    /// <summary>Editing needs to know who you are before you can open an opponent.</summary>
-    private bool Locked => _prep!.CanEdit && _me is null;
+    /// <summary>
+    /// Without a sign-in, editing needs to know who you are before you can open an opponent; signed in, your name
+    /// is the author anyway.
+    /// </summary>
+    private bool Locked => _prep!.CanEdit && _me is null && _prep.CallerName is null;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -129,7 +132,7 @@ else
             if (meId is not null) prep = await Api.GetPreparationAsync(at, meId);
             if (at != _at) return;
             _prep = prep;
-            _me = prep.Own.Players.FirstOrDefault(p => p.Id == meId);
+            _me = prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
             var current = at with { Tournament = prep.TournamentSlug };
             await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name);
             await Overviews.RememberAsync(current, prep);
@@ -148,6 +151,12 @@ else
     {
         _me = player;
         await Me.SetAsync(_prep!.Own.Id, player.Id);
+        if (_prep.CallerName is not null)
+        {
+            try { await Api.SetMyPlayerAsync(_at, player.Id); }
+            catch (ApiException e) { _error = e.Message; }
+            catch (HttpRequestException) { _error = "No connection."; }
+        }
         await LoadAsync();
     }
 

@@ -5,16 +5,28 @@ using ProPair.Domain.Pairing;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Application.Tests;
 
-internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository
+internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository
 {
     private readonly List<PairingSession> _sessions = [];
     private readonly List<Tournament> _tournaments = [];
     private readonly List<Team> _teams = [];
     private readonly List<Preparation> _preparations = [];
     private readonly List<Matrix> _matrices = [];
+    private readonly List<User> _users = [];
+
+    public Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default) =>
+        Task.FromResult(_users.FirstOrDefault(u => u.Subject == subject));
+    public Task SaveAsync(User user, CancellationToken ct = default) => Upsert(_users, user);
+
+    public Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default) =>
+        Task.FromResult(_preparations.FirstOrDefault(p => p.Id == id));
+    public Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Preparation>>(
+            _preparations.Where(p => p.AccessOf(user) != AccessLevel.None).ToList());
 
     public Task<Tournament?> GetAsync(TournamentId id, CancellationToken ct = default) =>
         Task.FromResult(_tournaments.FirstOrDefault(t => t.Id == id));

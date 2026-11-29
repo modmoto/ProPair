@@ -17,10 +17,10 @@ public class OverviewTests
         var first = tournament.Participants[1];
         var me = own.Roster[0].Id;
         var prep = await TestPreparation.StartAsync(_store, tournament, own.Id);
-        var setRating = new SetRating(new GetMatrix(_store, _store, _store), _store, new FixedClock());
+        var setRating = new SetRating(new GetMatrix(_store, _store, _store, new FixedClock()), _store, new FixedClock());
         foreach (var opp in first.Roster)
             await setRating.ExecuteAsync(prep.Edit, first.Slug, new CellKey(me, opp.Id), "plus", "Me");
-        var overview = new GetPreparation(_store, _store, _store);
+        var overview = new GetPreparation(_store, _store, _store, new FixedClock());
 
         var mine = await overview.ExecuteAsync(prep.Edit, me);
         var team = await overview.ExecuteAsync(prep.Edit);

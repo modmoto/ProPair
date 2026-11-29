@@ -1,12 +1,26 @@
-@* A preparation page without a way in (no token, a wrong or revoked one). *@
+@inject Session Session
+
+@* A preparation page without a way in: no token, a wrong or revoked one, and no membership. *@
 
 <h1>No access</h1>
 <p>You need the team's link or a sign-in with access.</p>
-<p class="muted">Ask a team mate to send you the link, for example in your team chat.</p>
+@if (_name is not null)
+{
+    <p class="muted">You are signed in as @_name, but not a member of this preparation. Open the team's link once and you are.</p>
+}
+else
+{
+    <p class="muted">Ask a team mate to send you the link, for example in your team chat.</p>
+    <p><SignInButton /></p>
+}
 <a class="link" href="@(Tournament is null ? Routes.Tournaments : Routes.Tournament(Tournament))">
     @(Tournament is null ? "Find your tournament" : "Go to the tournament")
 </a>
 
 @code {
     [Parameter] public string? Tournament { get; set; }
+
+    private string? _name;
+
+    protected override async Task OnInitializedAsync() => _name = (await Session.UserAsync())?.Identity?.Name;
 }

@@ -17,7 +17,7 @@ public class PairingFlowTests
         var own = tournament.Participants[0];
         var opp = tournament.Participants[1];
         var prep = await TestPreparation.StartAsync(_store, tournament, own.Id);
-        var getMatrix = new GetMatrix(_store, _store, _store);
+        var getMatrix = new GetMatrix(_store, _store, _store, new FixedClock());
         // own[0] wins every game: defending with him guarantees +2
         var setRating = new SetRating(getMatrix, _store, new FixedClock());
         foreach (var o in opp.Roster)
@@ -25,7 +25,7 @@ public class PairingFlowTests
         return (prep.Edit, prep.Read, opp.Slug, await getMatrix.ExecuteAsync(prep.Edit, opp.Slug));
     }
 
-    private GetPairing GetPairing => new(new GetMatrix(_store, _store, _store), _store, new DefaultPairingAdvisorProvider());
+    private GetPairing GetPairing => new(new GetMatrix(_store, _store, _store, new FixedClock()), _store, new DefaultPairingAdvisorProvider());
 
     [Fact]
     public async Task Pairing_runs_to_the_end_with_recommendations()

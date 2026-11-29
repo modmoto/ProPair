@@ -5,7 +5,7 @@
     {
         <span class="me-text">
             <strong>Who are you?</strong>
-            <span class="muted">Pick to rate</span>
+            <span class="muted">@(Required ? "Pick to rate" : "Highlights your row")</span>
         </span>
     }
     else
@@ -43,6 +43,9 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<PlayerDto> Players { get; set; } = [];
     [Parameter] public PlayerDto? Selected { get; set; }
+
+    /// <summary>Without a sign-in the player is the author of every change, so rating needs one.</summary>
+    [Parameter] public bool Required { get; set; } = true;
     [Parameter] public EventCallback<PlayerDto> OnSelect { get; set; }
 
     private bool _open;

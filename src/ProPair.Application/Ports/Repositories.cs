@@ -4,6 +4,7 @@ using ProPair.Domain.Pairing;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Application.Ports;
 
@@ -27,10 +28,18 @@ public interface ITeamRepository
 
 public interface IPreparationRepository
 {
+    Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default);
     Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default);
+    Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default);
     Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default);
     Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId, CancellationToken ct = default);
     Task SaveAsync(Preparation preparation, CancellationToken ct = default);
+}
+
+public interface IUserRepository
+{
+    Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default);
+    Task SaveAsync(User user, CancellationToken ct = default);
 }
 
 public interface IMatrixRepository

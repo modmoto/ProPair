@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using ProPair.Application;
 using ProPair.Application.UseCases;
 using ProPair.Contracts;
@@ -11,9 +12,21 @@ namespace ProPair.Adapters.Rest;
 
 internal static class Endpoints
 {
-    public static void MapProPairApi(this IEndpointRouteBuilder app)
+    public static void MapProPairApi(this IEndpointRouteBuilder app, bool development)
     {
         var api = app.MapGroup("/api");
+
+        api.MapGet("/auth-config", (AuthOptions auth) => new AuthConfigDto(auth.Authority, auth.ClientId,
+            ["openid", "profile", "email", "roles", auth.Audience]));
+
+        MapProfile(api.MapGroup("/me").RequireAuthorization());
+        // signing out also closes the dashboard in this browser; needs no sign-in, it only takes away
+        api.MapDelete("/dashboard-session", async (HttpContext context) =>
+        {
+            await context.SignOutAsync(Auth.Dashboard);
+            return Results.NoContent();
+        });
+        MapAdmin(api.MapGroup("/admin").RequireAuthorization(Auth.Admin));
 
         // demo tournaments (fake source); real ones arrive through the sync process
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
@@ -22,8 +35,10 @@ internal static class Endpoints
         // the demo matrix behind /demo: built on the fly, nothing is stored
         api.MapGet("/demo/matrix", async (GetDemoMatrix uc, CancellationToken ct) => (await uc.ExecuteAsync(ct)).ToDto());
 
-        api.MapPost("/tournaments/import", async (ImportTournamentRequest req, ImportTournament uc, CancellationToken ct) =>
+        // demo tournaments for development; in production only admins
+        var import = api.MapPost("/tournaments/import", async (ImportTournamentRequest req, ImportTournament uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(req.ExternalId, ct: ct) ?? throw new NotFoundException("Team tournament")).ToDto());
+        if (!development) import.RequireAuthorization(Auth.Admin);
 
         api.MapGet("/tournaments", async (ListTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => t.ToSummaryDto()));
@@ -31,17 +46,18 @@ internal static class Endpoints
         api.MapGet("/tournaments/{slug}", async (string slug, GetTournament uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(slug, ct)).ToDto());
 
-        // "update from New Recruit" – public for now, moves into an admin UI later
+        // "update from New Recruit"
         api.MapPost("/tournaments/{id:guid}/sync", async (Guid id, RequestTournamentSync uc, CancellationToken ct) =>
         {
             await uc.ExecuteAsync(new TournamentId(id), ct);
             return Results.Accepted();
-        });
+        }).RequireAuthorization(Auth.Admin);
 
         api.MapPost("/tournaments/{id:guid}/preparations",
-            async (Guid id, StartPreparationRequest req, StartPreparation uc, CancellationToken ct) =>
+            async (Guid id, StartPreparationRequest req, Caller caller, StartPreparation uc, CancellationToken ct) =>
             {
-                var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId), ct);
+                var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId),
+                    caller.User, ct);
                 return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug,
                     started.Preparation.EditToken.Value, started.Preparation.ReadToken.Value);
             });
@@ -56,7 +72,37 @@ internal static class Endpoints
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
     }
 
-    /// <summary>One preparation. ?k={link token} on every call is what lets the caller in.</summary>
+    /// <summary>The signed-in user's own things.</summary>
+    private static void MapProfile(RouteGroupBuilder me)
+    {
+        me.MapGet("", async (Caller caller, GetProfile uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(caller.Required, ct)).ToDto(caller.Required));
+
+        me.MapDelete("/teams/{preparationId:guid}",
+            async (Guid preparationId, Caller caller, LeaveTeam uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(caller.Required, new PreparationId(preparationId), ct);
+                return Results.NoContent();
+            });
+    }
+
+    private static void MapAdmin(RouteGroupBuilder admin)
+    {
+        admin.MapPost("/sync", (RequestUpcomingSync uc) =>
+        {
+            uc.Execute();
+            return Results.Accepted();
+        });
+
+        // lets this browser open /hangfire for a while
+        admin.MapPost("/dashboard-session", async (HttpContext context) =>
+        {
+            await context.SignInAsync(Auth.Dashboard, Auth.ForDashboard(context.User));
+            return Results.NoContent();
+        });
+    }
+
+    /// <summary>One preparation. ?k={link token} or a signed-in member is what lets the caller in.</summary>
     private static void MapPreparation(RouteGroupBuilder prep)
     {
         // ?me={own player id} adds that player's progress and sorts their unfinished opponents first
@@ -66,6 +112,13 @@ internal static class Endpoints
         prep.MapGet("/matrices/{opp}",
             async ([AsParameters] Address at, string opp, GetMatrix uc, CancellationToken ct) =>
                 (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
+
+        // "that's me" of a signed-in user
+        prep.MapPut("/me", async ([AsParameters] Address at, SetMyPlayerRequest req, SetMyPlayer uc, CancellationToken ct) =>
+        {
+            await uc.ExecuteAsync(at.Ref, req.PlayerId is { } id ? new PlayerId(id) : null, ct);
+            return Results.NoContent();
+        }).RequireAuthorization();
 
         prep.MapPut("/matrices/{opp}/cells",
             async ([AsParameters] Address at, string opp, SetRatingRequest req, SetRating uc, CancellationToken ct) =>
@@ -162,9 +215,9 @@ internal static class Endpoints
     }
 
     /// <summary>Route and query of every preparation call.</summary>
-    private sealed record Address(string Tour, string Team, string? K)
+    private sealed record Address(string Tour, string Team, string? K, Caller Caller)
     {
-        public PreparationRef Ref => new(Tour, Team, K);
+        public PreparationRef Ref => new(Tour, Team, K, Caller.User);
     }
 
     private static async Task<PairingDto> Play(PlayPairingMove uc, PreparationRef at, string opponent, PairingMove move,

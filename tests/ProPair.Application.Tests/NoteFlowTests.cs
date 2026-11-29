@@ -8,7 +8,7 @@ namespace ProPair.Application.Tests;
 public class NoteFlowTests
 {
     private readonly InMemoryStore _store = new();
-    private GetMatrix GetMatrix => new(_store, _store, _store);
+    private GetMatrix GetMatrix => new(_store, _store, _store, new FixedClock());
 
     [Fact]
     public async Task Notes_and_history_round_trip_and_read_link_is_blocked()

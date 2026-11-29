@@ -85,13 +85,25 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 - Manual: `POST /sync/upcoming`, `POST /sync/tournaments/{nrId}`, `POST /sync/backfill?from=…&to=…` (also past tournaments, for testing only).
 - NR logs every call: requests one after another, 400 ms pause, one worker.
 
+## Sign-in (optional)
+
+OpenID Connect with an existing identity provider; the app is a public client (`pro-pair`, code flow with PKCE), no secret anywhere.
+
+| Setting (env: `Auth__…`) | Default |
+|---|---|
+| `Auth:Authority` | `https://identity.modmoto.dev`; in Development `https://test.identity.modmoto.dev` |
+| `Auth:ClientId` | `pro-pair` |
+| `Auth:Audience` | `pro-pair-api` |
+
+The provider needs the client with the scopes `openid profile email roles pro-pair-api` and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Without a sign-in everything else works through links.
+
 ## Status (POC)
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
 - `/demo`: demo matrix straight away, nothing is saved (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`, opened with `?k={token}`; old `/preparation/{token}` links redirect.
-- Edit/read link without login. History is saved, but not shown yet.
+- Edit/read link without login; signed in, opening a link adds the team to the profile (`/me`).
 
 ## Pairing recommendations: the algorithm
 

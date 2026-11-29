@@ -1,5 +1,6 @@
 @* New Recruit state of a tournament + "update now". The sync process does the work; we wait for the new timestamp. *@
 @inject ProPairApi Api
+@inject Session Session
 
 <div class="sync-status">
     @if (!ListsVisible)
@@ -9,7 +10,10 @@
     @if (!IsDemo)
     {
         <span class="muted">@(_waiting ? "Updating…" : LastSyncedAt is { } at ? $"As of {at.ToLocalTime():dd.MM. HH:mm}" : "Not synced yet")</span>
-        <button class="link" disabled="@_waiting" @onclick="SyncAsync">↻ Update from New Recruit</button>
+        @if (_admin)
+        {
+            <button class="link" disabled="@_waiting" @onclick="SyncAsync">↻ Update from New Recruit</button>
+        }
     }
     @if (_message is not null)
     {
@@ -25,8 +29,12 @@
     /// <summary>Called once the sync process has written a newer state.</summary>
     [Parameter] public EventCallback OnSynced { get; set; }
 
+    private bool _admin;
     private bool _waiting;
     private string? _message;
+
+    protected override async Task OnInitializedAsync() =>
+        _admin = (await Session.UserAsync())?.IsInRole("admin") == true;
 
     private async Task SyncAsync()
     {
@@ -49,6 +57,7 @@
             _message = "Still running – reload later.";
         }
         catch (ApiException e) { _message = e.Message; }
+        catch (HttpRequestException) { _message = "No connection."; }
         finally { _waiting = false; }
     }
 }

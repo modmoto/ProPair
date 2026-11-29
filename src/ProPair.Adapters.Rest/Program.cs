@@ -18,6 +18,8 @@ builder.Services
     .AddMongoSyncQueue(mongo);
 // dashboard only – jobs run in the sync process (no AddHangfireServer here)
 builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
+builder.Services.AddProPairAuth(builder.Configuration.GetSection("Auth").Get<AuthOptions>() ?? new AuthOptions(),
+    builder.Environment.IsDevelopment());
 
 var app = builder.Build();
 
@@ -26,16 +28,19 @@ using (var scope = app.Services.CreateScope()) // tournaments stored before spea
     await scope.ServiceProvider.GetRequiredService<AssignMissingSlugs>().ExecuteAsync();
 
 app.UseDomainErrors();
+app.UseAuthentication();
+app.UseAuthorization();
 // serves the Blazor WASM assets and index.html for all page routes (StaticWebAssetSpaFallbackEnabled
 // in ProPair.Web) – no MapFallbackToFile on top: two fallbacks are ambiguous (500)
 app.MapStaticAssets();
-app.MapProPairApi();
-// TODO: public while we are testing – needs admin login before going live
-app.MapHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new AllowAll()] });
+app.MapProPairApi(app.Environment.IsDevelopment());
+app.MapHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new CheckedByEndpoint()] })
+    .RequireAuthorization(Auth.Dashboard);
 
 app.Run();
 
-internal sealed class AllowAll : IDashboardAuthorizationFilter
+/// <summary>Hangfire would only let local requests in; the endpoint policy decides instead.</summary>
+internal sealed class CheckedByEndpoint : IDashboardAuthorizationFilter
 {
     public bool Authorize(DashboardContext context) => true;
 }

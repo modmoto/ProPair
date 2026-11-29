@@ -7,6 +7,7 @@ using ProPair.Domain.Pairing;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Adapters.Mongo;
 
@@ -72,6 +73,13 @@ internal sealed class TournamentRepository(MongoContext db) : ITournamentReposit
 
 internal sealed class PreparationRepository(MongoContext db) : IPreparationRepository
 {
+    public async Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default) =>
+        await db.Preparations.Find(d => d.Id == id.Value).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default) =>
+        (await db.Preparations.Find(Builders<PreparationDoc>.Filter.ElemMatch(d => d.Members, m => m.UserId == user.Value))
+            .ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
+
     public async Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default) =>
         await db.Preparations.Find(d => d.EditToken == token || d.ReadToken == token).FirstOrDefaultAsync(ct) is { } d
             ? Mapping.ToDomain(d) : null;
@@ -87,6 +95,15 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
 
     public async Task SaveAsync(Preparation preparation, CancellationToken ct = default) =>
         preparation.SetPersistedVersion(await VersionedSave.SaveAsync(db.Preparations, Mapping.ToDoc(preparation), ct));
+}
+
+internal sealed class UserRepository(MongoContext db) : IUserRepository
+{
+    public async Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default) =>
+        await db.Users.Find(d => d.Subject == subject).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task SaveAsync(User user, CancellationToken ct = default) =>
+        user.SetPersistedVersion(await VersionedSave.SaveAsync(db.Users, Mapping.ToDoc(user), ct));
 }
 
 internal sealed class MatrixRepository(MongoContext db) : IMatrixRepository

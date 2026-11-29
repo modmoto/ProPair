@@ -13,6 +13,31 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<TournamentDto> GetTournamentAsync(string slugOrId) =>
         await ReadAsync<TournamentDto>(await http.GetAsync($"api/tournaments/{slugOrId}"));
 
+    public async Task<MeDto> GetMeAsync() => await ReadAsync<MeDto>(await http.GetAsync("api/me"));
+
+    public async Task LeaveTeamAsync(Guid preparationId) =>
+        await EnsureAsync(await http.DeleteAsync($"api/me/teams/{preparationId}"));
+
+    public async Task SetMyPlayerAsync(PrepAddress at, Guid? playerId) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, "/me"), new SetMyPlayerRequest(playerId)));
+
+    public async Task RequestUpcomingSyncAsync() => await EnsureAsync(await http.PostAsync("api/admin/sync", null));
+
+    public async Task OpenDashboardSessionAsync() =>
+        await EnsureAsync(await http.PostAsync("api/admin/dashboard-session", null));
+
+    public async Task CloseDashboardSessionAsync() => await EnsureAsync(await http.DeleteAsync("api/dashboard-session"));
+
+    /// <summary>A file the app saves itself, with the name the server gives it.</summary>
+    public async Task<(byte[] Content, string FileName)> DownloadAsync(string url)
+    {
+        var response = await http.GetAsync(url);
+        await EnsureAsync(response);
+        var disposition = response.Content.Headers.ContentDisposition;
+        var name = disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? "ProPair.pdf";
+        return (await response.Content.ReadAsByteArrayAsync(), name);
+    }
+
     public async Task RequestSyncAsync(Guid id) =>
         await EnsureAsync(await http.PostAsync($"api/tournaments/{id}/sync", null));
 
@@ -97,7 +122,9 @@ public sealed class ProPairApi(HttpClient http)
     private static async Task EnsureAsync(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode) return;
-        var error = await response.Content.ReadFromJsonAsync<ErrorDto>().ConfigureAwait(false);
+        ErrorDto? error = null;
+        try { error = await response.Content.ReadFromJsonAsync<ErrorDto>().ConfigureAwait(false); }
+        catch (System.Text.Json.JsonException) { /* a refused sign-in comes without a body */ }
         throw new ApiException(error?.Message ?? response.ReasonPhrase ?? "Request failed", response.StatusCode);
     }
 }
@@ -106,4 +133,7 @@ public sealed class ApiException(string message, System.Net.HttpStatusCode? stat
 {
     /// <summary>The server refuses: when loading a preparation, this token (or none) does not open it.</summary>
     public bool IsNoAccess => status == System.Net.HttpStatusCode.Forbidden;
+
+    /// <summary>The call needs a sign-in and came without a valid one.</summary>
+    public bool IsSignedOut => status == System.Net.HttpStatusCode.Unauthorized;
 }

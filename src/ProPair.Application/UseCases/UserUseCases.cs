@@ -1,0 +1,91 @@
+using ProPair.Application.Ports;
+using ProPair.Domain.Common;
+using ProPair.Domain.Preparations;
+using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
+
+namespace ProPair.Application.UseCases;
+
+/// <summary>Our record of whoever the identity provider vouches for: created on the first request, name kept current.</summary>
+public sealed class SignInUser(IUserRepository users)
+{
+    private const int MaxAttempts = 5;
+
+    public async Task<User> ExecuteAsync(string subject, string? name, CancellationToken ct = default)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var user = await users.FindBySubjectAsync(subject, ct);
+            if (user is not null && !user.Rename(name)) return user;
+            user ??= User.Register(subject, name);
+            try
+            {
+                await users.SaveAsync(user, ct);
+                return user;
+            }
+            // the first page load sends several requests at once
+            catch (ConcurrencyException) when (attempt < MaxAttempts) { }
+        }
+    }
+}
+
+/// <param name="CanLeave">False for the last member with edit rights.</param>
+public sealed record MyTeam(
+    Preparation Preparation, Tournament Tournament, Participant Own, AccessLevel Access, Player? Player, bool CanLeave);
+
+/// <summary>The teams of a user: every preparation they are a member of, soonest tournament first.</summary>
+public sealed class GetProfile(IPreparationRepository preparations, ITournamentRepository tournaments)
+{
+    public async Task<IReadOnlyList<MyTeam>> ExecuteAsync(User user, CancellationToken ct = default)
+    {
+        var teams = new List<MyTeam>();
+        foreach (var preparation in await preparations.ListByMemberAsync(user.Id, ct))
+        {
+            var tournament = await tournaments.GetAsync(preparation.TournamentId, ct);
+            var own = tournament?.Participants.FirstOrDefault(p => p.Id == preparation.OwnParticipantId);
+            if (own is null) continue; // the team is gone from the tournament
+            teams.Add(new MyTeam(preparation, tournament!, own, preparation.AccessOf(user.Id),
+                user.PlayerIn(preparation.Id, own), preparation.CanRemove(user.Id, by: user.Id)));
+        }
+        return teams.OrderBy(t => t.Tournament.StartDate ?? DateOnly.MaxValue).ThenBy(t => t.Tournament.Name).ToList();
+    }
+}
+
+/// <summary>"That's me" within one preparation.</summary>
+public sealed class SetMyPlayer(
+    IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
+{
+    public async Task ExecuteAsync(PreparationRef at, PlayerId? player, CancellationToken ct = default)
+    {
+        var user = at.Caller ?? throw new ForbiddenException("Sign in first.");
+        var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
+        if (player is { } id) user.LinkPlayer(preparation.Id, tournament.GetParticipant(preparation.OwnParticipantId), id);
+        else user.UnlinkPlayer(preparation.Id);
+        await users.SaveAsync(user, ct);
+    }
+}
+
+/// <summary>Takes a team out of the user's profile.</summary>
+public sealed class LeaveTeam(IPreparationRepository preparations, IUserRepository users)
+{
+    private const int MaxAttempts = 5;
+
+    public async Task ExecuteAsync(User user, PreparationId id, CancellationToken ct = default)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var preparation = await preparations.GetAsync(id, ct);
+            if (preparation is null || preparation.AccessOf(user.Id) == AccessLevel.None)
+                throw new NotFoundException("Team");
+            preparation.Remove(user.Id, by: user.Id);
+            try
+            {
+                await preparations.SaveAsync(preparation, ct);
+                break;
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts) { }
+        }
+        user.UnlinkPlayer(id);
+        await users.SaveAsync(user, ct);
+    }
+}
