@@ -16,9 +16,9 @@ Pairing tool for tabletop team tournaments. Start: The 9th Age (T9A).
 - 16 T9A armies to choose from (per player / opponent).
 - Matrix with a dropdown per cell, colour-coded.
 - Share via link.
+- PDF export for offline use.
 
 **Later**
-- PDF export for offline use.
 - Live sync for viewers (SignalR).
 - Further game systems.
 
@@ -122,6 +122,17 @@ Limit: only as good as the matrix; maybe an "uncertainty" slider later.
 
 `PairingSession` only stores the entered moves; the state is replayed via `PairingState` (undo = remove the last move).
 
+## PDF export
+
+Button "PDF export" on the overview page (edit and read-only link) → flyout to pick the opposing teams (default: all with lists) → download. A4 portrait, built on the server.
+
+1. **Cover:** tournament, own team with armies, date.
+2. **Contents:** every opponent with armies and rating progress, linked to the team.
+3. **Per opponent, overview:** matrix + all their lists small underneath (8 lists = 4 × 2) on one page. If a list would drop below 4.75 pt: matrix on one page, lists on the next.
+4. **Per opponent list, one page:** our ratings against it, the list in normal size with line marks, list note and matchup notes. Very long content is scaled down a little, beyond that it continues on a second page.
+
+Links inside the PDF: contents → team, matrix column / small list → list page and back. No recommendations or pairing state in the PDF.
+
 ## Architecture
 
 Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
@@ -133,6 +144,7 @@ src/
   ProPair.Adapters.Rest       ASP.NET Core Web API, hosts the WASM app.
   ProPair.Adapters.Mongo      MongoDB implementation of the repository ports.
   ProPair.Adapters.NewRecruit Client for the New Recruit API.
+  ProPair.Adapters.Pdf        PDF export (QuestPDF), implements `IPreparationPdfRenderer`.
   ProPair.Contracts           DTOs, shared between API and client.
   ProPair.Web                 Blazor WebAssembly (only via contracts + HTTP).
 tests/
@@ -264,6 +276,7 @@ Tactical DDD after Evans/Vernon:
 | 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. No guard: the opposing team could claim it too – accepted (same as a leaked link today). |
 | 31 | Game systems | The game system belongs to the tournament, not to the team or the user. Only the tournament search filters by system. |
 | 32 | Tournaments | Global (synced from NR, shared by all teams); preparations are per team. |
+| 33 | PDF export | Server side with QuestPDF (Community licence: free below USD 1M yearly revenue). Layout see "PDF export". Needs network to create; the file is then offline. |
 
 ## Open questions
 

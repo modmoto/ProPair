@@ -94,6 +94,15 @@ internal static class Endpoints
                 return (await get.ExecuteAsync(token, new ParticipantId(opponentId), ct)).ToDto();
             });
 
+        // offline PDF; ?opponent=…&opponent=… limits it to these teams
+        api.MapGet("/p/{token}/export.pdf",
+            async (string token, Guid[]? opponent, ExportPreparationPdf uc, CancellationToken ct) =>
+            {
+                var selected = (opponent ?? []).Select(id => new ParticipantId(id)).ToList();
+                var file = await uc.ExecuteAsync(token, selected, ct);
+                return Results.File(file.Content, "application/pdf", file.FileName);
+            });
+
         var pairing = api.MapGroup("/p/{token}/matrices/{opponentId:guid}/pairing");
 
         // ?advice=optimal|avoidminus adds recommendations (only when the UI shows them)

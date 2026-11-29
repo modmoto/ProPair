@@ -6,6 +6,7 @@
     <ProjectReference Include="..\ProPair.Adapters.Mongo\ProPair.Adapters.Mongo.csproj" />
     <ProjectReference Include="..\ProPair.Adapters.NewRecruit\ProPair.Adapters.NewRecruit.csproj" />
     <ProjectReference Include="..\ProPair.Web\ProPair.Web.csproj" />
+    <ProjectReference Include="..\ProPair.Adapters.Pdf\ProPair.Adapters.Pdf.csproj" />
   </ItemGroup>
 
   <ItemGroup>

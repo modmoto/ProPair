@@ -11,4 +11,11 @@ public static class Routes
     public static string Matrix(string token, Guid opponentId) => $"{Preparation(token)}/opponent/{opponentId}";
     public static string Pairing(string token, Guid opponentId) => $"{Matrix(token, opponentId)}/pairing";
     public static string PairingLists(string token, Guid opponentId) => $"{Pairing(token, opponentId)}/lists";
+
+    /// <summary>Not a page: the file download from the API. No opponents = all of them.</summary>
+    public static string PdfExport(string token, IEnumerable<Guid> opponents)
+    {
+        var query = string.Join('&', opponents.Select(id => $"opponent={id}"));
+        return $"api/p/{token}/export.pdf{(query.Length > 0 ? "?" + query : "")}";
+    }
 }

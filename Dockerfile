@@ -6,6 +6,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY ["src/ProPair.Adapters.Mongo/ProPair.Adapters.Mongo.csproj", "src/ProPair.Adapters.Mongo/"]
 COPY ["src/ProPair.Adapters.NewRecruit/ProPair.Adapters.NewRecruit.csproj", "src/ProPair.Adapters.NewRecruit/"]
+COPY ["src/ProPair.Adapters.Pdf/ProPair.Adapters.Pdf.csproj", "src/ProPair.Adapters.Pdf/"]
 COPY ["src/ProPair.Adapters.Rest/ProPair.Adapters.Rest.csproj", "src/ProPair.Adapters.Rest/"]
 COPY ["src/ProPair.Adapters.Sync/ProPair.Adapters.Sync.csproj", "src/ProPair.Adapters.Sync/"]
 COPY ["src/ProPair.Application/ProPair.Application.csproj", "src/ProPair.Application/"]

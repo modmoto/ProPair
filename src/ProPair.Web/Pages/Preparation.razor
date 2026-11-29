@@ -34,6 +34,9 @@ else
         <ShareLink Label="Read only" Url="@LinkFor(_prep.ReadToken)" />
     </section>
 
+    <h2>Offline</h2>
+    <PdfExport Token="@Token" Teams="_prep.Opponents.Select(o => o.Participant).Where(p => p.Players.Count > 0).ToList()" />
+
     <h2>Opponents</h2>
     @if (Locked)
     {

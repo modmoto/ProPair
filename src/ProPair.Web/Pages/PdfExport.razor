@@ -1,0 +1,71 @@
+@* PDF for offline use: a flyout to pick the opponents, then a plain download link (the server builds the file). *@
+
+<button class="btn pdf-trigger" disabled="@(Teams.Count == 0)" @onclick="Open">PDF export</button>
+@if (Teams.Count == 0)
+{
+    <p class="subtle">Possible as soon as opponent lists are known.</p>
+}
+
+@if (_open)
+{
+    <div class="sheet-backdrop" @onclick="() => _open = false"></div>
+    <section class="sheet" role="dialog" aria-label="PDF export">
+        <header>
+            <strong>PDF export</strong>
+            <button class="x" aria-label="Close" @onclick="() => _open = false">✕</button>
+        </header>
+        <p class="muted">Cover, contents, then per team the matrix with all lists and one page per list with your notes.</p>
+        <div class="pdf-head">
+            <span class="muted">@_selected.Count / @Teams.Count teams</span>
+            <button class="link" @onclick="ToggleAll">@(AllSelected ? "Select none" : "Select all")</button>
+        </div>
+        <div class="pdf-teams">
+            @foreach (var team in Teams)
+            {
+                <label>
+                    <input type="checkbox" checked="@_selected.Contains(team.Id)" @onchange="() => Toggle(team.Id)" />
+                    <span>@team.Name</span>
+                </label>
+            }
+        </div>
+        <div class="pdf-foot">
+            @if (_selected.Count == 0)
+            {
+                <button class="btn primary" disabled>Pick at least one team</button>
+            }
+            else
+            {
+                @* "download" also keeps the Blazor router from treating the link as a page *@
+                <a class="btn primary" href="@Url" download>Download PDF</a>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Token { get; set; } = "";
+
+    /// <summary>Opponents with at least one list.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ProPair.Contracts.ParticipantDto> Teams { get; set; } = [];
+
+    private bool _open;
+    private HashSet<Guid> _selected = [];
+
+    private bool AllSelected => _selected.Count == Teams.Count;
+
+    /// <summary>All teams need no query: the server then takes every opponent.</summary>
+    private string Url => Routes.PdfExport(Token, AllSelected ? [] : _selected);
+
+    private void Open()
+    {
+        _selected = Teams.Select(t => t.Id).ToHashSet();
+        _open = true;
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!_selected.Remove(id)) _selected.Add(id);
+    }
+
+    private void ToggleAll() => _selected = AllSelected ? [] : Teams.Select(t => t.Id).ToHashSet();
+}

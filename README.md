@@ -66,6 +66,10 @@ Sync immediately (on the server, otherwise only at 04:00 UTC):
 docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST /sync/upcoming HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" >&3; head -1 <&3'
 ```
 
+## PDF export
+
+`GET /api/p/{token}/export.pdf` (optional `?opponent={id}`, repeatable) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
+
 ## New Recruit sync
 
 - Separate process `ProPair.Adapters.Sync` with Hangfire (jobs in Mongo, prefix `hangfire`). The API only enqueues.

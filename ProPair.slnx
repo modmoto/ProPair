@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ProPair.Adapters.Mongo/ProPair.Adapters.Mongo.csproj" />
     <Project Path="src/ProPair.Adapters.NewRecruit/ProPair.Adapters.NewRecruit.csproj" />
+    <Project Path="src/ProPair.Adapters.Pdf/ProPair.Adapters.Pdf.csproj" />
     <Project Path="src/ProPair.Adapters.Rest/ProPair.Adapters.Rest.csproj" />
     <Project Path="src/ProPair.Adapters.Sync/ProPair.Adapters.Sync.csproj" />
     <Project Path="src/ProPair.Application/ProPair.Application.csproj" />

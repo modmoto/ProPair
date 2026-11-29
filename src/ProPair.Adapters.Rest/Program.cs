@@ -2,6 +2,7 @@ using Hangfire;
 using Hangfire.Dashboard;
 using ProPair.Adapters.Mongo;
 using ProPair.Adapters.NewRecruit;
+using ProPair.Adapters.Pdf;
 using ProPair.Adapters.Rest;
 using ProPair.Application;
 
@@ -11,6 +12,7 @@ var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new
 builder.Services
     .AddApplication()
     .AddDemoTournaments() // real New Recruit data comes from the sync process (ProPair.Adapters.Sync)
+    .AddPdfExport()
     .AddMongo(mongo)
     .AddMongoSyncQueue(mongo);
 // dashboard only – jobs run in the sync process (no AddHangfireServer here)
