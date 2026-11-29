@@ -281,7 +281,7 @@ Tactical DDD after Evans/Vernon:
 | 36 | Game systems (later) | Only T9A for now. The UI keeps room for a system filter, the registry per system comes later. |
 | 37 | Demo | `/demo` opens a demo matrix straight away, but is not linked anywhere – only reachable if you know the link. |
 | 38 | URLs & access | Speaking URLs without ids: `/tournaments/{tour}/{team}/{opp}[/pairing[/lists]]`, e.g. `/tournaments/etc-2027/germany/austria`. Pages with read/write rights need **either** `?k={token}` **or** a login that is member of the preparation. Token: 10 chars Crockford base32 (50 bits), separate edit and read tokens. Opening a `?k=` link while signed in makes you a member. Without access: hint + sign in. Replaces the page URLs of decision 26. |
-| 39 | Sharing | Share button on the preparation, two ways: **link** (a new token per link, edit or read, optional label, revocable) or **people** (search users registered on ProPair by display name, add them with edit or read). List "who has access" with remove/revoke. Later: e-mail invites. Replaces the two fixed tokens of decision 3. |
+| 39 | Sharing | Share button on the preparation, two ways (default tab: people): **link** (a new token per link, edit or read, optional label, revocable) or **people** (search users registered on ProPair by display name, add them with edit or read). List "who has access" with remove/revoke. Later: e-mail invites. Replaces the two fixed tokens of decision 3. |
 | 33 | PDF export | Server side with QuestPDF (Community licence: free below USD 1M yearly revenue). Layout see "PDF export". Needs network to create; the file is then offline. |
 
 ## Open questions

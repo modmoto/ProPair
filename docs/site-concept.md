@@ -146,9 +146,9 @@ Today's preparation page, plus:
 - No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.
 - Opponents: **search field** on top (always), then not finished (by me) first, progress team + mine.
 - "Our team": roster, me highlighted, change link.
-- **Share** button (every member with edit rights) opens a sheet with two options:
-  - **Link:** pick *Edit* or *Read* → a new token just for this link → copy / system share sheet. Optional label ("Team chat", "Coach").
+- **Share** button (every member with edit rights) opens a sheet with two tabs, **People** first and preselected:
   - **People:** search users registered on ProPair by display name (min. 3 characters, shows name + avatar only, never e-mail) → pick *Edit* or *Read* → they see the preparation on their start page.
+  - **Link:** pick *Edit* or *Read* → a new token just for this link → copy / system share sheet. Optional label ("Team chat", "Coach").
   - Later: invite by e-mail for people without an account.
 - Below: **Who has access** – members (with level) and active links (label, level, created by). Remove a member / revoke a link = its token stops working at once.
 - The original creator cannot be removed by others; nobody can remove themselves as the last edit member.
