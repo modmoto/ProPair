@@ -38,8 +38,30 @@ internal sealed class MongoContext
     public IMongoCollection<PairingSessionDoc> PairingSessions { get; }
     public IMongoCollection<UserDoc> Users { get; }
 
+    /// <summary>Preparations stored with two fixed tokens get two share links instead. Safe to run again.</summary>
+    private async Task ConvertFixedTokensAsync()
+    {
+        // their unique indexes would not allow documents without the old fields
+        var existing = (await (await Preparations.Indexes.ListAsync()).ToListAsync()).Select(i => i["name"].AsString);
+        foreach (var name in existing.Intersect(["EditToken_1", "ReadToken_1"]).ToList())
+        {
+            try { await Preparations.Indexes.DropOneAsync(name); }
+            catch (MongoCommandException e) when (e.CodeName == "IndexNotFound") { /* the other process was faster */ }
+        }
+
+        var old = await Preparations.Find(Builders<PreparationDoc>.Filter.Eq(d => d.Links, null)).ToListAsync();
+        foreach (var doc in old)
+        {
+            var converted = Mapping.ToDoc(Mapping.ToDomain(doc));
+            converted.Version = doc.Version + 1;
+            // only if unchanged meanwhile; otherwise the next start takes care of it
+            await Preparations.ReplaceOneAsync(d => d.Id == doc.Id && d.Version == doc.Version, converted);
+        }
+    }
+
     public async Task EnsureIndexesAsync()
     {
+        await ConvertFixedTokensAsync();
         await Tournaments.Indexes.CreateOneAsync(new CreateIndexModel<TournamentDoc>(
             Builders<TournamentDoc>.IndexKeys.Ascending(d => d.ExternalId), new() { Unique = true }));
         await Tournaments.Indexes.CreateManyAsync([
@@ -53,8 +75,12 @@ internal sealed class MongoContext
         await Preparations.Indexes.CreateManyAsync([
             new(Builders<PreparationDoc>.IndexKeys.Ascending("Members.UserId")),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TournamentId).Ascending(d => d.OwnParticipantId)),
-            new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.EditToken), new() { Unique = true }),
-            new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.ReadToken), new() { Unique = true }),
+            // one token opens one preparation (documents whose links are all revoked have none to index)
+            new(Builders<PreparationDoc>.IndexKeys.Ascending("Links.Token"), new CreateIndexOptions<PreparationDoc>
+            {
+                Unique = true,
+                PartialFilterExpression = Builders<PreparationDoc>.Filter.Exists("Links.Token"),
+            }),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TeamId).Ascending(d => d.TournamentId),
                 new() { Unique = true }),
         ]);

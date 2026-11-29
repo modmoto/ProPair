@@ -59,7 +59,7 @@ internal static class Endpoints
                 var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId),
                     caller.User, ct);
                 return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug,
-                    started.Preparation.EditToken.Value, started.Preparation.ReadToken.Value);
+                    started.Preparation.Links[0].Token.Value);
             });
 
         // old links /preparation/{token}[/opponent/{id}] ask here where they lead today
@@ -70,7 +70,53 @@ internal static class Endpoints
         });
 
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
+        MapSharing(api.MapGroup("/preparations/{tour}/{team}"));
     }
+
+    /// <summary>Who has access to a preparation, and changing it. All of it needs edit rights.</summary>
+    private static void MapSharing(RouteGroupBuilder prep)
+    {
+        prep.MapGet("/access", async ([AsParameters] Address at, GetAccess uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, ct)).ToDto());
+
+        prep.MapPost("/links",
+            async ([AsParameters] Address at, CreateShareLinkRequest req, CreateShareLink uc, CancellationToken ct) =>
+                (await uc.ExecuteAsync(at.Ref, Level(req.Level), req.Label, ct))
+                .ToDto(at.Caller.User?.DisplayName, isCurrent: false, canRevoke: true));
+
+        prep.MapDelete("/links/{linkId:guid}",
+            async ([AsParameters] Address at, Guid linkId, RevokeShareLink uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(at.Ref, new ShareLinkId(linkId), ct);
+                return Results.NoContent();
+            });
+
+        // ?q= at least three letters of a display name; names only
+        prep.MapGet("/people", async ([AsParameters] Address at, string? q, SearchPeople uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, q, ct)).Select(u => new PersonDto(u.Id.Value, u.DisplayName)))
+            .RequireAuthorization();
+
+        prep.MapPut("/members/{userId:guid}",
+            async ([AsParameters] Address at, Guid userId, SetMemberRequest req, SetMemberAccess uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(at.Ref, new UserId(userId), Level(req.Level), ct);
+                return Results.NoContent();
+            });
+
+        prep.MapDelete("/members/{userId:guid}",
+            async ([AsParameters] Address at, Guid userId, RemoveMember uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(at.Ref, new UserId(userId), ct);
+                return Results.NoContent();
+            });
+    }
+
+    private static AccessLevel Level(string? level) => level?.ToLowerInvariant() switch
+    {
+        "edit" => AccessLevel.Edit,
+        "read" => AccessLevel.Read,
+        _ => throw new DomainException($"Unknown access '{level}'."),
+    };
 
     /// <summary>The signed-in user's own things.</summary>
     private static void MapProfile(RouteGroupBuilder me)

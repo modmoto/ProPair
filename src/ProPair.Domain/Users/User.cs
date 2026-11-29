@@ -10,6 +10,9 @@ namespace ProPair.Domain.Users;
 public sealed class User : AggregateRoot<UserId>
 {
     public const int MaxNameLength = 60;
+
+    /// <summary>People are searched by at least this many letters.</summary>
+    public const int MinSearchLength = 3;
     public const string NoName = "Unnamed";
 
     private readonly Dictionary<PreparationId, string> _playerLinks;

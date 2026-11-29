@@ -1,0 +1,258 @@
+@using ProPair.Domain.Users
+@inject ProPairApi Api
+@inject Session Session
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+
+@* Sharing a preparation: add registered people or make a link, and see (and take back) who has access. *@
+
+<div class="sheet-backdrop" @onclick="OnClose"></div>
+<section class="sheet share" role="dialog" aria-label="Share">
+    <header>
+        <strong>Share @Title</strong>
+        <button class="x" aria-label="Close" @onclick="OnClose">✕</button>
+    </header>
+
+    <div class="sharetabs" role="tablist">
+        <button role="tab" aria-selected="@(!_linkTab)" class="@(_linkTab ? "" : "on")" @onclick="() => _linkTab = false">People</button>
+        <button role="tab" aria-selected="@_linkTab" class="@(_linkTab ? "on" : "")" @onclick="() => _linkTab = true">Link</button>
+    </div>
+
+    <div class="levels" role="radiogroup" aria-label="Access">
+        <span>Access</span>
+        <button role="radio" aria-checked="@(_level == "edit")" class="@(_level == "edit" ? "on" : "")" @onclick='() => _level = "edit"'>Edit</button>
+        <button role="radio" aria-checked="@(_level == "read")" class="@(_level == "read" ? "on" : "")" @onclick='() => _level = "read"'>Read only</button>
+    </div>
+
+    @if (_linkTab)
+    {
+        <label class="field">Label (optional)
+            <input maxlength="@ProPair.Domain.Preparations.ShareLink.MaxLabelLength" placeholder="e.g. Team chat, Coach" @bind="_label" @bind:event="oninput" />
+        </label>
+        <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">Create link</button>
+        @if (_fresh is not null)
+        {
+            <div class="fresh">
+                <code>@UrlOf(_fresh)</code>
+                <div class="buttons">
+                    <button class="btn" @onclick="() => CopyAsync(_fresh)">@(_copied == _fresh.Id ? "Copied ✓" : "Copy link")</button>
+                    @if (_canShare)
+                    {
+                        <button class="btn" @onclick="() => SystemShareAsync(_fresh)">Share…</button>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else if (_access is { CanAddPeople: false })
+    {
+        <p class="muted">Sign in to add people who use ProPair. Without an account they can use a link.</p>
+        <SignInButton />
+    }
+    else if (_access is not null)
+    {
+        <input class="search" type="search" placeholder="Search ProPair users (min. @User.MinSearchLength letters)"
+               aria-label="Search users" value="@_search" @oninput="e => SearchAsync(e.Value?.ToString() ?? string.Empty)" />
+        @if (_hits is not null)
+        {
+            @foreach (var person in _hits)
+            {
+                <div class="who-row" @key="person.UserId">
+                    <span class="avatar" aria-hidden="true">@person.Name[..1].ToUpperInvariant()</span>
+                    <span class="text">@person.Name</span>
+                    <button class="btn" disabled="@_busy" @onclick="() => AddAsync(person)">Add</button>
+                </div>
+            }
+            @if (_hits.Count == 0)
+            {
+                <p class="muted">No user found. E-mail invites come later.</p>
+            }
+        }
+    }
+
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+
+    @if (_access is not null)
+    {
+        <div class="who">
+            <h3>Who has access</h3>
+            @foreach (var m in _access.Members)
+            {
+                <div class="who-row" @key="m.UserId">
+                    <span class="avatar" aria-hidden="true">@m.Name[..1].ToUpperInvariant()</span>
+                    <span class="text">
+                        <span>@m.Name@(m.IsYou ? " (you)" : "")</span>
+                        <small>@Level(m.Level)@(m.IsCreator ? " · created the preparation" : "")</small>
+                    </span>
+                    @if (m.CanRemove && _removing != m.UserId)
+                    {
+                        <button class="x" aria-label="Remove @m.Name" @onclick="() => _removing = m.UserId">✕</button>
+                    }
+                    @if (_removing == m.UserId)
+                    {
+                        <div class="confirm" role="alert">
+                            <span>@(m.IsYou ? "Remove yourself? You need a link to get back in." : $"Remove {m.Name}?")</span>
+                            <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m)">Remove</button>
+                            <button class="btn" @onclick="() => _removing = null">Cancel</button>
+                        </div>
+                    }
+                </div>
+            }
+            @foreach (var link in _access.Links)
+            {
+                <div class="who-row" @key="link.Id">
+                    <span class="avatar link-icon" aria-hidden="true">🔗</span>
+                    <span class="text">
+                        <span>@(link.Label ?? "Link")</span>
+                        <small>@Level(link.Level) · @(link.CreatedBy is null ? "made without sign-in" : $"by {link.CreatedBy}")@(link.IsCurrent ? " · you are using it" : "")</small>
+                    </span>
+                    <button class="textbutton" @onclick="() => CopyAsync(link)">@(_copied == link.Id ? "Copied ✓" : "Copy")</button>
+                    @if (link.CanRevoke && _revoking != link.Id)
+                    {
+                        <button class="textbutton danger" @onclick="() => _revoking = link.Id">Revoke</button>
+                    }
+                    @if (_revoking == link.Id)
+                    {
+                        <div class="confirm" role="alert">
+                            <span>Revoke this link? It stops working at once.</span>
+                            <button class="btn danger" disabled="@_busy" @onclick="() => RevokeAsync(link)">Revoke</button>
+                            <button class="btn" @onclick="() => _revoking = null">Cancel</button>
+                        </div>
+                    }
+                </div>
+            }
+            @if (_access.Members.Count > 0 && _access.Links.Count > 0)
+            {
+                <p class="subtle">Someone you removed gets in again with a link that still works.</p>
+            }
+        </div>
+    }
+    else if (_error is null)
+    {
+        <p class="muted">Loading…</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PrepAddress At { get; set; } = default!;
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private AccessDto? _access;
+    private bool _linkTab;               // People is the default tab
+    private string _level = "edit";
+    private string _label = "";
+    private string _search = "";
+    private IReadOnlyList<PersonDto>? _hits;
+    private int _searchRun;
+    private ShareLinkDto? _fresh;
+    private Guid? _copied;
+    private Guid? _removing;
+    private Guid? _revoking;
+    private bool _canShare;
+    private bool _busy;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await RunAsync(LoadAsync);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { _canShare = await Js.InvokeAsync<bool>("proPair.canShare"); }
+        catch (JSException) { _canShare = false; }
+    }
+
+    private async Task LoadAsync() => _access = await Api.GetAccessAsync(At);
+
+    private static string Level(string level) => level == "edit" ? "Can edit" : "Read only";
+
+    private string UrlOf(ShareLinkDto link) =>
+        Nav.ToAbsoluteUri(Routes.Preparation(At with { Key = link.Token })).ToString();
+
+    private async Task SearchAsync(string text)
+    {
+        _search = text;
+        var run = ++_searchRun;
+        if (text.Trim().Length < User.MinSearchLength)
+        {
+            _hits = null;
+            return;
+        }
+        await Task.Delay(250); // while typing
+        if (run != _searchRun) return;
+        await RunAsync(async () =>
+        {
+            var hits = await Api.SearchPeopleAsync(At, text);
+            if (run == _searchRun) _hits = hits;
+        });
+    }
+
+    private Task AddAsync(PersonDto person) => ChangeAsync(async () =>
+    {
+        await Api.SetMemberAsync(At, person.UserId, _level);
+        (_search, _hits) = ("", null);
+    });
+
+    private Task CreateAsync() => ChangeAsync(async () =>
+    {
+        _fresh = await Api.CreateShareLinkAsync(At, _level, _label);
+        _label = "";
+    });
+
+    private Task RemoveAsync(MemberDto member) => ChangeAsync(async () =>
+    {
+        await Api.RemoveMemberAsync(At, member.UserId);
+        _removing = null;
+        // who removes themselves without a link is out
+        if (member.IsYou && At.Key is null) await OnClose.InvokeAsync();
+    });
+
+    private Task RevokeAsync(ShareLinkDto link) => ChangeAsync(async () =>
+    {
+        await Api.RevokeShareLinkAsync(At, link.Id);
+        _revoking = null;
+        if (_fresh?.Id == link.Id) _fresh = null;
+    });
+
+    private async Task CopyAsync(ShareLinkDto link)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", UrlOf(link));
+            _copied = link.Id;
+        }
+        catch (JSException)
+        {
+            // clipboard blocked: show the address to copy by hand
+            (_fresh, _linkTab) = (link, true);
+        }
+    }
+
+    private async Task SystemShareAsync(ShareLinkDto link)
+    {
+        try { await Js.InvokeVoidAsync("proPair.share", $"ProPair · {Title}", UrlOf(link)); }
+        catch (JSException) { /* closed without sharing */ }
+    }
+
+    private async Task ChangeAsync(Func<Task> change)
+    {
+        _busy = true;
+        await RunAsync(async () =>
+        {
+            await change();
+            await LoadAsync();
+        });
+        _busy = false;
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _error = null;
+        try { await action(); }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection – sharing needs the network."; }
+    }
+}

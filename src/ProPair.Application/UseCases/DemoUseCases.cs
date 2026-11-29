@@ -24,7 +24,7 @@ public sealed class GetDemoMatrix(ITournamentSource source, IClock clock)
         var own = tournament.Participants[0];
         var opponent = tournament.Participants[1];
 
-        var preparation = Preparation.Start(Team.Create(own.Name), tournament, own.Id);
+        var preparation = Preparation.Start(Team.Create(own.Name), tournament, own.Id, clock.Now);
         var matrix = Matrix.Create(preparation.Id, opponent.Id,
             own.Roster.Select(p => p.Id).ToList(), opponent.Roster.Select(p => p.Id).ToList());
 

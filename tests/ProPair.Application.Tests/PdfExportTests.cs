@@ -56,7 +56,7 @@ public class PdfExportTests
         var own = Team("Own");
         var opponent = Team("An opponent with a very long team name that does not fit into one line of the header");
         var tournament = new Tournament(TournamentId.New(), "x", "Tournament", "t9a", null, null, [own, opponent]);
-        var preparation = Preparation.Start(ProPair.Domain.Teams.Team.Create(own.Name), tournament, own.Id);
+        var preparation = Preparation.Start(ProPair.Domain.Teams.Team.Create(own.Name), tournament, own.Id, new FixedClock().Now);
         var matrix = Matrix.Create(preparation.Id, opponent.Id, own.Roster.Select(p => p.Id).ToList(),
             opponent.Roster.Select(p => p.Id).ToList());
         var now = DateTimeOffset.UnixEpoch;

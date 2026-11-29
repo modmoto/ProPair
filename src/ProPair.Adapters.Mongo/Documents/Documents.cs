@@ -103,13 +103,26 @@ public sealed class PreparationDoc : IVersionedDocument
     public Guid TournamentId { get; set; }
     public Guid OwnParticipantId { get; set; }
     public List<RatingLevelDoc> RatingScale { get; set; } = [];
-    public string EditToken { get; set; } = "";
-    public string ReadToken { get; set; } = "";
+    /// <summary>Documents from before the share links: one fixed token each. Converted at startup.</summary>
+    [BsonIgnoreIfNull] public string? EditToken { get; set; }
+    [BsonIgnoreIfNull] public string? ReadToken { get; set; }
+    /// <summary>Null only in documents not converted yet.</summary>
+    public List<ShareLinkDoc>? Links { get; set; }
     public List<PlayerNoteDoc> PlayerNotes { get; set; } = [];
     public List<ListMarkDoc> ListMarks { get; set; } = [];
     /// <summary>Null in documents written before the login.</summary>
     public List<MemberDoc>? Members { get; set; }
     public Guid? CreatedBy { get; set; }
+}
+
+public sealed class ShareLinkDoc
+{
+    public Guid Id { get; set; }
+    public string Token { get; set; } = "";
+    public string Level { get; set; } = "";
+    public string? Label { get; set; }
+    public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 public sealed class MemberDoc

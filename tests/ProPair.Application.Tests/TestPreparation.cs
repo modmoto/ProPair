@@ -12,7 +12,9 @@ internal sealed record TestPreparation(Preparation Preparation, PreparationRef E
     {
         var started = await new StartPreparation(store, store, store, new FixedClock()).ExecuteAsync(tournament.Id, own);
         var at = new PreparationRef(tournament.Slug, started.Own.Slug, null);
-        return new TestPreparation(started.Preparation, at with { Key = started.Preparation.EditToken.Value },
-            at with { Key = started.Preparation.ReadToken.Value });
+        var edit = started.Preparation.Links.Single();
+        var read = started.Preparation.CreateLink(AccessLevel.Read, null, null, new FixedClock().Now);
+        await store.SaveAsync(started.Preparation);
+        return new TestPreparation(started.Preparation, at with { Key = edit.Token.Value }, at with { Key = read.Token.Value });
     }
 }

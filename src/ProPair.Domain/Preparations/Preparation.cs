@@ -23,19 +23,33 @@ public enum AccessLevel { None, Read, Edit }
 /// <summary>A signed-in user who may open the preparation without a link.</summary>
 public sealed record Member(UserId UserId, AccessLevel Level, DateTimeOffset JoinedAt);
 
+/// <summary>A link that opens the preparation, until it is revoked. Every link has its own token.</summary>
+/// <param name="CreatedBy">Null: made without signing in.</param>
+public sealed record ShareLink(
+    ShareLinkId Id, ShareToken Token, AccessLevel Level, string? Label, UserId? CreatedBy, DateTimeOffset CreatedAt)
+{
+    public const int MaxLabelLength = 40;
+}
+
+/// <summary>Who changes the access: the signed-in user (if any) and what they may do here.</summary>
+public sealed record Actor(UserId? User, AccessLevel Access);
+
 /// <summary>Our team's preparation for one tournament. The rating scale is copied from the team and fixed.</summary>
 public sealed class Preparation : AggregateRoot<PreparationId>
 {
     private readonly Dictionary<PlayerId, Note> _playerNotes;
     private readonly Dictionary<ListLineKey, ListMark> _listMarks;
     private readonly List<Member> _members;
+    private readonly List<ShareLink> _links;
+
+    /// <summary>Far more than any team needs; stops runaway creation.</summary>
+    public const int MaxLinks = 30;
 
     public TeamId TeamId { get; }
     public TournamentId TournamentId { get; }
     public ParticipantId OwnParticipantId { get; }
     public RatingScale RatingScale { get; }
-    public ShareToken EditToken { get; }
-    public ShareToken ReadToken { get; }
+    public IReadOnlyList<ShareLink> Links => _links;
 
     /// <summary>The user who started the preparation; null when it was started without signing in.</summary>
     public UserId? CreatedBy { get; private set; }
@@ -49,7 +63,7 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     public IReadOnlyDictionary<ListLineKey, ListMark> ListMarks => _listMarks;
 
     public Preparation(PreparationId id, TeamId teamId, TournamentId tournamentId, ParticipantId ownParticipantId,
-        RatingScale ratingScale, ShareToken editToken, ShareToken readToken,
+        RatingScale ratingScale, IEnumerable<ShareLink> links,
         IDictionary<PlayerId, Note>? playerNotes = null, IDictionary<ListLineKey, ListMark>? listMarks = null,
         IEnumerable<Member>? members = null, UserId? createdBy = null) : base(id)
     {
@@ -61,15 +75,18 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         TournamentId = tournamentId;
         OwnParticipantId = ownParticipantId;
         RatingScale = ratingScale;
-        EditToken = editToken;
-        ReadToken = readToken;
+        _links = links.ToList();
     }
 
-    public static Preparation Start(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId)
+    /// <summary>A new preparation comes with one edit link, so whoever starts it can get back in.</summary>
+    public static Preparation Start(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId,
+        DateTimeOffset now)
     {
         tournament.GetParticipant(ownParticipantId); // must exist
-        return new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
-            team.DefaultRatingScale, ShareToken.New(), ShareToken.New());
+        var preparation = new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
+            team.DefaultRatingScale, []);
+        preparation.CreateLink(AccessLevel.Edit, null, null, now);
+        return preparation;
     }
 
     /// <summary>The signed-in user who started it: creator and first member with edit rights.</summary>
@@ -78,7 +95,49 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         if (CreatedBy is not null) throw new DomainException("The preparation already has a creator.");
         CreatedBy = user;
         Join(user, AccessLevel.Edit, now);
+        // links made at the start are theirs
+        for (var i = 0; i < _links.Count; i++)
+            if (_links[i].CreatedBy is null) _links[i] = _links[i] with { CreatedBy = user };
     }
+
+    // ---------- links ----------
+
+    public ShareLink CreateLink(AccessLevel level, string? label, UserId? by, DateTimeOffset now)
+    {
+        EnsureGrantable(level);
+        var name = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+        if (name?.Length > ShareLink.MaxLabelLength)
+            throw new DomainException($"The label is longer than {ShareLink.MaxLabelLength} characters.");
+        if (_links.Count >= MaxLinks) throw new DomainException($"At most {MaxLinks} links – revoke one first.");
+        var link = new ShareLink(ShareLinkId.New(), ShareToken.New(), level, name, by, now);
+        _links.Add(link);
+        return link;
+    }
+
+    /// <summary>From now on the link's token opens nothing. Members who came in through it stay.</summary>
+    /// <param name="usedToken">The token the caller is here with.</param>
+    public void RevokeLink(ShareLinkId id, Actor by, string? usedToken)
+    {
+        if (RefusalToRevoke(id, by, usedToken) is { } reason) throw new DomainException(reason);
+        _links.RemoveAll(l => l.Id == id);
+    }
+
+    public bool CanRevokeLink(ShareLinkId id, Actor by, string? usedToken) => RefusalToRevoke(id, by, usedToken) is null;
+
+    private string? RefusalToRevoke(ShareLinkId id, Actor by, string? usedToken)
+    {
+        if (by.Access != AccessLevel.Edit) return "Only with edit rights.";
+        var link = _links.FirstOrDefault(l => l.Id == id);
+        if (link is null) return "This link does not exist any more.";
+        if (link.Token.Value == usedToken && (by.User is not { } user || AccessOf(user) != AccessLevel.Edit))
+            return "You are using this link – revoking it would lock you out.";
+        if (link.Level == AccessLevel.Edit && _links.Count(l => l.Level == AccessLevel.Edit) == 1
+            && _members.All(m => m.Level != AccessLevel.Edit))
+            return "This is the last way to edit – create another edit link first.";
+        return null;
+    }
+
+    // ---------- members ----------
 
     public AccessLevel AccessOf(UserId user) => _members.FirstOrDefault(m => m.UserId == user)?.Level ?? AccessLevel.None;
 
@@ -92,27 +151,51 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         return true;
     }
 
-    /// <summary>
-    /// Whether <paramref name="by"/> may take <paramref name="user"/> out. Members with edit rights manage the others,
-    /// everybody may leave. Nobody else removes the creator, and the last member with edit rights stays.
-    /// </summary>
-    public bool CanRemove(UserId user, UserId by) => RefusalToRemove(user, by) is null;
+    /// <summary>Someone with edit rights gives a user access, or changes it.</summary>
+    public void SetMember(UserId user, AccessLevel level, Actor by, DateTimeOffset now)
+    {
+        EnsureGrantable(level);
+        if (by.Access != AccessLevel.Edit) throw new DomainException("Only with edit rights.");
+        var current = AccessOf(user);
+        if (level < current)
+        {
+            if (user == CreatedBy && user != by.User)
+                throw new DomainException("The creator's rights cannot be taken away.");
+            if (IsLastEditor(user)) throw new DomainException("The last member with edit rights stays.");
+        }
+        var index = _members.FindIndex(m => m.UserId == user);
+        if (index < 0) _members.Add(new Member(user, level, now));
+        else _members[index] = _members[index] with { Level = level };
+    }
 
-    public void Remove(UserId user, UserId by)
+    /// <summary>
+    /// Whether <paramref name="by"/> may take <paramref name="user"/> out. With edit rights one manages the others,
+    /// every member may leave. Nobody else removes the creator, and the last member with edit rights stays.
+    /// </summary>
+    public bool CanRemove(UserId user, Actor by) => RefusalToRemove(user, by) is null;
+
+    public void Remove(UserId user, Actor by)
     {
         if (RefusalToRemove(user, by) is { } reason) throw new DomainException(reason);
         _members.RemoveAll(m => m.UserId == user);
     }
 
-    private string? RefusalToRemove(UserId user, UserId by)
+    private string? RefusalToRemove(UserId user, Actor by)
     {
-        var level = AccessOf(user);
-        if (level == AccessLevel.None) return "Not a member of this preparation.";
-        if (user != by && AccessOf(by) != AccessLevel.Edit) return "Only members with edit rights can remove others.";
-        if (user != by && user == CreatedBy) return "The creator cannot be removed.";
-        if (level == AccessLevel.Edit && _members.Count(m => m.Level == AccessLevel.Edit) == 1)
-            return "The last member with edit rights stays.";
-        return null;
+        var leaving = user == by.User;
+        if (AccessOf(user) == AccessLevel.None) return "Not a member of this preparation.";
+        if (!leaving && by.Access != AccessLevel.Edit) return "Only with edit rights.";
+        if (!leaving && user == CreatedBy) return "The creator cannot be removed.";
+        return IsLastEditor(user) ? "The last member with edit rights stays." : null;
+    }
+
+    private bool IsLastEditor(UserId user) =>
+        AccessOf(user) == AccessLevel.Edit && _members.Count(m => m.Level == AccessLevel.Edit) == 1;
+
+    private static void EnsureGrantable(AccessLevel level)
+    {
+        if (level is not (AccessLevel.Read or AccessLevel.Edit))
+            throw new DomainException("Access is either edit or read.");
     }
 
     /// <summary>Sets the note on a player's list; empty text removes it. The caller checks the player is in the tournament.</summary>
@@ -168,7 +251,5 @@ public sealed class Preparation : AggregateRoot<PreparationId>
 
     /// <summary>What a link token allows; no token allows nothing.</summary>
     public AccessLevel AccessFor(string? token) =>
-        token == EditToken.Value ? AccessLevel.Edit
-        : token == ReadToken.Value ? AccessLevel.Read
-        : AccessLevel.None;
+        _links.FirstOrDefault(l => l.Token.Value == token)?.Level ?? AccessLevel.None;
 }

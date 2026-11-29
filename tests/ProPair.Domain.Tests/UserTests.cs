@@ -54,17 +54,24 @@ public class UserTests
         var preparation = NewPreparation();
         UserId creator = UserId.New(), editor = UserId.New(), reader = UserId.New();
         preparation.CreatedByUser(creator, Now);
+        Actor ByCreator = Edits(creator), ByEditor = Edits(editor), ByReader = new(reader, AccessLevel.Read);
 
-        Assert.False(preparation.CanRemove(creator, by: creator)); // the only editor
+        Assert.False(preparation.CanRemove(creator, ByCreator)); // the only editor
         preparation.Join(editor, AccessLevel.Edit, Now);
         preparation.Join(reader, AccessLevel.Read, Now);
 
-        Assert.Throws<DomainException>(() => preparation.Remove(creator, by: editor));
-        Assert.Throws<DomainException>(() => preparation.Remove(editor, by: reader));
-        preparation.Remove(reader, by: reader);
-        preparation.Remove(creator, by: creator); // may leave, another editor remains
-        Assert.False(preparation.CanRemove(editor, by: editor));
+        Assert.Throws<DomainException>(() => preparation.Remove(creator, ByEditor));
+        Assert.Throws<DomainException>(() => preparation.Remove(creator, new Actor(null, AccessLevel.Edit)));
+        Assert.Throws<DomainException>(() => preparation.SetMember(creator, AccessLevel.Read, ByEditor, Now));
+        Assert.Throws<DomainException>(() => preparation.Remove(editor, ByReader));
+        preparation.Remove(reader, ByReader);
+        preparation.Remove(creator, ByCreator); // may leave, another editor remains
+        Assert.False(preparation.CanRemove(editor, ByEditor));
+        Assert.False(preparation.CanRemove(editor, new Actor(null, AccessLevel.Edit)));
+        Assert.Throws<DomainException>(() => preparation.SetMember(editor, AccessLevel.Read, ByEditor, Now));
     }
+
+    private static Actor Edits(UserId user) => new(user, AccessLevel.Edit);
 
     [Fact]
     public void Joining_never_takes_rights_away()
@@ -82,6 +89,6 @@ public class UserTests
     private static Preparation NewPreparation()
     {
         var tournament = new Tournament(TournamentId.New(), "x", "Cup", "t9a", null, null, [Team("a", "b", "c")]);
-        return Preparation.Start(ProPair.Domain.Teams.Team.Create("A"), tournament, tournament.Participants[0].Id);
+        return Preparation.Start(ProPair.Domain.Teams.Team.Create("A"), tournament, tournament.Participants[0].Id, Now);
     }
 }

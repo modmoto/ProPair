@@ -48,7 +48,7 @@ public sealed class StartPreparation(
             || await preparations.FindAsync(team.Id, tournament.Id, ct) is not null)
             throw new ConflictException(AlreadyPreparing);
 
-        var preparation = Preparation.Start(team, tournament, ownParticipantId);
+        var preparation = Preparation.Start(team, tournament, ownParticipantId, clock.Now);
         if (caller is not null) preparation.CreatedByUser(caller.Id, clock.Now);
         await preparations.SaveAsync(preparation, ct);
         return new StartedPreparation(preparation, tournament, participant);

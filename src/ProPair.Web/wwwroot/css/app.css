@@ -149,15 +149,7 @@ button, input, select { font: inherit; }
     background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: none;
 }
 
-/* share links: stacked on phones */
-.share { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .2rem .9rem .8rem; }
-.sharelink { display: grid; grid-template-columns: 1fr auto; gap: .3rem .5rem; margin-top: .6rem; }
-.sharelink .label { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
-.sharelink input {
-    min-width: 0; min-height: var(--tap); padding: 0 .6rem; font-size: .85rem;
-    border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
-}
-.btn, .sharelink button, .author button {
+.btn, .author button {
     min-height: var(--tap); padding: 0 .9rem; border: 1px solid var(--line); border-radius: 6px;
     background: #fff; cursor: pointer;
 }
@@ -214,9 +206,6 @@ button, input, select { font: inherit; }
     :root { --pad: 1.25rem; --cell: 3.6rem; }
     h1 { font-size: 1.6rem; }
     .cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-    .sharelink { grid-template-columns: 6rem 1fr auto; align-items: center; }
-    .sharelink .label { grid-column: auto; }
-    .share { max-width: 720px; }
     .author { max-width: 560px; }
     .matrix { border-spacing: 3px; }
     .matrix th .player { font-size: .72rem; }
@@ -612,3 +601,37 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .confirm span { flex: 1 0 100%; }
 .btn.danger { border-color: #b3261e; color: #b3261e; }
 .account { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---- sharing ---- */
+.prephead { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.sharebutton { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.accessrow {
+    display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap);
+    margin: .6rem 0; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    color: inherit; text-align: left; cursor: pointer;
+}
+.accessrow .manage { color: var(--accent); font-weight: 600; }
+.sheet.share { max-height: 92vh; }
+.sharetabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: .6rem 0; padding: 3px; border-radius: 10px; background: #eceef1; }
+.sharetabs button { min-height: 2.4rem; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+.sharetabs button.on { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.levels { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; font-size: .9rem; color: var(--muted); }
+.levels button { min-height: 2.25rem; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); font-weight: 600; cursor: pointer; }
+.levels button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.field { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; color: var(--muted); }
+.field input { min-height: var(--tap); padding: 0 .75rem; border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-size: 16px; }
+.sheet.share .search { margin: 0 0 .4rem; font-size: 16px; }
+.sheet.share .btn.wide { width: 100%; margin-top: .6rem; font-weight: 700; }
+.fresh { margin-top: .6rem; padding: .7rem; border-radius: 10px; background: #eef3fd; }
+.fresh code { display: block; font-size: .8rem; overflow-wrap: anywhere; color: #1d47ab; }
+.fresh .buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.who { border-top: 1px solid var(--line); margin-top: 1rem; }
+.who h3 { margin: .8rem 0 .3rem; color: var(--fg); font-size: .95rem; }
+.who-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 3rem; }
+.who-row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; overflow-wrap: anywhere; }
+.who-row .text small { color: var(--muted); font-size: .8rem; }
+.who-row .avatar { width: 2rem; height: 2rem; background: #eceef1; color: var(--fg); font-size: .85rem; }
+.who-row .avatar.link-icon { background: #dfe7fb; color: var(--accent); }
+.who-row .x { margin: 0; }
+.textbutton { min-height: var(--tap); padding: 0 .4rem; border: none; background: transparent; color: var(--accent); font-weight: 600; cursor: pointer; }
+.textbutton.danger { color: #b3261e; }

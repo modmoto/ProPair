@@ -18,6 +18,14 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
     private readonly List<Matrix> _matrices = [];
     private readonly List<User> _users = [];
 
+    public Task<User?> GetAsync(UserId id, CancellationToken ct = default) =>
+        Task.FromResult(_users.FirstOrDefault(u => u.Id == id));
+    public Task<IReadOnlyList<User>> GetManyAsync(IReadOnlyCollection<UserId> ids, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<User>>(_users.Where(u => ids.Contains(u.Id)).ToList());
+    public Task<IReadOnlyList<User>> SearchByNameAsync(string text, int limit, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<User>>(_users
+            .Where(u => u.DisplayName.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(u => u.DisplayName).Take(limit).ToList());
     public Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default) =>
         Task.FromResult(_users.FirstOrDefault(u => u.Subject == subject));
     public Task SaveAsync(User user, CancellationToken ct = default) => Upsert(_users, user);

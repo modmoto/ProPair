@@ -111,8 +111,8 @@ public class PreparationFlowTests
         var prep = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
         var find = new FindLinkTarget(_store, _store);
 
-        var overview = await find.ExecuteAsync(prep.Preparation.ReadToken.Value);
-        var matrix = await find.ExecuteAsync(prep.Preparation.EditToken.Value, tournament.Participants[1].Id);
+        var overview = await find.ExecuteAsync(prep.Read.Key!);
+        var matrix = await find.ExecuteAsync(prep.Edit.Key!, tournament.Participants[1].Id);
 
         Assert.Equal(new LinkTarget("etc-2026-demo", "germany", null), overview);
         Assert.Equal("austria", matrix.Opponent);

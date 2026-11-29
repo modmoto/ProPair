@@ -24,3 +24,7 @@ window.proPair.download = async (name, content) => {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 };
+
+// the share sheet of the phone, where there is one
+window.proPair.canShare = () => typeof navigator.share === 'function';
+window.proPair.share = (title, url) => navigator.share({ title, url });

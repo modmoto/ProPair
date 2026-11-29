@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using ProPair.Adapters.Mongo.Documents;
 using ProPair.Application.Ports;
@@ -81,7 +83,8 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
             .ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
 
     public async Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default) =>
-        await db.Preparations.Find(d => d.EditToken == token || d.ReadToken == token).FirstOrDefaultAsync(ct) is { } d
+        await db.Preparations.Find(Builders<PreparationDoc>.Filter.ElemMatch(d => d.Links, l => l.Token == token))
+            .FirstOrDefaultAsync(ct) is { } d
             ? Mapping.ToDomain(d) : null;
 
     public async Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
@@ -99,6 +102,23 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
 
 internal sealed class UserRepository(MongoContext db) : IUserRepository
 {
+    public async Task<User?> GetAsync(UserId id, CancellationToken ct = default) =>
+        await db.Users.Find(d => d.Id == id.Value).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<IReadOnlyList<User>> GetManyAsync(IReadOnlyCollection<UserId> ids, CancellationToken ct = default)
+    {
+        var wanted = ids.Select(i => i.Value).ToList();
+        return (await db.Users.Find(Builders<UserDoc>.Filter.In(d => d.Id, wanted)).ToListAsync(ct))
+            .Select(Mapping.ToDomain).ToList();
+    }
+
+    public async Task<IReadOnlyList<User>> SearchByNameAsync(string text, int limit, CancellationToken ct = default)
+    {
+        var pattern = new BsonRegularExpression(Regex.Escape(text), "i"); // the text is never read as a pattern
+        return (await db.Users.Find(Builders<UserDoc>.Filter.Regex(d => d.DisplayName, pattern))
+            .SortBy(d => d.DisplayName).Limit(limit).ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
+    }
+
     public async Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default) =>
         await db.Users.Find(d => d.Subject == subject).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
 

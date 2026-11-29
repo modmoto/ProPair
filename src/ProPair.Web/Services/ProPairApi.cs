@@ -21,6 +21,24 @@ public sealed class ProPairApi(HttpClient http)
     public async Task SetMyPlayerAsync(PrepAddress at, Guid? playerId) =>
         await EnsureAsync(await http.PutAsJsonAsync(Url(at, "/me"), new SetMyPlayerRequest(playerId)));
 
+    public async Task<AccessDto> GetAccessAsync(PrepAddress at) =>
+        await ReadAsync<AccessDto>(await http.GetAsync(Url(at, "/access")));
+
+    public async Task<ShareLinkDto> CreateShareLinkAsync(PrepAddress at, string level, string? label) =>
+        await ReadAsync<ShareLinkDto>(await http.PostAsJsonAsync(Url(at, "/links"), new CreateShareLinkRequest(level, label)));
+
+    public async Task RevokeShareLinkAsync(PrepAddress at, Guid linkId) =>
+        await EnsureAsync(await http.DeleteAsync(Url(at, $"/links/{linkId}")));
+
+    public async Task<IReadOnlyList<PersonDto>> SearchPeopleAsync(PrepAddress at, string text) =>
+        await ReadAsync<List<PersonDto>>(await http.GetAsync(Url(at, "/people", ("q", text))));
+
+    public async Task SetMemberAsync(PrepAddress at, Guid userId, string level) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/members/{userId}"), new SetMemberRequest(level)));
+
+    public async Task RemoveMemberAsync(PrepAddress at, Guid userId) =>
+        await EnsureAsync(await http.DeleteAsync(Url(at, $"/members/{userId}")));
+
     public async Task RequestUpcomingSyncAsync() => await EnsureAsync(await http.PostAsync("api/admin/sync", null));
 
     public async Task OpenDashboardSessionAsync() =>

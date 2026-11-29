@@ -45,7 +45,8 @@ public sealed class GetProfile(IPreparationRepository preparations, ITournamentR
             var own = tournament?.Participants.FirstOrDefault(p => p.Id == preparation.OwnParticipantId);
             if (own is null) continue; // the team is gone from the tournament
             teams.Add(new MyTeam(preparation, tournament!, own, preparation.AccessOf(user.Id),
-                user.PlayerIn(preparation.Id, own), preparation.CanRemove(user.Id, by: user.Id)));
+                user.PlayerIn(preparation.Id, own),
+                preparation.CanRemove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id)))));
         }
         return teams.OrderBy(t => t.Tournament.StartDate ?? DateOnly.MaxValue).ThenBy(t => t.Tournament.Name).ToList();
     }
@@ -77,7 +78,7 @@ public sealed class LeaveTeam(IPreparationRepository preparations, IUserReposito
             var preparation = await preparations.GetAsync(id, ct);
             if (preparation is null || preparation.AccessOf(user.Id) == AccessLevel.None)
                 throw new NotFoundException("Team");
-            preparation.Remove(user.Id, by: user.Id);
+            preparation.Remove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id)));
             try
             {
                 await preparations.SaveAsync(preparation, ct);

@@ -32,6 +32,12 @@ public static class DependencyInjection
         services.AddScoped<GetProfile>();
         services.AddScoped<SetMyPlayer>();
         services.AddScoped<LeaveTeam>();
+        services.AddScoped<GetAccess>();
+        services.AddScoped<CreateShareLink>();
+        services.AddScoped<RevokeShareLink>();
+        services.AddScoped<SearchPeople>();
+        services.AddScoped<SetMemberAccess>();
+        services.AddScoped<RemoveMember>();
         services.AddScoped<RequestUpcomingSync>();
         services.AddScoped<SetCellNote>();
         services.AddScoped<GetCellHistory>();

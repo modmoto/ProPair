@@ -22,7 +22,19 @@ else if (_prep is null)
 }
 else
 {
-    <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← Tournament</a>
+    <div class="prephead">
+        <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← Tournament</a>
+        @if (_prep.CanEdit)
+        {
+            <button class="btn primary sharebutton" @onclick="() => _sharing = true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" />
+                    <path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
+                </svg>
+                Share
+            </button>
+        }
+    </div>
     <h1>@_prep.TournamentName</h1>
     <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· read only")</p>
     <NewRecruitStatus TournamentId="_prep.TournamentId" ListsVisible="_prep.ListsVisible" IsDemo="_prep.IsDemo"
@@ -33,14 +45,13 @@ else
         <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null" />
     }
 
-    <section class="share">
-        <h2>Share</h2>
-        @if (_prep.EditToken is not null)
-        {
-            <ShareLink Label="Edit" Url="@LinkFor(_prep.EditToken)" />
-        }
-        <ShareLink Label="Read only" Url="@LinkFor(_prep.ReadToken)" />
-    </section>
+    @if (_prep.CanEdit)
+    {
+        <button class="accessrow" @onclick="() => _sharing = true">
+            <span>Access: <strong>@AccessSummary</strong></span>
+            <span class="manage">Manage</span>
+        </button>
+    }
 
     <h2>Offline</h2>
     <PdfExport At="_at" Teams="_prep.Opponents.Select(o => o.Participant).Where(p => p.Players.Count > 0).ToList()" />
@@ -93,6 +104,11 @@ else
     }
 }
 
+@if (_sharing && _prep is not null)
+{
+    <ShareSheet At="_at" Title="@($"{_prep.TournamentName} · {_prep.Own.Name}")" OnClose="CloseSharingAsync" />
+}
+
 @code {
     [Parameter] public string Tour { get; set; } = "";
     [Parameter] public string Team { get; set; } = "";
@@ -104,6 +120,17 @@ else
     private string? _error;
     private PlayerDto? _me;
     private string _query = "";
+    private bool _sharing;
+
+    private string AccessSummary =>
+        $"{_prep!.MemberCount} {(_prep.MemberCount == 1 ? "person" : "people")} · {_prep.LinkCount} {(_prep.LinkCount == 1 ? "link" : "links")}";
+
+    /// <summary>The counts changed – or our own way in did.</summary>
+    private async Task CloseSharingAsync()
+    {
+        _sharing = false;
+        await LoadAsync();
+    }
 
     /// <summary>
     /// Without a sign-in, editing needs to know who you are before you can open an opponent; signed in, your name
@@ -117,7 +144,7 @@ else
         var at = new PrepAddress(Tour, Team, Key);
         if (at == _at) return;
         _at = at;
-        (_prep, _me, _error, _noAccess) = (null, null, null, false);
+        (_prep, _me, _error, _noAccess, _sharing) = (null, null, null, false, false);
         await LoadAsync();
     }
 
@@ -166,6 +193,4 @@ else
             .Where(x => x.hit is not null)
             .Select(x => (x.o, x.hit!))
             .ToList();
-
-    private string LinkFor(string token) => Nav.ToAbsoluteUri(Routes.Preparation(_at with { Key = token })).ToString();
 }

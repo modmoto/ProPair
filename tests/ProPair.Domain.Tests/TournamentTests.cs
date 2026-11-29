@@ -112,13 +112,15 @@ public class TournamentTests
     {
         var team = Team.Create("A");
         var t = NewTournament();
-        var prep = Preparation.Start(team, t, t.Participants[0].Id);
+        var prep = Preparation.Start(team, t, t.Participants[0].Id, DateTimeOffset.UnixEpoch);
 
         team.ChangeDefaultRatingScale(new RatingScale([new("a", "A", "#000", 1), new("b", "B", "#fff", 0)]));
 
         Assert.Equal(RatingScale.Default, prep.RatingScale);
-        Assert.Equal(AccessLevel.Edit, prep.AccessFor(prep.EditToken.Value));
-        Assert.Equal(AccessLevel.Read, prep.AccessFor(prep.ReadToken.Value));
+        var edit = Assert.Single(prep.Links);
+        var read = prep.CreateLink(AccessLevel.Read, null, null, DateTimeOffset.UnixEpoch);
+        Assert.Equal(AccessLevel.Edit, prep.AccessFor(edit.Token.Value));
+        Assert.Equal(AccessLevel.Read, prep.AccessFor(read.Token.Value));
         Assert.Equal(AccessLevel.None, prep.AccessFor("nope"));
     }
 }

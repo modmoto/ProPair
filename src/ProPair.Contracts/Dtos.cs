@@ -26,7 +26,7 @@ public sealed record TournamentDto(
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
-public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string EditToken, string ReadToken);
+public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string EditToken);
 
 /// <summary>Where a link of the old form (/preparation/{token}) leads.</summary>
 public sealed record LinkTargetDto(string Tournament, string Team, string? Opponent);
@@ -41,10 +41,11 @@ public sealed record ProgressDto(int Rated, int Total, bool Complete);
 public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, ProgressDto? Mine = null);
 
 public sealed record PreparationDto(
-    string TournamentName, int TeamSize, bool CanEdit, string? EditToken, string ReadToken,
+    string TournamentName, int TeamSize, bool CanEdit,
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
-    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null);
+    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
+    int MemberCount = 0, int LinkCount = 0);
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 
@@ -141,3 +142,25 @@ public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams);
 
 /// <summary>"That's me": the roster player the signed-in user is; null removes the link.</summary>
 public sealed record SetMyPlayerRequest(Guid? PlayerId);
+
+/// <param name="Level">edit | read</param>
+public sealed record MemberDto(Guid UserId, string Name, string Level, bool IsCreator, bool IsYou, bool CanRemove);
+
+/// <param name="Level">edit | read</param>
+/// <param name="CreatedBy">Name of the creator; null when made without signing in.</param>
+/// <param name="CreatedAt">Null for links older than this information.</param>
+/// <param name="IsCurrent">The link the caller is here with.</param>
+public sealed record ShareLinkDto(
+    Guid Id, string Token, string Level, string? Label, string? CreatedBy, DateTimeOffset? CreatedAt, bool IsCurrent,
+    bool CanRevoke);
+
+/// <summary>Who has access to a preparation.</summary>
+/// <param name="CanAddPeople">Searching and adding users needs a sign-in.</param>
+public sealed record AccessDto(IReadOnlyList<MemberDto> Members, IReadOnlyList<ShareLinkDto> Links, bool CanAddPeople);
+
+public sealed record CreateShareLinkRequest(string Level, string? Label);
+
+/// <summary>A user found by name: nothing but the name leaves the server.</summary>
+public sealed record PersonDto(Guid UserId, string Name);
+
+public sealed record SetMemberRequest(string Level);

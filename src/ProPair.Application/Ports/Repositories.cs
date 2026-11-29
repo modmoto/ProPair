@@ -38,7 +38,12 @@ public interface IPreparationRepository
 
 public interface IUserRepository
 {
+    Task<User?> GetAsync(UserId id, CancellationToken ct = default);
     Task<User?> FindBySubjectAsync(string subject, CancellationToken ct = default);
+    Task<IReadOnlyList<User>> GetManyAsync(IReadOnlyCollection<UserId> ids, CancellationToken ct = default);
+
+    /// <summary>Display name contains the text (case ignored), ordered by name.</summary>
+    Task<IReadOnlyList<User>> SearchByNameAsync(string text, int limit, CancellationToken ct = default);
     Task SaveAsync(User user, CancellationToken ct = default);
 }
 

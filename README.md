@@ -103,6 +103,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 - `/demo`: demo matrix straight away, nothing is saved (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`, opened with `?k={token}`; old `/preparation/{token}` links redirect.
+- Share (preparation page): revocable links (edit or read, with a label) and registered users; "Who has access" with remove and revoke.
 - Edit/read link without login; signed in, opening a link adds the team to the profile (`/me`).
 
 ## Pairing recommendations: the algorithm

@@ -38,11 +38,11 @@ internal static class DtoMapping
         var canEdit = v.Access == AccessLevel.Edit;
         var t = v.Tournament;
         return new(t.Name, t.TeamSize?.Value ?? v.Own.Roster.Count, canEdit,
-            canEdit ? v.Preparation.EditToken.Value : null, v.Preparation.ReadToken.Value,
             v.Own.ToDto(),
             v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, IsDemo(t), t.Slug,
-            v.Caller?.Name, v.Caller?.Player?.Value);
+            v.Caller?.Name, v.Caller?.Player?.Value,
+            canEdit ? v.Preparation.Members.Count : 0, canEdit ? v.Preparation.Links.Count : 0);
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
@@ -68,6 +68,17 @@ internal static class DtoMapping
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
             t.Tournament.StartDate, t.Tournament.EndDate, t.Own.Name, t.Own.Slug,
             t.Access.ToString().ToLowerInvariant(), t.Player?.Name, t.CanLeave)).ToList());
+
+    public static AccessDto ToDto(this AccessList a) => new(
+        a.Members.Select(m => new MemberDto(m.UserId.Value, m.Name, Level(m.Level), m.IsCreator, m.IsYou, m.CanRemove)).ToList(),
+        a.Links.Select(l => l.Link.ToDto(l.CreatedBy, l.IsCurrent, l.CanRevoke)).ToList(),
+        a.CanAddPeople);
+
+    public static ShareLinkDto ToDto(this ShareLink l, string? createdBy, bool isCurrent, bool canRevoke) => new(
+        l.Id.Value, l.Token.Value, Level(l.Level), l.Label, createdBy,
+        l.CreatedAt == DateTimeOffset.UnixEpoch ? null : l.CreatedAt, isCurrent, canRevoke);
+
+    private static string Level(AccessLevel level) => level.ToString().ToLowerInvariant();
 
     public static NoteDto ToDto(this Domain.Common.Note n) => new(n.Text, n.Author, n.UpdatedAt);
 
