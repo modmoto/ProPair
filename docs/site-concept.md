@@ -76,7 +76,7 @@ Top to bottom; blocks only appear when they have content.
 
 1. **Pinned / next tournament** (if you have teams). Default: the most urgent one (soonest with open to-dos). Pin icon to fix another one.
    - Name, date ("in 12 days"), team, progress of the team and mine.
-   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria* (opponent of the current round from NR). Without a known opponent: *Open tournament* → pick the opponent there.
+   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria* – *future PBI*, needs NR round pairings. Until then on the tournament day: *Open tournament* → pick the opponent there.
 2. **To-dos** across all my teams, sorted by urgency:
    - "ETC: 3 opponents not rated by you"
    - "Swiss Masters: new list for Poland – check rating"
@@ -137,7 +137,7 @@ First visit:
 
 Today's preparation page, plus:
 
-- **Tournament day:** opponent of the current round (from the NR round pairings) pinned on top → Pairing / Matrix. Button *Update from New Recruit* next to it (enqueues a sync, as today's NR status).
+- **Tournament day (future PBI):** opponent of the current round (from the NR round pairings) pinned on top → Pairing / Matrix, with a button *Update from New Recruit*. Not built for now; in the mockup the button is only a code comment.
 - No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.
 - Opponents: **search field** on top (always), then not finished (by me) first, progress team + mine.
 - "Our team": roster, me highlighted, change link.
@@ -175,7 +175,7 @@ Content as today. Header:
 
 **Returning user:** start → pinned/next tournament → next action. No search.
 
-**Tournament day:** NR pairs the round → sync picks it up (more often on tournament days, or via *Update from New Recruit*) → start → *Pairing vs Spain*. Sync too slow or offline: start → tournament → tap Spain → Pairing. Offline as today (PWA).
+**Tournament day:** start → tournament → tap Spain → Pairing. Future PBI: NR pairs the round → sync picks it up (more often on tournament days, or via *Update from New Recruit*) → start → *Pairing vs Spain*. Offline as today (PWA).
 
 ## Several game systems
 

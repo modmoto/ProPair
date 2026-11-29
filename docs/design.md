@@ -276,7 +276,7 @@ Tactical DDD after Evans/Vernon:
 | 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. No guard: the opposing team could claim it too – accepted (same as a leaked link today). |
 | 31 | Game systems | The game system belongs to the tournament, not to the team or the user. Only the tournament search filters by system. |
 | 32 | Tournaments | Global (synced from NR, shared by all teams); preparations are per team. |
-| 34 | Tournament day | The opponent of the current round comes from the NR round pairings, pinned on the start page and the overview. Sync runs more often on tournament days, plus a manual *Update from New Recruit* button. No manual "set next opponent": otherwise tap the opponent in the list. Search field on the team list of the tournament page and on the opponent list. |
+| 34 | Tournament day | For now: tap the opponent in the list, no manual "set next opponent". Future PBI: opponent of the current round from the NR round pairings, pinned on the start page and the overview; sync more often on tournament days plus an *Update from New Recruit* button. Search field on the team list of the tournament page and on the opponent list. |
 | 33 | PDF export | Server side with QuestPDF (Community licence: free below USD 1M yearly revenue). Layout see "PDF export". Needs network to create; the file is then offline. |
 
 ## Open questions
