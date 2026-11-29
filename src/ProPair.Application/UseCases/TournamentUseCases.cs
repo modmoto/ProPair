@@ -22,6 +22,8 @@ public sealed class SearchSourceTournaments(ITournamentSource source, IClock clo
 /// </summary>
 public sealed class ImportTournament(ITournamentSource source, ITournamentRepository tournaments, IClock clock)
 {
+    private readonly TournamentSlugs _slugs = new(tournaments);
+
     public async Task<Tournament?> ExecuteAsync(string externalId, SourceTournamentSummary? summary = null,
         CancellationToken ct = default)
     {
@@ -36,12 +38,16 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
         if (tournament is null)
         {
             tournament = SourceMapping.NewTournament(data, lineups, start, end, clock.Now);
+            await _slugs.AssignAsync(tournament, ct);
         }
         else
         {
+            var slugBefore = tournament.WantedSlug;
             // a single-tournament sync has no summary: keep the dates we know
             tournament.Update(data.Name, start ?? tournament.StartDate, end ?? tournament.EndDate, data.ListsVisible,
                 lineups, clock.Now);
+            if (tournament.Slug.Length == 0 || tournament.WantedSlug != slugBefore) // renamed or moved
+                await _slugs.AssignAsync(tournament, ct);
         }
 
         await tournaments.SaveAsync(tournament, ct);
@@ -158,6 +164,10 @@ public sealed class ListTournaments(ITournamentRepository tournaments)
 
 public sealed class GetTournament(ITournamentRepository tournaments)
 {
-    public async Task<Tournament> ExecuteAsync(TournamentId id, CancellationToken ct = default) =>
-        await tournaments.GetAsync(id, ct) ?? throw new NotFoundException("Tournament");
+    /// <param name="slugOrId">A slug (also an earlier one) or the id.</param>
+    public async Task<Tournament> ExecuteAsync(string slugOrId, CancellationToken ct = default) =>
+        (Guid.TryParse(slugOrId, out var id)
+            ? await tournaments.GetAsync(new TournamentId(id), ct)
+            : await tournaments.FindBySlugAsync(slugOrId.ToLowerInvariant(), ct))
+        ?? throw new NotFoundException("Tournament");
 }

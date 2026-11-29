@@ -20,6 +20,9 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_tournaments.FirstOrDefault(t => t.Id == id));
     public Task<Tournament?> FindByExternalIdAsync(string externalId, CancellationToken ct = default) =>
         Task.FromResult(_tournaments.FirstOrDefault(t => t.ExternalId == externalId));
+    public Task<Tournament?> FindBySlugAsync(string slug, CancellationToken ct = default) =>
+        Task.FromResult(_tournaments.FirstOrDefault(t => t.Slug == slug)
+                        ?? _tournaments.FirstOrDefault(t => t.PreviousSlugs.Contains(slug)));
     public Task<IReadOnlyList<Tournament>> ListAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Tournament>>(_tournaments.ToList());
 
@@ -35,6 +38,10 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_preparations.FirstOrDefault(p => p.AccessFor(token) != AccessLevel.None));
     public Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
         Task.FromResult(_preparations.FirstOrDefault(p => p.TeamId == teamId && p.TournamentId == tournamentId));
+    public Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
+        CancellationToken ct = default) =>
+        Task.FromResult(_preparations.FirstOrDefault(p =>
+            p.TournamentId == tournamentId && p.OwnParticipantId == ownParticipantId));
     public Task SaveAsync(Preparation preparation, CancellationToken ct = default) => Upsert(_preparations, preparation);
 
     public Task<Matrix?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default) =>

@@ -43,7 +43,7 @@
 }
 
 @code {
-    [Parameter, EditorRequired] public string Token { get; set; } = "";
+    [Parameter, EditorRequired] public PrepAddress At { get; set; } = default!;
 
     /// <summary>Opponents with at least one list.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<ProPair.Contracts.ParticipantDto> Teams { get; set; } = [];
@@ -54,7 +54,7 @@
     private bool AllSelected => _selected.Count == Teams.Count;
 
     /// <summary>All teams need no query: the server then takes every opponent.</summary>
-    private string Url => Routes.PdfExport(Token, AllSelected ? [] : _selected);
+    private string Url => Routes.PdfExport(At, AllSelected ? [] : _selected);
 
     private void Open()
     {

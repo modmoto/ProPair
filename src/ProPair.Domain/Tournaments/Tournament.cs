@@ -15,10 +15,14 @@ public sealed record Player(PlayerId Id, string Name, string ArmyId, string List
 
 /// <summary>A team taking part in a tournament, with its roster.</summary>
 public sealed class Participant(ParticipantId id, string name, IReadOnlyList<Player> roster,
-    IReadOnlyList<string>? leftOut = null)
+    IReadOnlyList<string>? leftOut = null, string slug = "")
 {
     public ParticipantId Id { get; } = id;
     public string Name { get; } = name;
+
+    /// <summary>URL part, unique within the tournament; given by the tournament when the team joins.</summary>
+    public string Slug { get; internal set; } = slug;
+
     public IReadOnlyList<Player> Roster { get; private set; } = roster;
 
     /// <summary>Players with a list who did not fit into the roster.</summary>
@@ -40,6 +44,7 @@ public sealed class Participant(ParticipantId id, string name, IReadOnlyList<Pla
 public sealed class Tournament : AggregateRoot<TournamentId>
 {
     private readonly List<Participant> _participants;
+    private readonly List<string> _previousSlugs;
 
     public string ExternalId { get; }
     public string Name { get; private set; }
@@ -57,10 +62,29 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     public DateTimeOffset? LastSyncedAt { get; private set; }
     public IReadOnlyList<Participant> Participants => _participants;
 
+    /// <summary>URL part, unique over all tournaments; empty until assigned.</summary>
+    public string Slug { get; private set; }
+
+    /// <summary>Slugs of earlier names: old links still lead here.</summary>
+    public IReadOnlyList<string> PreviousSlugs => _previousSlugs;
+
+    /// <summary>The slug this tournament should have: name plus year, e.g. "etc-2027".</summary>
+    public string WantedSlug
+    {
+        get
+        {
+            var name = Common.Slug.From(Name, "tournament");
+            var year = StartDate?.Year.ToString();
+            return year is null || name.Split('-').Contains(year) ? name : $"{name}-{year}";
+        }
+    }
+
     public Tournament(TournamentId id, string externalId, string name, string gameSystemId, TeamSize? teamSize,
         DateOnly? startDate, IEnumerable<Participant> participants, DateOnly? endDate = null, bool listsVisible = true,
-        DateTimeOffset? lastSyncedAt = null) : base(id)
+        DateTimeOffset? lastSyncedAt = null, string slug = "", IEnumerable<string>? previousSlugs = null) : base(id)
     {
+        Slug = slug;
+        _previousSlugs = previousSlugs?.ToList() ?? [];
         ExternalId = externalId;
         Name = name;
         GameSystemId = gameSystemId;
@@ -71,8 +95,26 @@ public sealed class Tournament : AggregateRoot<TournamentId>
         LastSyncedAt = lastSyncedAt;
         _participants = participants.ToList();
         foreach (var p in _participants) EnsureRosterSize(p.Roster);
+        foreach (var p in _participants.Where(p => p.Slug.Length == 0)) GiveSlug(p);
         TeamSize ??= NominalSize();
     }
+
+    /// <summary>Sets a new slug and remembers the old one. Whoever assigns it makes sure no other tournament has it.</summary>
+    public void AssignSlug(string slug)
+    {
+        if (slug.Length == 0 || slug != Common.Slug.From(slug, ""))
+            throw new DomainException($"'{slug}' is not a valid slug.");
+        if (slug == Slug) return;
+        if (Slug.Length > 0) _previousSlugs.Add(Slug);
+        _previousSlugs.Remove(slug); // renamed back
+        Slug = slug;
+    }
+
+    public Participant? FindParticipant(string slug) => _participants.FirstOrDefault(p => p.Slug == slug);
+
+    private void GiveSlug(Participant participant) =>
+        participant.Slug = Common.Slug.Unique(Common.Slug.From(participant.Name, "team"),
+            taken => _participants.Any(p => p.Slug == taken));
 
     public Participant GetParticipant(ParticipantId id) =>
         _participants.FirstOrDefault(p => p.Id == id) ?? throw new DomainException("Unknown participant.");
@@ -105,9 +147,11 @@ public sealed class Tournament : AggregateRoot<TournamentId>
             var existing = _participants.FirstOrDefault(p => p.Name == participantName);
             if (existing is null)
             {
-                _participants.Add(listsVisible
+                var joined = listsVisible
                     ? new Participant(ParticipantId.New(), participantName, roster, leftOut)
-                    : new Participant(ParticipantId.New(), participantName, []));
+                    : new Participant(ParticipantId.New(), participantName, []);
+                GiveSlug(joined);
+                _participants.Add(joined);
                 continue;
             }
             if (!listsVisible) continue; // keep the last seen lists

@@ -73,6 +73,7 @@ public sealed class ParticipantDoc
     public string Name { get; set; } = "";
     public List<PlayerDoc> Roster { get; set; } = [];
     public List<string>? LeftOut { get; set; }
+    public string? Slug { get; set; }
 }
 
 public sealed class TournamentDoc : IVersionedDocument
@@ -89,6 +90,9 @@ public sealed class TournamentDoc : IVersionedDocument
     public bool? ListsVisible { get; set; }
     public DateTimeOffset? LastSyncedAt { get; set; }
     public List<ParticipantDoc> Participants { get; set; } = [];
+    /// <summary>Null or empty in documents written before speaking URLs.</summary>
+    public string? Slug { get; set; }
+    public List<string>? PreviousSlugs { get; set; }
 }
 
 public sealed class PreparationDoc : IVersionedDocument

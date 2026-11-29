@@ -54,6 +54,15 @@ internal sealed class TournamentRepository(MongoContext db) : ITournamentReposit
         await db.Tournaments.Find(d => d.ExternalId == externalId).FirstOrDefaultAsync(ct) is { } d
             ? Mapping.ToDomain(d) : null;
 
+    public async Task<Tournament?> FindBySlugAsync(string slug, CancellationToken ct = default)
+    {
+        if (slug.Length == 0) return null;
+        var doc = await db.Tournaments.Find(d => d.Slug == slug).FirstOrDefaultAsync(ct)
+                  ?? await db.Tournaments.Find(Builders<TournamentDoc>.Filter.AnyEq(d => d.PreviousSlugs, slug))
+                      .FirstOrDefaultAsync(ct);
+        return doc is null ? null : Mapping.ToDomain(doc);
+    }
+
     public async Task<IReadOnlyList<Tournament>> ListAsync(CancellationToken ct = default) =>
         (await db.Tournaments.Find(_ => true).SortBy(d => d.StartDate).ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
 
@@ -69,6 +78,11 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
 
     public async Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
         await db.Preparations.Find(d => d.TeamId == teamId.Value && d.TournamentId == tournamentId.Value)
+            .FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
+        CancellationToken ct = default) =>
+        await db.Preparations.Find(d => d.TournamentId == tournamentId.Value && d.OwnParticipantId == ownParticipantId.Value)
             .FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
 
     public async Task SaveAsync(Preparation preparation, CancellationToken ct = default) =>

@@ -6,7 +6,7 @@ public sealed record SourceTournamentDto(string ExternalId, string Name, DateOnl
 /// <summary>Tournament in our database (synced from New Recruit or a demo).</summary>
 public sealed record TournamentSummaryDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, DateOnly? EndDate, int TeamCount,
-    bool ListsVisible, DateTimeOffset? LastSyncedAt, bool IsDemo, int IncompleteTeams = 0);
+    bool ListsVisible, DateTimeOffset? LastSyncedAt, bool IsDemo, int IncompleteTeams = 0, string Slug = "");
 
 public sealed record ImportTournamentRequest(string ExternalId);
 
@@ -16,15 +16,20 @@ public sealed record PlayerDto(Guid Id, string Name, string ArmyId, string ArmyN
     DateTimeOffset? ListChangedAt = null, bool IsDummy = false);
 
 /// <param name="LeftOut">Players with a list who did not fit into the roster.</param>
-public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDto> Players, IReadOnlyList<string>? LeftOut = null);
+public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDto> Players, IReadOnlyList<string>? LeftOut = null,
+    string Slug = "");
 
 public sealed record TournamentDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, IReadOnlyList<ParticipantDto> Participants,
-    DateOnly? EndDate = null, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false);
+    DateOnly? EndDate = null, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
+    string Slug = "");
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
-public sealed record PreparationCreatedDto(string EditToken, string ReadToken);
+public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string EditToken, string ReadToken);
+
+/// <summary>Where a link of the old form (/preparation/{token}) leads.</summary>
+public sealed record LinkTargetDto(string Tournament, string Team, string? Opponent);
 
 public sealed record RatingLevelDto(string Key, string Label, string Color, decimal Score);
 
@@ -38,14 +43,16 @@ public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, P
 public sealed record PreparationDto(
     string TournamentName, int TeamSize, bool CanEdit, string? EditToken, string ReadToken,
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
-    Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false);
+    Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
+    string TournamentSlug = "");
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 
 public sealed record MatrixDto(
     string TournamentName, bool CanEdit, bool IsDemo, ParticipantDto Own, ParticipantDto Opponent,
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
-    IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks);
+    IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
+    string TournamentSlug = "");
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);
@@ -111,7 +118,7 @@ public sealed record PairingDto(
     IReadOnlyList<GameDto> Games, double FixedScore, PairingAdviceDto? Advice,
     int UnratedCells, int MoveCount, IReadOnlyList<PairingMoveDto> Moves,
     IReadOnlyList<ListMarkDto>? ListMarks = null, IReadOnlyList<PlayerNoteDto>? PlayerNotes = null,
-    IReadOnlyList<CellNoteDto>? CellNotes = null);
+    IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "");
 
 public sealed record DefendersRequest(Guid Own, Guid Opponent);
 

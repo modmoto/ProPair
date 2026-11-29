@@ -24,7 +24,7 @@ internal static class ErrorHandling
         DomainException => StatusCodes.Status400BadRequest,
         NotFoundException => StatusCodes.Status404NotFound,
         ForbiddenException => StatusCodes.Status403Forbidden,
-        ConcurrencyException => StatusCodes.Status409Conflict,
+        ConcurrencyException or ConflictException => StatusCodes.Status409Conflict,
         _ => null,
     };
 }

@@ -9,8 +9,9 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<IReadOnlyList<TournamentSummaryDto>> GetTournamentsAsync() =>
         await ReadAsync<List<TournamentSummaryDto>>(await http.GetAsync("api/tournaments"));
 
-    public async Task<TournamentDto> GetTournamentAsync(Guid id) =>
-        await ReadAsync<TournamentDto>(await http.GetAsync($"api/tournaments/{id}"));
+    /// <param name="slugOrId">Slug (also an earlier one) or id.</param>
+    public async Task<TournamentDto> GetTournamentAsync(string slugOrId) =>
+        await ReadAsync<TournamentDto>(await http.GetAsync($"api/tournaments/{slugOrId}"));
 
     public async Task RequestSyncAsync(Guid id) =>
         await EnsureAsync(await http.PostAsync($"api/tournaments/{id}/sync", null));
@@ -19,59 +20,73 @@ public sealed class ProPairApi(HttpClient http)
         await ReadAsync<PreparationCreatedDto>(await http.PostAsJsonAsync(
             $"api/tournaments/{tournamentId}/preparations", new StartPreparationRequest(participantId)));
 
+    public async Task<LinkTargetDto> GetLinkTargetAsync(string token, Guid? opponent) =>
+        await ReadAsync<LinkTargetDto>(await http.GetAsync(
+            $"api/links/{Uri.EscapeDataString(token)}{(opponent is null ? "" : $"?opponent={opponent}")}"));
+
+    /// <summary>A call on one preparation; the token travels as ?k=. Empty query values are left out.</summary>
+    public static string Url(PrepAddress at, string path = "", params (string Name, string? Value)[] query)
+    {
+        var parts = query.Prepend(("k", at.Key))
+            .Where(q => !string.IsNullOrEmpty(q.Item2))
+            .Select(q => $"{q.Item1}={Uri.EscapeDataString(q.Item2!)}");
+        var text = string.Join('&', parts);
+        return $"api/preparations/{at.Tournament}/{at.Team}{path}{(text.Length > 0 ? "?" + text : "")}";
+    }
+
     /// <param name="me">Own player who is asking: adds their progress per opponent.</param>
-    public async Task<PreparationDto> GetPreparationAsync(string token, Guid? me = null) =>
-        await ReadAsync<PreparationDto>(await http.GetAsync($"api/p/{token}{(me is null ? "" : $"?me={me}")}"));
+    public async Task<PreparationDto> GetPreparationAsync(PrepAddress at, Guid? me = null) =>
+        await ReadAsync<PreparationDto>(await http.GetAsync(Url(at, "", ("me", me?.ToString()))));
 
     public async Task<MatrixDto> GetDemoMatrixAsync() =>
         await ReadAsync<MatrixDto>(await http.GetAsync("api/demo/matrix"));
 
-    public async Task<MatrixDto> GetMatrixAsync(string token, Guid opponentId) =>
-        await ReadAsync<MatrixDto>(await http.GetAsync($"api/p/{token}/matrices/{opponentId}"));
+    public async Task<MatrixDto> GetMatrixAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<MatrixDto>(await http.GetAsync(Url(at, $"/matrices/{opponent}")));
 
-    public async Task SetRatingAsync(string token, Guid opponentId, SetRatingRequest request) =>
-        await EnsureAsync(await http.PutAsJsonAsync($"api/p/{token}/matrices/{opponentId}/cells", request));
+    public async Task SetRatingAsync(PrepAddress at, string opponent, SetRatingRequest request) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/matrices/{opponent}/cells"), request));
 
-    public async Task SetCellNoteAsync(string token, Guid opponentId, Guid own, Guid opp, SetNoteRequest request) =>
-        await EnsureAsync(await http.PutAsJsonAsync($"api/p/{token}/matrices/{opponentId}/cells/{own}/{opp}/note", request));
+    public async Task SetCellNoteAsync(PrepAddress at, string opponent, Guid own, Guid them, SetNoteRequest request) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/matrices/{opponent}/cells/{own}/{them}/note"), request));
 
-    public async Task<IReadOnlyList<RatingChangeDto>> GetCellHistoryAsync(string token, Guid opponentId, Guid own, Guid opp) =>
-        await ReadAsync<List<RatingChangeDto>>(await http.GetAsync($"api/p/{token}/matrices/{opponentId}/cells/{own}/{opp}/history"));
+    public async Task<IReadOnlyList<RatingChangeDto>> GetCellHistoryAsync(PrepAddress at, string opponent, Guid own, Guid them) =>
+        await ReadAsync<List<RatingChangeDto>>(await http.GetAsync(Url(at, $"/matrices/{opponent}/cells/{own}/{them}/history")));
 
-    public async Task SetPlayerNoteAsync(string token, Guid playerId, SetNoteRequest request) =>
-        await EnsureAsync(await http.PutAsJsonAsync($"api/p/{token}/players/{playerId}/note", request));
+    public async Task SetPlayerNoteAsync(PrepAddress at, Guid playerId, SetNoteRequest request) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/players/{playerId}/note"), request));
 
-    public async Task SetListMarkAsync(string token, Guid playerId, int lineIndex, SetListMarkRequest request) =>
-        await EnsureAsync(await http.PutAsJsonAsync($"api/p/{token}/players/{playerId}/marks/{lineIndex}", request));
+    public async Task SetListMarkAsync(PrepAddress at, Guid playerId, int lineIndex, SetListMarkRequest request) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/players/{playerId}/marks/{lineIndex}"), request));
 
-    public async Task<MatrixDto> FillDemoAsync(string token, Guid opponentId) =>
-        await ReadAsync<MatrixDto>(await http.PostAsync($"api/p/{token}/matrices/{opponentId}/demo-fill", null));
+    public async Task<MatrixDto> FillDemoAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<MatrixDto>(await http.PostAsync(Url(at, $"/matrices/{opponent}/demo-fill"), null));
 
-    private static string PairingUrl(string token, Guid opponentId) => $"api/p/{token}/matrices/{opponentId}/pairing";
+    /// <summary>Recommendations are only computed when asked for: advice = optimal | avoidminus, null = none.</summary>
+    private static string PairingUrl(PrepAddress at, string opponent, string path = "", string? advice = null) =>
+        Url(at, $"/matrices/{opponent}/pairing{path}", ("advice", advice));
 
-    /// <summary>Recommendations are only computed when asked for: mode = optimal | avoidminus | safe, null = none.</summary>
-    private static string Advice(string? mode) => mode is null ? "" : $"?advice={mode}";
+    public async Task<PairingDto> GetPairingAsync(PrepAddress at, string opponent, string? advice) =>
+        await ReadAsync<PairingDto>(await http.GetAsync(PairingUrl(at, opponent, "", advice)));
 
-    public async Task<PairingDto> GetPairingAsync(string token, Guid opponentId, string? advice) =>
-        await ReadAsync<PairingDto>(await http.GetAsync($"{PairingUrl(token, opponentId)}{Advice(advice)}"));
+    public async Task<PairingDto> SetDefendersAsync(PrepAddress at, string opponent, DefendersRequest request, string? advice) =>
+        await ReadAsync<PairingDto>(await http.PostAsJsonAsync(PairingUrl(at, opponent, "/defenders", advice), request));
 
-    public async Task<PairingDto> SetDefendersAsync(string token, Guid opponentId, DefendersRequest request, string? advice) =>
-        await ReadAsync<PairingDto>(await http.PostAsJsonAsync($"{PairingUrl(token, opponentId)}/defenders{Advice(advice)}", request));
+    public async Task<PairingDto> SetAttackersAsync(PrepAddress at, string opponent, AttackersRequest request, string? advice) =>
+        await ReadAsync<PairingDto>(await http.PostAsJsonAsync(PairingUrl(at, opponent, "/attackers", advice), request));
 
-    public async Task<PairingDto> SetAttackersAsync(string token, Guid opponentId, AttackersRequest request, string? advice) =>
-        await ReadAsync<PairingDto>(await http.PostAsJsonAsync($"{PairingUrl(token, opponentId)}/attackers{Advice(advice)}", request));
+    public async Task<PairingDto> SetChoicesAsync(PrepAddress at, string opponent, ChoicesRequest request, string? advice) =>
+        await ReadAsync<PairingDto>(await http.PostAsJsonAsync(PairingUrl(at, opponent, "/choices", advice), request));
 
-    public async Task<PairingDto> SetChoicesAsync(string token, Guid opponentId, ChoicesRequest request, string? advice) =>
-        await ReadAsync<PairingDto>(await http.PostAsJsonAsync($"{PairingUrl(token, opponentId)}/choices{Advice(advice)}", request));
+    public async Task<PairingDto> UndoPairingAsync(PrepAddress at, string opponent, string? advice) =>
+        await ReadAsync<PairingDto>(await http.PostAsync(PairingUrl(at, opponent, "/undo", advice), null));
 
-    public async Task<PairingDto> UndoPairingAsync(string token, Guid opponentId, string? advice) =>
-        await ReadAsync<PairingDto>(await http.PostAsync($"{PairingUrl(token, opponentId)}/undo{Advice(advice)}", null));
+    public async Task<PairingDto> SyncMovesAsync(PrepAddress at, string opponent, IReadOnlyList<PairingMoveDto> moves) =>
+        await ReadAsync<PairingDto>(await http.PutAsJsonAsync(PairingUrl(at, opponent, "/moves"), new SyncMovesRequest(moves)));
 
-    public async Task<PairingDto> SyncMovesAsync(string token, Guid opponentId, IReadOnlyList<PairingMoveDto> moves) =>
-        await ReadAsync<PairingDto>(await http.PutAsJsonAsync($"{PairingUrl(token, opponentId)}/moves", new SyncMovesRequest(moves)));
-
-    public async Task<RoundValuesDto> GetRoundValuesAsync(string token, Guid opponentId, string mode) =>
-        await ReadAsync<RoundValuesDto>(await http.GetAsync($"{PairingUrl(token, opponentId)}/values?mode={mode}"));
+    public async Task<RoundValuesDto> GetRoundValuesAsync(PrepAddress at, string opponent, string mode) =>
+        await ReadAsync<RoundValuesDto>(await http.GetAsync(
+            Url(at, $"/matrices/{opponent}/pairing/values", ("mode", mode))));
 
     private static async Task<T> ReadAsync<T>(HttpResponseMessage response)
     {
@@ -83,8 +98,12 @@ public sealed class ProPairApi(HttpClient http)
     {
         if (response.IsSuccessStatusCode) return;
         var error = await response.Content.ReadFromJsonAsync<ErrorDto>().ConfigureAwait(false);
-        throw new ApiException(error?.Message ?? response.ReasonPhrase ?? "Request failed");
+        throw new ApiException(error?.Message ?? response.ReasonPhrase ?? "Request failed", response.StatusCode);
     }
 }
 
-public sealed class ApiException(string message) : Exception(message);
+public sealed class ApiException(string message, System.Net.HttpStatusCode? status = null) : Exception(message)
+{
+    /// <summary>The server refuses: when loading a preparation, this token (or none) does not open it.</summary>
+    public bool IsNoAccess => status == System.Net.HttpStatusCode.Forbidden;
+}

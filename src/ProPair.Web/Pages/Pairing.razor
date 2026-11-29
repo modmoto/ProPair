@@ -1,10 +1,11 @@
-@page "/preparation/{Token}/opponent/{OpponentId:guid}/pairing"
-@page "/preparation/{Token}/opponent/{OpponentId:guid}/pairing/lists"
+@page "/tournaments/{Tour}/{Team}/{Opp}/pairing"
+@page "/tournaments/{Tour}/{Team}/{Opp}/pairing/lists"
 @layout BareLayout
 @implements IDisposable
 @inject ProPairApi Api
 @inject Preferences Prefs
 @inject NavigationManager Nav
+@inject KnownPreparations Known
 
 @*
     Live pairing, everything happens in the matrix:
@@ -16,9 +17,17 @@
 
 <PageTitle>Pairing – @_p?.Own.Name vs @_p?.Opponent.Name</PageTitle>
 
-<MatchHeader @key="Token" Token="@Token" OpponentId="OpponentId"
-             View="@(_listView ? MatchView.PairingLists : MatchView.Pairing)"
-             OpponentName="@_p?.Opponent.Name" TeamId="_p?.Own.Id" />
+@if (_noAccess)
+{
+    <NoAccess Tournament="@Tour" />
+    return;
+}
+@if (_at is not null)
+{
+    <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp"
+                 View="@(_listView ? MatchView.PairingLists : MatchView.Pairing)"
+                 OpponentName="@_p?.Opponent.Name" TeamId="_p?.Own.Id" />
+}
 
 @if (_p is null)
 {
@@ -73,8 +82,8 @@ else
     }
 
     <nav class="viewtabs" aria-label="View">
-        <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(Token, OpponentId)">Board</a>
-        <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(Token, OpponentId)">Lists</a>
+        <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(_at!, Opp)">Board</a>
+        <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(_at!, Opp)">Lists</a>
     </nav>
 
     @if (_listView)
@@ -324,8 +333,13 @@ else
 }
 
 @code {
-    [Parameter] public string Token { get; set; } = "";
-    [Parameter] public Guid OpponentId { get; set; }
+    [Parameter] public string Tour { get; set; } = "";
+    [Parameter] public string Team { get; set; } = "";
+    [Parameter] public string Opp { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "k")] public string? Key { get; set; }
+
+    private PrepAddress? _at;
+    private bool _noAccess;
 
     private const int LeaveMillis = 220; // = --motion in app.css
 
@@ -348,7 +362,7 @@ else
     private bool _showAll;
     private bool _enemyView;    // show the matrix as the opponent sees it (ratings mirrored)
     private bool _listView;     // lists instead of the matrix: its own URL (…/pairing/lists)
-    private (string, Guid)? _loaded;   // pairing loaded for (token, opponent); switching the view keeps it
+    private (PrepAddress, string)? _loaded;   // pairing loaded for this matchup; switching the view keeps it
     private int _listIndex;
     private double? _touchX;
     private bool _showNotes = true;   // notes in the lists, remembered per device
@@ -394,7 +408,7 @@ else
 
     private void ReadView()
     {
-        var lists = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/').EndsWith("/lists");
+        var lists = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/').EndsWith("/pairing/lists");
         if (lists && !_listView && _p is not null) ShowLists();
         _listView = lists;
     }
@@ -402,17 +416,27 @@ else
     protected override async Task OnParametersSetAsync()
     {
         ReadView();
-        if (_loaded == (Token, OpponentId)) return;
-        var matchup = _loaded = (Token, OpponentId);
+        if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
+        var at = new PrepAddress(Tour, Team, Key);
+        if (_loaded == (at, Opp)) return;
+        var matchup = (at, Opp);
+        _loaded = matchup;
         Reset(); // switching the opponent keeps this component
+        _at = at;
 
         _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
         _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
         var stored = await Prefs.GetStringAsync(ModeKey);
         _mode = stored is "avoidminus" ? stored : "optimal";
 
-        var local = new LocalPairing(Api, Prefs, Token, OpponentId);
+        var local = new LocalPairing(Api, Prefs, at, Opp);
         try { await local.LoadAsync(); }
+        catch (ApiException e) when (e.IsNoAccess)
+        {
+            await Known.ForgetAsync(at);
+            if (_loaded == matchup) _noAccess = true;
+            return;
+        }
         catch (ApiException e)
         {
             if (_loaded == matchup) _error = e.Message;
@@ -424,6 +448,14 @@ else
         _local.Changed += OnLocalChanged;
         _p = _local.View;
         if (_listView) ShowLists();
+
+        var current = at with { Tournament = _p.TournamentSlug.Length > 0 ? _p.TournamentSlug : Tour };
+        await Known.RememberAsync(current, _p.CanEdit, _p.TournamentName, _p.Own.Name);
+        if (current != at) // renamed tournament
+        {
+            Nav.NavigateTo(_listView ? Routes.PairingLists(current, Opp) : Routes.Pairing(current, Opp), replace: true);
+            return;
+        }
 
         if (!_p.CanEdit) // viewers follow the captain now and then
             _poll = new Timer(_ => _ = InvokeAsync(async () => await local.RefreshAsync()), null, 15_000, 15_000);
@@ -441,6 +473,7 @@ else
         _local = null;
         _p = null;
         _error = null;
+        _noAccess = false;
         _advice = null;
         _adviceLoading = false;
         _adviceRun++; // running calculations are for the old matchup

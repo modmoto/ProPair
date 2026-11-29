@@ -14,17 +14,17 @@ public interface IMatrixSource
 }
 
 /// <summary>A matrix of a preparation, stored by the backend.</summary>
-public sealed class ApiMatrixSource(ProPairApi api, string token, Guid opponentId) : IMatrixSource
+public sealed class ApiMatrixSource(ProPairApi api, PrepAddress at, string opponent) : IMatrixSource
 {
-    public Task<MatrixDto> LoadAsync() => api.GetMatrixAsync(token, opponentId);
-    public Task SetRatingAsync(SetRatingRequest request) => api.SetRatingAsync(token, opponentId, request);
-    public Task SetCellNoteAsync(Guid own, Guid opponent, SetNoteRequest request) =>
-        api.SetCellNoteAsync(token, opponentId, own, opponent, request);
-    public Task SetPlayerNoteAsync(Guid playerId, SetNoteRequest request) => api.SetPlayerNoteAsync(token, playerId, request);
+    public Task<MatrixDto> LoadAsync() => api.GetMatrixAsync(at, opponent);
+    public Task SetRatingAsync(SetRatingRequest request) => api.SetRatingAsync(at, opponent, request);
+    public Task SetCellNoteAsync(Guid own, Guid them, SetNoteRequest request) =>
+        api.SetCellNoteAsync(at, opponent, own, them, request);
+    public Task SetPlayerNoteAsync(Guid playerId, SetNoteRequest request) => api.SetPlayerNoteAsync(at, playerId, request);
     public Task SetListMarkAsync(Guid playerId, int lineIndex, SetListMarkRequest request) =>
-        api.SetListMarkAsync(token, playerId, lineIndex, request);
-    public Task<IReadOnlyList<RatingChangeDto>> GetHistoryAsync(Guid own, Guid opponent) =>
-        api.GetCellHistoryAsync(token, opponentId, own, opponent);
+        api.SetListMarkAsync(at, playerId, lineIndex, request);
+    public Task<IReadOnlyList<RatingChangeDto>> GetHistoryAsync(Guid own, Guid them) =>
+        api.GetCellHistoryAsync(at, opponent, own, them);
 }
 
 /// <summary>The demo: loaded once, then everything stays in memory until the page is left.</summary>

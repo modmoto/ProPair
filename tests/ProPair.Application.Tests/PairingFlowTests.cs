@@ -11,18 +11,18 @@ public class PairingFlowTests
 {
     private readonly InMemoryStore _store = new();
 
-    private async Task<(string Edit, string Read, ParticipantId Opp, MatrixView View)> SetUpAsync()
+    private async Task<(PreparationRef Edit, PreparationRef Read, string Opp, MatrixView View)> SetUpAsync()
     {
         var tournament = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-trio-2026"))!;
         var own = tournament.Participants[0];
         var opp = tournament.Participants[1];
-        var prep = await new StartPreparation(_store, _store, _store).ExecuteAsync(tournament.Id, own.Id);
+        var prep = await TestPreparation.StartAsync(_store, tournament, own.Id);
         var getMatrix = new GetMatrix(_store, _store, _store);
         // own[0] wins every game: defending with him guarantees +2
         var setRating = new SetRating(getMatrix, _store, new FixedClock());
         foreach (var o in opp.Roster)
-            await setRating.ExecuteAsync(prep.EditToken.Value, opp.Id, new CellKey(own.Roster[0].Id, o.Id), "plus", "Captain");
-        return (prep.EditToken.Value, prep.ReadToken.Value, opp.Id, await getMatrix.ExecuteAsync(prep.EditToken.Value, opp.Id));
+            await setRating.ExecuteAsync(prep.Edit, opp.Slug, new CellKey(own.Roster[0].Id, o.Id), "plus", "Captain");
+        return (prep.Edit, prep.Read, opp.Slug, await getMatrix.ExecuteAsync(prep.Edit, opp.Slug));
     }
 
     private GetPairing GetPairing => new(new GetMatrix(_store, _store, _store), _store, new DefaultPairingAdvisorProvider());

@@ -16,7 +16,7 @@ namespace ProPair.Web.Services;
 /// </list>
 /// One captain enters the pairing, so the device's move list simply replaces the stored one.
 /// </summary>
-public sealed class LocalPairing(ProPairApi api, Preferences store, string token, Guid opponentId)
+public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress at, string opponent)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private const int RetryMillis = 10_000;
@@ -32,7 +32,8 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, string token
     public SyncStatus Status { get; private set; } = SyncStatus.Saved;
     public event Action? Changed;
 
-    private string Key(string what) => $"pairing.{token}.{opponentId}.{what}";
+    /// <summary>By page, not by token: another link to the same preparation finds the same copy.</summary>
+    private string Key(string what) => $"pairing.{at.Tournament}.{at.Team}.{opponent}.{what}";
 
     // ---------- loading ----------
 
@@ -42,10 +43,10 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, string token
         var outbox = await ReadAsync<List<PairingMoveDto>>(Key("outbox"));
         try
         {
-            _base = await api.GetPairingAsync(token, opponentId, null);
+            _base = await api.GetPairingAsync(at, opponent, null);
             await WriteAsync(Key("base"), _base);
         }
-        catch (Exception e) when (e is HttpRequestException or ApiException or TaskCanceledException)
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ApiException { IsNoAccess: false })
         {
             _base = await ReadAsync<PairingDto>(Key("base"))
                     ?? throw new ApiException("No connection and no data on this device yet.");
@@ -64,7 +65,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, string token
         if (Status == SyncStatus.Pending) return;
         try
         {
-            _base = await api.GetPairingAsync(token, opponentId, null);
+            _base = await api.GetPairingAsync(at, opponent, null);
             await WriteAsync(Key("base"), _base);
             _moves = _base.Moves.ToList();
             Rebuild();
@@ -110,7 +111,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, string token
         var sending = _moves.ToList();
         try
         {
-            var saved = await api.SyncMovesAsync(token, opponentId, sending);
+            var saved = await api.SyncMovesAsync(at, opponent, sending);
             _base = saved with { Moves = sending };
             await WriteAsync(Key("base"), _base);
             if (_moves.SequenceEqual(sending))
@@ -176,7 +177,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, string token
         {
             try
             {
-                values = await api.GetRoundValuesAsync(token, opponentId, mode);
+                values = await api.GetRoundValuesAsync(at, opponent, mode);
                 await WriteAsync(Key(key), values);
             }
             catch (Exception e) when (e is HttpRequestException or ApiException or TaskCanceledException)

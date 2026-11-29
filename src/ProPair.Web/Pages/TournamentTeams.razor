@@ -1,9 +1,10 @@
-@page "/tournaments/{TournamentId:guid}"
+@page "/tournaments/{Tour}"
 @inject ProPairApi Api
 @inject NavigationManager Nav
+@inject KnownPreparations Known
 @using ProPair.Domain.Tournaments
 
-@* One tournament: pick your team → starts a preparation and opens it. *@
+@* One tournament: "That's us" starts a team's preparation; teams this device has a link for open directly. *@
 
 <PageTitle>ProPair – @(_tournament?.Name ?? "Tournament")</PageTitle>
 
@@ -24,24 +25,39 @@ else
     <div class="cards">
         @foreach (var (p, hit) in hits)
         {
-            <button class="card" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => StartAsync(p.Id)">
-                <strong>@p.Name</strong>
-                @if (p.Players.Count == 0)
-                {
-                    <span class="muted">No players/lists known yet</span>
-                }
-                <span class="armies">
-                    @foreach (var pl in p.Players)
+            var known = _known.GetValueOrDefault(p.Slug);
+            <div class="card team" @key="p.Id">
+                <div class="teaminfo">
+                    <strong>@p.Name</strong>
+                    @if (p.Players.Count == 0)
                     {
-                        <span class="army" title="@pl.ArmyName">@pl.ArmyShort</span>
+                        <span class="muted">No players/lists known yet</span>
                     }
-                </span>
-                @if (hit.PlayerName is not null)
+                    <span class="armies">
+                        @foreach (var pl in p.Players)
+                        {
+                            <span class="army" title="@pl.ArmyName">@pl.ArmyShort</span>
+                        }
+                    </span>
+                    @if (hit.PlayerName is not null)
+                    {
+                        <span class="muted hit">Player: @hit.PlayerName</span>
+                    }
+                    <RosterWarning Team="p" />
+                </div>
+                @if (known is not null)
                 {
-                    <span class="muted hit">Player: @hit.PlayerName</span>
+                    <a class="btn primary" href="@Routes.Preparation(new PrepAddress(_tournament.Slug, p.Slug, known.Key))">Open</a>
                 }
-                <RosterWarning Team="p" />
-            </button>
+                else
+                {
+                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => StartAsync(p)">That's us</button>
+                }
+                @if (_refused?.Team == p.Id)
+                {
+                    <p class="refused" role="alert">@_refused?.Message</p>
+                }
+            </div>
         }
     </div>
     @if (hits.Count == 0)
@@ -56,38 +72,58 @@ else
 }
 
 @code {
-    [Parameter] public Guid TournamentId { get; set; }
+    [Parameter] public string Tour { get; set; } = "";
 
     private TournamentDto? _tournament;
+    private Dictionary<string, KnownPreparation> _known = [];   // by team slug
+    private (Guid Team, string Message)? _refused;
     private bool _busy;
     private string _query = "";
     private string? _error;
 
-    protected override Task OnParametersSetAsync() => LoadAsync();
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_tournament?.Slug != Tour) (_tournament, _refused, _error) = (null, null, null);
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
-        try { _tournament = await Api.GetTournamentAsync(TournamentId); }
+        try
+        {
+            var tournament = await Api.GetTournamentAsync(Tour);
+            _known = (await Known.AllAsync()).Where(k => k.Tournament == tournament.Slug)
+                .ToDictionary(k => k.Team);
+            _tournament = tournament;
+            if (tournament.Slug != Tour) Nav.NavigateTo(Routes.Tournament(tournament.Slug), replace: true); // renamed
+        }
         catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection – the tournament needs the network."; }
     }
 
+    /// <summary>Our own teams first, then the tournament order.</summary>
     private List<(ParticipantDto Team, TeamSearchHit Hit)> Hits() =>
         _tournament!.Participants
             .Select(p => (p, hit: TeamSearch.Match(_query, p.Name, p.Players.Select(x => x.Name))))
             .Where(x => x.hit is not null)
+            .OrderByDescending(x => _known.ContainsKey(x.p.Slug))
             .Select(x => (x.p, x.hit!))
             .ToList();
 
-    private async Task StartAsync(Guid participantId)
+    private async Task StartAsync(ParticipantDto team)
     {
         _busy = true;
         _error = null;
+        _refused = null;
         try
         {
-            var created = await Api.StartPreparationAsync(TournamentId, participantId);
-            Nav.NavigateTo(Routes.Preparation(created.EditToken));
+            var created = await Api.StartPreparationAsync(_tournament!.Id, team.Id);
+            var at = new PrepAddress(created.TournamentSlug, created.TeamSlug, created.EditToken);
+            await Known.RememberAsync(at, canEdit: true, _tournament.Name, team.Name); // before anything can get lost
+            Nav.NavigateTo(Routes.Preparation(at));
         }
-        catch (ApiException e) { _error = e.Message; }
+        catch (ApiException e) { _refused = (team.Id, e.Message); }
+        catch (HttpRequestException) { _error = "No connection."; }
         finally { _busy = false; }
     }
 }

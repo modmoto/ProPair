@@ -1,0 +1,51 @@
+@page "/preparation/{Token}"
+@page "/preparation/{Token}/{*Rest}"
+@inject ProPairApi Api
+@inject NavigationManager Nav
+
+@* Links from before speaking URLs: /preparation/{token}[/opponent/{id}[/pairing[/lists]]] *@
+
+<PageTitle>ProPair</PageTitle>
+
+@if (_noAccess)
+{
+    <NoAccess />
+}
+else if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+else
+{
+    <p>Loading…</p>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+    [Parameter] public string? Rest { get; set; }
+
+    private bool _noAccess;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var parts = Rest?.Split('/', StringSplitOptions.RemoveEmptyEntries) ?? [];
+        Guid? opponent = parts is ["opponent", var id, ..] && Guid.TryParse(id, out var guid) ? guid : null;
+        try
+        {
+            var target = await Api.GetLinkTargetAsync(Token, opponent);
+            var at = new PrepAddress(target.Tournament, target.Team, Token);
+            var url = target.Opponent is not { } opp ? Routes.Preparation(at)
+                : parts.Skip(2).ToArray() switch
+                {
+                    ["pairing", "lists"] => Routes.PairingLists(at, opp),
+                    ["pairing"] => Routes.Pairing(at, opp),
+                    _ => Routes.Matrix(at, opp),
+                };
+            Nav.NavigateTo(url, replace: true);
+        }
+        catch (ApiException e) when (e.IsNoAccess) { _noAccess = true; }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "Opening this old link needs the network once."; }
+    }
+}

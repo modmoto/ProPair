@@ -29,18 +29,18 @@ public sealed class DefaultPairingAdvisorProvider : IPairingAdvisorProvider
 public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository sessions, IPairingAdvisorProvider advisors)
 {
     /// <param name="advice">null = no recommendations (they are optional in the UI and cost up to a second).</param>
-    public async Task<PairingView> ExecuteAsync(string token, ParticipantId opponentId, AdviceMode? advice = null,
+    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, AdviceMode? advice = null,
         CancellationToken ct = default)
     {
-        var matrix = await getMatrix.ExecuteAsync(token, opponentId, ct);
+        var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
         var session = await LoadAsync(matrix, ct);
         return Analyze(matrix, session, advice);
     }
 
-    internal async Task<(MatrixView, PairingSession)> LoadForEditAsync(string token, ParticipantId opponentId, CancellationToken ct)
+    internal async Task<(MatrixView, PairingSession)> LoadForEditAsync(PreparationRef at, string opponent, CancellationToken ct)
     {
-        var matrix = await getMatrix.ExecuteAsync(token, opponentId, ct);
-        if (matrix.Access != AccessLevel.Edit) throw new ForbiddenException("Read-only link.");
+        var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
+        if (matrix.Access != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
         return (matrix, await LoadAsync(matrix, ct));
     }
 
@@ -79,10 +79,10 @@ public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository se
 
 public sealed class PlayPairingMove(GetPairing getPairing, IPairingSessionRepository sessions)
 {
-    public async Task<PairingView> ExecuteAsync(string token, ParticipantId opponentId, PairingMove move,
+    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, PairingMove move,
         AdviceMode? advice = null, CancellationToken ct = default)
     {
-        var (matrix, session) = await getPairing.LoadForEditAsync(token, opponentId, ct);
+        var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.Apply(move);
         await sessions.SaveAsync(session, ct);
         return getPairing.Analyze(matrix, session, advice);
@@ -91,10 +91,10 @@ public sealed class PlayPairingMove(GetPairing getPairing, IPairingSessionReposi
 
 public sealed class UndoPairingMove(GetPairing getPairing, IPairingSessionRepository sessions)
 {
-    public async Task<PairingView> ExecuteAsync(string token, ParticipantId opponentId, AdviceMode? advice = null,
+    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, AdviceMode? advice = null,
         CancellationToken ct = default)
     {
-        var (matrix, session) = await getPairing.LoadForEditAsync(token, opponentId, ct);
+        var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.Undo();
         await sessions.SaveAsync(session, ct);
         return getPairing.Analyze(matrix, session, advice);
@@ -103,9 +103,9 @@ public sealed class UndoPairingMove(GetPairing getPairing, IPairingSessionReposi
 
 public sealed class RestartPairing(GetPairing getPairing, IPairingSessionRepository sessions)
 {
-    public async Task<PairingView> ExecuteAsync(string token, ParticipantId opponentId, CancellationToken ct = default)
+    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, CancellationToken ct = default)
     {
-        var (matrix, session) = await getPairing.LoadForEditAsync(token, opponentId, ct);
+        var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.Restart(session.OwnPlayerIds, session.OpponentPlayerIds);
         await sessions.SaveAsync(session, ct);
         return getPairing.Analyze(matrix, session, null);
@@ -115,10 +115,10 @@ public sealed class RestartPairing(GetPairing getPairing, IPairingSessionReposit
 /// <summary>The device sends its whole move list (entered offline or online); replaces the stored one.</summary>
 public sealed class SyncPairingMoves(GetPairing getPairing, IPairingSessionRepository sessions)
 {
-    public async Task<PairingView> ExecuteAsync(string token, ParticipantId opponentId, IReadOnlyList<PairingMove> moves,
+    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, IReadOnlyList<PairingMove> moves,
         CancellationToken ct = default)
     {
-        var (matrix, session) = await getPairing.LoadForEditAsync(token, opponentId, ct);
+        var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.ReplaceMoves(moves);
         await sessions.SaveAsync(session, ct);
         return getPairing.Analyze(matrix, session, null);
@@ -132,9 +132,9 @@ public sealed class SyncPairingMoves(GetPairing getPairing, IPairingSessionRepos
 public sealed class GetRoundValues(GetMatrix getMatrix, IPairingAdvisorProvider advisors)
 {
     public async Task<(RoundValues Values, IReadOnlyList<PlayerId> Own, IReadOnlyList<PlayerId> Opponent)> ExecuteAsync(
-        string token, ParticipantId opponentId, AdviceMode mode, CancellationToken ct = default)
+        PreparationRef at, string opponent, AdviceMode mode, CancellationToken ct = default)
     {
-        var matrix = await getMatrix.ExecuteAsync(token, opponentId, ct);
+        var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
         var own = matrix.Own.Roster.Select(p => p.Id).ToList();
         var opp = matrix.Opponent.Roster.Select(p => p.Id).ToList();
         var scale = matrix.Preparation.RatingScale;

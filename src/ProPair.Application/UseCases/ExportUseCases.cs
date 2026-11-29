@@ -11,12 +11,10 @@ public sealed class ExportPreparationPdf(
     IPreparationPdfRenderer renderer, IClock clock)
 {
     /// <param name="selected">Opponents to include; empty = all. Opponents without lists are always left out.</param>
-    public async Task<ExportedFile> ExecuteAsync(string token, IReadOnlyCollection<ParticipantId> selected,
+    public async Task<ExportedFile> ExecuteAsync(PreparationRef at, IReadOnlyCollection<ParticipantId> selected,
         CancellationToken ct = default)
     {
-        var (preparation, _) = await Access.ResolveAsync(preparations, token, ct);
-        var tournament = await tournaments.GetAsync(preparation.TournamentId, ct)
-                         ?? throw new NotFoundException("Tournament");
+        var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
         var byOpponent = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(m => m.OpponentParticipantId);
 

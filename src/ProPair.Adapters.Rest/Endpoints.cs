@@ -28,8 +28,8 @@ internal static class Endpoints
         api.MapGet("/tournaments", async (ListTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => t.ToSummaryDto()));
 
-        api.MapGet("/tournaments/{id:guid}", async (Guid id, GetTournament uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(new TournamentId(id), ct)).ToDto());
+        api.MapGet("/tournaments/{slug}", async (string slug, GetTournament uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(slug, ct)).ToDto());
 
         // "update from New Recruit" – public for now, moves into an admin UI later
         api.MapPost("/tournaments/{id:guid}/sync", async (Guid id, RequestTournamentSync uc, CancellationToken ct) =>
@@ -41,115 +41,135 @@ internal static class Endpoints
         api.MapPost("/tournaments/{id:guid}/preparations",
             async (Guid id, StartPreparationRequest req, StartPreparation uc, CancellationToken ct) =>
             {
-                var p = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId), ct);
-                return new PreparationCreatedDto(p.EditToken.Value, p.ReadToken.Value);
+                var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId), ct);
+                return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug,
+                    started.Preparation.EditToken.Value, started.Preparation.ReadToken.Value);
             });
 
+        // old links /preparation/{token}[/opponent/{id}] ask here where they lead today
+        api.MapGet("/links/{token}", async (string token, Guid? opponent, FindLinkTarget uc, CancellationToken ct) =>
+        {
+            var target = await uc.ExecuteAsync(token, opponent is { } id ? new ParticipantId(id) : null, ct);
+            return new LinkTargetDto(target.Tournament, target.Team, target.Opponent);
+        });
+
+        MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
+    }
+
+    /// <summary>One preparation. ?k={link token} on every call is what lets the caller in.</summary>
+    private static void MapPreparation(RouteGroupBuilder prep)
+    {
         // ?me={own player id} adds that player's progress and sorts their unfinished opponents first
-        api.MapGet("/p/{token}", async (string token, Guid? me, GetPreparation uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, me is { } id ? new PlayerId(id) : null, ct)).ToDto());
+        prep.MapGet("", async ([AsParameters] Address at, Guid? me, GetPreparation uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, me is { } id ? new PlayerId(id) : null, ct)).ToDto());
 
-        api.MapGet("/p/{token}/matrices/{opponentId:guid}",
-            async (string token, Guid opponentId, GetMatrix uc, CancellationToken ct) =>
-                (await uc.ExecuteAsync(token, new ParticipantId(opponentId), ct)).ToDto());
+        prep.MapGet("/matrices/{opp}",
+            async ([AsParameters] Address at, string opp, GetMatrix uc, CancellationToken ct) =>
+                (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
 
-        api.MapPut("/p/{token}/matrices/{opponentId:guid}/cells",
-            async (string token, Guid opponentId, SetRatingRequest req, SetRating uc, CancellationToken ct) =>
+        prep.MapPut("/matrices/{opp}/cells",
+            async ([AsParameters] Address at, string opp, SetRatingRequest req, SetRating uc, CancellationToken ct) =>
             {
                 var cell = new CellKey(new PlayerId(req.OwnPlayerId), new PlayerId(req.OpponentPlayerId));
-                await uc.ExecuteAsync(token, new ParticipantId(opponentId), cell, req.LevelKey, req.Author, ct);
+                await uc.ExecuteAsync(at.Ref, opp, cell, req.LevelKey, req.Author, ct);
                 return Results.NoContent();
             });
 
-        api.MapPut("/p/{token}/matrices/{opponentId:guid}/cells/{own:guid}/{opp:guid}/note",
-            async (string token, Guid opponentId, Guid own, Guid opp, SetNoteRequest req, SetCellNote uc, CancellationToken ct) =>
+        prep.MapPut("/matrices/{opp}/cells/{own:guid}/{them:guid}/note",
+            async ([AsParameters] Address at, string opp, Guid own, Guid them, SetNoteRequest req, SetCellNote uc, CancellationToken ct) =>
             {
-                await uc.ExecuteAsync(token, new ParticipantId(opponentId), new CellKey(new PlayerId(own), new PlayerId(opp)),
+                await uc.ExecuteAsync(at.Ref, opp, new CellKey(new PlayerId(own), new PlayerId(them)),
                     req.Text, req.Author, ct);
                 return Results.NoContent();
             });
 
-        api.MapGet("/p/{token}/matrices/{opponentId:guid}/cells/{own:guid}/{opp:guid}/history",
-            async (string token, Guid opponentId, Guid own, Guid opp, GetCellHistory uc, CancellationToken ct) =>
-                (await uc.ExecuteAsync(token, new ParticipantId(opponentId), new CellKey(new PlayerId(own), new PlayerId(opp)), ct))
+        prep.MapGet("/matrices/{opp}/cells/{own:guid}/{them:guid}/history",
+            async ([AsParameters] Address at, string opp, Guid own, Guid them, GetCellHistory uc, CancellationToken ct) =>
+                (await uc.ExecuteAsync(at.Ref, opp, new CellKey(new PlayerId(own), new PlayerId(them)), ct))
                 .Select(h => new RatingChangeDto(h.OldLevelKey, h.NewLevelKey, h.Author, h.OccurredAt)));
 
-        api.MapPut("/p/{token}/players/{playerId:guid}/note",
-            async (string token, Guid playerId, SetNoteRequest req, SetPlayerNote uc, CancellationToken ct) =>
+        prep.MapPut("/players/{playerId:guid}/note",
+            async ([AsParameters] Address at, Guid playerId, SetNoteRequest req, SetPlayerNote uc, CancellationToken ct) =>
             {
-                await uc.ExecuteAsync(token, new PlayerId(playerId), req.Text, req.Author, ct);
+                await uc.ExecuteAsync(at.Ref, new PlayerId(playerId), req.Text, req.Author, ct);
                 return Results.NoContent();
             });
 
-        api.MapPut("/p/{token}/players/{playerId:guid}/marks/{lineIndex:int}",
-            async (string token, Guid playerId, int lineIndex, SetListMarkRequest req, SetListMark uc, CancellationToken ct) =>
+        prep.MapPut("/players/{playerId:guid}/marks/{lineIndex:int}",
+            async ([AsParameters] Address at, Guid playerId, int lineIndex, SetListMarkRequest req, SetListMark uc, CancellationToken ct) =>
             {
                 MarkColor? color = req.Color is null ? null
                     : Enum.TryParse<MarkColor>(req.Color, ignoreCase: true, out var c) ? c
                     : throw new DomainException($"Unknown color '{req.Color}'.");
-                await uc.ExecuteAsync(token, new PlayerId(playerId), lineIndex, req.LineText, color, req.Note, req.Author, ct);
+                await uc.ExecuteAsync(at.Ref, new PlayerId(playerId), lineIndex, req.LineText, color, req.Note, req.Author, ct);
                 return Results.NoContent();
             });
 
-        api.MapPost("/p/{token}/matrices/{opponentId:guid}/demo-fill",
-            async (string token, Guid opponentId, FillDemoRatings fill, GetMatrix get, CancellationToken ct) =>
+        prep.MapPost("/matrices/{opp}/demo-fill",
+            async ([AsParameters] Address at, string opp, FillDemoRatings fill, GetMatrix get, CancellationToken ct) =>
             {
-                await fill.ExecuteAsync(token, new ParticipantId(opponentId), ct);
-                return (await get.ExecuteAsync(token, new ParticipantId(opponentId), ct)).ToDto();
+                await fill.ExecuteAsync(at.Ref, opp, ct);
+                return (await get.ExecuteAsync(at.Ref, opp, ct)).ToDto();
             });
 
         // offline PDF; ?opponent=…&opponent=… limits it to these teams
-        api.MapGet("/p/{token}/export.pdf",
-            async (string token, Guid[]? opponent, ExportPreparationPdf uc, CancellationToken ct) =>
+        prep.MapGet("/export.pdf",
+            async ([AsParameters] Address at, Guid[]? opponent, ExportPreparationPdf uc, CancellationToken ct) =>
             {
                 var selected = (opponent ?? []).Select(id => new ParticipantId(id)).ToList();
-                var file = await uc.ExecuteAsync(token, selected, ct);
+                var file = await uc.ExecuteAsync(at.Ref, selected, ct);
                 return Results.File(file.Content, "application/pdf", file.FileName);
             });
 
-        var pairing = api.MapGroup("/p/{token}/matrices/{opponentId:guid}/pairing");
+        var pairing = prep.MapGroup("/matrices/{opp}/pairing");
 
         // ?advice=optimal|avoidminus adds recommendations (only when the UI shows them)
-        pairing.MapGet("", async (string token, Guid opponentId, string? advice, GetPairing uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, new ParticipantId(opponentId), Mode(advice), ct)).ToDto());
+        pairing.MapGet("", async ([AsParameters] Address at, string opp, string? advice, GetPairing uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, opp, Mode(advice), ct)).ToDto());
 
-        pairing.MapPost("/defenders", (string token, Guid opponentId, string? advice, DefendersRequest req, PlayPairingMove uc, CancellationToken ct) =>
-            Play(uc, token, opponentId, new DefendersMove(new PlayerId(req.Own), new PlayerId(req.Opponent)), Mode(advice), ct));
+        pairing.MapPost("/defenders", ([AsParameters] Address at, string opp, string? advice, DefendersRequest req, PlayPairingMove uc, CancellationToken ct) =>
+            Play(uc, at.Ref, opp, new DefendersMove(new PlayerId(req.Own), new PlayerId(req.Opponent)), Mode(advice), ct));
 
-        pairing.MapPost("/attackers", (string token, Guid opponentId, string? advice, AttackersRequest req, PlayPairingMove uc, CancellationToken ct) =>
+        pairing.MapPost("/attackers", ([AsParameters] Address at, string opp, string? advice, AttackersRequest req, PlayPairingMove uc, CancellationToken ct) =>
         {
             if (req.Own.Count != 2 || req.Opponent.Count != 2) throw new DomainException("Two attackers per team are required.");
-            return Play(uc, token, opponentId, new AttackersMove(new PlayerId(req.Own[0]), new PlayerId(req.Own[1]),
+            return Play(uc, at.Ref, opp, new AttackersMove(new PlayerId(req.Own[0]), new PlayerId(req.Own[1]),
                 new PlayerId(req.Opponent[0]), new PlayerId(req.Opponent[1])), Mode(advice), ct);
         });
 
-        pairing.MapPost("/choices", (string token, Guid opponentId, string? advice, ChoicesRequest req, PlayPairingMove uc, CancellationToken ct) =>
-            Play(uc, token, opponentId, new ChoicesMove(new PlayerId(req.OwnAccepts), new PlayerId(req.OpponentAccepts)), Mode(advice), ct));
+        pairing.MapPost("/choices", ([AsParameters] Address at, string opp, string? advice, ChoicesRequest req, PlayPairingMove uc, CancellationToken ct) =>
+            Play(uc, at.Ref, opp, new ChoicesMove(new PlayerId(req.OwnAccepts), new PlayerId(req.OpponentAccepts)), Mode(advice), ct));
 
-        pairing.MapPost("/undo", async (string token, Guid opponentId, string? advice, UndoPairingMove uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, new ParticipantId(opponentId), Mode(advice), ct)).ToDto());
+        pairing.MapPost("/undo", async ([AsParameters] Address at, string opp, string? advice, UndoPairingMove uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, opp, Mode(advice), ct)).ToDto());
 
         // local-first clients: send the whole move list whenever the network is there
-        pairing.MapPut("/moves", async (string token, Guid opponentId, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, new ParticipantId(opponentId), req.Moves.Select(m => m.ToDomain()).ToList(), ct)).ToDto());
+        pairing.MapPut("/moves", async ([AsParameters] Address at, string opp, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, opp, req.Moves.Select(m => m.ToDomain()).ToList(), ct)).ToDto());
 
         // precomputed round values so the device can recommend offline (?mode=optimal|avoidminus)
-        pairing.MapGet("/values", async (string token, Guid opponentId, string? mode, GetRoundValues uc, CancellationToken ct) =>
+        pairing.MapGet("/values", async ([AsParameters] Address at, string opp, string? mode, GetRoundValues uc, CancellationToken ct) =>
         {
             var adviceMode = Mode(mode ?? "optimal") ?? AdviceMode.Optimal;
-            var (values, own, opp) = await uc.ExecuteAsync(token, new ParticipantId(opponentId), adviceMode, ct);
+            var (values, own, theirs) = await uc.ExecuteAsync(at.Ref, opp, adviceMode, ct);
             var ordered = values.Values.OrderBy(kv => kv.Key).ToList();
             return new RoundValuesDto(adviceMode.ToString().ToLowerInvariant(), own.Select(p => p.Value).ToList(),
-                opp.Select(p => p.Value).ToList(), ordered.Select(kv => kv.Key).ToList(), ordered.Select(kv => kv.Value).ToList());
+                theirs.Select(p => p.Value).ToList(), ordered.Select(kv => kv.Key).ToList(), ordered.Select(kv => kv.Value).ToList());
         });
 
-        pairing.MapPost("/restart", async (string token, Guid opponentId, RestartPairing uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, new ParticipantId(opponentId), ct)).ToDto());
+        pairing.MapPost("/restart", async ([AsParameters] Address at, string opp, RestartPairing uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
     }
 
-    private static async Task<PairingDto> Play(PlayPairingMove uc, string token, Guid opponentId, PairingMove move,
+    /// <summary>Route and query of every preparation call.</summary>
+    private sealed record Address(string Tour, string Team, string? K)
+    {
+        public PreparationRef Ref => new(Tour, Team, K);
+    }
+
+    private static async Task<PairingDto> Play(PlayPairingMove uc, PreparationRef at, string opponent, PairingMove move,
         AdviceMode? mode, CancellationToken ct) =>
-        (await uc.ExecuteAsync(token, new ParticipantId(opponentId), move, mode, ct)).ToDto();
+        (await uc.ExecuteAsync(at, opponent, move, mode, ct)).ToDto();
 
     /// <summary>?advice=optimal|avoidminus (true = optimal); missing = no recommendations.</summary>
     private static AdviceMode? Mode(string? advice) => advice?.ToLowerInvariant() switch

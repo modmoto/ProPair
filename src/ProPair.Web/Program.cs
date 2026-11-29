@@ -12,5 +12,6 @@ builder.Services.AddScoped<ProPairApi>();
 builder.Services.AddScoped<WhoAmI>();
 builder.Services.AddScoped<Preferences>();
 builder.Services.AddScoped<Overviews>();
+builder.Services.AddScoped<KnownPreparations>();
 
 await builder.Build().RunAsync();

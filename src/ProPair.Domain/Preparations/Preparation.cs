@@ -7,7 +7,13 @@ namespace ProPair.Domain.Preparations;
 /// <summary>Secret token for link-based access without login.</summary>
 public readonly record struct ShareToken(string Value)
 {
-    public static ShareToken New() => new(Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
+    /// <summary>Crockford base32 in lower case: no i, l, o, u – easy to read out and type.</summary>
+    public const string Alphabet = "0123456789abcdefghjkmnpqrstvwxyz";
+
+    /// <summary>10 characters = 50 bits. Older, longer tokens stay valid.</summary>
+    public const int Length = 10;
+
+    public static ShareToken New() => new(RandomNumberGenerator.GetString(Alphabet, Length));
     public override string ToString() => Value;
 }
 
@@ -104,7 +110,8 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         return result;
     }
 
-    public AccessLevel AccessFor(string token) =>
+    /// <summary>What a link token allows; no token allows nothing.</summary>
+    public AccessLevel AccessFor(string? token) =>
         token == EditToken.Value ? AccessLevel.Edit
         : token == ReadToken.Value ? AccessLevel.Read
         : AccessLevel.None;

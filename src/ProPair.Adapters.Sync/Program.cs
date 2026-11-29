@@ -38,6 +38,8 @@ builder.Services.AddHangfireServer(o => o.WorkerCount = 1);
 
 var app = builder.Build();
 await app.Services.EnsureMongoIndexesAsync();
+using (var scope = app.Services.CreateScope()) // tournaments stored before speaking URLs
+    await scope.ServiceProvider.GetRequiredService<AssignMissingSlugs>().ExecuteAsync();
 
 // daily: everything from today until 12 months ahead (04:00 UTC)
 app.Services.GetRequiredService<IRecurringJobManager>()

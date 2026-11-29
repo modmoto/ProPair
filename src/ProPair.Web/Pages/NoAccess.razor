@@ -1,0 +1,12 @@
+@* A preparation page without a way in (no token, a wrong or revoked one). *@
+
+<h1>No access</h1>
+<p>You need the team's link or a sign-in with access.</p>
+<p class="muted">Ask a team mate to send you the link, for example in your team chat.</p>
+<a class="link" href="@(Tournament is null ? Routes.Tournaments : Routes.Tournament(Tournament))">
+    @(Tournament is null ? "Find your tournament" : "Go to the tournament")
+</a>
+
+@code {
+    [Parameter] public string? Tournament { get; set; }
+}

@@ -39,7 +39,7 @@
             for (var i = 0; i < 30; i++) // up to ~1 minute; New Recruit can be slow
             {
                 await Task.Delay(2000);
-                var t = await Api.GetTournamentAsync(TournamentId);
+                var t = await Api.GetTournamentAsync(TournamentId.ToString());
                 if (t.LastSyncedAt != before)
                 {
                     await OnSynced.InvokeAsync();

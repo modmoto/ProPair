@@ -40,7 +40,14 @@ internal sealed class MongoContext
     {
         await Tournaments.Indexes.CreateOneAsync(new CreateIndexModel<TournamentDoc>(
             Builders<TournamentDoc>.IndexKeys.Ascending(d => d.ExternalId), new() { Unique = true }));
+        await Tournaments.Indexes.CreateManyAsync([
+            // only documents that already have a slug: older ones get theirs right after the start
+            new(Builders<TournamentDoc>.IndexKeys.Ascending(d => d.Slug), new CreateIndexOptions<TournamentDoc>
+                { Unique = true, PartialFilterExpression = Builders<TournamentDoc>.Filter.Gt(d => d.Slug, "") }),
+            new(Builders<TournamentDoc>.IndexKeys.Ascending(d => d.PreviousSlugs)),
+        ]);
         await Preparations.Indexes.CreateManyAsync([
+            new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TournamentId).Ascending(d => d.OwnParticipantId)),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.EditToken), new() { Unique = true }),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.ReadToken), new() { Unique = true }),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TeamId).Ascending(d => d.TournamentId),

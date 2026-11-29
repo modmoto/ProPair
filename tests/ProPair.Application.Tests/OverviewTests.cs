@@ -16,14 +16,14 @@ public class OverviewTests
         var own = tournament.Participants[0];
         var first = tournament.Participants[1];
         var me = own.Roster[0].Id;
-        var prep = await new StartPreparation(_store, _store, _store).ExecuteAsync(tournament.Id, own.Id);
+        var prep = await TestPreparation.StartAsync(_store, tournament, own.Id);
         var setRating = new SetRating(new GetMatrix(_store, _store, _store), _store, new FixedClock());
         foreach (var opp in first.Roster)
-            await setRating.ExecuteAsync(prep.EditToken.Value, first.Id, new CellKey(me, opp.Id), "plus", "Me");
+            await setRating.ExecuteAsync(prep.Edit, first.Slug, new CellKey(me, opp.Id), "plus", "Me");
         var overview = new GetPreparation(_store, _store, _store);
 
-        var mine = await overview.ExecuteAsync(prep.EditToken.Value, me);
-        var team = await overview.ExecuteAsync(prep.EditToken.Value);
+        var mine = await overview.ExecuteAsync(prep.Edit, me);
+        var team = await overview.ExecuteAsync(prep.Edit);
 
         // my row is done: that opponent moves to the end – for the team it is still open and keeps its place
         Assert.Equal(first.Id, mine.Opponents[^1].Participant.Id);

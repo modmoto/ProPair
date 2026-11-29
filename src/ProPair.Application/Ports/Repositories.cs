@@ -11,6 +11,9 @@ public interface ITournamentRepository
 {
     Task<Tournament?> GetAsync(TournamentId id, CancellationToken ct = default);
     Task<Tournament?> FindByExternalIdAsync(string externalId, CancellationToken ct = default);
+
+    /// <summary>By current slug, otherwise by an earlier one.</summary>
+    Task<Tournament?> FindBySlugAsync(string slug, CancellationToken ct = default);
     Task<IReadOnlyList<Tournament>> ListAsync(CancellationToken ct = default);
     Task SaveAsync(Tournament tournament, CancellationToken ct = default);
 }
@@ -26,6 +29,7 @@ public interface IPreparationRepository
 {
     Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default);
     Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default);
+    Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId, CancellationToken ct = default);
     Task SaveAsync(Preparation preparation, CancellationToken ct = default);
 }
 

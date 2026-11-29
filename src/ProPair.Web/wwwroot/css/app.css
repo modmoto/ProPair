@@ -581,3 +581,13 @@ button, input, select { font: inherit; }
 .progresslabel.muted { font-weight: 400; }
 .progresslabel.done { color: #2e7d3c; }
 .hit { font-size: .8rem; }
+
+/* team on the tournament page: info left, "That's us" / "Open" right */
+.card.team { flex-direction: row; flex-wrap: wrap; align-items: center; cursor: default; }
+.card.team:hover, .card.team:active { border-color: var(--line); }
+.teaminfo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+.card.team .btn { flex: none; font-weight: 600; }
+.btn.thats-us { border-color: var(--accent); color: var(--accent); }
+.btn.thats-us:disabled { opacity: .45; cursor: default; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.refused { flex: 1 0 100%; margin: 0; padding: .5rem .7rem; border-radius: 8px; background: #fff7d6; font-size: .85rem; }

@@ -23,20 +23,20 @@ public class PdfExportTests
     public async Task Exports_all_or_selected_opponents_also_with_the_read_link()
     {
         var t = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-trio-2026"))!;
-        var prep = await new StartPreparation(_store, _store, _store).ExecuteAsync(t.Id, t.Participants[0].Id);
+        var prep = await TestPreparation.StartAsync(_store, t, t.Participants[0].Id);
         var renderer = new RecordingRenderer();
         var export = new ExportPreparationPdf(_store, _store, _store, renderer, new FixedClock());
 
-        var file = await export.ExecuteAsync(prep.ReadToken.Value, []);
+        var file = await export.ExecuteAsync(prep.Read, []);
         Assert.Equal(t.Participants.Count - 1, renderer.Report!.Opponents.Count);
-        Assert.DoesNotContain(renderer.Report.Opponents, o => o.Team.Id == prep.OwnParticipantId);
+        Assert.DoesNotContain(renderer.Report.Opponents, o => o.Team.Id == prep.Preparation.OwnParticipantId);
         Assert.EndsWith(".pdf", file.FileName);
 
-        await export.ExecuteAsync(prep.EditToken.Value, [t.Participants[1].Id]);
+        await export.ExecuteAsync(prep.Edit, [t.Participants[1].Id]);
         Assert.Equal(t.Participants[1].Id, Assert.Single(renderer.Report.Opponents).Team.Id);
 
-        await Assert.ThrowsAsync<DomainException>(() => export.ExecuteAsync(prep.ReadToken.Value, [prep.OwnParticipantId]));
-        await Assert.ThrowsAsync<NotFoundException>(() => export.ExecuteAsync("unknown", []));
+        await Assert.ThrowsAsync<DomainException>(() => export.ExecuteAsync(prep.Read, [prep.Preparation.OwnParticipantId]));
+        await Assert.ThrowsAsync<ForbiddenException>(() => export.ExecuteAsync(prep.Read with { Key = "unknown" }, []));
     }
 
     /// <summary>The layout works with fixed heights: every team size must render, with short and with huge content.</summary>

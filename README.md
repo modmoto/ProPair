@@ -68,7 +68,7 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 
 ## PDF export
 
-`GET /api/p/{token}/export.pdf` (optional `?opponent={id}`, repeatable) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
+`GET /api/preparations/{tournament}/{team}/export.pdf?k={token}` (optional `&opponent={id}`, repeatable) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
 
 ## New Recruit sync
 
@@ -89,7 +89,8 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
 - `/demo`: demo matrix straight away, nothing is saved (not linked anywhere).
-- Flow: choose tournament → choose own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
+- Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
+- URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`, opened with `?k={token}`; old `/preparation/{token}` links redirect.
 - Edit/read link without login. History is saved, but not shown yet.
 
 ## Pairing recommendations: the algorithm

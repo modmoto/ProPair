@@ -5,6 +5,7 @@ using ProPair.Adapters.NewRecruit;
 using ProPair.Adapters.Pdf;
 using ProPair.Adapters.Rest;
 using ProPair.Application;
+using ProPair.Application.UseCases;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,8 @@ builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobSt
 var app = builder.Build();
 
 await app.Services.EnsureMongoIndexesAsync();
+using (var scope = app.Services.CreateScope()) // tournaments stored before speaking URLs
+    await scope.ServiceProvider.GetRequiredService<AssignMissingSlugs>().ExecuteAsync();
 
 app.UseDomainErrors();
 // serves the Blazor WASM assets and index.html for all page routes (StaticWebAssetSpaFallbackEnabled

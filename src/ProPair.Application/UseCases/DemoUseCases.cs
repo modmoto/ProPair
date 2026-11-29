@@ -45,10 +45,10 @@ public sealed class FillDemoRatings(GetMatrix getMatrix, IMatrixRepository matri
 {
     public const string DemoPrefix = "demo-";
 
-    public async Task ExecuteAsync(string token, ParticipantId opponentId, CancellationToken ct = default)
+    public async Task ExecuteAsync(PreparationRef at, string opponent, CancellationToken ct = default)
     {
-        var view = await getMatrix.ExecuteAsync(token, opponentId, ct);
-        if (view.Access != AccessLevel.Edit) throw new ForbiddenException("Read-only link.");
+        var view = await getMatrix.ExecuteAsync(at, opponent, ct);
+        if (view.Access != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
         if (!view.Tournament.ExternalId.StartsWith(DemoPrefix)) throw new ForbiddenException("Only for demo tournaments.");
 
         DemoRatings.Fill(view.Matrix, view.Own, view.Opponent, view.Preparation.RatingScale, clock.Now);

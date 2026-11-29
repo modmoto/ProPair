@@ -17,7 +17,7 @@ else
     <div class="cards">
         @foreach (var t in Filtered(upcoming: true))
         {
-            <TournamentCard Tournament="t" OnClick="() => Open(t.Id)" />
+            <TournamentCard Tournament="t" OnClick="() => Open(t.Slug)" />
         }
     </div>
     @if (Filtered(upcoming: false).Any())
@@ -27,7 +27,7 @@ else
             <div class="cards">
                 @foreach (var t in Filtered(upcoming: false))
                 {
-                    <TournamentCard Tournament="t" OnClick="() => Open(t.Id)" />
+                    <TournamentCard Tournament="t" OnClick="() => Open(t.Slug)" />
                 }
             </div>
         </details>
@@ -53,6 +53,7 @@ else
             _tournaments = (await Api.GetTournamentsAsync()).Where(t => !t.IsDemo).ToList();
         }
         catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { (_tournaments, _error) = ([], "No connection – the tournament search needs the network."); }
     }
 
     /// <summary>Upcoming: soonest first. Past: most recent first.</summary>
@@ -64,5 +65,5 @@ else
         return upcoming ? hits.OrderBy(t => t.StartDate) : hits.OrderByDescending(t => t.StartDate);
     }
 
-    private void Open(Guid id) => Nav.NavigateTo(Routes.Tournament(id));
+    private void Open(string slug) => Nav.NavigateTo(Routes.Tournament(slug));
 }
