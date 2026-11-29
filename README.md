@@ -53,10 +53,10 @@ Set up in Azure DevOps (New pipeline → GitHub → ProPair → "Existing Azure 
 1. `/azure-pipelines.yml`, name `pro-pair.build`: tests, pushes `modmoto/pro-pair` to Docker Hub.
 2. `/release-pipeline.yml`: deploys every successful `main` build via SSH (`docker-compose.token.yml`, network `caddy`, container `pro-pair-prod`).
 
-Secret variables of the release pipeline: `DB_SECRET`, `NEW_RECRUIT_LOGIN`, `NEW_RECRUIT_PASSWORD`.
+Secret variables of the release pipeline: `DB_SECRET`, `NEW_RECRUIT_LOGIN`, `NEW_RECRUIT_PASSWORD`. Plus `DB_PORT`, the MongoDB port on the server.
 Service connections: `official-docker-modmoto`, `HetziPrivate`.
 
-MongoDB runs as part of the compose file (`mongo-db-pro-pair-prod`, no open port). `DB_SECRET` (letters and digits only) becomes the password of `admin` on the first deployment; changing it later only works in the database itself.
+MongoDB runs as part of the compose file (`mongo-db-pro-pair-prod`), published on `DB_PORT` for Compass: `mongodb://admin:<DB_SECRET>@<server>:<DB_PORT>/?authSource=admin`. `DB_SECRET` (letters and digits only) becomes the password of `admin` on the first deployment; changing it later only works in the database itself.
 
 Domain and backup live in the repo `modmoto/host-bootstrap` (`caddy/Caddyfile`, `db-backups/README.md`).
 
