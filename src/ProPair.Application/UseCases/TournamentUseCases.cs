@@ -46,7 +46,7 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
             // a single-tournament sync has no summary: keep the dates we know
             tournament.Update(data.Name, start ?? tournament.StartDate, end ?? tournament.EndDate, data.ListsVisible,
                 lineups, clock.Now);
-            if (tournament.Slug.Length == 0 || tournament.WantedSlug != slugBefore) // renamed or moved
+            if (tournament.WantedSlug != slugBefore) // renamed or moved
                 await _slugs.AssignAsync(tournament, ct);
         }
 

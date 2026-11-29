@@ -61,7 +61,7 @@ public class DemoTests
     {
         var demo = await Open.ExecuteAsync();
         var user = await new SignInUser(_store).ExecuteAsync("sub", "Visitor");
-        var preparation = (await _store.FindByTokenAsync(demo.Key))!;
+        var preparation = (await _store.FindByParticipantAsync(demo.Tournament.Id, demo.Own.Id))!;
         preparation.Join(user.Id, AccessLevel.Edit, _clock.Now);
         foreach (var link in preparation.Links.ToList())
             preparation.RevokeLink(link.Id, new Actor(user.Id, AccessLevel.Edit), null);

@@ -105,21 +105,6 @@ public class PreparationFlowTests
     }
 
     [Fact]
-    public async Task Old_links_lead_to_the_new_address()
-    {
-        var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-etc-2026"))!;
-        var prep = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
-        var find = new FindLinkTarget(_store, _store);
-
-        var overview = await find.ExecuteAsync(prep.Read.Key!);
-        var matrix = await find.ExecuteAsync(prep.Edit.Key!, tournament.Participants[1].Id);
-
-        Assert.Equal(new LinkTarget("etc-2026-demo", "germany", null), overview);
-        Assert.Equal("austria", matrix.Opponent);
-        await Assert.ThrowsAsync<ForbiddenException>(() => find.ExecuteAsync("unknown"));
-    }
-
-    [Fact]
     public async Task Unknown_preparation_gives_no_access() =>
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             new GetPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(new PreparationRef("nope", "nope", "nope")));

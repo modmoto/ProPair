@@ -49,8 +49,8 @@ internal static class Mapping
         d.StartDate,
         d.Participants.Select(p => new Participant(new ParticipantId(p.Id), p.Name,
             p.Roster.Select(r => new Player(new PlayerId(r.Id), r.Name, r.ArmyId, r.ListText, r.ListChangedAt, r.IsDummy)).ToList(),
-            p.LeftOut, p.Slug ?? "")),
-        d.EndDate, d.ListsVisible ?? true, d.LastSyncedAt, d.Slug ?? "", d.PreviousSlugs), d.Version);
+            p.LeftOut, p.Slug)),
+        d.EndDate, d.ListsVisible, d.LastSyncedAt, d.Slug, d.PreviousSlugs), d.Version);
 
     public static PreparationDoc ToDoc(Preparation p) => new()
     {
@@ -75,26 +75,14 @@ internal static class Mapping
     public static Preparation ToDomain(PreparationDoc d) => WithVersion(new Preparation(
         new PreparationId(d.Id), new TeamId(d.TeamId), new TournamentId(d.TournamentId),
         new ParticipantId(d.OwnParticipantId), ToDomain(d.RatingScale),
-        d.Links?.Select(l => new ShareLink(new ShareLinkId(l.Id), new ShareToken(l.Token),
-            Enum.Parse<AccessLevel>(l.Level), l.Label, l.CreatedBy is { } by ? new UserId(by) : null, l.CreatedAt))
-        ?? FixedTokenLinks(d),
-        (d.PlayerNotes ?? []).ToDictionary(n => new PlayerId(n.PlayerId), n => ToDomain(n.Note)),
-        (d.ListMarks ?? []).ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
+        d.Links.Select(l => new ShareLink(new ShareLinkId(l.Id), new ShareToken(l.Token),
+            Enum.Parse<AccessLevel>(l.Level), l.Label, l.CreatedBy is { } by ? new UserId(by) : null, l.CreatedAt)),
+        d.PlayerNotes.ToDictionary(n => new PlayerId(n.PlayerId), n => ToDomain(n.Note)),
+        d.ListMarks.ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
             m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt)),
-        (d.Members ?? []).Select(m => new Member(new UserId(m.UserId), Enum.Parse<AccessLevel>(m.Level), m.JoinedAt)),
+        d.Members.Select(m => new Member(new UserId(m.UserId), Enum.Parse<AccessLevel>(m.Level), m.JoinedAt)),
         d.CreatedBy is { } creator ? new UserId(creator) : null),
         d.Version);
-
-    /// <summary>The two fixed tokens of older documents become two share links.</summary>
-    private static IEnumerable<ShareLink> FixedTokenLinks(PreparationDoc d)
-    {
-        if (d.EditToken is { Length: > 0 } edit)
-            yield return new ShareLink(ShareLinkId.New(), new ShareToken(edit), AccessLevel.Edit, "Edit link", null,
-                DateTimeOffset.UnixEpoch);
-        if (d.ReadToken is { Length: > 0 } read)
-            yield return new ShareLink(ShareLinkId.New(), new ShareToken(read), AccessLevel.Read, "Read-only link", null,
-                DateTimeOffset.UnixEpoch);
-    }
 
     public static UserDoc ToDoc(User u) => new()
     {
@@ -135,7 +123,7 @@ internal static class Mapping
             d.Cells.ToDictionary(c => new CellKey(new PlayerId(c.Own), new PlayerId(c.Opponent)), c => c.Level),
             d.History.Select(h => new RatingChanged(id, new CellKey(new PlayerId(h.Own), new PlayerId(h.Opponent)),
                 h.Old, h.New, h.Author, h.At)),
-            (d.Notes ?? []).ToDictionary(n => new CellKey(new PlayerId(n.Own), new PlayerId(n.Opponent)), n => ToDomain(n.Note))),
+            d.Notes.ToDictionary(n => new CellKey(new PlayerId(n.Own), new PlayerId(n.Opponent)), n => ToDomain(n.Note))),
             d.Version);
     }
 

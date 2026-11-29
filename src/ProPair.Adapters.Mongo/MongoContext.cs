@@ -38,34 +38,12 @@ internal sealed class MongoContext
     public IMongoCollection<PairingSessionDoc> PairingSessions { get; }
     public IMongoCollection<UserDoc> Users { get; }
 
-    /// <summary>Preparations stored with two fixed tokens get two share links instead. Safe to run again.</summary>
-    private async Task ConvertFixedTokensAsync()
-    {
-        // their unique indexes would not allow documents without the old fields
-        var existing = (await (await Preparations.Indexes.ListAsync()).ToListAsync()).Select(i => i["name"].AsString);
-        foreach (var name in existing.Intersect(["EditToken_1", "ReadToken_1"]).ToList())
-        {
-            try { await Preparations.Indexes.DropOneAsync(name); }
-            catch (MongoCommandException e) when (e.CodeName == "IndexNotFound") { /* the other process was faster */ }
-        }
-
-        var old = await Preparations.Find(Builders<PreparationDoc>.Filter.Eq(d => d.Links, null)).ToListAsync();
-        foreach (var doc in old)
-        {
-            var converted = Mapping.ToDoc(Mapping.ToDomain(doc));
-            converted.Version = doc.Version + 1;
-            // only if unchanged meanwhile; otherwise the next start takes care of it
-            await Preparations.ReplaceOneAsync(d => d.Id == doc.Id && d.Version == doc.Version, converted);
-        }
-    }
-
     public async Task EnsureIndexesAsync()
     {
-        await ConvertFixedTokensAsync();
         await Tournaments.Indexes.CreateOneAsync(new CreateIndexModel<TournamentDoc>(
             Builders<TournamentDoc>.IndexKeys.Ascending(d => d.ExternalId), new() { Unique = true }));
         await Tournaments.Indexes.CreateManyAsync([
-            // only documents that already have a slug: older ones get theirs right after the start
+            // slugs are unique once assigned
             new(Builders<TournamentDoc>.IndexKeys.Ascending(d => d.Slug), new CreateIndexOptions<TournamentDoc>
                 { Unique = true, PartialFilterExpression = Builders<TournamentDoc>.Filter.Gt(d => d.Slug, "") }),
             new(Builders<TournamentDoc>.IndexKeys.Ascending(d => d.PreviousSlugs)),

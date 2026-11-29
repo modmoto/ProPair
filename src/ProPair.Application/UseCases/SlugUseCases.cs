@@ -19,24 +19,3 @@ internal sealed class TournamentSlugs(ITournamentRepository tournaments)
         }
     }
 }
-
-/// <summary>Gives tournaments stored before speaking URLs their slugs. Runs at startup; nothing to do afterwards.</summary>
-public sealed class AssignMissingSlugs(ITournamentRepository tournaments)
-{
-    public async Task<int> ExecuteAsync(CancellationToken ct = default)
-    {
-        var slugs = new TournamentSlugs(tournaments);
-        var assigned = 0;
-        foreach (var tournament in (await tournaments.ListAsync(ct)).Where(t => t.Slug.Length == 0))
-        {
-            await slugs.AssignAsync(tournament, ct);
-            try
-            {
-                await tournaments.SaveAsync(tournament, ct); // also stores the team slugs
-                assigned++;
-            }
-            catch (ConcurrencyException) { /* the other process was faster, or the next start picks it up */ }
-        }
-        return assigned;
-    }
-}

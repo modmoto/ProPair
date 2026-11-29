@@ -29,7 +29,6 @@ public interface ITeamRepository
 public interface IPreparationRepository
 {
     Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default);
-    Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default);
     Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default);
     Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default);
     Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId, CancellationToken ct = default);

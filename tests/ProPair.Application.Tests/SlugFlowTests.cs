@@ -36,19 +36,6 @@ public class SlugFlowTests
         Assert.Equal("swiss-masters-2027-3", third.Slug);
     }
 
-    [Fact]
-    public async Task Tournaments_from_before_get_their_slugs_once()
-    {
-        var old = new Tournament(TournamentId.New(), "old", "Old Cup", "t9a", null, null,
-            [new Participant(ParticipantId.New(), "A", [])]);
-        await _store.SaveAsync(old);
-        var assign = new AssignMissingSlugs(_store);
-
-        Assert.Equal(1, await assign.ExecuteAsync());
-        Assert.Equal(0, await assign.ExecuteAsync());
-        Assert.Equal("old-cup", old.Slug);
-    }
-
     private sealed class Source : ITournamentSource
     {
         public SourceTournament? Data { get; set; }

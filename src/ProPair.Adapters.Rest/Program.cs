@@ -24,8 +24,6 @@ builder.Services.AddProPairAuth(builder.Configuration.GetSection("Auth").Get<Aut
 var app = builder.Build();
 
 await app.Services.EnsureMongoIndexesAsync();
-using (var scope = app.Services.CreateScope()) // tournaments stored before speaking URLs
-    await scope.ServiceProvider.GetRequiredService<AssignMissingSlugs>().ExecuteAsync();
 
 app.UseDomainErrors();
 app.UseAuthentication();

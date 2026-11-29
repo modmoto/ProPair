@@ -66,13 +66,6 @@ internal static class Endpoints
                     started.Preparation.Links[0].Token.Value);
             });
 
-        // old links /preparation/{token}[/opponent/{id}] ask here where they lead today
-        api.MapGet("/links/{token}", async (string token, Guid? opponent, FindLinkTarget uc, CancellationToken ct) =>
-        {
-            var target = await uc.ExecuteAsync(token, opponent is { } id ? new ParticipantId(id) : null, ct);
-            return new LinkTargetDto(target.Tournament, target.Team, target.Opponent);
-        });
-
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
         MapSharing(api.MapGroup("/preparations/{tour}/{team}"));
     }

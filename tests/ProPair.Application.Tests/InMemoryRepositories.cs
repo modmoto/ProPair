@@ -54,8 +54,6 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_teams.FirstOrDefault(t => t.Name == name));
     public Task SaveAsync(Team team, CancellationToken ct = default) => Upsert(_teams, team);
 
-    public Task<Preparation?> FindByTokenAsync(string token, CancellationToken ct = default) =>
-        Task.FromResult(_preparations.FirstOrDefault(p => p.AccessFor(token) != AccessLevel.None));
     public Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
         Task.FromResult(_preparations.FirstOrDefault(p => p.TeamId == teamId && p.TournamentId == tournamentId));
     public Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,

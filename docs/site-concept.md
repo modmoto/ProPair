@@ -65,7 +65,6 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 - Without login: the device remembers the token per preparation; internal links keep `?k=` so a copied address works. Share = a share link with `?k=`.
 - With login: opening a link with `?k=` while signed in makes you a member (edit or read, as the token). Members open the plain URL, on every device.
 - No access: page "You need the team's link or a sign-in with access" + sign in button.
-- Old `/preparation/{token}` links redirect to the new URL with `?k=`.
 - No game system in the URL.
 
 ## Navigation

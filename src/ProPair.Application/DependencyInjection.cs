@@ -26,8 +26,6 @@ public static class DependencyInjection
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
         services.AddScoped<OpenDemo>();
-        services.AddScoped<FindLinkTarget>();
-        services.AddScoped<AssignMissingSlugs>();
         services.AddScoped<SignInUser>();
         services.AddScoped<GetProfile>();
         services.AddScoped<SetMyPlayer>();

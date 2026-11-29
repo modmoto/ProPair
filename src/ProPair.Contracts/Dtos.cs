@@ -31,9 +31,6 @@ public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlu
 /// <summary>The way into the demo preparation.</summary>
 public sealed record DemoDto(string Tournament, string Team, string Key);
 
-/// <summary>Where a link of the old form (/preparation/{token}) leads.</summary>
-public sealed record LinkTargetDto(string Tournament, string Team, string? Opponent);
-
 public sealed record RatingLevelDto(string Key, string Label, string Color, decimal Score);
 
 /// <param name="Complete">Nothing left to rate.</param>

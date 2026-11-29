@@ -73,7 +73,7 @@ public sealed class ParticipantDoc
     public string Name { get; set; } = "";
     public List<PlayerDoc> Roster { get; set; } = [];
     public List<string>? LeftOut { get; set; }
-    public string? Slug { get; set; }
+    public string Slug { get; set; } = "";
 }
 
 public sealed class TournamentDoc : IVersionedDocument
@@ -86,13 +86,11 @@ public sealed class TournamentDoc : IVersionedDocument
     public int? TeamSize { get; set; }
     public DateOnly? StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
-    /// <summary>Null in documents written before the New Recruit sync: those had visible lists.</summary>
-    public bool? ListsVisible { get; set; }
+    public bool ListsVisible { get; set; }
     public DateTimeOffset? LastSyncedAt { get; set; }
     public List<ParticipantDoc> Participants { get; set; } = [];
-    /// <summary>Null or empty in documents written before speaking URLs.</summary>
-    public string? Slug { get; set; }
-    public List<string>? PreviousSlugs { get; set; }
+    public string Slug { get; set; } = "";
+    public List<string> PreviousSlugs { get; set; } = [];
 }
 
 public sealed class PreparationDoc : IVersionedDocument
@@ -103,15 +101,10 @@ public sealed class PreparationDoc : IVersionedDocument
     public Guid TournamentId { get; set; }
     public Guid OwnParticipantId { get; set; }
     public List<RatingLevelDoc> RatingScale { get; set; } = [];
-    /// <summary>Documents from before the share links: one fixed token each. Converted at startup.</summary>
-    [BsonIgnoreIfNull] public string? EditToken { get; set; }
-    [BsonIgnoreIfNull] public string? ReadToken { get; set; }
-    /// <summary>Null only in documents not converted yet.</summary>
-    public List<ShareLinkDoc>? Links { get; set; }
+    public List<ShareLinkDoc> Links { get; set; } = [];
     public List<PlayerNoteDoc> PlayerNotes { get; set; } = [];
     public List<ListMarkDoc> ListMarks { get; set; } = [];
-    /// <summary>Null in documents written before the login.</summary>
-    public List<MemberDoc>? Members { get; set; }
+    public List<MemberDoc> Members { get; set; } = [];
     public Guid? CreatedBy { get; set; }
 }
 

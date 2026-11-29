@@ -13,12 +13,10 @@ else
     <p class="muted">Ask a team mate to send you the link, for example in your team chat.</p>
     <p><SignInButton /></p>
 }
-<a class="link" href="@(Tournament is null ? Routes.Tournaments : Routes.Tournament(Tournament))">
-    @(Tournament is null ? "Find your tournament" : "Go to the tournament")
-</a>
+<a class="link" href="@Routes.Tournament(Tournament)">Go to the tournament</a>
 
 @code {
-    [Parameter] public string? Tournament { get; set; }
+    [Parameter, EditorRequired] public string Tournament { get; set; } = "";
 
     private string? _name;
 

@@ -209,17 +209,3 @@ internal static class Access
         }
     }
 }
-
-public sealed record LinkTarget(string Tournament, string Team, string? Opponent);
-
-/// <summary>Where a link of the old form (/preparation/{token}) leads today.</summary>
-public sealed class FindLinkTarget(IPreparationRepository preparations, ITournamentRepository tournaments)
-{
-    public async Task<LinkTarget> ExecuteAsync(string token, ParticipantId? opponent = null, CancellationToken ct = default)
-    {
-        var preparation = await preparations.FindByTokenAsync(token, ct) ?? throw ForbiddenException.NoAccess();
-        var tournament = await tournaments.GetAsync(preparation.TournamentId, ct) ?? throw new NotFoundException("Tournament");
-        return new LinkTarget(tournament.Slug, tournament.GetParticipant(preparation.OwnParticipantId).Slug,
-            tournament.Participants.FirstOrDefault(p => p.Id == opponent)?.Slug);
-    }
-}

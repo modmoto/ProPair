@@ -111,7 +111,6 @@ src/
 
 - Reserve players: choose yourself who plays (currently the first lists count).
 - Single sync of a new tournament has no date (only via search).
-- The local DB still contains the 2v2 "Warpi cup" (imported before the filter).
 - Sync rules from NR (`id_book`?), table/scenario choice.
 - The client `pro-pair` must be registered at the production identity provider (the test one has it).
 - Future: tournament day with New Recruit round pairings (#34), e-mail invites (#39), game systems (#36).

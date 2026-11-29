@@ -68,10 +68,6 @@ public sealed class ProPairApi(HttpClient http)
         await ReadAsync<PreparationCreatedDto>(await http.PostAsJsonAsync(
             $"api/tournaments/{tournamentId}/preparations", new StartPreparationRequest(participantId)));
 
-    public async Task<LinkTargetDto> GetLinkTargetAsync(string token, Guid? opponent) =>
-        await ReadAsync<LinkTargetDto>(await http.GetAsync(
-            $"api/links/{Uri.EscapeDataString(token)}{(opponent is null ? "" : $"?opponent={opponent}")}"));
-
     /// <summary>A call on one preparation; the token travels as ?k=. Empty query values are left out.</summary>
     public static string Url(PrepAddress at, string path = "", params (string Name, string? Value)[] query)
     {
