@@ -20,6 +20,8 @@ services:
     image: mongo:6
     container_name: mongo-db-pro-pair-${CONTAINER_SUFFIX}
     restart: unless-stopped
+    ports:
+      - ${DB_PORT}:27017
     command: --wiredTigerCacheSizeGB=1
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
