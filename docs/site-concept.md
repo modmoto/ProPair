@@ -16,7 +16,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 1. **Entry via tournaments.** The start page is a tournament search. Tournament page → "That's us" on a team → you are in.
 2. **Start page grows with you.** Once you have teams, a to-do list sits above the search: what is still missing, one tap to the next action. One tournament can be pinned; default is the most urgent one.
 3. **Login is optional.** Everything works without login (links as today). Login adds comfort, so people want it. Only admin needs a login.
-4. **Claiming does not lock.** Several people can say "That's us" for the same team; they all land in the same preparation.
+4. **Claiming does not lock.** Several people can say "That's us" for the same team; they all land in the same preparation. No guard against opponents claiming it – accepted.
 5. **Game system is a property of the tournament,** not of the team or the user. Search has an optional system filter; everything personal (start page, to-dos) needs none.
 6. **Short paths on the tournament day:** switch opponent and Matrix ↔ Pairing directly in the header.
 
@@ -184,7 +184,6 @@ Content as today. Header:
 
 ## Open questions
 
-- **Opponents can peek:** if anyone can say "That's us", the opposing team can open our matrix. Accept it (as today with leaked links), or a soft guard: claiming without the edit link needs approval of someone already in the team (only possible with login)?
 - Token on the new slug URLs (`?k=`) or keep `/preparation/{token}` for link users?
 - Who may set the next opponent?
 - NR round pairings on the tournament day available?

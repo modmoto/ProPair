@@ -261,13 +261,13 @@ Tactical DDD after Evans/Vernon:
 | 27 | Recommendations | On by default in the pairing; the device remembers if you show/hide them. |
 | 28 | Entry | Start page = tournament search with optional game system filter. Tournament page → "That's us" on a team. Once you have teams, the start page shows a to-do list and a pinned tournament (default: the most urgent one) above the search. Details: [site-concept.md](site-concept.md). |
 | 29 | Login | Optional, via the existing identity provider (OIDC: Google, Discord, …). Without login everything works via links as today; login adds my teams on every device, to-dos, pinned tournament, player link instead of "who am I". Admin needs login. |
-| 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. |
+| 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. No guard: the opposing team could claim it too – accepted (same as a leaked link today). |
 | 31 | Game systems | The game system belongs to the tournament, not to the team or the user. Only the tournament search filters by system. |
 | 32 | Tournaments | Global (synced from NR, shared by all teams); preparations are per team. |
 
 ## Open questions
 
-- Site concept: open points (opponents peeking via "That's us", token on slug URLs, who sets the next opponent) in [site-concept.md](site-concept.md).
+- Site concept: open points (token on slug URLs, who sets the next opponent) in [site-concept.md](site-concept.md).
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
