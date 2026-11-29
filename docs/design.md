@@ -259,16 +259,18 @@ Tactical DDD after Evans/Vernon:
 | 25 | Matrix view | Own row highlighted. Tap a cell → flyout with ratings instead of a native select. Below the matrix a carousel (swipe/arrows) through the opponent lists: header with army and name, below it your own rating (+ delete), then the list with marks and notes. Team mates open their list with a close button, afterwards the carousel again. No automatic scrolling. |
 | 26 | URLs | Speaking resources, one page per view: `/` tournaments · `/tournaments/{id}` choose team · `/preparation/{token}` overview · `…/opponent/{id}` matrix · `…/opponent/{id}/pairing` pairing matrix · `…/pairing/lists` lists. The API keeps its paths. |
 | 27 | Recommendations | On by default in the pairing; the device remembers if you show/hide them. |
+| 28 | Entry | Start page = tournament search with optional game system filter. Tournament page → "That's us" on a team. Once you have teams, the start page shows a to-do list and a pinned tournament (default: the most urgent one) above the search. Details: [site-concept.md](site-concept.md). |
+| 29 | Login | Optional, via the existing identity provider (OIDC: Google, Discord, …). Without login everything works via links as today; login adds my teams on every device, to-dos, pinned tournament, player link instead of "who am I". Admin needs login. |
+| 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. |
+| 31 | Game systems | The game system belongs to the tournament, not to the team or the user. Only the tournament search filters by system. |
+| 32 | Tournaments | Global (synced from NR, shared by all teams); preparations are per team. |
 
 ## Open questions
 
-- Site structure, landing page, user accounts, several game systems: proposal in [site-concept.md](site-concept.md).
+- Site concept: open points (opponents peeking via "That's us", token on slug URLs, who sets the next opponent) in [site-concept.md](site-concept.md).
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
 - Model table/scenario choice in the pairing?
-- Captain access without login: own admin link per team, or login (e.g. GitHub/Google)?
 - Sync rules from NR (`id_book` from reports?).
-- Admin UI with login for sync/dashboard.
 - With reserve players, let the user choose who plays (currently the first lists count).
-- Is a tournament global (several teams use the same one) or does it belong only to our team?

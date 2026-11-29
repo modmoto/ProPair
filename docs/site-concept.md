@@ -1,168 +1,149 @@
-# ProPair – Site concept (proposal)
+# ProPair – Site concept
 
-Pages, navigation and flows for the whole site incl. landing page, user accounts and several game systems. Status: **proposal**, not decided. Decisions go to `design.md` once agreed.
+Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Agreed points are in `design.md` (decisions 28–32); the rest here is still a proposal.
 
 ## Problems today
 
-- Entry is a global tournament list: search the tournament → pick "your" team → you land in a preparation. Every visit starts with searching.
-- The edit link is the only key. Lost link = lost preparation. Anyone can open any team.
+- No landing page: a new visitor sees a tournament list without knowing what the tool does.
+- The edit link is the only key. Lost link = lost preparation.
 - "Who am I" has to be picked per team and device.
-- No landing page: a new visitor sees a list of foreign tournaments without knowing what the tool does.
+- Returning users search their tournament again on every visit.
 - Moving between opponents / matrix / pairing always goes back to the overview.
 - Game system is hard-wired (header "T9A Pairing", list "from New Recruit (The 9th Age)").
 
 ## Core ideas
 
-1. **Team first, not tournament first.** You belong to teams; your teams play tournaments. Searching is only needed once, when a tournament is added to a team – and often not even then (auto-suggest).
-2. **The team carries the game system.** A team plays exactly one system (a club with 40k and T9A = two teams). Everything below the team (tournaments, armies, scale, pairing rules) is scoped automatically → no filter anywhere in the daily flow.
-3. **"What's next" instead of lists.** The start page shows the next tournament and the next action (rate, pair).
-4. **Short paths on the tournament day:** switch opponent and Matrix ↔ Pairing directly in the header, without going back.
-5. **Links keep working without login** for reading (coaches, spectators). Editing needs a login.
+1. **Entry via tournaments.** The start page is a tournament search. Tournament page → "That's us" on a team → you are in.
+2. **Start page grows with you.** Once you have teams, a to-do list sits above the search: what is still missing, one tap to the next action. One tournament can be pinned; default is the most urgent one.
+3. **Login is optional.** Everything works without login (links as today). Login adds comfort, so people want it. Only admin needs a login.
+4. **Claiming does not lock.** Several people can say "That's us" for the same team; they all land in the same preparation.
+5. **Game system is a property of the tournament,** not of the team or the user. Search has an optional system filter; everything personal (start page, to-dos) needs none.
+6. **Short paths on the tournament day:** switch opponent and Matrix ↔ Pairing directly in the header.
+
+## Login
+
+- Existing identity provider (OIDC, already has Google, Discord, …). ProPair only stores the subject id and display name.
+- **Without login:** search, tournament pages, "That's us", rating, pairing – everything as today via edit/read link. The device remembers recently opened preparations and "who am I".
+- **With login, additionally:**
+  - My teams in the profile, on every device.
+  - To-do list and pinned tournament on the start page.
+  - Linked once to your player → no "who am I" picking, real name as author.
+  - Later: notifications ("new lists for ETC are visible"), personal stats.
+- Admin (sync, dashboard): login + admin role only.
+- Nudge without pressure: small hints where login would help ("Sign in to see your to-dos on every device"), never a wall.
 
 ## Model changes
 
 | Term | Change |
 |------|--------|
-| User | New. Login via Discord / Google (wargaming community lives on Discord). Display name = author of ratings. |
-| Team | Gets `GameSystemId`, members (User + role), its own name independent of NR. |
-| Membership | User × Team, role `Captain` or `Member`. Captain: invite, scale, add tournaments, settings. Member: rate, notes, pairing. |
-| Participant link | Preparation stays team × tournament; additionally the team member is linked to a roster player ("that's me"). Auto-match via NR player name, otherwise one tap. Replaces `WhoAmI` (decision 24). |
-| Tournament | Global (synced from NR, all teams share it). Preparations are private per team. → answers the open question. |
-| GameSystem | Already master data. Adds: NR filter for sync, pairing rule default, colour/icon. |
+| User | New, optional. OIDC subject, display name. |
+| My teams | User → list of (tournament, participant) the user claimed. Several users per team, no owner. |
+| Player link | User ↔ roster player per preparation ("that's me"). Auto-match via NR player name, otherwise one tap. Replaces `WhoAmI` for logged-in users; without login `WhoAmI` stays. |
+| Team | Stays the lasting team across tournaments (name match as today). Not bound to a game system. |
+| Tournament | Global, carries `GameSystemId`. Preparations per team. |
+| Pinned tournament | Per user, optional. |
 
 ## Site map
 
 ```
-Public
-  /                         Landing (logged out) · Dashboard (logged in)
-  /demo                     Demo matrix straight away, no import step
-  /tournaments              Browse upcoming tournaments
-  /tournaments/{slug}       Public tournament page (teams, armies, meta)
-  /login                    Discord / Google
-  /join/{code}              Team invite → login → member
-  /view/{readToken}         Read-only preparation (no login)
-
-Logged in
-  /                         Dashboard
-  /teams/new                Create team (name, system)
-  /teams/{team}             Team: tournaments, members, settings
-  /teams/{team}/{tour}                 Tournament overview (today: preparation)
-  /teams/{team}/{tour}/{opp}           Matrix
-  /teams/{team}/{tour}/{opp}/pairing   Pairing
-  /teams/{team}/{tour}/{opp}/pairing/lists
-  /me                       Profile
+/                                   Start: to-dos (if any) + tournament search
+/tournaments/{tour}                 Tournament page: teams, armies → "That's us"
+/tournaments/{tour}/{team}          Preparation overview (opponents, progress)
+/tournaments/{tour}/{team}/{opp}             Matrix
+/tournaments/{tour}/{team}/{opp}/pairing     Pairing
+/tournaments/{tour}/{team}/{opp}/pairing/lists
+/demo                               Demo matrix straight away
+/me                                 Profile: my teams, player links, logout
+/login                              → identity provider
+/admin                              Sync, dashboard (login + role)
 ```
 
-- Slugs instead of GUIDs/tokens (`/teams/germany/etc-2027/austria`). Team slug unique, tournament slug from name + year, opponent slug from participant name.
-- No system in the URL: the team defines it. Only `/tournaments` spans several systems.
-- Old token links (`/preparation/{token}`) redirect: edit token → `/join` flow, read token → `/view`.
+- Tournament first in the URL, matches the entry flow. Slugs instead of GUIDs (`/tournaments/etc-2027/germany/austria`).
+- Without login the edit/read token is still needed for access. Open question: token as query (`?k=…`) on the slug URLs, or keep `/preparation/{token}` for link users.
+- No game system in the URL.
 
 ## Navigation
 
-- **Top bar** everywhere: back arrow + context title. Logo only on top level pages.
-- **Bottom tab bar** (phone) only on top level pages: `Home · Tournaments · Teams · Me`. Hidden on matrix and pairing (height goes to the matrix).
-- Desktop (≥ 768px): the tabs move into the top bar.
+- **Top bar:** back arrow + context title; logo + login/avatar on the start page.
+- No bottom tab bar: few destinations (start, profile), the start page is the hub.
 - Inside a tournament the header holds the **opponent switcher** (name is a dropdown) and a segmented control `Matrix | Pairing`.
 
 ## Pages
 
-### Landing `/` (logged out)
+### Start `/`
 
-Goal: understand in 10 s, try it in 30 s.
+Top to bottom; blocks only appear when they have content.
 
-- Hero: one sentence ("Your team's pairing matrix – prepared together, played at the table on your phone"), phone screenshot of the matrix. CTAs: **Try the demo** (primary, no login) · Sign in.
-- 3 steps with small pictures: Import from New Recruit → rate together → live pairing with recommendations.
-- Feature blocks (short): works offline, recommendations can be switched off, list marks & notes, read-only link for coaches.
-- Supported systems: T9A (live), others "coming" – greyed logos.
-- Upcoming tournaments (3–5 cards) → `/tournaments`. Shows the data is live.
-- FAQ: free? who sees our matrix? (only your team) · offline? · which systems?
-- Footer: GitHub, contact, imprint.
+1. **Pinned / next tournament** (if you have teams). Default: the most urgent one (soonest with open to-dos). Pin icon to fix another one.
+   - Name, date ("in 12 days"), team, progress of the team and mine.
+   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria*.
+2. **To-dos** across all my teams, sorted by urgency:
+   - "ETC: 3 opponents not rated by you"
+   - "Swiss Masters: new list for Poland – check rating"
+   - "GT Bremen: lists not visible yet" (info, no action)
+   - "Pick who you are" (without player link)
+3. **Tournament search**: search field, system filter as chips (optional, remembered per device; default = systems of my teams, or all), upcoming soonest first, past collapsed.
+4. Without teams (first visit): short hero above the search – one sentence what ProPair does, *Try the demo*, 3 steps (import → rate together → pair live). Disappears once you have a team.
+5. Without login + with teams on this device: "Recently opened" instead of to-dos, plus hint *Sign in to see your to-dos everywhere*.
+
+```
+┌──────────────────────────────────┐
+│ ProPair                    (S)   │
+├──────────────────────────────────┤
+│ 📌 ETC 2027 · in 12 days         │
+│ Germany · Team ▓▓▓▓▓░ 71 %       │
+│           You  ▓▓░░░░ 18/64      │
+│ [ Continue rating → Austria ]    │
+├──────────────────────────────────┤
+│ To do                            │
+│ • ETC: 3 opponents unrated       │
+│ • Swiss M.: new list Poland      │
+├──────────────────────────────────┤
+│ 🔍 Search tournament             │
+│ (T9A) (40k) (all)                │
+│ Swiss Masters  Mar 3   T9A  12T  │
+│ GT Bremen      Apr 12  40k   8T  │
+└──────────────────────────────────┘
+```
+
+First visit:
 
 ```
 ┌──────────────────────────────────┐
 │ ProPair                 Sign in  │
 ├──────────────────────────────────┤
-│ Your team's pairing matrix.      │
-│ Prepared together, played at     │
-│ the table.                       │
-│ [ Try the demo ]                 │
-│  ┌────────────┐                  │
-│  │ ▦▦▦▦ phone │                  │
-│  └────────────┘                  │
-│ ① Import  ② Rate  ③ Pair         │
+│ Your team's pairing matrix –     │
+│ prepared together, played at     │
+│ the table.     [ Try the demo ]  │
+├──────────────────────────────────┤
+│ 🔍 Find your tournament          │
+│ (T9A) (40k) (all)                │
 │ …                                │
+├──────────────────────────────────┤
+│ ① Import ② Rate ③ Pair · FAQ     │
 └──────────────────────────────────┘
 ```
 
-### Dashboard `/` (logged in)
+### Tournament page `/tournaments/{tour}`
 
-- **Next up** card: nearest tournament of all my teams – name, date (“in 12 days”), team, rating progress of the team **and mine** ("you: 18/64"). Button depends on the phase:
-  - before: *Continue rating* → first opponent with my unrated cells
-  - tournament day: *Pairing vs {opponent}* (if the next opponent is set)
-- My tournaments: upcoming (with team + system badge), past collapsed.
-- My teams (small list), "Create team".
-- Empty state (new user): *Create a team* · *Got an invite link? Open it* · *Try the demo*.
+- Header: name, date, place, system badge, `8 v 8`, NR sync status.
+- Teams with armies and roster warnings (as today's team choice).
+- Per team: **That's us**. Teams already claimed by me on top, marked; button becomes *Open*.
+- Army distribution of the tournament (meta overview) – useful for everyone.
+- Claiming does not block the team for others.
 
-```
-┌──────────────────────────────────┐
-│ Home                             │
-├──────────────────────────────────┤
-│ NEXT UP · in 12 days             │
-│ ETC 2027 · Team Germany   T9A    │
-│ Team ▓▓▓▓▓▓░░ 71 %               │
-│ You  ▓▓▓░░░░░ 18/64              │
-│ [ Continue rating → Austria ]    │
-├──────────────────────────────────┤
-│ My tournaments                   │
-│ Swiss Masters   Mar 3   T9A  40% │
-│ GT Bremen       Apr 12  40k   0% │
-├──────────────────────────────────┤
-│ Home  Tournaments  Teams  Me     │
-└──────────────────────────────────┘
-```
+### Preparation overview `/tournaments/{tour}/{team}`
 
-### Team `/teams/{team}`
+Today's preparation page, plus:
 
-- Header: name, system badge, members count.
-- Tabs: **Tournaments** · **Members** · **Settings** (captain).
-- Tournaments: upcoming/past. "Add tournament": a sheet with
-  - **Suggestions**: NR tournaments of the team's system where a participant matches the team name or members' player names ("Found you in 2 tournaments").
-  - Search below, already scoped to the system.
-  - Pick which participant is us (pre-selected when matched).
-- Members: list with role and linked NR name; invite link (copy / share sheet), revoke.
-- Settings: default rating scale, rename, leave/delete team.
-
-### Tournament overview `/teams/{team}/{tour}`
-
-Replaces today's preparation page.
-
-- Header: tournament name, date, place, `8 v 8`, NR sync status.
-- **Next opponent** pinned on top (captain sets it on the tournament day; later from NR round pairings) → direct buttons Matrix / Pairing.
-- Opponents: cards with armies and progress (team + mine). Sorting: not finished first, then alphabetical. Search field from 10 opponents.
-- Section "Our team": roster with armies, me highlighted, "That's not me" to change the link.
-- Share: read-only link (coaches, spectators). The edit link goes away – members are invited to the team.
-
-```
-┌──────────────────────────────────┐
-│ ← Team Germany                   │
-│ ETC 2027 · Jul 20–23 · 8v8       │
-├──────────────────────────────────┤
-│ NEXT · Round 3                   │
-│ Austria  UD VC DL SE …           │
-│ [ Matrix ]  [ Pairing ]          │
-├──────────────────────────────────┤
-│ Opponents          🔍            │
-│ Poland   ▓▓▓▓░░  you 4/8         │
-│ Spain    ▓▓░░░░  you 0/8         │
-│ Italy    ▓▓▓▓▓▓  done ✓          │
-├──────────────────────────────────┤
-│ Our team · Share read-only link  │
-└──────────────────────────────────┘
-```
+- **Next opponent** pinned on top (set on the tournament day; later from NR round pairings) → Matrix / Pairing.
+- Opponents: not finished (by me) first, progress team + mine. Search field from 10 opponents.
+- "Our team": roster, me highlighted, change link.
+- Share: edit and read link as today (needed for people without login).
 
 ### Matrix / Pairing
 
-Content as today (`design.md`). Only the frame changes:
+Content as today. Header:
 
 ```
 ┌──────────────────────────────────┐
@@ -172,64 +153,38 @@ Content as today (`design.md`). Only the frame changes:
 ```
 
 - `Austria ▾` opens the opponent list of this tournament (with progress) → switch without going back.
-- Segmented control switches matrix ↔ pairing; it stays on the same opponent.
-- Back arrow → tournament overview.
-
-### Browse `/tournaments`
-
-- Upcoming tournaments, soonest first, search on top.
-- Grouped by system. Logged in: the systems of my teams come first and are expanded, others collapsed – no filter dialog. Logged out: all systems.
-- Card: name, date, place, format, number of teams, "your team plays" badge.
-
-### Public tournament page `/tournaments/{slug}`
-
-- Teams with rosters and armies (as today on the team choice page).
-- Army distribution of the tournament (meta overview) – useful without login.
-- CTA logged in: *Prepare with {team}* (only teams of the same system), otherwise *Sign in to prepare*.
+- Segmented control stays on the same opponent.
 
 ### Profile `/me`
 
-- Display name (author name), linked NR player name(s), login providers, logout, delete account.
-- Settings per device (recommendations, notes visible) stay in the browser.
+- Display name, my teams (tournament + team, remove), player links, logout.
 
 ### Demo `/demo`
 
-- Opens a demo matrix straight away (local, no account, nothing saved). Banner: "Demo – sign in to prepare your own team".
+- Demo matrix straight away, local, nothing saved. Banner: "Demo – search your tournament to start".
 
 ## Flows
 
-**New user (captain)**
-Landing → Demo (optional) → Sign in → Create team (name, system) → Add tournament (suggestion) → pick participant → share invite link in the team chat → rate.
+**First visit:** start → search tournament → tournament page → *That's us* → (optional login) → pick who I am → rate. Share the edit link in the team chat.
 
-**Team member**
-Invite link in chat → sign in → member → lands on the team's next tournament → "That's me" confirmed (auto-matched) → continue rating.
+**Team mate via link:** edit link → preparation → pick who I am (auto with login) → rate. With login the team lands in the profile.
 
-**Tournament day**
-Open app → Dashboard *Pairing vs Austria* → pairing. Or: tournament overview → next opponent. Offline as today (PWA).
+**Team mate without link:** search tournament → *That's us* on the same team → same preparation.
 
-**Coach / spectator**
-Read-only link → `/view/{token}` → overview and matrices without login.
+**Returning user:** start → pinned/next tournament → next action. No search.
+
+**Tournament day:** start → *Pairing vs Austria*. Offline as today (PWA).
 
 ## Several game systems
 
-- System = attribute of the team. Daily flow never asks for it.
-- Visible as a small badge (colour + abbreviation: T9A, 40k, AoS) on tournament and team cards – only where teams of different systems appear together (dashboard, browse).
-- Per system as master data: armies, NR sync filter, team size range, default pairing rules, default scale.
-- Landing and browse are the only places that list all systems.
-- Header tag "T9A Pairing" goes away; ProPair is system-neutral.
-
-## Migration from today
-
-1. Login + teams with members; preparations get assigned to their team.
-2. Edit token links → "Claim this team" (first one becomes captain), afterwards join flow. Read token stays as `/view`.
-3. `WhoAmI` → link user ↔ roster player.
-4. New URLs with redirects from the old ones.
-5. Landing + dashboard; global tournament list moves to `/tournaments`.
+- System is a property of the tournament (and its armies, team size range, pairing rules, default scale).
+- Search: optional chips; default = systems of my teams, otherwise all. No filter anywhere else.
+- Badge (T9A, 40k, …) on tournament cards and in the to-do list.
+- Header tag "T9A Pairing" goes away.
 
 ## Open questions
 
-- Login providers: Discord + Google enough? Email magic link?
-- Can a user be member of several teams of the same system (national team + club)? → yes, the dashboard shows all.
-- Who may pin the next opponent – captain only or every member?
-- NR round pairings available on the tournament day? Then the next opponent sets itself.
-- Teams not on NR (private training, leagues): manual tournament?
+- **Opponents can peek:** if anyone can say "That's us", the opposing team can open our matrix. Accept it (as today with leaked links), or a soft guard: claiming without the edit link needs approval of someone already in the team (only possible with login)?
+- Token on the new slug URLs (`?k=`) or keep `/preparation/{token}` for link users?
+- Who may set the next opponent?
+- NR round pairings on the tournament day available?
