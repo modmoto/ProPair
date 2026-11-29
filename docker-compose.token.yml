@@ -10,6 +10,8 @@ services:
       - Mongo__ConnectionString=mongodb://admin:${DB_SECRET}@mongo-db-pro-pair-${CONTAINER_SUFFIX}:27017/?authSource=admin
       - NewRecruit__Login=${NEW_RECRUIT_LOGIN}
       - NewRecruit__Password=${NEW_RECRUIT_PASSWORD}
+      # the identity provider of this stage; unset or empty = production
+      - Auth__Authority=${AUTH_AUTHORITY:-https://identity.modmoto.dev}
     depends_on:
       - mongo-db
     networks:
