@@ -278,6 +278,74 @@ public class AdviceModeTests
         Assert.All(avoid.TopPicks, p => Assert.Equal(p.Games.Sum(g => g.Score), p.Total, 6)); // real points
     }
 
+    /// <summary>
+    /// Same final round, but taking Q1 brings "+" (+2) for our defender and a "0/-" (−1) for the others.
+    /// Best average and avoid minus (+2 − 1.25) both take Q1; play safe never accepts a minus for a plus.
+    /// </summary>
+    [Fact]
+    public void Play_safe_takes_no_minus_for_any_plus()
+    {
+        var own = Enumerable.Range(0, 3).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, 3).Select(_ => PlayerId.New()).ToList();
+        PlayerId d = own[0], q1 = opp[1], q2 = opp[2];
+        double Score(PlayerId o, PlayerId p) => o == d ? (p == q1 ? 2 : 0) : p == q2 ? -1 : 0;
+
+        var state = PairingState.Start(own, opp)
+            .Apply(new DefendersMove(d, opp[0]))
+            .Apply(new AttackersMove(own[1], own[2], q1, q2));
+
+        Assert.Equal(q1, AdviceModes.Create(AdviceMode.Optimal).Advise(state, Score).Own[0].Players[0]);
+        Assert.Equal(q1, AdviceModes.Create(AdviceMode.AvoidMinus).Advise(state, Score).Own[0].Players[0]);
+        var safe = AdviceModes.Create(AdviceMode.Safe).Advise(state, Score);
+        Assert.Equal(q2, safe.Own[0].Players[0]);
+        Assert.Equal(0, safe.TopPicks[0].Final.Value, 6);           // real points, not weighted
+        Assert.Equal(1, safe.TopPicks[0].Final.Probability, 6);     // no guessing: one guaranteed path
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(11)]
+    public void Play_safe_orders_equally_safe_options_by_their_average(int seed)
+    {
+        var rnd = new Random(seed);
+        var own = Enumerable.Range(0, 8).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, 8).Select(_ => PlayerId.New()).ToList();
+        var table = own.SelectMany(o => opp.Select(p => (o, p))).ToDictionary(k => k, _ => (double)rnd.Next(-2, 3));
+        double Score(PlayerId o, PlayerId p) => table[(o, p)];
+
+        var safe = AdviceModes.Create(AdviceMode.Safe).Advise(PairingState.Start(own, opp), Score);
+        var average = AdviceModes.Create(AdviceMode.Optimal).Advise(PairingState.Start(own, opp), Score);
+
+        foreach (var (a, b) in safe.Own.Zip(safe.Own.Skip(1)))
+        {
+            Assert.True(Math.Round(a.Expected, 1) >= Math.Round(b.Expected, 1));          // safest first
+            if (Math.Round(a.Expected, 1) == Math.Round(b.Expected, 1)) Assert.True(a.Average >= b.Average - 1e-9);
+        }
+        // the average is the best-average value of the same option
+        foreach (var o in safe.Own)
+            Assert.Equal(average.Own.Single(x => x.Players.SequenceEqual(o.Players)).Expected, o.Average!.Value, 6);
+    }
+
+    [Fact]
+    public void Lexicographic_weights_make_every_minus_level_outweigh_all_milder_ones()
+    {
+        double[] scores = [.. Enumerable.Repeat(new double[] { 2, 1, 0, -1, -2 }, 13).SelectMany(x => x).Take(64)];
+        var w = AdviceModes.Lexicographic(scores);
+
+        Assert.Equal(2, w(2));
+        Assert.Equal(0, w(0));
+        Assert.Equal(-17, w(-1));                        // > 8 games × "+"
+        Assert.Equal(-153, w(-2));                       // > 8 × "0/-" plus 8 × "+"
+    }
+
+    [Theory]
+    [InlineData("safe", AdviceMode.Safe)]
+    [InlineData("Optimal", AdviceMode.Optimal)]
+    [InlineData("avoidminus", AdviceMode.AvoidMinus)]
+    [InlineData("nash", null)]
+    [InlineData("7", null)]
+    public void Modes_parse_by_name(string text, AdviceMode? mode) => Assert.Equal(mode, AdviceModes.Parse(text));
+
     [Fact]
     public void Pessimistic_solver_gives_the_guaranteed_value()
     {
@@ -386,6 +454,7 @@ public class AdviceSessionTests
     [Theory]
     [InlineData(AdviceMode.Optimal)]
     [InlineData(AdviceMode.AvoidMinus)]
+    [InlineData(AdviceMode.Safe)]
     public void Precomputed_round_values_give_identical_advice(AdviceMode mode)
     {
         var (own, opp, score) = Random(8, 5);

@@ -118,6 +118,7 @@ Display (in the matrix, mobile):
 - **Can be hidden:** the "Recommendations" switch (eye icon) next to the flip button. Default **off**, remembered per device – so that one is not unconsciously guided by numbers. Off = no numbers, no frames, no warnings.
 
 Implementation in levels: (1) show existing maximin numbers, (2) path preview, (3) Nash probabilities, (4) key players + "what if".
+Strategies (decision 15/15a): **Play safe** = lexicographic maximin (fewest forced minus games), ties by best average; **Best average** = Nash on the sum; **Avoid minus** = Nash with heavier minus.
 Limit: only as good as the matrix; maybe an "uncertainty" slider later.
 
 `PairingSession` only stores the entered moves; the state is replayed via `PairingState` (undo = remove the last move).
@@ -257,7 +258,8 @@ Tactical DDD after Evans/Vernon:
 | 11 | Pairing | Selection by tap in the matrix (names = defender, cells = attacker/choice). Remaining matrix, flip to full matrix (taken = grey). Recommendations off for now. |
 | 12 | Notes/history | Long-press/right-click sheet per cell, list note via tap on a player. |
 | 13 | Recommendations | Can be hidden, default off (no psychological influence). |
-| 15 | Recommendation modes | Optimal / Avoid minus ("-" 1.5×, "0/-" 1.25×); "Safeguard" removed (idea, see open questions); weighting only for the decision, everything shown is real points. Per pick: total score + this round, each with most likely value and its probability. Path: corner in the cell (black / black-light grey split / light grey per round), same corner on the "Round N" labels. |
+| 15 | Recommendation modes | Three strategies, picked in the pairing (device remembers): **Play safe** (default), **Best average** (Nash, before "Optimal"), **Avoid minus** ("-" 1.5×, "0/-" 1.25×). Weighting only for the decision, everything shown is real points. Best average / avoid minus per pick: total score + this round, each with most likely value and its probability. Path: corner in the cell (black / black-light grey split / light grey per round), same corner on the "Round N" labels. |
+| 15a | Play safe | Why: the Nash recommendations felt wrong – they maximise the sum (a "+" makes up for a "-"), assume the opponent knows our matrix, and equally good options are ordered by tie-breakers. Captains pair differently: "what can the opponent force on us?" (a defender with one minus is safe – we refuse that attacker). So: worst case per step (maximin, the opponent answers our move), compared lexicographically: fewer "-" first, then fewer "0/-", then points – no plus makes up for a minus. Equally safe options: the better best-average value wins (shown as Ø). Display: "At least x", the minus games the opponent can force ("Worst case 1× - 3× 0/-" / "No minus possible"), no percentages, only ★ at the best option. Next: check against example decisions of experienced captains. |
 | 16 | Offline | Local-first pairing: domain assembly also in the browser, moves local + queue, sync via complete move list, recommendations with round values pre-calculated by the backend. PWA: app starts without network after the first visit. |
 | 14 | List marks | 6 colours + line note, list on top, notes below. |
 | 17 | NR sync | Separate process (`Adapters.Sync`, Hangfire, Mongo storage), daily, today to +12 months. Only T9A 3rd Edition, only team tournaments, no leagues, nothing closed/past. API only enqueues "Update" (`ISyncQueue`). |

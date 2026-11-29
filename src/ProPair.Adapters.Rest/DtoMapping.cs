@@ -135,7 +135,7 @@ internal static class DtoMapping
     private static List<Guid> Ids(IEnumerable<Domain.Common.PlayerId> ids) => ids.Select(i => i.Value).ToList();
 
     private static MoveOptionDto ToDto(this Domain.Pairing.Advice.MoveOption o) =>
-        new(Ids(o.Players), o.Expected, o.Worst, o.Probability);
+        new(Ids(o.Players), o.Expected, o.Worst, o.Probability, o.Average);
 
     private static PairingAdviceDto ToDto(this Domain.Pairing.Advice.PairingAdvice a, Domain.Pairing.Advice.AdviceMode mode,
         Domain.Ratings.RatingScale scale) => new(

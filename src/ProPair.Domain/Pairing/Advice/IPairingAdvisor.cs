@@ -37,7 +37,10 @@ public sealed record RoundValues(IReadOnlyDictionary<int, double> Values);
 /// <param name="Expected">Final total (our view) if this option is played and the other side plays its equilibrium mix.</param>
 /// <param name="Worst">Final total if the other side answers this option as well as it can (only meaningful for our options).</param>
 /// <param name="Probability">How often a perfect player picks this option (0–1).</param>
-public sealed record MoveOption(IReadOnlyList<PlayerId> Players, double Expected, double Worst, double Probability);
+/// <param name="Average">Only with a tie-break: the option's value under the tie-break model in real points
+/// (play safe: the best-average value, used to order equally safe options).</param>
+public sealed record MoveOption(IReadOnlyList<PlayerId> Players, double Expected, double Worst, double Probability,
+    double? Average = null);
 
 /// <summary>One predicted step of the pairing: what both sides most likely do.</summary>
 public sealed record PredictedStep(int Round, PairingStep Step, IReadOnlyList<PlayerId> Own, IReadOnlyList<PlayerId> Opponent,

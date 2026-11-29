@@ -19,27 +19,72 @@ namespace ProPair.Domain.Pairing.Advice;
 /// Everything reported – games, path totals, outcome distributions – is in real rating points.
 /// </para>
 /// </summary>
-public sealed class GameTreeAdvisor(IMatrixGameSolver solver, Func<double, double>? weight = null) : IPairingAdvisor
+public sealed class GameTreeAdvisor : IPairingAdvisor
 {
+    private readonly IMatrixGameSolver solver;
+    private readonly Func<IReadOnlyCollection<double>, Func<double, double>>? weighting;
+    private readonly GameTreeAdvisor? tieBreak;
+
+    public GameTreeAdvisor(IMatrixGameSolver solver, Func<double, double>? weight = null)
+        : this(solver, weight is null ? null : new Func<IReadOnlyCollection<double>, Func<double, double>>(_ => weight)) { }
+
+    /// <param name="weighting">Builds the decision weighting from the ratings of the session's matrix
+    /// (e.g. a lexicographic one needs to know the best rating and the roster size).</param>
+    /// <param name="tieBreak">Ranks our options that are equally good under this advisor by their value under
+    /// another one (reported as <see cref="MoveOption.Average"/>), e.g. equally safe options by their average.</param>
+    public GameTreeAdvisor(IMatrixGameSolver solver, Func<IReadOnlyCollection<double>, Func<double, double>>? weighting,
+        GameTreeAdvisor? tieBreak = null)
+    {
+        this.solver = solver;
+        this.weighting = weighting;
+        this.tieBreak = tieBreak;
+    }
+
     public PairingAdvice Advise(PairingState state, Func<PlayerId, PlayerId, double> score, int topPicks = 3) =>
         Start(state.RemainingOwn, state.RemainingOpponent, score).Advise(state, topPicks);
 
     public IPairingAdviceSession Start(IReadOnlyList<PlayerId> own, IReadOnlyList<PlayerId> opponent,
         Func<PlayerId, PlayerId, double> score, RoundValues? precomputed = null)
     {
-        Func<PlayerId, PlayerId, double> decision = weight is null ? score : (o, p) => weight(score(o, p));
-        return new Session(new Tree(own, opponent, decision, solver, precomputed), solver, score);
+        var tree = BuildTree(own, opponent, score, Split(precomputed, own.Count, second: false));
+        var second = tieBreak?.BuildTree(own, opponent, score, Split(precomputed, own.Count, second: true));
+        return new Session(tree, second, solver, score);
     }
 
-    private sealed class Session(Tree tree, IMatrixGameSolver solver, Func<PlayerId, PlayerId, double> score)
+    private Tree BuildTree(IReadOnlyList<PlayerId> own, IReadOnlyList<PlayerId> opponent, Func<PlayerId, PlayerId, double> score,
+        RoundValues? precomputed)
+    {
+        var weight = weighting?.Invoke(own.SelectMany(o => opponent.Select(p => score(o, p))).ToList());
+        Func<PlayerId, PlayerId, double> decision = weight is null ? score : (o, p) => weight(score(o, p));
+        return new Tree(own, opponent, decision, solver, precomputed);
+    }
+
+    /// <summary>With a tie-break the exported values hold both trees: the second one's keys behind the first's.</summary>
+    private static RoundValues? Split(RoundValues? values, int players, bool second)
+    {
+        if (values is null) return null;
+        var size = 1 << (2 * players);
+        return new RoundValues(values.Values
+            .Where(kv => kv.Key >= size == second)
+            .ToDictionary(kv => second ? kv.Key - size : kv.Key, kv => kv.Value));
+    }
+
+    private sealed class Session(Tree tree, Tree? tieBreak, IMatrixGameSolver solver, Func<PlayerId, PlayerId, double> score)
         : IPairingAdviceSession
     {
-        public RoundValues ExportRoundValues() => tree.ExportRoundValues();
+        public RoundValues ExportRoundValues()
+        {
+            var values = tree.ExportRoundValues().Values.ToDictionary();
+            if (tieBreak is not null)
+                foreach (var (key, value) in tieBreak.ExportRoundValues().Values) values[key + tree.Size] = value;
+            return new RoundValues(values);
+        }
 
-        public PairingAdvice Advise(PairingState state, int topPicks = 3) => GameTreeAdvisor.Advise(tree, solver, state, score, topPicks);
+        public PairingAdvice Advise(PairingState state, int topPicks = 3) =>
+            GameTreeAdvisor.Advise(tree, tieBreak, solver, state, score, topPicks);
     }
 
-    private static PairingAdvice Advise(Tree tree, IMatrixGameSolver solver, PairingState state,
+    private static PairingAdvice Advise(Tree tree, Tree? tieBreak, IMatrixGameSolver solver, PairingState state,
         Func<PlayerId, PlayerId, double> score, int topPicks)
     {
         var fixedScore = state.Games.Sum(g => score(g.Own, g.Opponent));
@@ -48,10 +93,12 @@ public sealed class GameTreeAdvisor(IMatrixGameSolver solver, Func<double, doubl
         var step = tree.StepGame(state);
         var solution = solver.Solve(step.Payoff, step.Own.Count, step.Opponent.Count);
 
+        var averages = tieBreak?.OptionValues(state);
         var own = step.Own.Select((players, r) => new MoveOption(players,
                 Expected: solution.RowValues[r],
                 Worst: Enumerable.Range(0, step.Opponent.Count).Min(c => step.Payoff[r, c]),
-                Probability: solution.Rows[r]))
+                Probability: solution.Rows[r],
+                Average: averages?[r]))
             .ToList();
         var opponent = step.Opponent.Select((players, c) => new MoveOption(players,
                 Expected: solution.ColValues[c],
@@ -86,6 +133,7 @@ public sealed class GameTreeAdvisor(IMatrixGameSolver solver, Func<double, doubl
             // one decimal = what the UI shows; smaller differences in expected value are noise, safety matters more
             .OrderByDescending(r => Math.Round(options[r].Expected, 1))
             .ThenByDescending(r => Math.Round(options[r].Worst, 1))
+            .ThenByDescending(r => options[r].Average ?? 0)
             .ThenByDescending(r => options[r].Expected)
             .ThenByDescending(r => options[r].Probability)
             .ToList();
@@ -159,6 +207,12 @@ public sealed class GameTreeAdvisor(IMatrixGameSolver solver, Func<double, doubl
         }
 
         // ---------- public entry points (domain objects, used for the current step and predicted paths) ----------
+
+        /// <summary>Size of the key space of the round values (keys are below it).</summary>
+        public int Size => _memo.Length;
+
+        /// <summary>What each of our options in the current step is worth under this tree's model.</summary>
+        public double[] OptionValues(PairingState s) => Solved(s).Solution.RowValues;
 
         public StepGame StepGame(PairingState s)
         {

@@ -15,7 +15,7 @@ public static class AdviceMapping
     public static PairingAdviceDto ToDto(PairingAdvice a, string mode, IReadOnlyList<RatingLevelDto> scale)
     {
         static List<Guid> Ids(IEnumerable<ProPair.Domain.Common.PlayerId> ids) => ids.Select(i => i.Value).ToList();
-        static MoveOptionDto Option(MoveOption o) => new(Ids(o.Players), o.Expected, o.Worst, o.Probability);
+        static MoveOptionDto Option(MoveOption o) => new(Ids(o.Players), o.Expected, o.Worst, o.Probability, o.Average);
 
         return new PairingAdviceDto(
             mode,

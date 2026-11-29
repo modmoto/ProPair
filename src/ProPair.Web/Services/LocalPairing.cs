@@ -133,7 +133,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     // ---------- recommendations (on the device) ----------
 
     /// <summary>All modes the device can recommend in.</summary>
-    public static readonly string[] Modes = ["optimal", "avoidminus"];
+    public static readonly string[] Modes = ["safe", "optimal", "avoidminus"];
 
     /// <summary>Already computed recommendations for the current state, if any (instant, no calculation).</summary>
     public bool TryCached(string mode, out PairingAdviceDto? advice) => _adviceCache.TryGetValue(CacheKey(mode), out advice);
@@ -192,7 +192,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
             return null; // rosters changed – values don't fit
 
         var table = new RoundValues(values.Keys.Zip(values.Values).ToDictionary(kv => kv.First, kv => kv.Second));
-        var session = AdviceModes.Create(Enum.Parse<AdviceMode>(mode, ignoreCase: true)).Start(own, opp, Score, table);
+        var session = AdviceModes.Create(AdviceModes.Parse(mode) ?? AdviceMode.Safe).Start(own, opp, Score, table);
         _sessions[mode] = (key, session);
         return session;
     }

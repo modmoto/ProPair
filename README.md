@@ -134,17 +134,20 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 - `IPairingAdvisor`: the whole algorithm. The app only knows this interface, per mode via `IPairingAdvisorProvider`.
 - `GameTreeAdvisor(IMatrixGameSolver)`: the game tree. The solver decides how a single step is solved:
   - `EquilibriumSolver`: Nash, the default.
-  - `PessimisticSolver`: maximin, the opponent sees our move (safe lower bound). Currently no mode of its own, only for comparison/tests.
+  - `PessimisticSolver`: maximin, the opponent sees our move (safe lower bound). Used by *Play safe*.
 - Registered in `ProPair.Application/DependencyInjection.cs`.
 
 **Modes** (switchable in the recommendation panel, remembered per device):
 
 | Mode | What counts | Technical |
 |------|-------------|-----------|
-| Optimal | highest fair expected value, plus and minus weighted equally | Nash, linear scoring |
+| Play safe (default) | as few bad games as the opponent can force; no plus makes up for a minus | maximin (`PessimisticSolver`) with lexicographic weights (`AdviceModes.Lexicographic`), ties by the best-average value |
+| Best average | highest fair expected value, plus and minus weighted equally | Nash, linear scoring |
 | Avoid minus | avoiding bad matchups comes before winning good ones | Nash, "-" counts 1.5×, "0/-" 1.25× (`AdviceModes.MinusFactor`) |
 
-Graded and deliberately moderate: every minus point adds a 0.25 surcharge. A "-" (−2) then costs as much as "+" and "0/+" together bring, a half minus gets half the surcharge. The weighting only feeds into the decision (`GameTreeAdvisor(solver, weight)`). Everything shown (total score, matchups, final scores, probabilities) is real points.
+**Play safe** thinks like an experienced captain: "what is the worst the opponent can force on us?" A defender with a single minus is safe, because we refuse that attacker; one with two minuses is not. Every step is solved as if the opponent answers our move (guaranteed, no guessing), and results are compared lexicographically: fewer "-" first, then fewer "0/-", then points. The weights make that exact: each minus level weighs more than all milder results of a whole pairing (8v8, default scale: "0/-" = −17, "-" = −153). Equally safe options are ordered by their *Best average* value (`GameTreeAdvisor(…, tieBreak)`), shown as Ø. The panel shows "At least x" and the minus games still to come in the worst case, no percentages.
+
+*Avoid minus* is graded and deliberately moderate: every minus point adds a 0.25 surcharge. A "-" (−2) then costs as much as "+" and "0/+" together bring, a half minus gets half the surcharge. The weighting only feeds into the decision (`GameTreeAdvisor(solver, weight)`). Everything shown (total score, matchups, final scores, probabilities) is real points.
 
 **Values per recommendation:** large the **total score** (most likely value + how likely exactly this value is), small **this round** (the same for the current round). Calculated exactly: from the option on, both sides follow their strategies (mixed, each option with its probability). All paths are walked through and the probabilities per result are summed, without simulation.
 
@@ -157,7 +160,7 @@ Internet connections at tournaments are often gone. Pairing must therefore never
 - **Logic only in the domain:** Pairing rules (`PairingState`) and the recommendation algorithm (`IPairingAdvisor`) exist once in the domain project. Server and browser load the same assembly; the UI only calls them.
 - **Clicks are local:** Every step is executed immediately on the device with the domain rules (`LocalPairing`). No click waits for the network.
 - **Saving in the background:** The moves sit in a queue in the browser (localStorage) and are sent as a complete list to `PUT …/pairing/moves` as soon as the network is back (retry every 10 s). One captain enters the data, so the rule is: last list wins. The server replays them with the domain rules.
-- **Everything pre-calculated:** When opening, the round values of both modes are loaded. Recommendations are remembered per mode and state; after the shown mode, the device calculates the other one in the background. Switching modes and undo are therefore instant.
+- **Everything pre-calculated:** When opening, the round values of every mode are loaded. Recommendations are remembered per mode and state; after the shown mode, the device calculates the others in the background. Switching modes and undo are therefore instant.
 - **Recommendations offline:** The expensive part (value of every round start, at 8v8 at most 5,685 numbers) is calculated once in the backend when opening (`GET …/pairing/values?mode=`) and cached in the browser. Afterwards the device only recalculates the current step, without network.
 - **Opened without network:** The last saved state from the device is used.
 - **Viewers** (read link) fetch the state every 15 s.

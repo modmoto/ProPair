@@ -262,10 +262,36 @@ else
                                 }
                             </span>
                             @* always real points – a mode's weighting only changes the order *@
-                            <span class="nums">
-                                <span class="final"><small>Total score</small> <strong>@Format.Score(path.Final.Value)</strong> <em>@Format.Percent(path.Final.Probability)</em></span>
-                                <span class="round">This round @Format.Score(path.ThisRound.Value) · @Format.Percent(path.ThisRound.Probability)</span>
-                            </span>
+                            @if (Safe)
+                            {
+                                @* worst case: what the opponent can force at most – no probabilities *@
+                                <span class="nums">
+                                    <span class="final"><small>At least</small> <strong>@Format.Score(path.Final.Value)</strong>
+                                        @if (path.Option.Average is { } avg) { <em title="Average if the opponent plays well, not perfectly against us">Ø @Format.Score(avg)</em> }
+                                    </span>
+                                    <span class="round">
+                                        @if (BadGames(path) is { Count: > 0 } bad)
+                                        {
+                                            <span>Worst case</span>
+                                            @foreach (var (level, count) in bad)
+                                            {
+                                                <span class="chip-inline" style="background:@level.Color">@count× @level.Label</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No minus possible</span>
+                                        }
+                                    </span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="nums">
+                                    <span class="final"><small>Total score</small> <strong>@Format.Score(path.Final.Value)</strong> <em>@Format.Percent(path.Final.Probability)</em></span>
+                                    <span class="round">This round @Format.Score(path.ThisRound.Value) · @Format.Percent(path.ThisRound.Probability)</span>
+                                </span>
+                            }
                         </button>
                     }
                 </div>
@@ -303,7 +329,7 @@ else
                             </li>
                         }
                     </ol>
-                    <p class="muted pathtotal">Shown path ends at <strong>@Format.Score(preview.Total)</strong></p>
+                    <p class="muted pathtotal">@(Safe ? "Worst case ends at" : "Shown path ends at") <strong>@Format.Score(preview.Total)</strong></p>
                 }
             }
         </section>
@@ -347,7 +373,7 @@ else
     private const string ModeKey = "adviceMode";
 
     private static readonly (string Key, string Label)[] Modes =
-        [("optimal", "Optimal"), ("avoidminus", "Avoid minus")];
+        [("safe", "Play safe"), ("optimal", "Best average"), ("avoidminus", "Avoid minus")];
 
     private PairingDto? _p;
     private LocalPairing? _local;
@@ -357,7 +383,7 @@ else
     private Timer? _poll;
     private bool _showAdvice = true;   // recommendations: on by default, remembered per device
     private int _pick;          // which top pick's path is previewed
-    private string _mode = "optimal";
+    private string _mode = "safe";
 
     private bool _showAll;
     private bool _enemyView;    // show the matrix as the opponent sees it (ratings mirrored)
@@ -427,7 +453,7 @@ else
         _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
         _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
         var stored = await Prefs.GetStringAsync(ModeKey);
-        _mode = stored is "avoidminus" ? stored : "optimal";
+        _mode = Modes.Any(m => m.Key == stored) ? stored! : "safe";
 
         var local = new LocalPairing(Api, Prefs, at, Opp);
         try { await local.LoadAsync(); }
@@ -758,6 +784,7 @@ else
         if (Advice is not { } a) return null;
         var p = (own ? a.Own : a.Opponent).Where(o => o.Players.Contains(id)).Sum(o => o.Probability);
         if (p < 0.005) return null;
+        if (Safe) return own && IsBest(id) ? "★" : null; // no guessing in play safe – only the best option
         return (own && IsBest(id) ? "★ " : "") + Format.Percent(p);
     }
 
@@ -783,11 +810,25 @@ else
 
     private int FirstPathRound => Preview?.Steps.FirstOrDefault()?.Round ?? _p!.Round;
 
+    private bool Safe => _mode == "safe";
+
     private string ModeHint => _mode switch
     {
+        "safe" => "Like experienced captains: give the opponent as few chances as possible to force a bad matchup. " +
+                  "No plus makes up for a minus. Numbers show the worst case, Ø the average.",
         "avoidminus" => "Avoid bad matchups: minus matchups weigh more in the decision.",
-        _ => "Best average: plus and minus count equally, the opponent also plays optimally.",
+        _ => "Best average: plus and minus count equally, the opponent also plays optimally. % = how often a perfect player picks it.",
     };
+
+    /// <summary>Minus matchups still to come on a play-safe path (= what the opponent can force at most), worst level first.</summary>
+    private List<(RatingLevelDto Level, int Count)> BadGames(PredictedPathDto path) =>
+        path.Games.Select(g => LevelAt(g.OwnPlayerId, g.OpponentPlayerId))
+            .OfType<RatingLevelDto>()
+            .Where(l => l.Score < 0)
+            .GroupBy(l => l.Key)
+            .Select(g => (g.First(), g.Count()))
+            .OrderBy(x => x.Item1.Score)
+            .ToList();
 
     private static string StepLabel(string step) => step switch
     {

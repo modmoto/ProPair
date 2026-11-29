@@ -260,7 +260,7 @@ internal static class Endpoints
         pairing.MapPut("/moves", async ([AsParameters] Address at, string opp, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(at.Ref, opp, req.Moves.Select(m => m.ToDomain()).ToList(), ct)).ToDto());
 
-        // precomputed round values so the device can recommend offline (?mode=optimal|avoidminus)
+        // precomputed round values so the device can recommend offline (?mode=safe|optimal|avoidminus)
         pairing.MapGet("/values", async ([AsParameters] Address at, string opp, string? mode, GetRoundValues uc, CancellationToken ct) =>
         {
             var adviceMode = Mode(mode ?? "optimal") ?? AdviceMode.Optimal;
@@ -284,12 +284,11 @@ internal static class Endpoints
         AdviceMode? mode, CancellationToken ct) =>
         (await uc.ExecuteAsync(at, opponent, move, mode, ct)).ToDto();
 
-    /// <summary>?advice=optimal|avoidminus (true = optimal); missing = no recommendations.</summary>
+    /// <summary>?advice=safe|optimal|avoidminus (true = optimal); missing = no recommendations.</summary>
     private static AdviceMode? Mode(string? advice) => advice?.ToLowerInvariant() switch
     {
         null or "" or "false" => null,
-        "true" or "optimal" => AdviceMode.Optimal,
-        "avoidminus" => AdviceMode.AvoidMinus,
-        _ => throw new DomainException($"Unknown advice mode '{advice}'."),
+        "true" => AdviceMode.Optimal,
+        _ => AdviceModes.Parse(advice) ?? throw new DomainException($"Unknown advice mode '{advice}'."),
     };
 }

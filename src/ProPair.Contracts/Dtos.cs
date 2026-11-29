@@ -80,7 +80,8 @@ public sealed record ErrorDto(string Message);
 public sealed record GameDto(Guid OwnPlayerId, Guid OpponentPlayerId, double Score);
 
 /// <summary>An option in the current step. Expected/Worst are final totals (our view); Probability 0–1.</summary>
-public sealed record MoveOptionDto(IReadOnlyList<Guid> Players, double Expected, double Worst, double Probability);
+public sealed record MoveOptionDto(IReadOnlyList<Guid> Players, double Expected, double Worst, double Probability,
+    double? Average = null);
 
 /// <summary>Step: defenders | attackers | choices.</summary>
 public sealed record PredictedStepDto(int Round, string Step, IReadOnlyList<Guid> Own, IReadOnlyList<Guid> Opponent,
