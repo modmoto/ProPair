@@ -262,6 +262,8 @@ Tactical DDD after Evans/Vernon:
 
 ## Open questions
 
+- Site structure, landing page, user accounts, several game systems: proposal in [site-concept.md](site-concept.md).
+
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
 - Model table/scenario choice in the pairing?
