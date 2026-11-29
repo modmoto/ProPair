@@ -52,7 +52,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 /tournaments/{tour}/{team}/{opp}             Matrix
 /tournaments/{tour}/{team}/{opp}/pairing     Pairing
 /tournaments/{tour}/{team}/{opp}/pairing/lists
-/demo                               Demo matrix straight away
+/demo                               Demo matrix straight away (not linked, only via known link)
 /me                                 Profile: my teams, player links, logout
 /login                              → identity provider
 /admin                              Sync, dashboard (login + role)
@@ -83,7 +83,7 @@ Top to bottom; blocks only appear when they have content.
    - "GT Bremen: lists not visible yet" (info, no action)
    - "Pick who you are" (without player link)
 3. **Tournament search**: search field, system filter as chips (optional, remembered per device; default = systems of my teams, or all), upcoming soonest first, past collapsed.
-4. Without teams (first visit): short hero above the search – one sentence what ProPair does, *Try the demo*, 3 steps (import → rate together → pair live). Disappears once you have a team.
+4. Without teams (first visit): short hero above the search – one sentence what ProPair does, 3 steps (import → rate together → pair live). Disappears once you have a team.
 5. Without login + with teams on this device: "Recently opened" instead of to-dos, plus hint *Sign in to see your to-dos everywhere*.
 
 ```
@@ -114,7 +114,7 @@ First visit:
 ├──────────────────────────────────┤
 │ Your team's pairing matrix –     │
 │ prepared together, played at     │
-│ the table.     [ Try the demo ]  │
+│ the table.                       │
 ├──────────────────────────────────┤
 │ 🔍 Find your tournament          │
 │ (T9A) (40k) (all)                │
@@ -164,6 +164,7 @@ Content as today. Header:
 ### Demo `/demo`
 
 - Demo matrix straight away, local, nothing saved. Banner: "Demo – search your tournament to start".
+- Not linked from any page; only reachable if you know the link.
 
 ## Flows
 
