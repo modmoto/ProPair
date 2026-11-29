@@ -16,7 +16,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 1. **Entry via tournaments.** The start page is a tournament search. Tournament page → "That's us" on a team → you are in.
 2. **Start page grows with you.** Once you have teams, a to-do list sits above the search: what is still missing, one tap to the next action. One tournament can be pinned; default is the most urgent one.
 3. **Login is optional.** Everything works without login (links as today). Login adds comfort, so people want it. Only admin needs a login.
-4. **Claiming does not lock.** Several people can say "That's us" for the same team; they all land in the same preparation. No guard against opponents claiming it – accepted.
+4. **Access via link or login.** "That's us" starts a preparation only if the team has none yet; afterwards you need the team's link or a login with access.
 5. **Game system is a property of the tournament,** not of the team or the user. Search has an optional system filter; everything personal (start page, to-dos) needs none.
 6. **Short paths on the tournament day:** switch opponent and Matrix ↔ Pairing directly in the header.
 
@@ -48,22 +48,23 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 ```
 /                                   Start: to-dos (if any) + tournament search
 /tournaments/{tour}                 Tournament page: teams, armies → "That's us"
-/tournaments/{tour}/{team}-{token}  Preparation overview (opponents, progress)
-/tournaments/{tour}/{team}-{token}/{opp}            Matrix
-/tournaments/{tour}/{team}-{token}/{opp}/pairing    Pairing
-/tournaments/{tour}/{team}-{token}/{opp}/pairing/lists
+/tournaments/{tour}/{team}          Preparation overview (opponents, progress)
+/tournaments/{tour}/{team}/{opp}             Matrix
+/tournaments/{tour}/{team}/{opp}/pairing     Pairing
+/tournaments/{tour}/{team}/{opp}/pairing/lists
 /demo                               Demo matrix straight away (not linked, only via known link)
 /me                                 Profile: my teams, player links, logout
 /login                              → identity provider
 /admin                              Sync, dashboard (login + role)
 ```
 
-- Speaking URLs: names instead of GUIDs, e.g. `/tournaments/etc-2027/germany-7kx2m9qpwd/austria/pairing`.
-- The token stays the key and sits in the team segment: `germany-7kx2m9qpwd`. 10 characters, lower case, Crockford base32 (no i/l/o/u) = 50 bits, readable and typeable.
-- Edit and read link have different tokens of the same form; the server knows which is which.
-- Only the token counts. The names are cosmetic: a wrong or outdated name (team renamed) redirects to the current URL.
-- Same URLs with and without account. An account only remembers the links (my teams); it grants no access of its own.
-- Old `/preparation/{token}` links redirect to the new URL.
+- Speaking URLs without ids: `/tournaments/etc-2027/germany/austria/pairing`. Slugs: tournament = name + year (suffix on collision), team and opponent unique within the tournament. Renamed → old slug redirects.
+- **Access:** start, tournament page and `/demo` are public. Preparation, matrix, pairing and lists need **either** a token in the query (`?k=7kx2m9qpwd`) **or** a login that is a member of this preparation.
+- Token: 10 chars, lower case Crockford base32 (no i/l/o/u) = 50 bits. Separate edit and read tokens of the same form.
+- Without login: the device remembers the token per preparation; internal links keep `?k=` so a copied address works. Share = link with `?k=`.
+- With login: opening a link with `?k=` while signed in makes you a member (edit or read, as the token). Members open the plain URL, on every device.
+- No access: page "You need the team's link or a sign-in with access" + sign in button.
+- Old `/preparation/{token}` links redirect to the new URL with `?k=`.
 - No game system in the URL.
 
 ## Navigation
@@ -133,9 +134,8 @@ First visit:
 - Header: name, date, place, system badge, `8 v 8`, NR sync status.
 - **Search field** above the teams (filters as you type, team and player names) – no long scrolling on the phone.
 - Teams with armies and roster warnings (as today's team choice).
-- Per team: **That's us**. Teams already claimed by me on top, marked; button becomes *Open*.
+- Per team: **That's us**. No preparation yet → it is created, you get the edit link (and membership when signed in). Already prepared and no access → "Your team is already preparing – ask a team mate for the link." Teams I have access to on top, button *Open*.
 - Army distribution of the tournament (meta overview) – useful for everyone.
-- Claiming does not block the team for others.
 
 ### Preparation overview `/tournaments/{tour}/{team}`
 
@@ -176,7 +176,7 @@ Content as today. Header:
 
 **Team mate via link:** edit link → preparation → pick who I am (auto with login) → rate. With login the team lands in the profile.
 
-**Team mate without link:** search tournament → *That's us* on the same team → same preparation.
+**Team mate without link:** search tournament → *That's us* → "ask a team mate for the link" → gets the link in the team chat.
 
 **Returning user:** start → pinned/next tournament → next action. No search.
 
@@ -191,6 +191,5 @@ Content as today. Header:
 
 ## Open questions
 
-- "That's us" vs. token: if anyone can claim a team and land in its preparation, the token protects nothing. Option: "That's us" on a team that already has a preparation asks for the link (from a team mate) instead of opening it.
 - Does the NR API deliver round pairings for team tournaments? (needed for the pinned opponent)
 - Sync interval on tournament days (e.g. every 5 min from start to end date).

@@ -273,19 +273,18 @@ Tactical DDD after Evans/Vernon:
 | 27 | Recommendations | On by default in the pairing; the device remembers if you show/hide them. |
 | 28 | Entry | Start page = tournament search with optional game system filter. Tournament page → "That's us" on a team. Once you have teams, the start page shows a to-do list and a pinned tournament (default: the most urgent one) above the search. Details: [site-concept.md](site-concept.md). |
 | 29 | Login | Optional, via the existing identity provider (OIDC: Google, Discord, …). Without login everything works via links as today; login adds my teams on every device, to-dos, pinned tournament, player link instead of "who am I". Admin needs login. |
-| 30 | Claiming a team | "That's us" does not lock the team: several people can claim it and land in the same preparation. No guard: the opposing team could claim it too – accepted (same as a leaked link today). |
+| 30 | Claiming a team | ~~Open for everyone~~ → replaced by 38: "That's us" only starts a preparation if the team has none; otherwise link or login needed. |
 | 31 | Game systems | The game system belongs to the tournament, not to the team or the user. Only the tournament search filters by system. |
 | 32 | Tournaments | Global (synced from NR, shared by all teams); preparations are per team. |
 | 34 | Tournament day | For now: tap the opponent in the list, no manual "set next opponent". Future PBI: opponent of the current round from the NR round pairings, pinned on the start page and the overview; sync more often on tournament days plus an *Update from New Recruit* button. Search field on the team list of the tournament page and on the opponent list. |
 | 35 | Login (build) | Part of the next build step, via the existing identity provider; profile page with my teams and sign out. |
 | 36 | Game systems (later) | Only T9A for now. The UI keeps room for a system filter, the registry per system comes later. |
 | 37 | Demo | `/demo` opens a demo matrix straight away, but is not linked anywhere – only reachable if you know the link. |
-| 38 | URLs with token | Speaking URLs, token kept as the key: `/tournaments/{tour}/{team}-{token}/{opp}[/pairing[/lists]]`, e.g. `/tournaments/etc-2027/germany-7kx2m9qpwd/austria`. Token: 10 chars Crockford base32 (50 bits), separate edit and read tokens. Only the token counts; wrong names redirect. Same URLs with or without account – an account only remembers links. Replaces the page URLs of decision 26. |
+| 38 | URLs & access | Speaking URLs without ids: `/tournaments/{tour}/{team}/{opp}[/pairing[/lists]]`, e.g. `/tournaments/etc-2027/germany/austria`. Pages with read/write rights need **either** `?k={token}` **or** a login that is member of the preparation. Token: 10 chars Crockford base32 (50 bits), separate edit and read tokens. Opening a `?k=` link while signed in makes you a member. Without access: hint + sign in. Replaces the page URLs of decision 26. |
 | 33 | PDF export | Server side with QuestPDF (Community licence: free below USD 1M yearly revenue). Layout see "PDF export". Needs network to create; the file is then offline. |
 
 ## Open questions
 
-- Site concept: open points ("That's us" vs. token) in [site-concept.md](site-concept.md).
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
