@@ -19,6 +19,9 @@ internal static class Endpoints
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => new SourceTournamentDto(t.ExternalId, t.Name, t.StartDate)));
 
+        // the demo matrix behind /demo: built on the fly, nothing is stored
+        api.MapGet("/demo/matrix", async (GetDemoMatrix uc, CancellationToken ct) => (await uc.ExecuteAsync(ct)).ToDto());
+
         api.MapPost("/tournaments/import", async (ImportTournamentRequest req, ImportTournament uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(req.ExternalId, ct: ct) ?? throw new NotFoundException("Team tournament")).ToDto());
 
@@ -42,8 +45,9 @@ internal static class Endpoints
                 return new PreparationCreatedDto(p.EditToken.Value, p.ReadToken.Value);
             });
 
-        api.MapGet("/p/{token}", async (string token, GetPreparation uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(token, ct)).ToDto());
+        // ?me={own player id} adds that player's progress and sorts their unfinished opponents first
+        api.MapGet("/p/{token}", async (string token, Guid? me, GetPreparation uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(token, me is { } id ? new PlayerId(id) : null, ct)).ToDto());
 
         api.MapGet("/p/{token}/matrices/{opponentId:guid}",
             async (string token, Guid opponentId, GetMatrix uc, CancellationToken ct) =>

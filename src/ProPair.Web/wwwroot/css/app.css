@@ -232,12 +232,7 @@ button, input, select { font: inherit; }
 }
 
 /* ---- live pairing (mobile first) ---- */
-.titlebar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
-.pill {
-    flex: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .9rem;
-    border: 1px solid var(--accent); border-radius: 999px; background: #fff; color: var(--accent);
-    font-weight: 600; text-decoration: none;
-}
+.titlebar { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .6rem; }
 
 /* full-matrix toggle in the empty top-left corner of the table */
 .matrix.pairing th.corner { vertical-align: middle; text-align: center; }
@@ -332,101 +327,8 @@ button, input, select { font: inherit; }
 
 
 
-/* running total next to the title */
-/* phones: title on its own line, controls below (undo always rightmost) */
-.titlebar { flex-wrap: wrap; }
-.titlebar h1 { flex: 1 1 100%; min-width: 0; margin: 0; font-size: 1.15rem; }
-.titlebar .total { order: -1; margin-right: auto; }
-.titlebar h1 { order: -2; }
-@media (min-width: 640px) {
-    .titlebar { flex-wrap: nowrap; }
-    .titlebar h1 { flex: 1 1 auto; font-size: 1.6rem; }
-    .titlebar .total { order: 0; margin-right: 0; }
-}
-.total {
-    flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-width: 3.4rem; height: var(--tap); padding: 0 .5rem; border-radius: 10px;
-    background: #e8ebf1; line-height: 1.05;
-}
-.total strong { font-size: 1.15rem; }
-.total small { font-size: .65rem; color: var(--muted); }
-.total.pos { background: #d7f0dc; color: #1d6b2e; }
-.total.neg { background: #f8dcd9; color: #9b231c; }
-
-/* fixed matchups under the matrix */
-.games { margin-top: 1rem; }
-.games h2 { margin: 0 0 .3rem; }
-/* "Name UD [rating] VC Name": rating in the middle, right next to both sides */
-.gamerow {
-    display: grid; grid-template-columns: 1fr auto 2.6rem auto 1fr; align-items: center; gap: .35rem;
-    padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .85rem;
-}
-.gamerow .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gamerow .name.own { text-align: right; }
-.gamerow .rating { display: grid; place-items: center; height: 1.8rem; border-radius: 6px; font-weight: 800; }
-
-@media (min-width: 640px) {
-    .games { max-width: 720px; }
-}
-
-/* ---- motion: one subtle movement everywhere ----
-   settle-in: building the matrix, flipping the view, after each pairing step, new matchups, sheets.
-   settle-out: the same movement reversed, for players leaving the matrix. */
-:root { --motion: .22s cubic-bezier(.2, .7, .3, 1); --motion-ms: 220; }
-@keyframes settle-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes settle-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.settle { animation: settle-in var(--motion) both; }
-.matrix .leaving { animation: settle-out var(--motion) forwards; }
-
-@media (prefers-reduced-motion: reduce) {
-    .settle, .matrix .leaving, .sheet, .sheet-backdrop { animation: none; }
-    .flip svg { transition: none; }
-}
-
-/* ---- army list with line marks ---- */
-:root {
-    --mark-red: #d9423a;    --mark-red-bg: #fbe3e1;
-    --mark-orange: #f39a3d; --mark-orange-bg: #fdecd9;
-    --mark-yellow: #e2c02c; --mark-yellow-bg: #fcf4cf;
-    --mark-green: #2e9e44;  --mark-green-bg: #dcf1e0;
-    --mark-blue: #2b5fd9;   --mark-blue-bg: #dfe7fb;
-    --mark-pink: #e46fc0;   --mark-pink-bg: #fbe1f3;
-}
-.armylist { margin-top: .6rem; font-size: .85rem; line-height: 1.35; }
-.listline {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem;
-    padding: .3rem .5rem; margin: 1px -.5rem; border-left: 4px solid transparent; border-radius: 4px;
-}
-.listline.tappable { cursor: pointer; }
-.listline.tappable:hover { background: #f1f3f6; }
-.listline.editing { outline: 2px solid var(--accent); outline-offset: -2px; }
-.listline .marknote { font-style: italic; color: var(--fg); opacity: .8; }
-.listline .marknote::before { content: "– "; }
-.listline.mark-red { background: var(--mark-red-bg); border-left-color: var(--mark-red); }
-.listline.mark-orange { background: var(--mark-orange-bg); border-left-color: var(--mark-orange); }
-.listline.mark-yellow { background: var(--mark-yellow-bg); border-left-color: var(--mark-yellow); }
-.listline.mark-green { background: var(--mark-green-bg); border-left-color: var(--mark-green); }
-.listline.mark-blue { background: var(--mark-blue-bg); border-left-color: var(--mark-blue); }
-.listline.mark-pink { background: var(--mark-pink-bg); border-left-color: var(--mark-pink); }
-
-.markeditor { margin: .2rem 0 .5rem; padding: .6rem; background: #f6f7f9; border-radius: 8px; }
-.swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
-.swatch { height: 2.4rem; border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
-.swatch.on { border-color: var(--fg); box-shadow: inset 0 0 0 2px #fff; }
-.swatch.clear { background: #fff; border-color: var(--line); color: var(--muted); }
-.swatch:disabled { opacity: .4; cursor: default; }
-.swatch.mark-red { background: var(--mark-red); }
-.swatch.mark-orange { background: var(--mark-orange); }
-.swatch.mark-yellow { background: var(--mark-yellow); }
-.swatch.mark-green { background: var(--mark-green); }
-.swatch.mark-blue { background: var(--mark-blue); }
-.swatch.mark-pink { background: var(--mark-pink); }
-.marknote-input { display: flex; gap: .4rem; margin-top: .5rem; }
-.marknote-input input {
-    flex: 1; min-width: 0; min-height: var(--tap); padding: 0 .6rem; border: 1px solid var(--line); border-radius: 6px;
-    font-size: 16px; background: #fff;
-}
+/* pairing toolbar: matchup on the left, controls on the right (undo always rightmost) */
+.titlebar .matchup { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
 .listpanel h3 { font-size: .85rem; color: var(--muted); margin: 1rem 0 .4rem; font-weight: 600; }
 
 /* ---- recommendations (only when the eye is on) ---- */
@@ -640,3 +542,42 @@ button, input, select { font: inherit; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:disabled { opacity: .45; cursor: default; }
 .pdf-trigger:disabled { opacity: .45; cursor: default; }
+
+/* ---- header of a matchup: back, opponent switcher, matrix | pairing ---- */
+.matchbar {
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .25rem; min-height: 3.5rem;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) .6rem;
+    padding: env(safe-area-inset-top) var(--pad) 0 .25rem; background: #fff; border-bottom: 1px solid var(--line);
+}
+.matchbar .back { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--fg); }
+.matchbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; }
+.matchbar h1.plain { padding-left: .5rem; }
+.matchbar h1 button {
+    display: flex; align-items: center; gap: .2rem; max-width: 100%; min-height: var(--tap); padding: 0 .25rem;
+    border: none; background: transparent; color: var(--fg); font: inherit; font-weight: 800; cursor: pointer;
+}
+.matchbar h1 button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.matchbar h1 button svg { flex: none; }
+.segmented { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #eceef1; }
+.segmented a {
+    display: grid; place-items: center; min-height: 2.25rem; padding: 0 .75rem; border-radius: 8px;
+    color: var(--muted); font-size: .875rem; font-weight: 600; text-decoration: none;
+}
+.segmented a.on { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.opp-options { display: flex; flex-direction: column; gap: .35rem; margin-top: .7rem; }
+.opp-options a {
+    display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 3rem; padding: .4rem .75rem;
+    border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none;
+}
+.opp-options a.on { border-color: var(--accent); background: #eef3fd; box-shadow: inset 0 0 0 1px var(--accent); }
+.matchline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .6rem; font-size: .8rem; }
+.demo-banner { padding: .6rem .8rem; border: 1px solid #f0d77a; border-radius: 10px; background: #fff7d6; font-size: .9rem; }
+.demo-banner a { color: var(--accent); }
+@media (min-width: 1024px) { .matchbar { margin-top: -1.2rem; } }
+
+/* team and opponent cards */
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.progresslabel { flex: none; font-size: .8rem; font-weight: 700; }
+.progresslabel.muted { font-weight: 400; }
+.progresslabel.done { color: #2e7d3c; }
+.hit { font-size: .8rem; }

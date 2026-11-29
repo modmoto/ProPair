@@ -1,5 +1,6 @@
 @page "/preparation/{Token}/opponent/{OpponentId:guid}/pairing"
 @page "/preparation/{Token}/opponent/{OpponentId:guid}/pairing/lists"
+@layout BareLayout
 @implements IDisposable
 @inject ProPairApi Api
 @inject Preferences Prefs
@@ -15,15 +16,18 @@
 
 <PageTitle>Pairing – @_p?.Own.Name vs @_p?.Opponent.Name</PageTitle>
 
+<MatchHeader @key="Token" Token="@Token" OpponentId="OpponentId"
+             View="@(_listView ? MatchView.PairingLists : MatchView.Pairing)"
+             OpponentName="@_p?.Opponent.Name" TeamId="_p?.Own.Id" />
+
 @if (_p is null)
 {
     @if (_error is not null) { <p class="error">@_error</p> } else { <p>Loading…</p> }
 }
 else
 {
-    <a class="link" href="@Routes.Matrix(Token, OpponentId)">← Matrix</a>
     <div class="titlebar">
-        <h1>@_p.Own.Name <span class="muted">vs</span> @_p.Opponent.Name</h1>
+        <span class="matchup muted">@_p.Own.Name vs @_p.Opponent.Name</span>
         <button class="eye @(_showAdvice ? "on" : "")" @onclick="ToggleAdviceAsync" disabled="@_busy"
                 title="@(_showAdvice ? "Hide recommendations" : "Show recommendations")"
                 aria-label="@(_showAdvice ? "Hide recommendations" : "Show recommendations")" aria-pressed="@_showAdvice">
@@ -69,7 +73,7 @@ else
     }
 
     <nav class="viewtabs" aria-label="View">
-        <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(Token, OpponentId)">Matrix</a>
+        <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(Token, OpponentId)">Board</a>
         <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(Token, OpponentId)">Lists</a>
     </nav>
 
@@ -379,35 +383,75 @@ else
     private PlayerDto Player(Guid id) => _p!.Own.Players.Concat(_p.Opponent.Players).First(p => p.Id == id);
 
 
-    protected override async Task OnParametersSetAsync()
+    // board ↔ lists only changes the URL, not the parameters: Blazor does not call OnParametersSet for that
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        ReadView();
+        StateHasChanged();
+    }
+
+    private void ReadView()
     {
         var lists = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/').EndsWith("/lists");
         if (lists && !_listView && _p is not null) ShowLists();
         _listView = lists;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ReadView();
         if (_loaded == (Token, OpponentId)) return;
-        _loaded = (Token, OpponentId);
+        var matchup = _loaded = (Token, OpponentId);
+        Reset(); // switching the opponent keeps this component
 
         _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
         _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
         var stored = await Prefs.GetStringAsync(ModeKey);
         _mode = stored is "avoidminus" ? stored : "optimal";
 
-        _local = new LocalPairing(Api, Prefs, Token, OpponentId);
-        _local.Changed += OnLocalChanged;
-        try
+        var local = new LocalPairing(Api, Prefs, Token, OpponentId);
+        try { await local.LoadAsync(); }
+        catch (ApiException e)
         {
-            await _local.LoadAsync();
-            _p = _local.View;
-            if (_listView) ShowLists();
+            if (_loaded == matchup) _error = e.Message;
+            return;
         }
-        catch (ApiException e) { _error = e.Message; return; }
+        if (_loaded != matchup) return; // another opponent was picked meanwhile
+
+        _local = local;
+        _local.Changed += OnLocalChanged;
+        _p = _local.View;
+        if (_listView) ShowLists();
 
         if (!_p.CanEdit) // viewers follow the captain now and then
-            _poll = new Timer(_ => _ = InvokeAsync(async () => await _local.RefreshAsync()), null, 15_000, 15_000);
+            _poll = new Timer(_ => _ = InvokeAsync(async () => await local.RefreshAsync()), null, 15_000, 15_000);
         // Entering the pairing: compute once. With a fully rated matrix, load the round values of every mode and
         // the recommendations for this state in every mode (also with the eye off) – afterwards no network is needed.
         if (_p.UnratedCells == 0) _ = PrecomputeAsync();
         else _ = RecomputeAdviceAsync();
+    }
+
+    /// <summary>Forgets everything about the matchup shown before.</summary>
+    private void Reset()
+    {
+        DisposeMatchup();
+        _poll = null;
+        _local = null;
+        _p = null;
+        _error = null;
+        _advice = null;
+        _adviceLoading = false;
+        _adviceRun++; // running calculations are for the old matchup
+        _pick = 0;
+        _showAll = false;
+        _enemyView = false;
+        _listIndex = 0;
+        _busy = false;
+        _leaving = [];
+        _fresh = [];
+        ResetPicks();
     }
 
     private void OnLocalChanged() => _ = InvokeAsync(() =>
@@ -419,6 +463,12 @@ else
     });
 
     public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        DisposeMatchup();
+    }
+
+    private void DisposeMatchup()
     {
         _poll?.Dispose();
         if (_local is not null) _local.Changed -= OnLocalChanged;
@@ -622,9 +672,11 @@ else
 
     private async Task PrecomputeAsync()
     {
-        await _local!.PreloadAsync();
+        var local = _local!;
+        await local.PreloadAsync();
+        if (local != _local) return;
         if (_showAdvice) await RecomputeAdviceAsync();
-        else foreach (var mode in LocalPairing.Modes) await _local.AdviseAsync(mode);
+        else foreach (var mode in LocalPairing.Modes) await local.AdviseAsync(mode);
     }
 
     /// <summary>
@@ -727,9 +779,10 @@ else
         _error = null;
         try
         {
+            var local = _local!;
             var before = _p!;
             await change();
-            var next = _local!.View;
+            var next = local.View;
             // let paired players fade out before the matrix shrinks
             _leaving = before.RemainingOwn.Concat(before.RemainingOpponent)
                 .Except(next.RemainingOwn.Concat(next.RemainingOpponent)).ToHashSet();
@@ -738,6 +791,7 @@ else
                 StateHasChanged();
                 await Task.Delay(LeaveMillis);
             }
+            if (local != _local) return; // switched the opponent while fading out
             _leaving = [];
             _fresh = next.Games.Select(g => g.OwnPlayerId).Except(before.Games.Select(g => g.OwnPlayerId)).ToHashSet();
             _p = next;

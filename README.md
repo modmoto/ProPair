@@ -87,8 +87,9 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 
 ## Status (POC)
 
-- Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`).
-- Flow: choose tournament → choose own team → opponent → rate the matrix.
+- Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
+- `/demo`: demo matrix straight away, nothing is saved (not linked anywhere).
+- Flow: choose tournament → choose own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - Edit/read link without login. History is saved, but not shown yet.
 
 ## Pairing recommendations: the algorithm

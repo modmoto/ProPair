@@ -29,21 +29,13 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
         if (!data.IsTeamTournament) return null;
         var start = summary?.StartDate ?? data.StartDate;
         var end = summary?.EndDate ?? data.EndDate;
-        var registered = data.Teams
-            .Select(t => new RegisteredTeam(t.Name, t.Players.Count, t.Players.Where(HasList).Select(ToPlayer).ToList()))
-            .ToList();
-        // hidden lists: we only learn the team names, the domain keeps the last seen rosters
-        var lineups = data.ListsVisible
-            ? Lineups.Build(registered)
-            : registered.Select(t => new Lineup(t.Name, [])).ToList();
+        var lineups = SourceMapping.Lineups(data);
         if (lineups is null) return null; // 2v2 and the like
 
         var tournament = await tournaments.FindByExternalIdAsync(externalId, ct);
         if (tournament is null)
         {
-            tournament = new Tournament(TournamentId.New(), data.ExternalId, data.Name, GameSystem.NinthAge.Id, null, start,
-                lineups.Select(l => new Participant(ParticipantId.New(), l.Name, l.Roster, l.LeftOut)),
-                end, data.ListsVisible, clock.Now);
+            tournament = SourceMapping.NewTournament(data, lineups, start, end, clock.Now);
         }
         else
         {
@@ -55,6 +47,28 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
         await tournaments.SaveAsync(tournament, ct);
         return tournament;
     }
+}
+
+/// <summary>From what the source delivers to our tournament.</summary>
+internal static class SourceMapping
+{
+    /// <summary>Null when this is not a team tournament we can prepare (2v2 and the like).</summary>
+    public static IReadOnlyList<Lineup>? Lineups(SourceTournament data)
+    {
+        var registered = data.Teams
+            .Select(t => new RegisteredTeam(t.Name, t.Players.Count, t.Players.Where(HasList).Select(ToPlayer).ToList()))
+            .ToList();
+        // hidden lists: we only learn the team names, the domain keeps the last seen rosters
+        return data.ListsVisible
+            ? Domain.Tournaments.Lineups.Build(registered)
+            : registered.Select(t => new Lineup(t.Name, [])).ToList();
+    }
+
+    public static Tournament NewTournament(SourceTournament data, IReadOnlyList<Lineup> lineups, DateOnly? start,
+        DateOnly? end, DateTimeOffset now) =>
+        new(TournamentId.New(), data.ExternalId, data.Name, GameSystem.NinthAge.Id, null, start,
+            lineups.Select(l => new Participant(ParticipantId.New(), l.Name, l.Roster, l.LeftOut)),
+            end, data.ListsVisible, now);
 
     /// <summary>Separates players from coaches, judges and NPCs: only players have a list.</summary>
     private static bool HasList(SourcePlayer p) => p.ListText.Length > 0;

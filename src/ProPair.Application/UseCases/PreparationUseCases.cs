@@ -38,32 +38,43 @@ public sealed record PreparationView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own,
     IReadOnlyList<OpponentView> Opponents);
 
-public sealed record OpponentView(Participant Participant, int RatedCells);
+/// <param name="Team">Progress of the whole team against this opponent.</param>
+/// <param name="Mine">Progress of one player's row; null when we don't know who is asking.</param>
+public sealed record OpponentView(Participant Participant, RatingProgress Team, RatingProgress? Mine)
+{
+    /// <summary>Done for whoever is asking: their own row, or the whole matrix if we don't know them.</summary>
+    public bool IsDone => (Mine ?? Team).IsComplete;
+}
 
 public sealed class GetPreparation(
     IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices)
 {
-    public async Task<PreparationView> ExecuteAsync(string token, CancellationToken ct = default)
+    /// <summary>Opponents that are not done come first, otherwise the tournament order stays.</summary>
+    /// <param name="me">The own player who is asking; ignored when not in our roster.</param>
+    public async Task<PreparationView> ExecuteAsync(string token, PlayerId? me = null, CancellationToken ct = default)
     {
         var (preparation, access) = await Access.ResolveAsync(preparations, token, ct);
         var tournament = await tournaments.GetAsync(preparation.TournamentId, ct)
                          ?? throw new NotFoundException("Tournament");
-        // count only cells of current players: a changed list gives the player a new id
-        var ownIds = tournament.GetParticipant(preparation.OwnParticipantId).Roster.Select(p => p.Id).ToHashSet();
-        var rated = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(m => m.OpponentParticipantId, m =>
-        {
-            var oppIds = tournament.Participants.FirstOrDefault(p => p.Id == m.OpponentParticipantId)?.Roster
-                .Select(p => p.Id).ToHashSet() ?? [];
-            return m.Cells.Keys.Count(c => ownIds.Contains(c.OwnPlayerId) && oppIds.Contains(c.OpponentPlayerId));
-        });
+        var own = tournament.GetParticipant(preparation.OwnParticipantId);
+        var ownIds = own.Roster.Select(p => p.Id).ToList();
+        PlayerId[]? mine = me is { } id && ownIds.Contains(id) ? [id] : null;
+        var rated = (await matrices.ListAsync(preparation.Id, ct))
+            .ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
 
         var opponents = tournament.Participants
-            .Where(p => p.Id != preparation.OwnParticipantId)
-            .Select(p => new OpponentView(p, rated.GetValueOrDefault(p.Id)))
+            .Where(p => p.Id != own.Id)
+            .Select(p =>
+            {
+                var cells = rated.GetValueOrDefault(p.Id) ?? [];
+                var theirs = p.Roster.Select(x => x.Id).ToList();
+                return new OpponentView(p, RatingProgress.Of(cells, ownIds, theirs),
+                    mine is null ? null : RatingProgress.Of(cells, mine, theirs));
+            })
+            .OrderBy(o => o.IsDone) // stable: unfinished first
             .ToList();
 
-        return new PreparationView(preparation, access, tournament,
-            tournament.GetParticipant(preparation.OwnParticipantId), opponents);
+        return new PreparationView(preparation, access, tournament, own, opponents);
     }
 }
 

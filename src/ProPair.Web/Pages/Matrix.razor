@@ -1,4 +1,6 @@
 @page "/preparation/{Token}/opponent/{OpponentId:guid}"
+@page "/demo"
+@layout BareLayout
 @implements IDisposable
 @inject ProPairApi Api
 @inject WhoAmI Me
@@ -6,28 +8,37 @@
 
 <PageTitle>ProPair – @_matrix?.Own.Name vs @_matrix?.Opponent.Name</PageTitle>
 
+@if (IsDemoPage)
+{
+    <header class="matchbar"><h1 class="plain">Demo</h1></header>
+    <p class="demo-banner">Demo – nothing is saved. <a href="@Routes.Tournaments">Search your tournament to start</a>.</p>
+}
+else
+{
+    <MatchHeader @key="Token" Token="@Token" OpponentId="OpponentId" View="MatchView.Matrix"
+                 OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id" />
+}
 @if (_error is not null)
 {
     <p class="error">@_error</p>
 }
 @if (_matrix is null)
 {
-    <p>Loading…</p>
+    @if (_error is null) { <p>Loading…</p> }
 }
 else
 {
-    <a class="link" href="@Routes.Preparation(Token)">← @_matrix.TournamentName</a>
-    <div class="titlebar">
-        <h1>@_matrix.Own.Name <span class="muted">vs</span> @_matrix.Opponent.Name</h1>
-        <a class="pill" href="@Routes.Pairing(Token, OpponentId)">Pairing →</a>
-    </div>
+    <p class="matchline muted">
+        <span>@_matrix.TournamentName · @_matrix.Own.Name vs @_matrix.Opponent.Name</span>
+        <span>@_cells.Count / @CellCount rated</span>
+    </p>
     <RosterWarning Team="_matrix.Own" ShowName="true" />
     <RosterWarning Team="_matrix.Opponent" ShowName="true" />
     @if (_matrix.CanEdit)
     {
         <MePicker Players="_matrix.Own.Players" Selected="_me" OnSelect="SelectMeAsync" />
     }
-    @if (_matrix.IsDemo && _matrix.CanEdit && _cells.Count < _matrix.Own.Players.Count * _matrix.Opponent.Players.Count)
+    @if (!IsDemoPage && _matrix.IsDemo && _matrix.CanEdit && _cells.Count < CellCount)
     {
         <button class="btn" @onclick="FillDemoAsync">Fill demo values</button>
     }
@@ -36,7 +47,7 @@ else
         <p class="list-changed-hint muted"><i class="list-changed">i</i> New list from New Recruit – ratings and notes for this player start over.</p>
     }
 
-    <div class="matrix-wrap settle" @ref="_grid">
+    <div class="matrix-wrap settle" @key="_matrix.Opponent.Id" @ref="_grid">
         <table class="matrix">
             <thead>
             <tr>
@@ -243,6 +254,13 @@ else
     [Parameter] public string Token { get; set; } = "";
     [Parameter] public Guid OpponentId { get; set; }
 
+    /// <summary>/demo: no token, nothing is stored.</summary>
+    private bool IsDemoPage => string.IsNullOrEmpty(Token);
+
+    private IMatrixSource _source = default!;
+    private (string?, Guid)? _loaded;
+    private int CellCount => _matrix!.Own.Players.Count * _matrix.Opponent.Players.Count;
+
     private MatrixDto? _matrix;
     private Dictionary<(Guid, Guid), string> _cells = [];
     private Dictionary<(Guid, Guid), NoteDto> _cellNotes = [];
@@ -270,10 +288,29 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (_loaded == (Token, OpponentId)) return;
+        _loaded = (Token, OpponentId);
+        Reset(); // switching the opponent keeps this component
+        var source = _source = IsDemoPage ? new DemoMatrixSource(Api) : new ApiMatrixSource(Api, Token, OpponentId);
         await LoadAsync();
-        if (_matrix is null) return;
-        var meId = await Me.GetAsync(_matrix.Own.Id);
+        if (_matrix is null || source != _source) return;
+        // the demo does not ask and remembers nothing: you are the first player
+        var meId = IsDemoPage ? _matrix.Own.Players.FirstOrDefault()?.Id : await Me.GetAsync(_matrix.Own.Id);
         _me = _matrix.Own.Players.FirstOrDefault(p => p.Id == meId);
+    }
+
+    private void Reset()
+    {
+        _matrix = null;
+        _error = null;
+        _me = null;
+        _shown = null;
+        _listIndex = 0;
+        _quick = null;
+        CloseSheet();
+        _self?.Dispose();
+        _self = null;
+        _longPressReady = false; // the new grid needs the long-press handler again
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -342,24 +379,31 @@ else
     private async Task SelectMeAsync(PlayerDto player)
     {
         _me = player;
-        await Me.SetAsync(_matrix!.Own.Id, player.Id);
+        if (!IsDemoPage) await Me.SetAsync(_matrix!.Own.Id, player.Id);
     }
 
     private async Task LoadHistoryAsync()
     {
         if (_sheet is not var (own, opp)) return;
-        try { _history = await Api.GetCellHistoryAsync(Token, OpponentId, own, opp); }
+        try { _history = await _source.GetHistoryAsync(own, opp); }
         catch (ApiException e) { _error = e.Message; }
     }
 
     private async Task LoadAsync()
     {
+        var source = _source;
         try
         {
-            _matrix = await Api.GetMatrixAsync(Token, OpponentId);
-            Apply(_matrix);
+            var matrix = await source.LoadAsync();
+            if (source != _source) return; // another opponent was picked meanwhile
+            _matrix = matrix;
+            Apply(matrix);
         }
-        catch (ApiException e) { _error = e.Message; }
+        catch (Exception e) when (e is ApiException or HttpRequestException)
+        {
+            if (source != _source) return; // belongs to a matrix we already left
+            _error = e is ApiException ? e.Message : "No connection – the matrix needs the network.";
+        }
     }
 
     private void Apply(MatrixDto m)
@@ -384,31 +428,40 @@ else
     private bool HasPlayerNote(Guid id) => _playerNotes.ContainsKey(id) || _matrix!.ListMarks.Any(m => m.PlayerId == id);
     private IReadOnlyList<ListMarkDto> MarksFor(Guid id) => _matrix!.ListMarks.Where(m => m.PlayerId == id).ToList();
 
+    // every write keeps the source it was made for: queued changes never move to the next opponent
+
     private async Task SetAsync(Guid own, Guid opp, string? key)
     {
         if (!CanEditNow) return;
         key = string.IsNullOrEmpty(key) ? null : key;
         if (key is null) _cells.Remove((own, opp)); else _cells[(own, opp)] = key;
-        await WriteAsync(() => Api.SetRatingAsync(Token, OpponentId, new SetRatingRequest(own, opp, key, Author!)));
+        var source = _source;
+        var request = new SetRatingRequest(own, opp, key, Author!);
+        await WriteAsync(() => source.SetRatingAsync(request));
         if (_history is not null) await LoadHistoryAsync();
     }
 
     private async Task SaveCellNoteAsync(Guid own, Guid opp, string text)
     {
-        await WriteAsync(() => Api.SetCellNoteAsync(Token, OpponentId, own, opp, new SetNoteRequest(text, Author!)));
+        var source = _source;
+        var request = new SetNoteRequest(text, Author!);
+        await WriteAsync(() => source.SetCellNoteAsync(own, opp, request));
         await LoadAsync();
     }
 
     private async Task SavePlayerNoteAsync(Guid playerId, string text)
     {
-        await WriteAsync(() => Api.SetPlayerNoteAsync(Token, playerId, new SetNoteRequest(text, Author!)));
+        var source = _source;
+        var request = new SetNoteRequest(text, Author!);
+        await WriteAsync(() => source.SetPlayerNoteAsync(playerId, request));
         await LoadAsync();
     }
 
     private async Task SaveListMarkAsync(Guid playerId, (int LineIndex, string LineText, string? Color, string? Note) m)
     {
-        await WriteAsync(() => Api.SetListMarkAsync(Token, playerId, m.LineIndex,
-            new SetListMarkRequest(m.LineText, m.Color, m.Note, Author!)));
+        var source = _source;
+        var request = new SetListMarkRequest(m.LineText, m.Color, m.Note, Author!);
+        await WriteAsync(() => source.SetListMarkAsync(playerId, m.LineIndex, request));
         await LoadAsync();
     }
 
@@ -429,8 +482,11 @@ else
     {
         try
         {
-            _matrix = await Api.FillDemoAsync(Token, OpponentId);
-            Apply(_matrix);
+            var source = _source;
+            var matrix = await Api.FillDemoAsync(Token, OpponentId);
+            if (source != _source) return;
+            _matrix = matrix;
+            Apply(matrix);
         }
         catch (ApiException e) { _error = e.Message; }
     }

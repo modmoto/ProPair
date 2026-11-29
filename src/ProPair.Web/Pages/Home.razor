@@ -17,7 +17,7 @@ else
     <div class="cards">
         @foreach (var t in Filtered(upcoming: true))
         {
-            <TournamentCard Tournament="t" Disabled="_busy" OnClick="() => Open(t.Id)" />
+            <TournamentCard Tournament="t" OnClick="() => Open(t.Id)" />
         }
     </div>
     @if (Filtered(upcoming: false).Any())
@@ -27,25 +27,11 @@ else
             <div class="cards">
                 @foreach (var t in Filtered(upcoming: false))
                 {
-                    <TournamentCard Tournament="t" Disabled="_busy" OnClick="() => Open(t.Id)" />
+                    <TournamentCard Tournament="t" OnClick="() => Open(t.Id)" />
                 }
             </div>
         </details>
     }
-}
-
-@if (_demos is { Count: > 0 })
-{
-    <h2>Try a demo</h2>
-    <div class="cards">
-        @foreach (var d in _demos)
-        {
-            <button class="card" disabled="@_busy" @onclick="() => ImportDemoAsync(d.ExternalId)">
-                <strong>@d.Name</strong>
-                <span class="muted">Invented teams and lists</span>
-            </button>
-        }
-    </div>
 }
 
 @if (_error is not null)
@@ -55,9 +41,7 @@ else
 
 @code {
     private IReadOnlyList<TournamentSummaryDto>? _tournaments;
-    private IReadOnlyList<SourceTournamentDto>? _demos;
     private string _query = "";
-    private bool _busy;
     private string? _error;
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
@@ -67,7 +51,6 @@ else
         try
         {
             _tournaments = (await Api.GetTournamentsAsync()).Where(t => !t.IsDemo).ToList();
-            _demos = await Api.GetSourceTournamentsAsync();
         }
         catch (ApiException e) { _error = e.Message; }
     }
@@ -82,19 +65,4 @@ else
     }
 
     private void Open(Guid id) => Nav.NavigateTo(Routes.Tournament(id));
-
-    private Task ImportDemoAsync(string externalId) => RunAsync(async () =>
-    {
-        var imported = await Api.ImportAsync(externalId);
-        Open(imported.Id);
-    });
-
-    private async Task RunAsync(Func<Task> action)
-    {
-        _busy = true;
-        _error = null;
-        try { await action(); }
-        catch (ApiException e) { _error = e.Message; }
-        finally { _busy = false; }
-    }
 }

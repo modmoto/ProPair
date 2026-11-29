@@ -28,7 +28,12 @@ public sealed record PreparationCreatedDto(string EditToken, string ReadToken);
 
 public sealed record RatingLevelDto(string Key, string Label, string Color, decimal Score);
 
-public sealed record OpponentDto(ParticipantDto Participant, int RatedCells);
+/// <param name="Complete">Nothing left to rate.</param>
+public sealed record ProgressDto(int Rated, int Total, bool Complete);
+
+/// <param name="Team">Progress of the whole team against this opponent.</param>
+/// <param name="Mine">Progress of the asking player's row; null without ?me=.</param>
+public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, ProgressDto? Mine = null);
 
 public sealed record PreparationDto(
     string TournamentName, int TeamSize, bool CanEdit, string? EditToken, string ReadToken,

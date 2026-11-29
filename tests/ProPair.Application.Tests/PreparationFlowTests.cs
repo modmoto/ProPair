@@ -60,7 +60,7 @@ public class PreparationFlowTests
 
         var overview = await new GetPreparation(_store, _store, _store).ExecuteAsync(prep.EditToken.Value);
         Assert.Equal(5, overview.Opponents.Count);
-        Assert.Equal(1, overview.Opponents.Single(o => o.Participant.Id == opp.Id).RatedCells);
+        Assert.Equal(1, overview.Opponents.Single(o => o.Participant.Id == opp.Id).Team.Rated);
     }
 
     [Fact]

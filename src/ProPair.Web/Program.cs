@@ -11,5 +11,6 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.H
 builder.Services.AddScoped<ProPairApi>();
 builder.Services.AddScoped<WhoAmI>();
 builder.Services.AddScoped<Preferences>();
+builder.Services.AddScoped<Overviews>();
 
 await builder.Build().RunAsync();

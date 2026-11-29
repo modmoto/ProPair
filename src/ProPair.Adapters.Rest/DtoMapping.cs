@@ -38,9 +38,12 @@ internal static class DtoMapping
         var t = v.Tournament;
         return new(t.Name, t.TeamSize?.Value ?? v.Own.Roster.Count, canEdit,
             canEdit ? v.Preparation.EditToken.Value : null, v.Preparation.ReadToken.Value,
-            v.Own.ToDto(), v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.RatedCells)).ToList(),
+            v.Own.ToDto(),
+            v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, IsDemo(t));
     }
+
+    private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
 
     public static MatrixDto ToDto(this MatrixView v) =>
         new(v.Tournament.Name, v.Access == AccessLevel.Edit,

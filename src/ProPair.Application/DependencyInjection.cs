@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<GetMatrix>();
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
+        services.AddScoped<GetDemoMatrix>();
         services.AddScoped<SetCellNote>();
         services.AddScoped<GetCellHistory>();
         services.AddScoped<SetPlayerNote>();

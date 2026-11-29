@@ -6,9 +6,6 @@ namespace ProPair.Web.Services;
 /// <summary>Typed client for the ProPair REST API. The UI talks to the backend only through this.</summary>
 public sealed class ProPairApi(HttpClient http)
 {
-    public async Task<IReadOnlyList<SourceTournamentDto>> GetSourceTournamentsAsync() =>
-        await http.GetFromJsonAsync<List<SourceTournamentDto>>("api/source-tournaments") ?? [];
-
     public async Task<IReadOnlyList<TournamentSummaryDto>> GetTournamentsAsync() =>
         await ReadAsync<List<TournamentSummaryDto>>(await http.GetAsync("api/tournaments"));
 
@@ -18,15 +15,16 @@ public sealed class ProPairApi(HttpClient http)
     public async Task RequestSyncAsync(Guid id) =>
         await EnsureAsync(await http.PostAsync($"api/tournaments/{id}/sync", null));
 
-    public async Task<TournamentDto> ImportAsync(string externalId) =>
-        await ReadAsync<TournamentDto>(await http.PostAsJsonAsync("api/tournaments/import", new ImportTournamentRequest(externalId)));
-
     public async Task<PreparationCreatedDto> StartPreparationAsync(Guid tournamentId, Guid participantId) =>
         await ReadAsync<PreparationCreatedDto>(await http.PostAsJsonAsync(
             $"api/tournaments/{tournamentId}/preparations", new StartPreparationRequest(participantId)));
 
-    public async Task<PreparationDto> GetPreparationAsync(string token) =>
-        await ReadAsync<PreparationDto>(await http.GetAsync($"api/p/{token}"));
+    /// <param name="me">Own player who is asking: adds their progress per opponent.</param>
+    public async Task<PreparationDto> GetPreparationAsync(string token, Guid? me = null) =>
+        await ReadAsync<PreparationDto>(await http.GetAsync($"api/p/{token}{(me is null ? "" : $"?me={me}")}"));
+
+    public async Task<MatrixDto> GetDemoMatrixAsync() =>
+        await ReadAsync<MatrixDto>(await http.GetAsync("api/demo/matrix"));
 
     public async Task<MatrixDto> GetMatrixAsync(string token, Guid opponentId) =>
         await ReadAsync<MatrixDto>(await http.GetAsync($"api/p/{token}/matrices/{opponentId}"));

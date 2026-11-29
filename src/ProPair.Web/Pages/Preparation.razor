@@ -2,6 +2,8 @@
 @inject ProPairApi Api
 @inject NavigationManager Nav
 @inject WhoAmI Me
+@inject Overviews Overviews
+@using ProPair.Domain.Tournaments
 
 <PageTitle>ProPair – @_prep?.TournamentName</PageTitle>
 
@@ -42,31 +44,47 @@ else
     {
         <p class="muted">Pick who you are above, then you can open the opponents.</p>
     }
+    <input class="search" type="search" placeholder="Search opponent" aria-label="Search opponent"
+           @bind="_query" @bind:event="oninput" />
+    var hits = Hits();
     <div class="cards">
-        @foreach (var o in _prep.Opponents)
+        @foreach (var (o, hit) in hits)
         {
-            var total = _prep.Own.Players.Count * o.Participant.Players.Count;
             <a class="card @(Locked ? "locked" : "")" href="@(Locked ? null : Routes.Matrix(Token, o.Participant.Id))" aria-disabled="@Locked">
-                <strong>@o.Participant.Name</strong>
+                <span class="cardhead">
+                    <strong>@o.Participant.Name</strong>
+                    @if (o.Mine is not null && o.Team.Total > 0)
+                    {
+                        <ProgressLabel Team="o.Team" Mine="o.Mine" />
+                    }
+                </span>
                 <span class="armies">
                     @foreach (var pl in o.Participant.Players)
                     {
                         <span class="army" title="@pl.ArmyName">@pl.ArmyShort</span>
                     }
                 </span>
-                @if (total == 0)
+                @if (hit.PlayerName is not null)
+                {
+                    <span class="muted hit">Player: @hit.PlayerName</span>
+                }
+                @if (o.Team.Total == 0)
                 {
                     <span class="muted">No lists known yet</span>
                 }
                 else
                 {
-                    <span class="progress"><span style="width:@(100 * o.RatedCells / total)%"></span></span>
-                    <span class="muted">@o.RatedCells / @total rated</span>
+                    <span class="progress"><span style="width:@(100 * o.Team.Rated / o.Team.Total)%"></span></span>
+                    <span class="muted">@o.Team.Rated / @o.Team.Total rated</span>
                 }
                 <RosterWarning Team="o.Participant" />
             </a>
         }
     </div>
+    @if (hits.Count == 0)
+    {
+        <p class="muted">No opponent found.</p>
+    }
 }
 
 @code {
@@ -75,6 +93,7 @@ else
     private PreparationDto? _prep;
     private string? _error;
     private PlayerDto? _me;
+    private string _query = "";
 
     /// <summary>Editing needs to know who you are before you can open an opponent.</summary>
     private bool Locked => _prep!.CanEdit && _me is null;
@@ -85,9 +104,13 @@ else
     {
         try
         {
-            _prep = await Api.GetPreparationAsync(Token);
-            var meId = await Me.GetAsync(_prep.Own.Id);
-            _me = _prep.Own.Players.FirstOrDefault(p => p.Id == meId);
+            var prep = await Api.GetPreparationAsync(Token);
+            var meId = await Me.GetAsync(prep.Own.Id);
+            // second round with "me": adds my progress and sorts what I still have to rate to the top
+            if (meId is not null) prep = await Api.GetPreparationAsync(Token, meId);
+            _prep = prep;
+            _me = prep.Own.Players.FirstOrDefault(p => p.Id == meId);
+            await Overviews.RememberAsync(Token, prep);
         }
         catch (ApiException e) { _error = e.Message; }
     }
@@ -96,7 +119,15 @@ else
     {
         _me = player;
         await Me.SetAsync(_prep!.Own.Id, player.Id);
+        await LoadAsync();
     }
+
+    private List<(OpponentDto Opponent, TeamSearchHit Hit)> Hits() =>
+        _prep!.Opponents
+            .Select(o => (o, hit: TeamSearch.Match(_query, o.Participant.Name, o.Participant.Players.Select(p => p.Name))))
+            .Where(x => x.hit is not null)
+            .Select(x => (x.o, x.hit!))
+            .ToList();
 
     private string LinkFor(string token) => Nav.ToAbsoluteUri(Routes.Preparation(token)).ToString();
 }

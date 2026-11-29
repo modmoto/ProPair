@@ -1,0 +1,19 @@
+@* Progress against one opponent: mine if we know who is asking, otherwise the team's. *@
+
+@if (Team.Total == 0)
+{
+    <span class="progresslabel muted">No lists yet</span>
+}
+else if (Mine is null)
+{
+    <span class="progresslabel @(Team.Complete ? "done" : "muted")">@(Team.Complete ? "Done ✓" : $"{Team.Rated} / {Team.Total} rated")</span>
+}
+else
+{
+    <span class="progresslabel @(Mine.Complete ? "done" : "")">@(Mine.Complete ? "Done ✓" : $"You {Mine.Rated}/{Mine.Total}")</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public ProgressDto Team { get; set; } = default!;
+    [Parameter] public ProgressDto? Mine { get; set; }
+}
