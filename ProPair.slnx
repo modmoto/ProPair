@@ -10,6 +10,9 @@
     <Project Path="src/ProPair.Domain/ProPair.Domain.csproj" />
     <Project Path="src/ProPair.Web/ProPair.Web.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ProPair.Simulation/ProPair.Simulation.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProPair.Application.Tests/ProPair.Application.Tests.csproj" />
     <Project Path="tests/ProPair.Domain.Tests/ProPair.Domain.Tests.csproj" />
