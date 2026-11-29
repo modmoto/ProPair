@@ -98,7 +98,7 @@ OpenID Connect with an existing identity provider; the app is a public client (`
 | `Auth:ClientId` | `pro-pair` |
 | `Auth:Audience` | `pro-pair-api` |
 
-On a server the release sets `AUTH_AUTHORITY` for `docker-compose.yml`: test uses `https://test.identity.modmoto.dev`, without it the production provider applies.
+On a server the release sets `IDENTITY_BASE_URI` for `docker-compose.yml`, a host without `https://`: test uses `test.identity.modmoto.dev`, without it the production provider applies.
 
 The provider needs the client with the scopes `openid profile email roles pro-pair-api` and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Without a sign-in everything else works through links.
 
