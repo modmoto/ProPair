@@ -42,6 +42,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 | Team | Stays the lasting team across tournaments (name match as today). Not bound to a game system. |
 | Tournament | Global, carries `GameSystemId`. Preparations per team. |
 | Pinned tournament | Per user, optional. |
+| Share | Per preparation: **share links** (own token each, edit or read, who created it, revocable) and **members** (user + edit/read). Replaces the two fixed tokens. |
 
 ## Site map
 
@@ -61,7 +62,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 - Speaking URLs without ids: `/tournaments/etc-2027/germany/austria/pairing`. Slugs: tournament = name + year (suffix on collision), team and opponent unique within the tournament. Renamed → old slug redirects.
 - **Access:** start, tournament page and `/demo` are public. Preparation, matrix, pairing and lists need **either** a token in the query (`?k=7kx2m9qpwd`) **or** a login that is a member of this preparation.
 - Token: 10 chars, lower case Crockford base32 (no i/l/o/u) = 50 bits. Separate edit and read tokens of the same form.
-- Without login: the device remembers the token per preparation; internal links keep `?k=` so a copied address works. Share = link with `?k=`.
+- Without login: the device remembers the token per preparation; internal links keep `?k=` so a copied address works. Share = a share link with `?k=`.
 - With login: opening a link with `?k=` while signed in makes you a member (edit or read, as the token). Members open the plain URL, on every device.
 - No access: page "You need the team's link or a sign-in with access" + sign in button.
 - Old `/preparation/{token}` links redirect to the new URL with `?k=`.
@@ -145,7 +146,12 @@ Today's preparation page, plus:
 - No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.
 - Opponents: **search field** on top (always), then not finished (by me) first, progress team + mine.
 - "Our team": roster, me highlighted, change link.
-- Share: edit and read link as today (needed for people without login).
+- **Share** button (every member with edit rights) opens a sheet with two options:
+  - **Link:** pick *Edit* or *Read* → a new token just for this link → copy / system share sheet. Optional label ("Team chat", "Coach").
+  - **People:** search users registered on ProPair by display name (min. 3 characters, shows name + avatar only, never e-mail) → pick *Edit* or *Read* → they see the preparation on their start page.
+  - Later: invite by e-mail for people without an account.
+- Below: **Who has access** – members (with level) and active links (label, level, created by). Remove a member / revoke a link = its token stops working at once.
+- The original creator cannot be removed by others; nobody can remove themselves as the last edit member.
 
 ### Matrix / Pairing
 
