@@ -1,0 +1,68 @@
+@inject ProPairApi Api
+@inject KnownPreparations Known
+@inject NavigationManager Nav
+
+@* The way out of a team: take "That's us" back (deletes the preparation) or just leave. *@
+
+<div class="confirm leave" role="alert">
+    @if (Prep.CanTakeBack)
+    {
+        <span>
+            <strong>Delete the preparation</strong> if @Prep.Own.Name is not your team: ratings and notes are lost, links
+            stop working, and the team can be picked again.
+        </span>
+    }
+    @if (Prep.CanLeave)
+    {
+        <span><strong>@LeaveLabel</strong> keeps the preparation for others. To get back in you need a link, or somebody adds you.</span>
+    }
+    @if (!Prep.CanTakeBack && !Prep.CanLeave)
+    {
+        <span>You are the only one who can edit. Add someone with edit rights under Share, or remove the others there.</span>
+    }
+    @if (Prep.CanTakeBack)
+    {
+        <button class="btn danger" disabled="@_busy" @onclick="TakeBackAsync">Delete preparation</button>
+    }
+    @if (Prep.CanLeave)
+    {
+        <button class="btn" disabled="@_busy" @onclick="LeaveAsync">@LeaveLabel</button>
+    }
+    <button class="btn" disabled="@_busy" @onclick="OnCancel">Cancel</button>
+    @if (_error is not null)
+    {
+        <span class="error">@_error</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PrepAddress At { get; set; } = default!;
+    [Parameter, EditorRequired] public PreparationDto Prep { get; set; } = default!;
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private bool _busy;
+    private string? _error;
+
+    private string LeaveLabel => Prep.CanTakeBack ? "Only leave" : "Leave team";
+
+    private Task TakeBackAsync() => GoAsync(() => Api.TakeBackPreparationAsync(At));
+
+    private Task LeaveAsync() => GoAsync(() =>
+        Prep.CallerName is null ? Task.CompletedTask : Api.LeaveTeamAsync(Prep.PreparationId));
+
+    private async Task GoAsync(Func<Task> exit)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await exit();
+            // otherwise the device would open the team again right away
+            await Known.ForgetTeamAsync(At.Tournament, At.Team);
+            Nav.NavigateTo(Routes.Tournament(At.Tournament), replace: true);
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection."; }
+        finally { _busy = false; }
+    }
+}

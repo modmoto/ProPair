@@ -63,7 +63,7 @@ internal static class Endpoints
                 var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId),
                     caller.User, ct);
                 return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug,
-                    started.Preparation.Links[0].Token.Value);
+                    started.Preparation.Links.FirstOrDefault()?.Token.Value); // signed in: no link
             });
 
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
@@ -165,6 +165,13 @@ internal static class Endpoints
         prep.MapGet("/matrices/{opp}",
             async ([AsParameters] Address at, string opp, GetMatrix uc, CancellationToken ct) =>
                 (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
+
+        // takes "That's us" back: deletes the preparation
+        prep.MapDelete("", async ([AsParameters] Address at, TakeBackPreparation uc, CancellationToken ct) =>
+        {
+            await uc.ExecuteAsync(at.Ref, ct);
+            return Results.NoContent();
+        });
 
         // "that's me" of a signed-in user
         prep.MapPut("/me", async ([AsParameters] Address at, SetMyPlayerRequest req, SetMyPlayer uc, CancellationToken ct) =>

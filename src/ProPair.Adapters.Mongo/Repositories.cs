@@ -93,6 +93,13 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
 
     public async Task SaveAsync(Preparation preparation, CancellationToken ct = default) =>
         preparation.SetPersistedVersion(await VersionedSave.SaveAsync(db.Preparations, Mapping.ToDoc(preparation), ct));
+
+    public async Task DeleteAsync(Preparation preparation, CancellationToken ct = default)
+    {
+        var result = await db.Preparations.DeleteOneAsync(
+            d => d.Id == preparation.Id.Value && d.Version == preparation.Version, ct);
+        if (result.DeletedCount == 0) throw new ConcurrencyException();
+    }
 }
 
 internal sealed class UserRepository(MongoContext db) : IUserRepository
@@ -136,6 +143,9 @@ internal sealed class MatrixRepository(MongoContext db) : IMatrixRepository
         matrix.SetPersistedVersion(await VersionedSave.SaveAsync(db.Matrices, Mapping.ToDoc(matrix), ct));
         matrix.ClearDomainEvents();
     }
+
+    public Task DeleteMatricesAsync(PreparationId preparationId, CancellationToken ct = default) =>
+        db.Matrices.DeleteManyAsync(d => d.PreparationId == preparationId.Value, ct);
 }
 
 internal sealed class PairingSessionRepository(MongoContext db) : IPairingSessionRepository
@@ -146,4 +156,7 @@ internal sealed class PairingSessionRepository(MongoContext db) : IPairingSessio
 
     public async Task SaveAsync(PairingSession session, CancellationToken ct = default) =>
         session.SetPersistedVersion(await VersionedSave.SaveAsync(db.PairingSessions, Mapping.ToDoc(session), ct));
+
+    public Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default) =>
+        db.PairingSessions.DeleteManyAsync(d => d.PreparationId == preparationId.Value, ct);
 }

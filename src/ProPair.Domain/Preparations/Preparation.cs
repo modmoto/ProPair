@@ -78,26 +78,39 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         _links = links.ToList();
     }
 
-    /// <summary>A new preparation comes with one edit link, so whoever starts it can get back in.</summary>
+    /// <summary>
+    /// A new preparation. A signed-in creator is its first member and needs no link. Started without a sign-in it
+    /// comes with one edit link, the only way back in.
+    /// </summary>
     public static Preparation Start(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId,
-        DateTimeOffset now)
+        DateTimeOffset now, UserId? creator = null)
     {
         tournament.GetParticipant(ownParticipantId); // must exist
         var preparation = new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
-            team.DefaultRatingScale, []);
-        preparation.CreateLink(AccessLevel.Edit, null, null, now);
+            team.DefaultRatingScale, [], createdBy: creator);
+        if (creator is { } user) preparation.Join(user, AccessLevel.Edit, now);
+        else preparation.CreateLink(AccessLevel.Edit, null, null, now);
         return preparation;
     }
 
-    /// <summary>The signed-in user who started it: creator and first member with edit rights.</summary>
-    public void CreatedByUser(UserId user, DateTimeOffset now)
+    // ---------- taking "That's us" back ----------
+
+    /// <summary>
+    /// Someone with edit rights may take the preparation back, which discards it – as long as nobody else is a member.
+    /// </summary>
+    public bool CanBeTakenBack(Actor by) => RefusalToTakeBack(by) is null;
+
+    public void EnsureCanBeTakenBack(Actor by)
     {
-        if (CreatedBy is not null) throw new DomainException("The preparation already has a creator.");
-        CreatedBy = user;
-        Join(user, AccessLevel.Edit, now);
-        // links made at the start are theirs
-        for (var i = 0; i < _links.Count; i++)
-            if (_links[i].CreatedBy is null) _links[i] = _links[i] with { CreatedBy = user };
+        if (RefusalToTakeBack(by) is { } reason) throw new DomainException(reason);
+    }
+
+    private string? RefusalToTakeBack(Actor by)
+    {
+        if (by.Access != AccessLevel.Edit) return "Only with edit rights.";
+        return _members.Any(m => m.UserId != by.User)
+            ? "Others are in this team – remove them first, or leave the team."
+            : null;
     }
 
     // ---------- links ----------

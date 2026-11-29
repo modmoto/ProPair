@@ -5,7 +5,7 @@
 @inject Session Session
 @using ProPair.Domain.Tournaments
 
-@* One tournament: "That's us" starts a team's preparation; teams this device has a link for open directly. *@
+@* One tournament: "That's us" starts a team's preparation. Who has a team here gets it straight away. *@
 
 <PageTitle>ProPair – @(_tournament?.Name ?? "Tournament")</PageTitle>
 
@@ -26,7 +26,7 @@ else
     <div class="cards">
         @foreach (var (p, hit) in hits)
         {
-            var mine = _mine.GetValueOrDefault(p.Slug);
+            var mine = _mine.GetValueOrDefault(p.Slug).At;
             <div class="card team" @key="p.Id">
                 <div class="teaminfo">
                     <strong>@p.Name</strong>
@@ -50,7 +50,7 @@ else
                 {
                     <a class="btn primary" href="@Routes.Preparation(mine)">Open</a>
                 }
-                else
+                else if (_canPick)
                 {
                     <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => StartAsync(p)">That's us</button>
                 }
@@ -76,7 +76,8 @@ else
     [Parameter] public string Tour { get; set; } = "";
 
     private TournamentDto? _tournament;
-    private Dictionary<string, PrepAddress> _mine = [];   // teams we can open, by team slug
+    private Dictionary<string, (PrepAddress At, bool CanEdit)> _mine = [];   // teams we can open, by team slug
+    private bool _canPick;
     private (Guid Team, string Message)? _refused;
     private bool _busy;
     private string _query = "";
@@ -93,26 +94,39 @@ else
         try
         {
             var tournament = await Api.GetTournamentAsync(Tour);
-            _mine = (await Known.AllAsync()).Where(k => k.Tournament == tournament.Slug)
-                .ToDictionary(k => k.Team, k => new PrepAddress(k.Tournament, k.Team, k.Key));
-            _tournament = tournament;
+            var mine = await TeamsToOpenAsync(tournament);
+            var choice = OwnTeams.Of(mine.Select(t => (t.Key, t.Value.CanEdit)));
+            if (choice.OpenDirectly is { } team)
+            {
+                // replaces this page, so "back" does not bounce
+                Nav.NavigateTo(Routes.Preparation(mine[team].At), replace: true);
+                return;
+            }
+            (_mine, _canPick, _tournament) = (mine, choice.CanPickTeam, tournament);
             if (tournament.Slug != Tour) Nav.NavigateTo(Routes.Tournament(tournament.Slug), replace: true); // renamed
         }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = "No connection – the tournament needs the network."; }
-        await AddMyTeamsAsync();
     }
 
-    /// <summary>Signed in, the teams of the profile open too, without any link on this device.</summary>
-    private async Task AddMyTeamsAsync()
+    /// <summary>The teams this device has a link for and, signed in, the teams of the profile.</summary>
+    private async Task<Dictionary<string, (PrepAddress At, bool CanEdit)>> TeamsToOpenAsync(TournamentDto tournament)
     {
-        if (_tournament is null || await Session.UserAsync() is null) return;
+        var teams = (await Known.AllAsync())
+            .Where(k => k.Tournament == tournament.Slug && tournament.Participants.Any(p => p.Slug == k.Team))
+            .ToDictionary(k => k.Team, k => (At: new PrepAddress(k.Tournament, k.Team, k.Key), k.CanEdit));
+        if (await Session.UserAsync() is null) return teams;
         try
         {
-            foreach (var t in (await Api.GetMeAsync()).Teams.Where(t => t.TournamentSlug == _tournament.Slug))
-                _mine.TryAdd(t.TeamSlug, new PrepAddress(t.TournamentSlug, t.TeamSlug, null));
+            foreach (var t in (await Api.GetMeAsync()).Teams.Where(t => t.TournamentSlug == tournament.Slug))
+            {
+                var canEdit = t.Access == "edit";
+                if (!teams.TryGetValue(t.TeamSlug, out var known) || (canEdit && !known.CanEdit))
+                    teams[t.TeamSlug] = (new PrepAddress(t.TournamentSlug, t.TeamSlug, null), canEdit);
+            }
         }
         catch (Exception e) when (e is ApiException or HttpRequestException) { /* the page works without */ }
+        return teams;
     }
 
     /// <summary>Our own teams first, then the tournament order.</summary>

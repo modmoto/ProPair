@@ -40,7 +40,8 @@ internal static class DtoMapping
             v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug,
             v.Caller?.Name, v.Caller?.Player?.Value,
-            canEdit ? v.Preparation.Members.Count : 0, canEdit ? v.Preparation.Links.Count : 0, t.IsShowcase);
+            canEdit ? v.Preparation.Members.Count : 0, canEdit ? v.Preparation.Links.Count : 0, t.IsShowcase,
+            v.Preparation.Id.Value, v.Exit.CanTakeBack, v.Exit.CanLeave);
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);

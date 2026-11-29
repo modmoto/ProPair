@@ -21,20 +21,24 @@ public sealed record PreparationRef(string Tournament, string Team, string? Key,
 public sealed record StartedPreparation(Preparation Preparation, Tournament Tournament, Participant Own);
 
 /// <summary>
-/// "That's us": the first one of a team starts its preparation and gets the links. Once it exists, nobody gets in
-/// this way – team mates need the link.
+/// "That's us": the first one of a team starts its preparation. Once it exists, nobody gets in this way – team mates
+/// need a link or are added. Signed in, one prepares one team per tournament.
 /// </summary>
 public sealed class StartPreparation(
     ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations, IClock clock)
 {
     public const string AlreadyPreparing = "Your team is already preparing – ask a team mate for the link.";
+    public const string AlreadyInATeam = "You already have a team in this tournament – leave it first.";
 
-    /// <param name="caller">Signed in: becomes creator and member, so no link is needed later.</param>
+    /// <param name="caller">Signed in: becomes creator and member, no link is made.</param>
     public async Task<StartedPreparation> ExecuteAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
         User? caller = null, CancellationToken ct = default)
     {
         var tournament = await tournaments.GetAsync(tournamentId, ct) ?? throw new NotFoundException("Tournament");
         var participant = tournament.GetParticipant(ownParticipantId);
+        if (caller is not null && (await preparations.ListByMemberAsync(caller.Id, ct))
+            .Any(p => p.TournamentId == tournament.Id && p.AccessOf(caller.Id) == AccessLevel.Edit))
+            throw new ConflictException(AlreadyInATeam);
 
         // MVP: the team is identified by the participant name; later teams get their own management.
         var team = await teams.FindByNameAsync(participant.Name, ct);
@@ -48,8 +52,7 @@ public sealed class StartPreparation(
             || await preparations.FindAsync(team.Id, tournament.Id, ct) is not null)
             throw new ConflictException(AlreadyPreparing);
 
-        var preparation = Preparation.Start(team, tournament, ownParticipantId, clock.Now);
-        if (caller is not null) preparation.CreatedByUser(caller.Id, clock.Now);
+        var preparation = Preparation.Start(team, tournament, ownParticipantId, clock.Now, caller?.Id);
         await preparations.SaveAsync(preparation, ct);
         return new StartedPreparation(preparation, tournament, participant);
     }
@@ -64,7 +67,20 @@ public sealed record CallerView(string Name, PlayerId? Player)
 
 public sealed record PreparationView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own,
-    IReadOnlyList<OpponentView> Opponents, CallerView? Caller = null);
+    IReadOnlyList<OpponentView> Opponents, ExitOptions Exit, CallerView? Caller = null);
+
+/// <summary>The ways out of a team for whoever is looking at it.</summary>
+/// <param name="CanTakeBack">Discard the preparation, the team can be picked again.</param>
+/// <param name="CanLeave">Go and let the preparation be. Without a sign-in that only concerns the device.</param>
+public sealed record ExitOptions(bool CanTakeBack, bool CanLeave)
+{
+    internal static ExitOptions Of(Preparation preparation, Tournament tournament, Actor actor)
+    {
+        if (tournament.IsShowcase) return new(false, false); // the demo belongs to nobody
+        var member = actor.User is { } user && preparation.AccessOf(user) != AccessLevel.None;
+        return new(preparation.CanBeTakenBack(actor), !member || preparation.CanRemove(actor.User!.Value, actor));
+    }
+}
 
 /// <param name="Team">Progress of the whole team against this opponent.</param>
 /// <param name="Mine">Progress of one player's row; null when we don't know who is asking.</param>
@@ -101,7 +117,40 @@ public sealed class GetPreparation(
             .OrderBy(o => o.IsDone) // stable: unfinished first
             .ToList();
 
-        return new PreparationView(preparation, access, tournament, own, opponents, caller);
+        return new PreparationView(preparation, access, tournament, own, opponents,
+            ExitOptions.Of(preparation, tournament, new Actor(at.Caller?.Id, access)), caller);
+    }
+}
+
+/// <summary>Takes "That's us" back: the preparation goes with everything in it, and the team can be picked again.</summary>
+public sealed class TakeBackPreparation(
+    IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices,
+    IPairingSessionRepository sessions, IUserRepository users, IClock clock)
+{
+    private const int MaxAttempts = 5;
+
+    public async Task ExecuteAsync(PreparationRef at, CancellationToken ct = default)
+    {
+        Preparation preparation;
+        for (var attempt = 1; ; attempt++)
+        {
+            (preparation, var access, var tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
+            if (tournament.IsShowcase) throw new ForbiddenException("The demo stays.");
+            preparation.EnsureCanBeTakenBack(new Actor(at.Caller?.Id, access));
+            try
+            {
+                await preparations.DeleteAsync(preparation, ct); // first: from now on nobody gets in
+                break;
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts) { } // somebody joined meanwhile: look again
+        }
+        await matrices.DeleteMatricesAsync(preparation.Id, ct);
+        await sessions.DeleteSessionsAsync(preparation.Id, ct);
+        if (at.Caller is { } user)
+        {
+            user.UnlinkPlayer(preparation.Id);
+            await users.SaveAsync(user, ct);
+        }
     }
 }
 

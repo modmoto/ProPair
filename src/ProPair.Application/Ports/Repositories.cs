@@ -33,6 +33,9 @@ public interface IPreparationRepository
     Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default);
     Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId, CancellationToken ct = default);
     Task SaveAsync(Preparation preparation, CancellationToken ct = default);
+
+    /// <summary>Only if unchanged since it was loaded, like saving.</summary>
+    Task DeleteAsync(Preparation preparation, CancellationToken ct = default);
 }
 
 public interface IUserRepository
@@ -51,12 +54,14 @@ public interface IMatrixRepository
     Task<Matrix?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default);
     Task<IReadOnlyList<Matrix>> ListAsync(PreparationId preparationId, CancellationToken ct = default);
     Task SaveAsync(Matrix matrix, CancellationToken ct = default);
+    Task DeleteMatricesAsync(PreparationId preparationId, CancellationToken ct = default);
 }
 
 public interface IPairingSessionRepository
 {
     Task<PairingSession?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default);
     Task SaveAsync(PairingSession session, CancellationToken ct = default);
+    Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default);
 }
 
 /// <summary>Thrown by repositories when the aggregate was changed by someone else since it was loaded.</summary>

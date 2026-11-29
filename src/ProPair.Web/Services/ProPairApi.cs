@@ -20,6 +20,9 @@ public sealed class ProPairApi(HttpClient http)
     public async Task PinTournamentAsync(Guid? tournamentId) =>
         await EnsureAsync(await http.PutAsJsonAsync("api/me/pinned", new PinTournamentRequest(tournamentId)));
 
+    public async Task TakeBackPreparationAsync(PrepAddress at) =>
+        await EnsureAsync(await http.DeleteAsync(Url(at, "")));
+
     public async Task LeaveTeamAsync(Guid preparationId) =>
         await EnsureAsync(await http.DeleteAsync($"api/me/teams/{preparationId}"));
 

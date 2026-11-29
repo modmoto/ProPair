@@ -302,6 +302,9 @@ Tactical DDD after Evans/Vernon:
 | 56 | Data until there are users | No users yet: the database may be wiped at any time, no backups or new migrations needed. The sync process runs the upcoming sync when it starts (not in Development), so a deployment always has data; the demo recreates itself on the next visit of `/demo`. |
 | 57 | No compatibility yet | Removed: adding slugs to stored tournaments, converting the two fixed tokens into share links, redirecting `/preparation/{token}` links. A database from before the share links has to be wiped. |
 | 58 | Job storage start | Job storage that is not set up as the library expects (old, unknown or half-written, e.g. after the database was wiped under a running app) is dropped (only `hangfire.*`) and set up anew instead of migrated; no backup collections. It holds only the sync queue, which every start fills again. Before, the container crashed at every start. |
+| 59 | One team per tournament | A team one can edit is one's own. With exactly one, the tournament page opens it straight away (the overview then leads back to the tournament list); with any, "That's us" is not offered. Signed in, the server refuses a second one too. Teams one can only read do not count. Changes 45. |
+| 60 | Leaving a team | "Leave team" on the overview. As long as nobody else is a member, someone with edit rights can **delete the preparation** ("That's us" taken back): ratings, notes, links and pairings go, the team can be picked again. **Leave** keeps the preparation (signed in: removes the membership, not for the last editor; without sign-in: the device forgets the link). The demo offers neither. |
+| 61 | No link when signed in | "That's us" signed in makes the creator a member and creates **no link**; links are made on demand under Share, adding a user adds only the user. Without sign-in the one edit link stays. Changes 51. |
 
 ## Open questions
 

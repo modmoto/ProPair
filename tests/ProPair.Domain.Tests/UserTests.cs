@@ -51,9 +51,8 @@ public class UserTests
     [Fact]
     public void Creator_and_last_editor_stay()
     {
-        var preparation = NewPreparation();
         UserId creator = UserId.New(), editor = UserId.New(), reader = UserId.New();
-        preparation.CreatedByUser(creator, Now);
+        var preparation = NewPreparation(creator);
         Actor ByCreator = Edits(creator), ByEditor = Edits(editor), ByReader = new(reader, AccessLevel.Read);
 
         Assert.False(preparation.CanRemove(creator, ByCreator)); // the only editor
@@ -86,9 +85,10 @@ public class UserTests
         Assert.Equal(AccessLevel.Edit, preparation.AccessOf(user));
     }
 
-    private static Preparation NewPreparation()
+    private static Preparation NewPreparation(UserId? creator = null)
     {
         var tournament = new Tournament(TournamentId.New(), "x", "Cup", "t9a", null, null, [Team("a", "b", "c")]);
-        return Preparation.Start(ProPair.Domain.Teams.Team.Create("A"), tournament, tournament.Participants[0].Id, Now);
+        return Preparation.Start(ProPair.Domain.Teams.Team.Create("A"), tournament, tournament.Participants[0].Id, Now,
+            creator);
     }
 }

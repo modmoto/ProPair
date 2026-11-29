@@ -23,7 +23,15 @@ else if (_prep is null)
 else
 {
     <div class="prephead">
-        <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← Tournament</a>
+        @if (_prep.CanEdit && !_prep.IsShowcase)
+        {
+            @* the tournament page would lead straight back here *@
+            <a class="link" href="@Routes.Tournaments">← Tournaments</a>
+        }
+        else
+        {
+            <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← Tournament</a>
+        }
         @if (_prep.CanEdit)
         {
             <button class="btn primary sharebutton" @onclick="() => _sharing = true">
@@ -36,7 +44,17 @@ else
         }
     </div>
     <h1>@_prep.TournamentName</h1>
-    <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· read only")</p>
+    <div class="teamline">
+        <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· read only")</p>
+        @if (!_prep.IsShowcase && !_leaving)
+        {
+            <button class="textbutton" @onclick="() => _leaving = true">Leave team</button>
+        }
+    </div>
+    @if (_leaving)
+    {
+        <LeaveTeamPanel At="_at" Prep="_prep" OnCancel="() => _leaving = false" />
+    }
     <NewRecruitStatus TournamentId="_prep.TournamentId" ListsVisible="_prep.ListsVisible" IsDemo="_prep.IsDemo"
                 LastSyncedAt="_prep.LastSyncedAt" OnSynced="LoadAsync" />
     <RosterWarning Team="_prep.Own" ShowName="true" />
@@ -125,6 +143,7 @@ else
     private PlayerDto? _me;
     private string _query = "";
     private bool _sharing;
+    private bool _leaving;
 
     private string AccessSummary =>
         $"{_prep!.MemberCount} {(_prep.MemberCount == 1 ? "person" : "people")} · {_prep.LinkCount} {(_prep.LinkCount == 1 ? "link" : "links")}";
@@ -148,7 +167,7 @@ else
         var at = new PrepAddress(Tour, Team, Key);
         if (at == _at) return;
         _at = at;
-        (_prep, _me, _error, _noAccess, _sharing) = (null, null, null, false, false);
+        (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
         await LoadAsync();
     }
 

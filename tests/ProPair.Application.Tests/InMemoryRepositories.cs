@@ -61,16 +61,22 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_preparations.FirstOrDefault(p =>
             p.TournamentId == tournamentId && p.OwnParticipantId == ownParticipantId));
     public Task SaveAsync(Preparation preparation, CancellationToken ct = default) => Upsert(_preparations, preparation);
+    public Task DeleteAsync(Preparation preparation, CancellationToken ct = default) =>
+        Task.FromResult(_preparations.Remove(preparation));
 
     public Task<Matrix?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default) =>
         Task.FromResult(_matrices.FirstOrDefault(m => m.PreparationId == preparationId && m.OpponentParticipantId == opponentId));
     public Task<IReadOnlyList<Matrix>> ListAsync(PreparationId preparationId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Matrix>>(_matrices.Where(m => m.PreparationId == preparationId).ToList());
     public Task SaveAsync(Matrix matrix, CancellationToken ct = default) => Upsert(_matrices, matrix);
+    public Task DeleteMatricesAsync(PreparationId preparationId, CancellationToken ct = default) =>
+        Task.FromResult(_matrices.RemoveAll(m => m.PreparationId == preparationId));
 
     Task<PairingSession?> IPairingSessionRepository.FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct) =>
         Task.FromResult(_sessions.FirstOrDefault(m => m.PreparationId == preparationId && m.OpponentParticipantId == opponentId));
     public Task SaveAsync(PairingSession session, CancellationToken ct = default) => Upsert(_sessions, session);
+    public Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default) =>
+        Task.FromResult(_sessions.RemoveAll(s => s.PreparationId == preparationId));
 
     private static Task Upsert<T>(List<T> list, T item) where T : class
     {

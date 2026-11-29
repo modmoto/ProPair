@@ -683,6 +683,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .confirm { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .7rem; border-radius: 8px; background: #fff7d6; font-size: .85rem; }
 .confirm span { flex: 1 0 100%; }
 .btn.danger { border-color: #b3261e; color: #b3261e; }
+.teamline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: .6rem; }
+.confirm.leave { margin-bottom: .6rem; }
+.confirm.leave span.error { margin: 0; }
 .account { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* ---- sharing ---- */

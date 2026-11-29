@@ -26,7 +26,7 @@ public sealed record TournamentDto(
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
-public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string EditToken);
+public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string? EditToken);
 
 /// <summary>The way into the demo preparation.</summary>
 public sealed record DemoDto(string Tournament, string Team, string Key);
@@ -45,7 +45,8 @@ public sealed record PreparationDto(
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
-    int MemberCount = 0, int LinkCount = 0, bool IsShowcase = false);
+    int MemberCount = 0, int LinkCount = 0, bool IsShowcase = false,
+    Guid PreparationId = default, bool CanTakeBack = false, bool CanLeave = false);
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 

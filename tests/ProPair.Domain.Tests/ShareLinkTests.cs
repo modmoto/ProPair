@@ -9,12 +9,12 @@ public class ShareLinkTests
     private static readonly DateTimeOffset Now = DateTimeOffset.UnixEpoch;
     private static readonly Actor Anonymous = new(null, AccessLevel.Edit);
 
-    private static Preparation NewPreparation()
+    private static Preparation NewPreparation(UserId? creator = null)
     {
         var team = new Participant(ParticipantId.New(), "A",
             [new(PlayerId.New(), "a", "x", ""), new(PlayerId.New(), "b", "x", ""), new(PlayerId.New(), "c", "x", "")]);
         var tournament = new Tournament(TournamentId.New(), "x", "Cup", "t9a", null, null, [team]);
-        return Preparation.Start(Teams.Team.Create("A"), tournament, team.Id, Now);
+        return Preparation.Start(Teams.Team.Create("A"), tournament, team.Id, Now, creator);
     }
 
     [Fact]
@@ -70,14 +70,34 @@ public class ShareLinkTests
     }
 
     [Fact]
-    public void The_creator_owns_the_first_link()
+    public void A_signed_in_creator_is_a_member_and_gets_no_link()
     {
-        var preparation = NewPreparation();
         var user = UserId.New();
+        var preparation = NewPreparation(user);
 
-        preparation.CreatedByUser(user, Now);
+        Assert.Equal(user, preparation.CreatedBy);
+        Assert.Equal(AccessLevel.Edit, preparation.AccessOf(user));
+        Assert.Empty(preparation.Links);
 
-        Assert.Equal(user, Assert.Single(preparation.Links).CreatedBy);
+        preparation.SetMember(UserId.New(), AccessLevel.Edit, new Actor(user, AccessLevel.Edit), Now);
+        Assert.Empty(preparation.Links); // adding a user adds the user, nothing else
+    }
+
+    [Fact]
+    public void Taking_back_needs_edit_rights_and_nobody_else_in_the_team()
+    {
+        Assert.True(NewPreparation().CanBeTakenBack(Anonymous));
+        Assert.False(NewPreparation().CanBeTakenBack(new Actor(null, AccessLevel.Read)));
+
+        var creator = UserId.New();
+        var preparation = NewPreparation(creator);
+        var byCreator = new Actor(creator, AccessLevel.Edit);
+
+        Assert.True(preparation.CanBeTakenBack(byCreator));
+        Assert.False(preparation.CanBeTakenBack(Anonymous)); // somebody's team, whatever link one holds
+
+        preparation.Join(UserId.New(), AccessLevel.Read, Now);
+        Assert.Throws<DomainException>(() => preparation.EnsureCanBeTakenBack(byCreator));
     }
 
     [Fact]

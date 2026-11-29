@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<ListTournaments>();
         services.AddScoped<GetTournament>();
         services.AddScoped<StartPreparation>();
+        services.AddScoped<TakeBackPreparation>();
         services.AddScoped<GetPreparation>();
         services.AddScoped<GetMatrix>();
         services.AddScoped<SetRating>();
