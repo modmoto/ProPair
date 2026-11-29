@@ -301,6 +301,7 @@ Tactical DDD after Evans/Vernon:
 | 55 | Demo (changed) | `/demo` opens the preparation of a dummy tournament, so everything can be tried including the PDF export. Replaces 42 and "straight to a matrix" in 37 (still not linked anywhere). One stored preparation shared by all visitors, created on the first call (`POST /api/demo`), pre-rated with a note and a list mark; changes stay. It joins nobody's teams and is not listed under "Recently opened"; the first player is preselected. |
 | 56 | Data until there are users | No users yet: the database may be wiped at any time, no backups or new migrations needed. The sync process runs the upcoming sync when it starts (not in Development), so a deployment always has data; the demo recreates itself on the next visit of `/demo`. |
 | 57 | No compatibility yet | Removed: adding slugs to stored tournaments, converting the two fixed tokens into share links, redirecting `/preparation/{token}` links. A database from before the share links has to be wiped. |
+| 58 | Job storage start | Job storage that is not set up as the library expects (old, unknown or half-written, e.g. after the database was wiped under a running app) is dropped (only `hangfire.*`) and set up anew instead of migrated; no backup collections. It holds only the sync queue, which every start fills again. Before, the container crashed at every start. |
 
 ## Open questions
 

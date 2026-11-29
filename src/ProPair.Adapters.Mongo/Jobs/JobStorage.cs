@@ -17,8 +17,8 @@ public static class ProPairJobStorage
             Prefix = "hangfire",
             MigrationOptions = new MongoMigrationOptions
             {
-                MigrationStrategy = new MigrateMongoMigrationStrategy(),
-                BackupStrategy = new CollectionMongoBackupStrategy(),
+                MigrationStrategy = new StartOverMigrationStrategy(),
+                BackupStrategy = new NoneMongoBackupStrategy(),
             },
             // works on a single mongod too (change streams need a replica set)
             CheckQueuedJobsStrategy = CheckQueuedJobsStrategy.TailNotificationsCollection,
