@@ -1,5 +1,4 @@
 @page "/tournaments/{Tour}/{Team}/{Opp}"
-@page "/demo"
 @layout BareLayout
 @implements IDisposable
 @inject ProPairApi Api
@@ -15,12 +14,7 @@
     <NoAccess Tournament="@Tour" />
     return;
 }
-@if (IsDemoPage)
-{
-    <header class="matchbar"><h1 class="plain">Demo</h1></header>
-    <p class="demo-banner">Demo – nothing is saved. <a href="@Routes.Tournaments">Search your tournament to start</a>.</p>
-}
-else if (_at is not null)
+@if (_at is not null)
 {
     <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp" View="MatchView.Matrix"
                  OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id" />
@@ -35,6 +29,10 @@ else if (_at is not null)
 }
 else
 {
+    @if (_matrix.IsShowcase)
+    {
+        <DemoBanner />
+    }
     <p class="matchline muted">
         <span>@_matrix.TournamentName · @_matrix.Own.Name vs @_matrix.Opponent.Name</span>
         <span>@_cells.Count / @CellCount rated</span>
@@ -45,7 +43,7 @@ else
     {
         <MePicker Players="_matrix.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_matrix.CallerName is null" />
     }
-    @if (!IsDemoPage && _matrix.IsDemo && _matrix.CanEdit && _cells.Count < CellCount)
+    @if (_matrix.IsDemo && _matrix.CanEdit && _cells.Count < CellCount)
     {
         <button class="btn" @onclick="FillDemoAsync">Fill demo values</button>
     }
@@ -263,13 +261,10 @@ else
     [Parameter] public string Opp { get; set; } = "";
     [SupplyParameterFromQuery(Name = "k")] public string? Key { get; set; }
 
-    /// <summary>/demo: no preparation, nothing is stored.</summary>
-    private bool IsDemoPage => string.IsNullOrEmpty(Tour);
-
     private PrepAddress? _at;
     private bool _noAccess;
-    private IMatrixSource _source = default!;
-    private (PrepAddress?, string?)? _loaded;
+    private MatrixSource _source = default!;
+    private (PrepAddress, string)? _loaded;
     private int CellCount => _matrix!.Own.Players.Count * _matrix.Opponent.Players.Count;
 
     private MatrixDto? _matrix;
@@ -299,21 +294,20 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!IsDemoPage && await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
-        var at = IsDemoPage ? null : new PrepAddress(Tour, Team, Key);
+        if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
+        var at = new PrepAddress(Tour, Team, Key);
         if (_loaded == (at, Opp)) return;
         _loaded = (at, Opp);
         Reset(); // switching the opponent keeps this component
         _at = at;
-        var source = _source = at is null ? new DemoMatrixSource(Api) : new ApiMatrixSource(Api, at, Opp);
+        var source = _source = new MatrixSource(Api, at, Opp);
         await LoadAsync();
         if (_matrix is null || source != _source) return;
-        // the demo does not ask and remembers nothing: you are the first player
-        var meId = at is null ? _matrix.Own.Players.FirstOrDefault()?.Id : await Me.GetAsync(_matrix.Own.Id);
+        var meId = await Me.GetOrPickForDemoAsync(_matrix.Own, _matrix.IsShowcase);
         _me = _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
-        if (at is null) return;
         var current = at with { Tournament = _matrix.TournamentSlug };
-        await Known.RememberAsync(current, _matrix.CanEdit, _matrix.TournamentName, _matrix.Own.Name);
+        if (!_matrix.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
+            await Known.RememberAsync(current, _matrix.CanEdit, _matrix.TournamentName, _matrix.Own.Name);
         if (current != at) Nav.NavigateTo(Routes.Matrix(current, Opp), replace: true); // renamed tournament
     }
 
@@ -398,10 +392,9 @@ else
     private async Task SelectMeAsync(PlayerDto player)
     {
         _me = player;
-        if (_at is null) return; // the demo remembers nothing
         await Me.SetAsync(_matrix!.Own.Id, player.Id);
         if (_matrix.CallerName is null) return;
-        try { await Api.SetMyPlayerAsync(_at, player.Id); }
+        try { await Api.SetMyPlayerAsync(_at!, player.Id); }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = "No connection."; }
     }

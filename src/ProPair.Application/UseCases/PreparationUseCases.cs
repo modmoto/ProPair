@@ -180,7 +180,7 @@ internal static class Access
 
     /// <summary>
     /// Link token or membership, whichever allows more. A signed-in caller who comes with a link becomes a member
-    /// with the link's rights.
+    /// with the link's rights – except in the /demo tournament, which stays out of everyone's teams.
     /// </summary>
     public static async Task<(Preparation Preparation, AccessLevel Level, Tournament Tournament)> OpenAsync(
         IPreparationRepository preparations, ITournamentRepository tournaments, PreparationRef at, IClock clock,
@@ -200,7 +200,7 @@ internal static class Access
             var level = byLink > byMembership ? byLink : byMembership;
             if (level == AccessLevel.None) throw ForbiddenException.NoAccess();
 
-            if (at.Caller is not null && preparation.Join(at.Caller.Id, byLink, clock.Now))
+            if (at.Caller is not null && !tournament!.IsShowcase && preparation.Join(at.Caller.Id, byLink, clock.Now))
             {
                 try { await preparations.SaveAsync(preparation, ct); }
                 catch (ConcurrencyException) when (attempt < MaxAttempts) { continue; } // changed meanwhile: look again

@@ -25,7 +25,7 @@ public static class DependencyInjection
         services.AddScoped<GetMatrix>();
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
-        services.AddScoped<GetDemoMatrix>();
+        services.AddScoped<OpenDemo>();
         services.AddScoped<FindLinkTarget>();
         services.AddScoped<AssignMissingSlugs>();
         services.AddScoped<SignInUser>();

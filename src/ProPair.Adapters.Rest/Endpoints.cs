@@ -32,8 +32,12 @@ internal static class Endpoints
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => new SourceTournamentDto(t.ExternalId, t.Name, t.StartDate)));
 
-        // the demo matrix behind /demo: built on the fly, nothing is stored
-        api.MapGet("/demo/matrix", async (GetDemoMatrix uc, CancellationToken ct) => (await uc.ExecuteAsync(ct)).ToDto());
+        // behind the page /demo: the way into the shared demo preparation, created on the first call
+        api.MapPost("/demo", async (OpenDemo uc, CancellationToken ct) =>
+        {
+            var demo = await uc.ExecuteAsync(ct);
+            return new DemoDto(demo.Tournament.Slug, demo.Own.Slug, demo.Key);
+        });
 
         // demo tournaments for development; in production only admins
         var import = api.MapPost("/tournaments/import", async (ImportTournamentRequest req, ImportTournament uc, CancellationToken ct) =>

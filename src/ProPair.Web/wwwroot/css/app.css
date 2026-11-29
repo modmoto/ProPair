@@ -624,7 +624,6 @@ button, input, select { font: inherit; }
 }
 .matchbar .back { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--fg); }
 .matchbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; }
-.matchbar h1.plain { padding-left: .5rem; }
 .matchbar h1 button {
     display: flex; align-items: center; gap: .2rem; max-width: 100%; min-height: var(--tap); padding: 0 .25rem;
     border: none; background: transparent; color: var(--fg); font: inherit; font-weight: 800; cursor: pointer;

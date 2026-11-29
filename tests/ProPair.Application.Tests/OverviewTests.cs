@@ -32,16 +32,4 @@ public class OverviewTests
         Assert.Equal(first.Id, team.Opponents[0].Participant.Id);
         Assert.Null(team.Opponents[0].Mine);
     }
-
-    [Fact]
-    public async Task Demo_matrix_is_partly_rated_and_stores_nothing()
-    {
-        var view = await new GetDemoMatrix(_source, new FixedClock()).ExecuteAsync();
-
-        var progress = RatingProgress.Of(view.Matrix.Cells.Keys,
-            [view.Own.Roster[0].Id], view.Opponent.Roster.Select(p => p.Id).ToList());
-        Assert.InRange(progress.Rated, 1, progress.Total - 1);
-        Assert.Empty(await _store.ListAsync());
-        Assert.Empty(await _store.ListAsync(view.Preparation.Id));
-    }
 }

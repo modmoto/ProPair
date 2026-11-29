@@ -1,0 +1,31 @@
+@page "/demo"
+@inject ProPairApi Api
+@inject NavigationManager Nav
+
+@* Not linked anywhere: leads straight into the demo preparation. *@
+
+<PageTitle>ProPair – Demo</PageTitle>
+
+@if (_error is null)
+{
+    <p>Opening the demo…</p>
+}
+else
+{
+    <p class="error">@_error</p>
+}
+
+@code {
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var demo = await Api.OpenDemoAsync();
+            Nav.NavigateTo(Routes.Preparation(new PrepAddress(demo.Tournament, demo.Team, demo.Key)), replace: true);
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection – the demo needs the network."; }
+    }
+}

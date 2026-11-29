@@ -28,6 +28,9 @@ public sealed record StartPreparationRequest(Guid ParticipantId);
 
 public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string EditToken);
 
+/// <summary>The way into the demo preparation.</summary>
+public sealed record DemoDto(string Tournament, string Team, string Key);
+
 /// <summary>Where a link of the old form (/preparation/{token}) leads.</summary>
 public sealed record LinkTargetDto(string Tournament, string Team, string? Opponent);
 
@@ -45,7 +48,7 @@ public sealed record PreparationDto(
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
-    int MemberCount = 0, int LinkCount = 0);
+    int MemberCount = 0, int LinkCount = 0, bool IsShowcase = false);
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 
@@ -53,7 +56,7 @@ public sealed record MatrixDto(
     string TournamentName, bool CanEdit, bool IsDemo, ParticipantDto Own, ParticipantDto Opponent,
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
-    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null);
+    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null, bool IsShowcase = false);
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);
@@ -119,7 +122,7 @@ public sealed record PairingDto(
     IReadOnlyList<GameDto> Games, double FixedScore, PairingAdviceDto? Advice,
     int UnratedCells, int MoveCount, IReadOnlyList<PairingMoveDto> Moves,
     IReadOnlyList<ListMarkDto>? ListMarks = null, IReadOnlyList<PlayerNoteDto>? PlayerNotes = null,
-    IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "");
+    IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "", bool IsShowcase = false);
 
 public sealed record DefendersRequest(Guid Own, Guid Opponent);
 

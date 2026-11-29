@@ -40,6 +40,10 @@ else
     <NewRecruitStatus TournamentId="_prep.TournamentId" ListsVisible="_prep.ListsVisible" IsDemo="_prep.IsDemo"
                 LastSyncedAt="_prep.LastSyncedAt" OnSynced="LoadAsync" />
     <RosterWarning Team="_prep.Own" ShowName="true" />
+    @if (_prep.IsShowcase)
+    {
+        <DemoBanner />
+    }
     @if (_prep.CanEdit)
     {
         <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null" />
@@ -154,14 +158,15 @@ else
         try
         {
             var prep = await Api.GetPreparationAsync(at);
-            var meId = await Me.GetAsync(prep.Own.Id);
+            var meId = await Me.GetOrPickForDemoAsync(prep.Own, prep.IsShowcase);
             // second round with "me": adds my progress and sorts what I still have to rate to the top
             if (meId is not null) prep = await Api.GetPreparationAsync(at, meId);
             if (at != _at) return;
             _prep = prep;
             _me = prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
             var current = at with { Tournament = prep.TournamentSlug };
-            await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name);
+            if (!prep.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
+                await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name);
             await Overviews.RememberAsync(current, prep);
             if (current != at) Nav.NavigateTo(Routes.Preparation(current), replace: true); // renamed tournament
         }

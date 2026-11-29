@@ -1,4 +1,5 @@
 using Microsoft.JSInterop;
+using ProPair.Contracts;
 
 namespace ProPair.Web.Services;
 
@@ -14,6 +15,15 @@ public sealed class WhoAmI(IJSRuntime js)
     {
         try { return Guid.TryParse(await js.InvokeAsync<string?>("localStorage.getItem", Key(teamId)), out var id) ? id : null; }
         catch (JSException) { return null; }
+    }
+
+    /// <summary>The stored choice. In the demo nobody has to pick first: without one you are the first player.</summary>
+    public async Task<Guid?> GetOrPickForDemoAsync(ParticipantDto own, bool isDemo)
+    {
+        var stored = await GetAsync(own.Id);
+        if (!isDemo || own.Players.Any(p => p.Id == stored) || own.Players.FirstOrDefault() is not { } first) return stored;
+        await SetAsync(own.Id, first.Id);
+        return first.Id;
     }
 
     public async Task SetAsync(Guid teamId, Guid playerId)

@@ -151,7 +151,7 @@ public sealed class RequestTournamentSync(ITournamentRepository tournaments, ISy
     public async Task ExecuteAsync(TournamentId id, CancellationToken ct = default)
     {
         var tournament = await tournaments.GetAsync(id, ct) ?? throw new NotFoundException("Tournament");
-        if (tournament.ExternalId.StartsWith(FillDemoRatings.DemoPrefix))
+        if (tournament.IsDemo)
             throw new DomainException("Demo tournaments are not synced with New Recruit.");
         queue.RequestTournamentSync(tournament.ExternalId);
     }

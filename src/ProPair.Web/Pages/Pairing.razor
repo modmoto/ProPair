@@ -450,7 +450,7 @@ else
         if (_listView) ShowLists();
 
         var current = at with { Tournament = _p.TournamentSlug.Length > 0 ? _p.TournamentSlug : Tour };
-        await Known.RememberAsync(current, _p.CanEdit, _p.TournamentName, _p.Own.Name);
+        if (!_p.IsShowcase) await Known.RememberAsync(current, _p.CanEdit, _p.TournamentName, _p.Own.Name);
         if (current != at) // renamed tournament
         {
             Nav.NavigateTo(_listView ? Routes.PairingLists(current, Opp) : Routes.Pairing(current, Opp), replace: true);

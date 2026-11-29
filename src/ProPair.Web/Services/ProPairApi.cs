@@ -86,8 +86,7 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<PreparationDto> GetPreparationAsync(PrepAddress at, Guid? me = null) =>
         await ReadAsync<PreparationDto>(await http.GetAsync(Url(at, "", ("me", me?.ToString()))));
 
-    public async Task<MatrixDto> GetDemoMatrixAsync() =>
-        await ReadAsync<MatrixDto>(await http.GetAsync("api/demo/matrix"));
+    public async Task<DemoDto> OpenDemoAsync() => await ReadAsync<DemoDto>(await http.PostAsync("api/demo", null));
 
     public async Task<MatrixDto> GetMatrixAsync(PrepAddress at, string opponent) =>
         await ReadAsync<MatrixDto>(await http.GetAsync(Url(at, $"/matrices/{opponent}")));
