@@ -76,7 +76,7 @@ Top to bottom; blocks only appear when they have content.
 
 1. **Pinned / next tournament** (if you have teams). Default: the most urgent one (soonest with open to-dos). Pin icon to fix another one.
    - Name, date ("in 12 days"), team, progress of the team and mine.
-   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria*.
+   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria* (opponent of the current round from NR). Without a known opponent: *Open tournament* → pick the opponent there.
 2. **To-dos** across all my teams, sorted by urgency:
    - "ETC: 3 opponents not rated by you"
    - "Swiss Masters: new list for Poland – check rating"
@@ -127,6 +127,7 @@ First visit:
 ### Tournament page `/tournaments/{tour}`
 
 - Header: name, date, place, system badge, `8 v 8`, NR sync status.
+- **Search field** above the teams (filters as you type, team and player names) – no long scrolling on the phone.
 - Teams with armies and roster warnings (as today's team choice).
 - Per team: **That's us**. Teams already claimed by me on top, marked; button becomes *Open*.
 - Army distribution of the tournament (meta overview) – useful for everyone.
@@ -136,8 +137,9 @@ First visit:
 
 Today's preparation page, plus:
 
-- **Next opponent** pinned on top (set on the tournament day; later from NR round pairings) → Matrix / Pairing.
-- Opponents: not finished (by me) first, progress team + mine. Search field from 10 opponents.
+- **Tournament day:** opponent of the current round (from the NR round pairings) pinned on top → Pairing / Matrix. Button *Update from New Recruit* next to it (enqueues a sync, as today's NR status).
+- No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.
+- Opponents: **search field** on top (always), then not finished (by me) first, progress team + mine.
 - "Our team": roster, me highlighted, change link.
 - Share: edit and read link as today (needed for people without login).
 
@@ -173,7 +175,7 @@ Content as today. Header:
 
 **Returning user:** start → pinned/next tournament → next action. No search.
 
-**Tournament day:** start → *Pairing vs Austria*. Offline as today (PWA).
+**Tournament day:** NR pairs the round → sync picks it up (more often on tournament days, or via *Update from New Recruit*) → start → *Pairing vs Spain*. Sync too slow or offline: start → tournament → tap Spain → Pairing. Offline as today (PWA).
 
 ## Several game systems
 
@@ -185,5 +187,5 @@ Content as today. Header:
 ## Open questions
 
 - Token on the new slug URLs (`?k=`) or keep `/preparation/{token}` for link users?
-- Who may set the next opponent?
-- NR round pairings on the tournament day available?
+- Does the NR API deliver round pairings for team tournaments? (needed for the pinned opponent)
+- Sync interval on tournament days (e.g. every 5 min from start to end date).
