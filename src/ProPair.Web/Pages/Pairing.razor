@@ -383,7 +383,7 @@ else
     private Timer? _poll;
     private bool _showAdvice = true;   // recommendations: on by default, remembered per device
     private int _pick;          // which top pick's path is previewed
-    private string _mode = "safe";
+    private string _mode = "avoidminus"; // default since the simulation (tools/ProPair.Simulation)
 
     private bool _showAll;
     private bool _enemyView;    // show the matrix as the opponent sees it (ratings mirrored)
@@ -453,7 +453,7 @@ else
         _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
         _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
         var stored = await Prefs.GetStringAsync(ModeKey);
-        _mode = Modes.Any(m => m.Key == stored) ? stored! : "safe";
+        _mode = Modes.Any(m => m.Key == stored) ? stored! : "avoidminus";
 
         var local = new LocalPairing(Api, Prefs, at, Opp);
         try { await local.LoadAsync(); }

@@ -141,9 +141,9 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 
 | Mode | What counts | Technical |
 |------|-------------|-----------|
-| Play safe (default) | as few bad games as the opponent can force; no plus makes up for a minus | maximin (`PessimisticSolver`) with lexicographic weights (`AdviceModes.Lexicographic`), ties by the best-average value |
+| Play safe | as few bad games as the opponent can force; no plus makes up for a minus | maximin (`PessimisticSolver`) with lexicographic weights (`AdviceModes.Lexicographic`), ties by the best-average value |
 | Best average | highest fair expected value, plus and minus weighted equally | Nash, linear scoring |
-| Avoid minus | avoiding bad matchups comes before winning good ones | Nash, "-" counts 1.5×, "0/-" 1.25× (`AdviceModes.MinusFactor`) |
+| Avoid minus (default) | avoiding bad matchups comes before winning good ones | Nash, "-" counts 1.5×, "0/-" 1.25× (`AdviceModes.MinusFactor`) |
 
 **Play safe** thinks like an experienced captain: "what is the worst the opponent can force on us?" A defender with a single minus is safe, because we refuse that attacker; one with two minuses is not. Every step is solved as if the opponent answers our move (guaranteed, no guessing), and results are compared lexicographically: fewer "-" first, then fewer "0/-", then points. The weights make that exact: each minus level weighs more than all milder results of a whole pairing (8v8, default scale: "0/-" = −17, "-" = −153). Equally safe options are ordered by their *Best average* value (`GameTreeAdvisor(…, tieBreak)`), shown as Ø. The panel shows "At least x" and the minus games still to come in the worst case, no percentages.
 
