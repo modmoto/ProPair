@@ -299,6 +299,7 @@ Tactical DDD after Evans/Vernon:
 | 53 | Start page (build) | Signed in: the pinned tournament, otherwise the soonest one with something to do, otherwise the soonest upcoming one; while it runs the next step is "Open tournament". Pin on the card and in the profile. Without sign-in: up to 5 recently opened preparations of the device with a sign-in hint. First visit: short explanation and "How it works", no demo link. No system filter or badge yet (#36), the "T9A Pairing" header tag is gone. |
 | 54 | To-dos (build) | `GET /api/me/start`, soonest tournament first: pick who you are · new list of an opponent (until rated) · opponents not rated by you (placeholders not counted) · lists not visible yet (information). Nothing for finished tournaments and read-only access. |
 | 55 | Demo (changed) | `/demo` opens the preparation of a dummy tournament, so everything can be tried including the PDF export. Replaces 42 and "straight to a matrix" in 37 (still not linked anywhere). One stored preparation shared by all visitors, created on the first call (`POST /api/demo`), pre-rated with a note and a list mark; changes stay. It joins nobody's teams and is not listed under "Recently opened"; the first player is preselected. |
+| 56 | Data until there are users | No users yet: the database may be wiped at any time, no backups or new migrations needed. The sync process runs the upcoming sync when it starts (not in Development), so a deployment always has data; the demo recreates itself on the next visit of `/demo`. |
 
 ## Open questions
 

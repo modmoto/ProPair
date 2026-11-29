@@ -98,7 +98,7 @@ src/
 
 ## Sync rules (implemented)
 
-- Daily 04:00 UTC, today to +12 months. Skips single tournaments, 2-player teams, closed/past, leagues (> 4 days).
+- Daily 04:00 UTC and at process start outside Development; today to +12 months. Skips single tournaments, 2-player teams, closed/past, leagues (> 4 days).
 - A player is whoever has a list; coaches, judges, NPCs are not imported (domain: `Lineups`).
 - Team size = most common player count (3–8). Missing → "Dummy", surplus left out; UI shows "Incomplete roster".
 - List hidden → last state stays, badge "No lists visible".
@@ -123,4 +123,4 @@ src/
 - Service worker only in the publish build.
 - Hangfire.Mongo: `CheckQueuedJobsStrategy.TailNotificationsCollection` (standalone mongod without replica set). Newtonsoft.Json pinned to 13.0.4 (CVE).
 - The Blazor component is called `NewRecruitStatus`, because `SyncStatus` enum already exists in Pairing.
-- The user's data in the local DB (marks, pairing state) must not be changed; reset test changes.
+- No users yet: the database (local and deployed) may be wiped at any time (decision 56).

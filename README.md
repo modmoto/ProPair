@@ -60,7 +60,9 @@ MongoDB runs as part of the compose file (`mongo-db-pro-pair-prod`, no open port
 
 Domain and backup live in the repo `modmoto/host-bootstrap` (`caddy/Caddyfile`, `db-backups/README.md`).
 
-Sync immediately (on the server, otherwise only at 04:00 UTC):
+Every start of the container syncs the upcoming tournaments once, then daily at 04:00 UTC – a new or wiped database fills itself.
+
+Sync immediately (on the server):
 
 ```bash
 docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST /sync/upcoming HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" >&3; head -1 <&3'
@@ -81,7 +83,8 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 - List changed: the player gets a new id → ratings/notes for them start over, info icon in the matrix.
 - Lists are cleaned during sync (anti-corruption layer in the New Recruit adapter): header lines, point totals, footers and duplicate lists are dropped; placeholders without units do not count as a list.
 - Army: detected from the list text (names + translations FR/DE/ES/IT/PL, otherwise typical units). Not recognised → "?".
-- "Update from New Recruit" in a tournament (public for now, admin UI later).
+- Runs at 04:00 UTC and once when the process starts outside Development (a deployment).
+- "Update from New Recruit" in a tournament and `/admin` (admins only).
 - Manual: `POST /sync/upcoming`, `POST /sync/tournaments/{nrId}`, `POST /sync/backfill?from=…&to=…` (also past tournaments, for testing only).
 - NR logs every call: requests one after another, 400 ms pause, one worker.
 

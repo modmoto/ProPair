@@ -45,6 +45,11 @@ using (var scope = app.Services.CreateScope()) // tournaments stored before spea
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<TournamentSyncJob>("sync-upcoming", j => j.SyncUpcomingAsync(), Cron.Daily(4));
 
+// and once right after a deployment, so a new or wiped database has data at once
+// (not while developing: New Recruit logs every call)
+if (!app.Environment.IsDevelopment())
+    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync());
+
 // Dashboard: local requests only (Hangfire default) – an admin UI with login comes later.
 app.MapHangfireDashboard("/hangfire");
 
