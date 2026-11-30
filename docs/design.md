@@ -310,9 +310,25 @@ Tactical DDD after Evans/Vernon:
 | 61 | No link when signed in | "That's us" signed in makes the creator a member and creates **no link**; links are made on demand under Share, adding a user adds only the user. Without sign-in the one edit link stays. Changes 51. |
 | 62 | Practice pairing | Only from the profile (sign-in needed): "Generate random practice matrix" as the first row, below it every fully rated matrix of my teams (soonest tournament first, 3 shown, "Show all") – two taps from anywhere. Trainer page `/practice` or `/practice/{tour}/{team}/{opp}`: same board, no recommendations; the opponent pairs with *Best average* on his own view of the matrix (every middle cell misjudged by one level with 30 %, + and - seen alike). Our matrix is the truth. Result only at the end: you vs **perfect play** = the most the pairing could bring against this opponent, knowing how he answers (exact search, about 1 s on the server); every decision with its loss and the better move; "Show their matrix" marks the cells he saw differently. Afterwards: **New game** (new seed), **Replay with hints** (same matrix and opponent, with what *Play safe*, *Best average* and *Avoid minus* recommend at every step – they only know our matrix) and stepping through every decision (tap it in the result, ‹ ›): the board as it was, you, them, perfect (knowing him) and the three strategies. The games that pair themselves at the end (refused attackers, the last two) are a step of their own: in play the remaining 2×2 stay in the matrix with those games marked until one is tapped; when stepping through, "Last games" is the last step. Runs on the server, stateless (seed + all picks in every call); needs the network. |
 | 63 | App updates | A new version is activated right away if it is ready before the first tap, otherwise offered in a banner (never reload under the user's hands, nor during a sign-in). Checked on opening, on return to the foreground and every 5 minutes. |
+| 64 | Saving pairings (planned) | To collect data on how people decide. Only **finished** pairings are saved, practice and real ones, each flagged `IsPractice`. A record keeps user, time, a copy of the matrix and the picks of both sides; practice also random or own matrix and with or without hints (hints bias the decisions). Needed because the live pairing is overwritten by undo and restart and the matrix can change later. |
+| 65 | Online pairing (planned) | Two teams pair against each other over the network, each side picks only for itself. **Create online pairing link** on the pairing; the link opens the invited team's side. The link alone never opens that team's matrix (the inviting team knows the link): the matrix board (lists, notes, recommendations) only on a device that has access to it anyway (login or team link), otherwise a simple view with sign-in hint – both teams' players with army and the fixed matchups, no ratings, lists via an icon at the name. Joining is also possible from one's own UI. Every step (defender, two attackers, choice): select, then **Lock in** at the bottom – final, no undo (mis-tap: the host starts a new online pairing). Revealed once both sides are locked; before that the server never sends a pick to the other side. Matrix and notes stay with their team. Only link holders can join, the first one takes the seat, the host can reset it. Needs the network; the offline pairing stays as it is. First version polls every 1–2 s, SignalR later. |
+| 66 | Opponent status (planned) | At the top of the online pairing, two people plugged into each other. **Waiting** (grey, "Waiting for opponent…"): own person and a disconnected cable, the second person is gone but its space stays. **Joined** (green, "Opponent joined the pairing"): cable connected, the second person fades in. **Lost** (red, "Opponent connection lost"): like waiting. Tabler icons `user`, `plug-connected`, `plug-connected-x`. |
+
+## Planned stories
+
+| # | Story | Size |
+|---|-------|------|
+| 1 | Save finished practice pairings (64) | S |
+| 2 | Save finished real pairings (64) | S |
+| 3 | Online pairing on the server: two seats, hidden picks, lock in, reveal (65) | L |
+| 4 | Create the link, join, simple view without account (65) | M |
+| 5 | Online board with the own matrix and "Lock in", joining from the own UI (65) | M |
+| 6 | Opponent status, "waiting" and "locked in", reconnect (65, 66) | M |
+| 7 | Finish: the result reaches both teams and is saved (64, 65) | S |
 
 ## Open questions
 
+- Once pairings are collected, the database can no longer be wiped at any time (decision 56).
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
