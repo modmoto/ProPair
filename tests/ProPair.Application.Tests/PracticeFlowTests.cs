@@ -1,0 +1,69 @@
+using ProPair.Adapters.NewRecruit.Fake;
+using ProPair.Application.UseCases;
+using ProPair.Domain.Common;
+using ProPair.Domain.Matrices;
+using ProPair.Domain.Pairing;
+
+namespace ProPair.Application.Tests;
+
+public class PracticeFlowTests
+{
+    private readonly InMemoryStore _store = new();
+
+    [Fact]
+    public async Task Fully_rated_matrices_of_my_teams_can_be_practised_to_the_end()
+    {
+        var user = await new SignInUser(_store).ExecuteAsync("sub-1", "Simon");
+        var tournament = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-trio-2026"))!;
+        var own = tournament.Participants[0];
+        var opp = tournament.Participants[1];
+        var started = await new StartPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(tournament.Id, own.Id, user);
+        var at = new PreparationRef(tournament.Slug, started.Own.Slug, null, user);
+        var getMatrix = new GetMatrix(_store, _store, _store, new FixedClock());
+        var rate = new SetRating(getMatrix, _store, new FixedClock());
+
+        var list = new ListPracticeMatrices(_store, _store, _store);
+        Assert.Empty(await list.ExecuteAsync(user));                          // nothing rated yet
+
+        string[] levels = ["plus", "zero", "minus"];
+        for (var i = 0; i < own.Roster.Count; i++)
+        for (var j = 0; j < opp.Roster.Count; j++)
+            await rate.ExecuteAsync(at, opp.Slug, new CellKey(own.Roster[i].Id, opp.Roster[j].Id), levels[(i + j) % 3], "Simon");
+
+        var ready = Assert.Single(await list.ExecuteAsync(user));
+        Assert.Equal(opp.Slug, ready.Opponent.Slug);
+
+        var play = new PlayPractice(getMatrix);
+        var picks = new List<IReadOnlyList<PlayerId>>();
+        var view = await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks);
+        while (view.State.Step != PairingStep.Done)
+        {
+            var s = view.State;
+            picks.Add(s.Step switch
+            {
+                PairingStep.Defenders => [s.RemainingOwn[0]],
+                PairingStep.Attackers => s.RemainingOwn.Where(p => p != s.OwnDefender).Take(2).ToList(),
+                _ => [s.OpponentAttackers[0]],
+            });
+            view = await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks);
+            Assert.Equal(picks.Count, view.Steps.Count);
+        }
+
+        var result = Assert.IsType<Domain.Pairing.Practice.PracticeResult>(view.Result);
+        Assert.True(result.Perfect >= result.Score);
+        Assert.Equal(3, view.State.Games.Count);
+    }
+
+    [Fact]
+    public void Random_practice_gives_the_same_matrix_for_the_same_seed()
+    {
+        var play = new PlayPractice(new GetMatrix(_store, _store, _store, new FixedClock()));
+        var a = play.Random(11, []);
+        var b = play.Random(11, []);
+
+        Assert.Equal(a.Ours.Cast<int>(), b.Ours.Cast<int>());
+        Assert.Equal(a.Theirs.Cast<int>(), b.Theirs.Cast<int>());
+        Assert.Equal(8, a.Own.Roster.Count);
+        Assert.Null(a.Result);
+    }
+}

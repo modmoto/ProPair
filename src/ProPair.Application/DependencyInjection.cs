@@ -50,6 +50,8 @@ public static class DependencyInjection
         services.AddScoped<RestartPairing>();
         services.AddScoped<SyncPairingMoves>();
         services.AddScoped<GetRoundValues>();
+        services.AddScoped<ListPracticeMatrices>();
+        services.AddScoped<PlayPractice>();
         return services;
     }
 }

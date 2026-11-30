@@ -154,3 +154,33 @@ internal static class DtoMapping
             new OutcomeDto(p.ThisRound.Value, p.ThisRound.Probability, p.ThisRound.Mean),
             new OutcomeDto(p.Final.Value, p.Final.Probability, p.Final.Mean))).ToList());
 }
+
+public static class PracticeMapping
+{
+    private static List<Guid> Ids(IEnumerable<Domain.Common.PlayerId> ids) => ids.Select(i => i.Value).ToList();
+
+    public static PracticeMatrixDto ToDto(this Application.UseCases.PracticeMatrixEntry e) =>
+        new(e.Tournament.Slug, e.Tournament.Name, e.Own.Slug, e.Own.Name, e.Opponent.Slug, e.Opponent.Name);
+
+    public static PracticeDto ToDto(this Application.UseCases.PracticeView v)
+    {
+        List<CellDto> Cells(int[,] levels) =>
+            v.Own.Roster.SelectMany((o, i) => v.Opponent.Roster.Select((p, j) =>
+                new CellDto(o.Id.Value, p.Id.Value, v.Scale.Levels[levels[i, j]].Key))).ToList();
+        double Score(Domain.Common.PlayerId o, Domain.Common.PlayerId p) =>
+            (double)v.Scale.Levels[v.Ours[v.Own.Roster.ToList().FindIndex(x => x.Id == o), v.Opponent.Roster.ToList().FindIndex(x => x.Id == p)]].Score;
+        static string Step(Domain.Pairing.PairingStep s) => s.ToString().ToLowerInvariant();
+
+        var s = v.State;
+        return new PracticeDto(v.Title, v.Seed, v.Own.ToDto(), v.Opponent.ToDto(), v.Scale.ToDto(), Cells(v.Ours),
+            Step(s.Step), s.Round, Ids(s.RemainingOwn), Ids(s.RemainingOpponent), s.OwnDefender?.Value, s.OpponentDefender?.Value,
+            Ids(s.OwnAttackers), Ids(s.OpponentAttackers),
+            s.Games.Select(g => new GameDto(g.Own.Value, g.Opponent.Value, Score(g.Own, g.Opponent))).ToList(),
+            v.Steps.Select(x => new PracticeStepDto(x.Round, Step(x.Step), Ids(x.Ours), Ids(x.Theirs))).ToList(),
+            v.Result is { } r
+                ? new PracticeResultDto(r.Score, r.Perfect,
+                    r.Decisions.Select(d => new PracticeDecisionDto(d.Round, Step(d.Step), Ids(d.Ours), Ids(d.Best), d.Loss)).ToList(),
+                    Cells(v.Theirs))
+                : null);
+    }
+}

@@ -1,0 +1,314 @@
+@page "/practice"
+@page "/practice/{Tour}/{Team}/{Opp}"
+@inject ProPairApi Api
+@inject Session Session
+
+@* Practice pairing against a computer opponent who rates the matrix a little differently. No recommendations;
+   the result (you vs. perfect play) only at the end. Stateless on the server: every tap sends all picks so far. *@
+
+<PageTitle>ProPair – @(_p?.Title ?? "Practice pairing")</PageTitle>
+
+<p><a href="@Routes.Profile">‹ Profile</a></p>
+
+@if (_signedOut)
+{
+    <h1>Practice pairing</h1>
+    <p>Sign in to practise pairing.</p>
+    <SignInButton />
+}
+else if (_p is null)
+{
+    @if (_error is null) { <p>Loading…</p> }
+}
+else
+{
+    <h1>@_p.Title</h1>
+    <div class="practice-status" aria-live="polite">
+        @if (_busy)
+        {
+            <strong>The opponent is deciding…</strong>
+        }
+        else if (!Done)
+        {
+            <strong>Round @_p.Round · @Instruction</strong>
+            @if (LastStep is { } last)
+            {
+                <span class="muted">@Revealed(last)</span>
+            }
+        }
+        else
+        {
+            <strong>Pairing finished</strong>
+        }
+    </div>
+
+    <div class="matrix-wrap">
+        <table class="matrix pairing">
+            <thead>
+            <tr>
+                <th class="corner"></th>
+                @foreach (var opp in _p.Opponent.Players)
+                {
+                    <th class="@HeaderClass(opp.Id, false)">
+                        <button disabled="@(!CanTap(opp.Id, false))" @onclick="() => TapAsync(opp.Id, false)">
+                            <span class="army">@opp.ArmyShort</span>
+                            <span class="player">@opp.Name</span>
+                        </button>
+                    </th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var own in _p.Own.Players)
+            {
+                <tr>
+                    <th class="row @HeaderClass(own.Id, true)">
+                        <button disabled="@(!CanTap(own.Id, true))" @onclick="() => TapAsync(own.Id, true)">
+                            <span class="army">@own.ArmyShort</span>
+                            <span class="player">@own.Name</span>
+                        </button>
+                    </th>
+                    @foreach (var opp in _p.Opponent.Players)
+                    {
+                        var level = Level(own.Id, opp.Id, _theirView);
+                        var differs = _theirView && level?.Key != Level(own.Id, opp.Id, false)?.Key;
+                        <td class="@CellClass(own.Id, opp.Id) @(differs ? "differs" : "")"
+                            style="background:@(level?.Color ?? "#fff")"
+                            @onclick="() => TapCellAsync(own.Id, opp.Id)">
+                            @level?.Label
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (_p.Result is { } r)
+    {
+        <section class="practice-result settle">
+            <div class="scores">
+                <div><span class="muted">You</span><strong>@Format.Score(r.Score)</strong></div>
+                <div><span class="muted">Perfect play</span><strong>@Format.Score(r.Perfect)</strong></div>
+            </div>
+            <p class="muted">
+                Rated with your matrix. Perfect play = the most this pairing could bring against this opponent, knowing how he answers.
+            </p>
+            @foreach (var d in r.Decisions)
+            {
+                <div class="decision">
+                    <span>R@(d.Round) @StepName(d.Step): @Names(d.Ours)</span>
+                    @if (d.Loss < 0.05)
+                    {
+                        <span class="good">best</span>
+                    }
+                    else
+                    {
+                        <span class="loss">−@Format.Factor(Math.Round(d.Loss, 1)) · better: @Names(d.Best)</span>
+                    }
+                </div>
+            }
+            <div class="actions">
+                <button class="btn primary" @onclick="AgainAsync">Again</button>
+                <button class="btn" aria-pressed="@_theirView" @onclick="() => _theirView = !_theirView">
+                    @(_theirView ? "Show your matrix" : $"Show their matrix ({Differences} differ)")
+                </button>
+            </div>
+        </section>
+    }
+
+    @if (_p.Games.Count > 0)
+    {
+        <section class="games">
+            <h2>Matchups</h2>
+            @foreach (var g in _p.Games)
+            {
+                var own = Player(g.OwnPlayerId);
+                var opp = Player(g.OpponentPlayerId);
+                var level = Level(g.OwnPlayerId, g.OpponentPlayerId, false);
+                <div class="gamerow">
+                    <span class="name own">@own.Name</span>
+                    <span class="army">@own.ArmyShort</span>
+                    <span class="rating" style="background:@(level?.Color ?? "#e8ebf1")">@(level?.Label ?? "–")</span>
+                    <span class="army">@opp.ArmyShort</span>
+                    <span class="name opp">@opp.Name</span>
+                </div>
+            }
+        </section>
+    }
+}
+
+@if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+
+@code {
+    [Parameter] public string? Tour { get; set; }
+    [Parameter] public string? Team { get; set; }
+    [Parameter] public string? Opp { get; set; }
+
+    private PracticeDto? _p;
+    private readonly List<List<Guid>> _picks = [];
+    private readonly List<Guid> _attackers = [];   // attacker step: our first tap, until the second one
+    private int _seed;
+    private bool _busy;
+    private bool _signedOut;
+    private bool _theirView;
+    private string? _error;
+
+    private bool Done => _p?.Step == "done";
+    private PrepAddress? At => Tour is null ? null : new PrepAddress(Tour, Team!, null);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (await Session.UserAsync() is null)
+        {
+            _signedOut = true;
+            return;
+        }
+        await StartAsync();
+    }
+
+    private async Task StartAsync()
+    {
+        _seed = Random.Shared.Next();
+        _picks.Clear();
+        _attackers.Clear();
+        _theirView = false;
+        _p = null;
+        await SendAsync();
+    }
+
+    private Task AgainAsync() => StartAsync();
+
+    private async Task SendAsync()
+    {
+        _busy = true;
+        _error = null;
+        StateHasChanged();
+        try
+        {
+            _p = await Api.PracticeAsync(At, Opp, new PracticeRequest(_seed, _picks.Select(p => (IReadOnlyList<Guid>)p).ToList()));
+        }
+        catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
+        catch (ApiException e)
+        {
+            _error = e.Message;
+            if (_picks.Count > 0) _picks.RemoveAt(_picks.Count - 1); // the pick was refused: take it back
+        }
+        catch (HttpRequestException) { _error = "No connection – practice needs the network."; }
+        finally { _busy = false; }
+    }
+
+    // ---------- picking ----------
+
+    private bool CanTap(Guid id, bool own)
+    {
+        if (_p is null || _busy || Done) return false;
+        return _p.Step switch
+        {
+            "defenders" => own && _p.RemainingOwn.Contains(id),
+            "attackers" => own && _p.RemainingOwn.Contains(id) && id != _p.OwnDefender,
+            _ => !own && _p.OpponentAttackers.Contains(id),
+        };
+    }
+
+    private async Task TapAsync(Guid id, bool own)
+    {
+        if (!CanTap(id, own)) return;
+        if (_p!.Step == "attackers")
+        {
+            if (!_attackers.Remove(id)) _attackers.Add(id);
+            if (_attackers.Count < 2) return;
+            _picks.Add([.. _attackers]);
+            _attackers.Clear();
+        }
+        else
+        {
+            _picks.Add([id]);
+        }
+        await SendAsync();
+    }
+
+    /// <summary>Cells pick too: attackers in their defender's column, the choice in our defender's row.</summary>
+    private Task TapCellAsync(Guid own, Guid opp)
+    {
+        if (_p is null) return Task.CompletedTask;
+        return _p.Step switch
+        {
+            "attackers" when opp == _p.OpponentDefender => TapAsync(own, true),
+            "choices" when own == _p.OwnDefender => TapAsync(opp, false),
+            "defenders" => TapAsync(own, true),
+            _ => Task.CompletedTask,
+        };
+    }
+
+    // ---------- view ----------
+
+    private string Instruction => _p!.Step switch
+    {
+        "defenders" => "Pick your defender",
+        "attackers" => $"Pick two attackers against {Player(_p.OpponentDefender!.Value).Name}" +
+                       (_attackers.Count == 1 ? " – one more" : ""),
+        _ => $"Pick the attacker {Player(_p.OwnDefender!.Value).Name} plays",
+    };
+
+    private PracticeStepDto? LastStep => _p?.Steps.LastOrDefault();
+
+    private string Revealed(PracticeStepDto s) => s.Step switch
+    {
+        "defenders" => $"They defend with {Names(s.Theirs)}.",
+        "attackers" => $"They attack with {Names(s.Theirs)}.",
+        _ => $"They took {Names(s.Theirs)}.",
+    };
+
+    private int Differences => _p?.Result is { } r
+        ? r.TheirCells.Count(c => _p.Cells.FirstOrDefault(x => x.OwnPlayerId == c.OwnPlayerId && x.OpponentPlayerId == c.OpponentPlayerId)?.LevelKey != c.LevelKey)
+        : 0;
+
+    private string HeaderClass(Guid id, bool own)
+    {
+        var p = _p!;
+        if (Done) return ""; // afterwards the whole matrix is readable again (compare with theirs)
+        if (!(own ? p.RemainingOwn : p.RemainingOpponent).Contains(id)) return "taken";
+        if ((own ? p.OwnDefender : p.OpponentDefender) == id) return "def";
+        if ((own ? p.OwnAttackers : p.OpponentAttackers).Contains(id) || (own && _attackers.Contains(id))) return "att";
+        return "";
+    }
+
+    private string CellClass(Guid own, Guid opp)
+    {
+        var p = _p!;
+        if (p.Games.Any(g => g.OwnPlayerId == own && g.OpponentPlayerId == opp)) return "game";
+        if (Done) return "";
+        if (!p.RemainingOwn.Contains(own) || !p.RemainingOpponent.Contains(opp)) return "taken";
+        return p.Step switch
+        {
+            "attackers" when opp == p.OpponentDefender && own != p.OwnDefender => _attackers.Contains(own) ? "pick tap" : "tap",
+            "attackers" => "dim",
+            "choices" when own == p.OwnDefender && p.OpponentAttackers.Contains(opp) => "tap",
+            "choices" => "dim",
+            _ => "",
+        };
+    }
+
+    private RatingLevelDto? Level(Guid own, Guid opp, bool theirs)
+    {
+        var cells = theirs && _p?.Result is { } r ? r.TheirCells : _p!.Cells;
+        var key = cells.FirstOrDefault(c => c.OwnPlayerId == own && c.OpponentPlayerId == opp)?.LevelKey;
+        return key is null ? null : _p!.Scale.FirstOrDefault(l => l.Key == key);
+    }
+
+    private PlayerDto Player(Guid id) =>
+        _p!.Own.Players.Concat(_p.Opponent.Players).First(p => p.Id == id);
+
+    private string Names(IReadOnlyList<Guid> ids) => string.Join(" + ", ids.Select(id => Player(id).Name));
+
+    private static string StepName(string step) => step switch
+    {
+        "defenders" => "Defender",
+        "attackers" => "Attackers",
+        _ => "Choice",
+    };
+}

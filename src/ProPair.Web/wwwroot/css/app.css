@@ -758,3 +758,27 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .steps span:not(.no) { color: #4a5263; }
 .steps li { display: contents; }
 @media (min-width: 640px) { .featured, .hero { max-width: 720px; } }
+
+/* ---------- practice pairing ---------- */
+.practice-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+.practice-row {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: var(--tap);
+    padding: .5rem .8rem; color: inherit; text-decoration: none; border: none; border-top: 1px solid var(--line);
+    background: transparent; font: inherit; text-align: left; cursor: pointer;
+}
+.practice-row:first-child { border-top: none; }
+.practice-row > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.practice-row small { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.practice-row .chev { color: var(--muted); font-size: 1.3rem; }
+.practice-row.more { color: var(--accent); font-weight: 600; }
+.practice-status { margin: .4rem 0 .6rem; min-height: 2.6rem; }
+.practice-status strong { display: block; }
+.practice-result { margin-top: 1rem; padding: .8rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.practice-result .scores { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .4rem 0 .8rem; }
+.practice-result .scores div { background: #f3f4f6; border-radius: 8px; padding: .5rem .7rem; }
+.practice-result .scores strong { display: block; font-size: 1.6rem; }
+.practice-result .decision { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.practice-result .decision .good { color: #2e9e44; font-weight: 600; white-space: nowrap; }
+.practice-result .decision .loss { color: #c0392b; font-weight: 600; text-align: right; }
+.practice-result .actions { display: flex; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
+.matrix.pairing td.differs { box-shadow: inset 0 0 0 3px var(--fg); }

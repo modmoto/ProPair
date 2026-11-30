@@ -15,6 +15,14 @@ public sealed class ProPairApi(HttpClient http)
 
     public async Task<MeDto> GetMeAsync() => await ReadAsync<MeDto>(await http.GetAsync("api/me"));
 
+    public async Task<IReadOnlyList<PracticeMatrixDto>> GetPracticeMatricesAsync() =>
+        await ReadAsync<List<PracticeMatrixDto>>(await http.GetAsync("api/me/practice"));
+
+    /// <summary>Plays a practice pairing: random matrix (at = null) or a matrix of my team. All picks so far every time.</summary>
+    public async Task<PracticeDto> PracticeAsync(PrepAddress? at, string? opponent, PracticeRequest request) =>
+        await ReadAsync<PracticeDto>(await http.PostAsJsonAsync(
+            at is null ? "api/me/practice/random" : Url(at, $"/matrices/{opponent}/practice"), request));
+
     public async Task<StartDto> GetStartAsync() => await ReadAsync<StartDto>(await http.GetAsync("api/me/start"));
 
     public async Task PinTournamentAsync(Guid? tournamentId) =>

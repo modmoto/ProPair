@@ -12,6 +12,8 @@ public static class Routes
     public const string Tournaments = "";
     public const string Profile = "me";
     public const string Admin = "admin";
+    public const string RandomPractice = "practice";
+    public static string Practice(string tournament, string team, string opponent) => $"practice/{tournament}/{team}/{opponent}";
     public static string Tournament(string slug) => $"tournaments/{slug}";
     public static string Preparation(PrepAddress at) => Page(at, "");
     public static string Matrix(PrepAddress at, string opponent) => Page(at, $"/{opponent}");

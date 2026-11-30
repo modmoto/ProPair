@@ -27,6 +27,25 @@ else
         </div>
     </div>
 
+    <h2>Practice pairing</h2>
+    <div class="practice-list">
+        <a class="practice-row" href="@Routes.RandomPractice">
+            <span><strong>Generate random practice matrix</strong></span>
+            <span class="chev" aria-hidden="true">›</span>
+        </a>
+        @foreach (var m in _practice.Take(_allPractice ? int.MaxValue : 3))
+        {
+            <a class="practice-row" href="@Routes.Practice(m.TournamentSlug, m.TeamSlug, m.OpponentSlug)">
+                <span>vs <strong>@m.OpponentName</strong><small class="muted">@m.TeamName · @m.TournamentName</small></span>
+                <span class="chev" aria-hidden="true">›</span>
+            </a>
+        }
+        @if (!_allPractice && _practice.Count > 3)
+        {
+            <button class="practice-row more" @onclick="() => _allPractice = true">Show all @_practice.Count</button>
+        }
+    </div>
+
     <h2>My teams</h2>
     @if (_me.Teams.Count == 0)
     {
@@ -81,6 +100,8 @@ else
 
 @code {
     private MeDto? _me;
+    private IReadOnlyList<PracticeMatrixDto> _practice = [];
+    private bool _allPractice;
     private bool _admin;
     private bool _signedOut;
     private bool _busy;
@@ -100,7 +121,11 @@ else
 
     private async Task LoadAsync()
     {
-        try { _me = await Api.GetMeAsync(); }
+        try
+        {
+            _me = await Api.GetMeAsync();
+            _practice = await Api.GetPracticeMatricesAsync();
+        }
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = "No connection – your profile needs the network."; }

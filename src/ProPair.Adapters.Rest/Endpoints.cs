@@ -125,6 +125,13 @@ internal static class Endpoints
         me.MapGet("/start", async (Caller caller, GetStartPage uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(caller.Required, ct)).ToDto());
 
+        // fully rated matrices of my teams to practise pairing on
+        me.MapGet("/practice", async (Caller caller, ListPracticeMatrices uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(caller.Required, ct)).Select(e => e.ToDto()).ToList());
+
+        // practice on a random matrix: the client keeps the picks and sends them all every time
+        me.MapPost("/practice/random", (PracticeRequest req, PlayPractice uc) => uc.Random(req.Seed, Picks(req)).ToDto());
+
         me.MapPut("/pinned", async (PinTournamentRequest req, Caller caller, PinTournament uc, CancellationToken ct) =>
         {
             await uc.ExecuteAsync(caller.Required, req.TournamentId is { } id ? new TournamentId(id) : null, ct);
@@ -165,6 +172,11 @@ internal static class Endpoints
         prep.MapGet("/matrices/{opp}",
             async ([AsParameters] Address at, string opp, GetMatrix uc, CancellationToken ct) =>
                 (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
+
+        // practice pairing on this matrix (stateless: all picks so far in every call)
+        prep.MapPost("/matrices/{opp}/practice",
+            async ([AsParameters] Address at, string opp, PracticeRequest req, PlayPractice uc, CancellationToken ct) =>
+                (await uc.FromMatrixAsync(at.Ref, opp, req.Seed, Picks(req), ct)).ToDto());
 
         // takes "That's us" back: deletes the preparation
         prep.MapDelete("", async ([AsParameters] Address at, TakeBackPreparation uc, CancellationToken ct) =>
@@ -283,6 +295,9 @@ internal static class Endpoints
     private static async Task<PairingDto> Play(PlayPairingMove uc, PreparationRef at, string opponent, PairingMove move,
         AdviceMode? mode, CancellationToken ct) =>
         (await uc.ExecuteAsync(at, opponent, move, mode, ct)).ToDto();
+
+    private static IReadOnlyList<IReadOnlyList<PlayerId>> Picks(PracticeRequest req) =>
+        req.Picks.Select(p => (IReadOnlyList<PlayerId>)p.Select(id => new PlayerId(id)).ToList()).ToList();
 
     /// <summary>?advice=safe|optimal|avoidminus (true = optimal); missing = no recommendations.</summary>
     private static AdviceMode? Mode(string? advice) => advice?.ToLowerInvariant() switch

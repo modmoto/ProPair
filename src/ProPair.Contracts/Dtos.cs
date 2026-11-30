@@ -188,3 +188,29 @@ public sealed record StartDto(bool HasTeams, FeaturedTeamDto? Featured, IReadOnl
 
 /// <summary>Null: show the most urgent tournament again.</summary>
 public sealed record PinTournamentRequest(Guid? TournamentId);
+
+// ---------- practice pairing ----------
+
+/// <summary>A fully rated matrix of one of my teams to practise on.</summary>
+public sealed record PracticeMatrixDto(string TournamentSlug, string TournamentName, string TeamSlug, string TeamName,
+    string OpponentSlug, string OpponentName);
+
+/// <summary>Our picks so far, one per step (defender: 1, attackers: 2, choice: the opponent attacker we take).</summary>
+public sealed record PracticeRequest(int Seed, IReadOnlyList<IReadOnlyList<Guid>> Picks);
+
+public sealed record PracticeStepDto(int Round, string Step, IReadOnlyList<Guid> Ours, IReadOnlyList<Guid> Theirs);
+
+/// <param name="Best">The best move at that point (= Ours if nothing was better).</param>
+/// <param name="Loss">How much the best move would have brought more (≥ 0).</param>
+public sealed record PracticeDecisionDto(int Round, string Step, IReadOnlyList<Guid> Ours, IReadOnlyList<Guid> Best, double Loss);
+
+/// <param name="Perfect">The most this pairing could have brought against this opponent.</param>
+/// <param name="TheirCells">How the opponent rated the games (from our side) – only shown afterwards.</param>
+public sealed record PracticeResultDto(double Score, double Perfect, IReadOnlyList<PracticeDecisionDto> Decisions,
+    IReadOnlyList<CellDto> TheirCells);
+
+public sealed record PracticeDto(
+    string Title, int Seed, ParticipantDto Own, ParticipantDto Opponent, IReadOnlyList<RatingLevelDto> Scale,
+    IReadOnlyList<CellDto> Cells, string Step, int Round, IReadOnlyList<Guid> RemainingOwn, IReadOnlyList<Guid> RemainingOpponent,
+    Guid? OwnDefender, Guid? OpponentDefender, IReadOnlyList<Guid> OwnAttackers, IReadOnlyList<Guid> OpponentAttackers,
+    IReadOnlyList<GameDto> Games, IReadOnlyList<PracticeStepDto> Steps, PracticeResultDto? Result);

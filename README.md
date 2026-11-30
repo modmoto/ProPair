@@ -153,6 +153,15 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 
 **In the UI:** The eye icon switches recommendations on; by default they are off. Calculation only happens while they are on. The likely path appears in the matrix as a corner at the top right of the cell: black = next round, black/light grey split = the one after, light grey = third. The "Round 1/2/3" labels in the timeline carry the same corner.
 
+## Practice pairing
+
+Profile → "Practice pairing": a random 8v8 matrix or any fully rated matrix of your teams. You pair against a computer
+opponent (`PracticeGame`, domain) who rates the matrix a little differently (`PracticeMatrix.AsSeenByOpponent`: middle
+levels misjudged by one with 30 %) and plays *Best average* on his view. At the end: your result vs **perfect play** – the
+best result possible against exactly this opponent, found by searching all our moves while his answers follow his
+strategy (memoised; about 1 s for 8v8) – and the loss of every decision. The server plays it: the client sends the seed
+and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{tour}/{team}/matrices/{opp}/practice`).
+
 ## Offline: local-first pairing
 
 Internet connections at tournaments are often gone. Pairing must therefore never depend on the network:
