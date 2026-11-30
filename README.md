@@ -166,6 +166,14 @@ strategies recommend there (they only know our matrix, perfect play knows the op
 replayed with those hints. The server plays it: the client sends the seed
 and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{tour}/{team}/matrices/{opp}/practice`).
 
+## Captain quiz
+
+To learn how strong captains pair: Admin page → "Captain quiz" makes one link per person (`/quiz/{token}`, no sign-in). The
+person answers 20 frozen situations (`QuizSituations`: 8v8 dummy matrices, earlier moves visible, defender / attackers /
+choice) on the practice board – no hints, no feedback – and can continue later from the same link. The admin sees the
+progress per link and exports all answers as JSON (`GET /api/admin/quiz/export`), which includes what the three strategies
+would pick in each situation. Links and answers live in the collection `quizInvites`; the quiz is not part of the normal workflow.
+
 ## Online pairing
 
 Two teams pair over the network, each side picks for itself. Pairing page → "Create online pairing link"

@@ -2,6 +2,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Online;
+using ProPair.Domain.Pairing.Quiz;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -83,6 +84,18 @@ public interface IPairingRecordRepository
 {
     /// <summary>Adds the record, or replaces the one with the same id.</summary>
     Task SaveAsync(PairingRecord record, CancellationToken ct = default);
+}
+
+/// <summary>Links of the captain quiz with the answers given through them.</summary>
+public interface IQuizInviteRepository
+{
+    Task<QuizInvite?> GetAsync(QuizInviteId id, CancellationToken ct = default);
+    Task<QuizInvite?> FindByTokenAsync(string token, CancellationToken ct = default);
+
+    /// <summary>Oldest first.</summary>
+    Task<IReadOnlyList<QuizInvite>> ListInvitesAsync(CancellationToken ct = default);
+    Task SaveAsync(QuizInvite invite, CancellationToken ct = default);
+    Task DeleteAsync(QuizInviteId id, CancellationToken ct = default);
 }
 
 /// <summary>Thrown by repositories when the aggregate was changed by someone else since it was loaded.</summary>

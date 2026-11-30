@@ -1,0 +1,188 @@
+using System.Diagnostics;
+using System.Text;
+using ProPair.Domain.Common;
+using ProPair.Domain.GameSystems;
+using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Advice;
+using ProPair.Domain.Pairing.Practice;
+using ProPair.Domain.Pairing.Quiz;
+
+/// <summary>
+/// Generates the frozen situations of the captain quiz (src/ProPair.Domain/Pairing/Quiz/QuizSituations.cs). Run it
+/// ONCE; the result is checked in so the set never changes with the algorithms.
+///
+///   dotnet run -c Release --project tools/ProPair.Simulation -- quiz [seeds=300] [outputFile]
+///
+/// Every seed gives a random 8 v 8 matrix. Both sides then play it with a randomly chosen strategy per step (the other
+/// side sees the negated matrix), and every state on the way is a candidate: what do the three strategies pick, is
+/// "Play safe" tied? From the pool the 20 situations are taken by a fixed recipe (<see cref="Recipe"/>).
+/// </summary>
+static class QuizGenerator
+{
+    private static readonly string[] OwnNames =
+        ["Anna", "Ben", "Clara", "David", "Emma", "Felix", "Greta", "Hugo", "Ida", "Jonas", "Klara", "Leo", "Mira", "Nils", "Olga", "Paul"];
+    private static readonly string[] OpponentNames =
+        ["Ivo", "Jana", "Karl", "Lena", "Mats", "Nina", "Oskar", "Pia", "Quinn", "Rosa", "Sven", "Tilda", "Uwe", "Vera", "Willi", "Yara"];
+
+    private static readonly AdviceMode[] Modes = [AdviceMode.Safe, AdviceMode.Optimal, AdviceMode.AvoidMinus];
+
+    private sealed record Candidate(int Seed, PairingStep Step, int Round, string Matrix, string OwnTeam, string OpponentTeam,
+        string Moves, string Safe, string BestAverage, string AvoidMinus, string SafeTop, int Distinct, bool Tied)
+    {
+        public bool Control => Distinct == 1 && !Tied;
+    }
+
+    /// <summary>Kind of a slot: a situation where the strategies disagree, where "Play safe" is tied, or where all agree.</summary>
+    private enum Kind { Disagree, Tie, Control }
+
+    /// <summary>The composition: 8 defender, 8 attacker and 4 choice decisions; 6 in round 1, 10 in round 2, 4 in round 3.</summary>
+    private static readonly (PairingStep Step, int Round, Kind Kind)[] Recipe =
+    [
+        (PairingStep.Defenders, 1, Kind.Tie), (PairingStep.Defenders, 1, Kind.Disagree), (PairingStep.Defenders, 1, Kind.Disagree),
+        (PairingStep.Defenders, 2, Kind.Disagree), (PairingStep.Defenders, 2, Kind.Disagree), (PairingStep.Defenders, 2, Kind.Control),
+        (PairingStep.Defenders, 2, Kind.Disagree), (PairingStep.Defenders, 3, Kind.Disagree),
+        (PairingStep.Attackers, 1, Kind.Disagree), (PairingStep.Attackers, 1, Kind.Disagree),
+        (PairingStep.Attackers, 2, Kind.Disagree), (PairingStep.Attackers, 2, Kind.Disagree), (PairingStep.Attackers, 2, Kind.Tie),
+        (PairingStep.Attackers, 2, Kind.Disagree), (PairingStep.Attackers, 3, Kind.Disagree), (PairingStep.Attackers, 3, Kind.Control),
+        (PairingStep.Choices, 1, Kind.Control), (PairingStep.Choices, 2, Kind.Tie), (PairingStep.Choices, 2, Kind.Disagree),
+        (PairingStep.Choices, 3, Kind.Disagree),
+    ];
+
+    public static void Run(string[] args)
+    {
+        var seeds = args.Length > 0 ? int.Parse(args[0]) : 300;
+        var output = args.Length > 1 ? args[1] : null;
+        var pool = new List<Candidate>();
+        var watch = Stopwatch.StartNew();
+        var done = 0;
+        Parallel.For(1, seeds + 1, seed =>
+        {
+            var found = Walk(seed);
+            lock (pool) pool.AddRange(found);
+            var n = Interlocked.Increment(ref done);
+            if (n % 10 == 0) Console.Error.WriteLine($"  {n}/{seeds} matrices ({watch.Elapsed:mm\\:ss}), {pool.Count} situations");
+        });
+
+        var chosen = new List<(Candidate C, Kind Kind)>();
+        var rnd = new Random(2026);
+        foreach (var (step, round, kind) in Recipe)
+        {
+            var fits = pool.Where(c => c.Step == step && c.Round == round && chosen.All(x => x.C.Seed != c.Seed) && kind switch
+            {
+                Kind.Disagree => c.Distinct >= 2 && !c.Tied,
+                Kind.Tie => c.Tied,
+                _ => c.Control,
+            }).OrderByDescending(c => c.Distinct).ThenBy(_ => rnd.Next()).ToList();
+            if (fits.Count == 0) throw new InvalidOperationException($"No candidate for round {round} {step} ({kind}); use more seeds.");
+            // ties: the more the strategies differ, the better; disagreements: all three different first
+            chosen.Add((fits[0], kind));
+        }
+
+        // a fixed shuffle, so the quiz mixes steps and rounds; it starts with a plain round-1 defender
+        var order = chosen.OrderBy(_ => rnd.Next()).ToList();
+        var first = order.FindIndex(x => x.C.Step == PairingStep.Defenders && x.C.Round == 1 && x.Kind == Kind.Disagree);
+        (order[0], order[first]) = (order[first], order[0]);
+
+        var source = new StringBuilder();
+        source.AppendLine("// <auto-generated> by tools/ProPair.Simulation (quiz). Frozen: do not regenerate, the answers of the people depend on it.");
+        source.AppendLine("namespace ProPair.Domain.Pairing.Quiz;");
+        source.AppendLine();
+        source.AppendLine("/// <summary>The 20 situations of the captain quiz, frozen. See <see cref=\"QuizSituation\"/>.</summary>");
+        source.AppendLine("public static class QuizSituations");
+        source.AppendLine("{");
+        source.AppendLine("    private static readonly QuizSituation[] Raw =");
+        source.AppendLine("    [");
+        for (var i = 0; i < order.Count; i++)
+        {
+            var (c, kind) = order[i];
+            source.AppendLine($"        // {i + 1}: round {c.Round}, {c.Step.ToString().ToLowerInvariant()}, " + kind switch
+            {
+                Kind.Disagree => $"the strategies disagree ({c.Distinct} different picks)",
+                Kind.Tie => $"Play safe is tied ({c.Distinct} different picks)",
+                _ => "all strategies agree (control)",
+            });
+            source.AppendLine("        new()");
+            source.AppendLine("        {");
+            source.AppendLine($"            Matrix = \"{c.Matrix}\",");
+            source.AppendLine($"            OwnTeam = \"{c.OwnTeam}\",");
+            source.AppendLine($"            OpponentTeam = \"{c.OpponentTeam}\",");
+            source.AppendLine($"            Moves = \"{c.Moves}\",");
+            source.AppendLine($"            Safe = \"{c.Safe}\", BestAverage = \"{c.BestAverage}\", AvoidMinus = \"{c.AvoidMinus}\", SafeTop = \"{c.SafeTop}\",");
+            source.AppendLine("        },");
+        }
+        source.AppendLine("    ];");
+        source.AppendLine();
+        source.AppendLine("    // after Raw: static fields are set in order");
+        source.AppendLine("    public static IReadOnlyList<QuizSituation> All { get; } = Raw.Select((s, i) => s with { Index = i }).ToList();");
+        source.AppendLine("}");
+
+        if (output is null) Console.WriteLine(source);
+        else File.WriteAllText(output, source.ToString());
+
+        Console.Error.WriteLine($"Pool: {pool.Count} situations from {seeds} matrices. Chosen:");
+        foreach (var (c, kind) in order)
+            Console.Error.WriteLine($"  seed {c.Seed,4} R{c.Round} {c.Step,-9} {kind,-8} distinct {c.Distinct} tied {c.Tied}  safe {c.Safe} avg {c.BestAverage} avoid {c.AvoidMinus}");
+    }
+
+    /// <summary>Plays one random matrix; every state where we decide becomes a candidate.</summary>
+    private static List<Candidate> Walk(int seed)
+    {
+        var rnd = new Random(seed);
+        var levels = QuizSituation.Scale.Levels;
+        var m = PracticeMatrix.Random(QuizSituation.Players, levels.Count, rnd);
+        var own = Enumerable.Range(0, QuizSituation.Players).Select(QuizSituation.OwnId).ToList();
+        var opp = Enumerable.Range(0, QuizSituation.Players).Select(QuizSituation.OpponentId).ToList();
+        double Ours(PlayerId o, PlayerId p) => (double)levels[m[QuizSituation.Position(o), QuizSituation.Position(p)]].Score;
+        double Theirs(PlayerId p, PlayerId o) => -Ours(o, p);
+
+        var armies = GameSystem.NinthAge.Armies.OrderBy(_ => rnd.Next()).Take(QuizSituation.Players).ToList();
+        string Team(string[] names, IEnumerable<Army> teamArmies) =>
+            string.Join(';', names.OrderBy(_ => rnd.Next()).Take(QuizSituation.Players).Zip(teamArmies, (n, a) => $"{n}:{a.Id}"));
+        var ownTeam = Team(OwnNames, armies);
+        var oppTeam = Team(OpponentNames, GameSystem.NinthAge.Armies.OrderBy(_ => rnd.Next()).Take(QuizSituation.Players));
+        var matrix = string.Concat(Enumerable.Range(0, QuizSituation.Players * QuizSituation.Players)
+            .Select(i => (char)('0' + m[i / QuizSituation.Players, i % QuizSituation.Players])));
+
+        var ours = Modes.ToDictionary(x => x, x => AdviceModes.Create(x).Start(own, opp, Ours));
+        var theirs = Modes.ToDictionary(x => x, x => AdviceModes.Create(x).Start(opp, own, Theirs));
+
+        var found = new List<Candidate>();
+        var moves = new List<string>();
+        var state = PairingState.Start(own, opp);
+        var mirror = PairingState.Start(opp, own);
+        while (state.Step != PairingStep.Done)
+        {
+            var advice = Modes.ToDictionary(x => x, x => ours[x].Advise(state, topPicks: 0));
+            string Pick(AdviceMode x) => QuizSituation.FormatPick(advice[x].Own[0].Players.Select(QuizSituation.Position));
+            var picks = Modes.Select(Pick).ToList();
+            var top = advice[AdviceMode.Safe].Own.Where(o => o.Top)
+                .Select(o => QuizSituation.FormatPick(o.Players.Select(QuizSituation.Position))).ToList();
+            found.Add(new Candidate(seed, state.Step, state.Round, matrix, ownTeam, oppTeam, string.Join(' ', moves),
+                picks[0], picks[1], picks[2], string.Join('|', top), picks.Distinct().Count(), top.Count > 1));
+
+            // both sides move on with a strategy picked at random per step: plausible, but not always the same
+            var mine = advice[Modes[rnd.Next(Modes.Length)]].Own[0].Players;
+            var their = theirs[Modes[rnd.Next(Modes.Length)]].Advise(mirror, topPicks: 0).Own[0].Players;
+            string Pos(IEnumerable<PlayerId> ids) => string.Join(',', ids.Select(QuizSituation.Position));
+            switch (state.Step)
+            {
+                case PairingStep.Defenders:
+                    moves.Add($"d{Pos(mine)}:{Pos(their)}");
+                    state = state.Apply(new DefendersMove(mine[0], their[0]));
+                    mirror = mirror.Apply(new DefendersMove(their[0], mine[0]));
+                    break;
+                case PairingStep.Attackers:
+                    moves.Add($"a{Pos(mine)}:{Pos(their)}");
+                    state = state.Apply(new AttackersMove(mine[0], mine[1], their[0], their[1]));
+                    mirror = mirror.Apply(new AttackersMove(their[0], their[1], mine[0], mine[1]));
+                    break;
+                default:
+                    moves.Add($"c{Pos(mine)}:{Pos(their)}");
+                    state = state.Apply(new ChoicesMove(mine[0], their[0]));
+                    mirror = mirror.Apply(new ChoicesMove(their[0], mine[0]));
+                    break;
+            }
+        }
+        return found;
+    }
+}

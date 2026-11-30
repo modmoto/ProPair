@@ -255,3 +255,21 @@ public sealed class PairingRecordDoc
     public List<PairingMoveDoc> Moves { get; set; } = [];
     public DateTime RecordedAt { get; set; }
 }
+
+public sealed class QuizAnswerDoc
+{
+    public int Index { get; set; }
+    public List<int> Picks { get; set; } = [];
+    public DateTime AnsweredAt { get; set; }
+}
+
+/// <summary>A link of the captain quiz with its answers, collection "quizInvites".</summary>
+public sealed class QuizInviteDoc : IVersionedDocument
+{
+    [BsonId] public Guid Id { get; set; }
+    public long Version { get; set; }
+    public string Token { get; set; } = "";
+    public string Name { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public List<QuizAnswerDoc> Answers { get; set; } = [];
+}

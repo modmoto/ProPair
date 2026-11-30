@@ -7,6 +7,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Online;
+using ProPair.Domain.Pairing.Quiz;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -164,6 +165,24 @@ internal sealed class OnlinePairingRepository(MongoContext db) : IOnlinePairingR
 
     public Task DeleteOnlinePairingsAsync(PreparationId host, CancellationToken ct = default) =>
         db.OnlinePairings.DeleteManyAsync(d => d.HostPreparationId == host.Value, ct);
+}
+
+internal sealed class QuizInviteRepository(MongoContext db) : IQuizInviteRepository
+{
+    public async Task<QuizInvite?> GetAsync(QuizInviteId id, CancellationToken ct = default) =>
+        await db.QuizInvites.Find(d => d.Id == id.Value).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<QuizInvite?> FindByTokenAsync(string token, CancellationToken ct = default) =>
+        await db.QuizInvites.Find(d => d.Token == token).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<IReadOnlyList<QuizInvite>> ListInvitesAsync(CancellationToken ct = default) =>
+        (await db.QuizInvites.Find(_ => true).SortBy(d => d.CreatedAt).ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
+
+    public async Task SaveAsync(QuizInvite invite, CancellationToken ct = default) =>
+        invite.SetPersistedVersion(await VersionedSave.SaveAsync(db.QuizInvites, Mapping.ToDoc(invite), ct));
+
+    public Task DeleteAsync(QuizInviteId id, CancellationToken ct = default) =>
+        db.QuizInvites.DeleteOneAsync(d => d.Id == id.Value, ct);
 }
 
 internal sealed class PairingRecordRepository(MongoContext db) : IPairingRecordRepository

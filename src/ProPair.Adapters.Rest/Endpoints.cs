@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using ProPair.Application;
+using ProPair.Application.Ports;
 using ProPair.Application.UseCases;
 using ProPair.Contracts;
 using ProPair.Domain.Common;
@@ -28,6 +30,8 @@ internal static class Endpoints
             return Results.NoContent();
         });
         MapAdmin(api.MapGroup("/admin").RequireAuthorization(Auth.Admin));
+
+        MapQuiz(api.MapGroup("/quiz"));
 
         // demo tournaments (fake source); real ones arrive through the sync process
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
@@ -158,6 +162,25 @@ internal static class Endpoints
             return Results.Accepted();
         });
 
+        // captain quiz links: one per person, with progress; export of all answers as JSON
+        admin.MapPost("/quiz", async (CreateQuizInviteRequest req, CreateQuizInvite uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(req.Name, ct)).ToDto());
+
+        admin.MapGet("/quiz", async (ListQuizInvites uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(ct)).ToDto());
+
+        admin.MapDelete("/quiz/{id:guid}", async (Guid id, DeleteQuizInvite uc, CancellationToken ct) =>
+        {
+            await uc.ExecuteAsync(new Domain.Pairing.Quiz.QuizInviteId(id), ct);
+            return Results.NoContent();
+        });
+
+        admin.MapGet("/quiz/export", async (ExportQuiz uc, IClock clock, CancellationToken ct) =>
+        {
+            var json = JsonSerializer.SerializeToUtf8Bytes((await uc.ExecuteAsync(ct)).ToExportDto(clock.Now), ExportJson);
+            return Results.File(json, "application/json", $"captain-quiz-{clock.Now:yyyy-MM-dd}.json");
+        });
+
         // lets this browser open /hangfire for a while
         admin.MapPost("/dashboard-session", async (HttpContext context) =>
         {
@@ -165,6 +188,22 @@ internal static class Endpoints
             return Results.NoContent();
         });
     }
+
+    /// <summary>The captain quiz of one link: the token is the key, no sign-in.</summary>
+    private static void MapQuiz(RouteGroupBuilder quiz)
+    {
+        quiz.MapGet("/{token}", async (string token, GetQuiz uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(token, ct)).ToQuizDto());
+
+        // answering a situation again replaces the answer
+        quiz.MapPut("/{token}/answers/{index:int}", async (string token, int index, AnswerQuizRequest req, AnswerQuiz uc, CancellationToken ct) =>
+        {
+            var invite = await uc.ExecuteAsync(token, index, req.Picks ?? throw new DomainException("Pick something."), ct);
+            return invite.ToProgressDto();
+        });
+    }
+
+    private static readonly JsonSerializerOptions ExportJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     /// <summary>One preparation. ?k={link token} or a signed-in member is what lets the caller in.</summary>
     private static void MapPreparation(RouteGroupBuilder prep)

@@ -14,8 +14,8 @@ window.proPair.reachable = async url => {
 };
 
 // saves a file the app fetched itself (a download link cannot carry the sign-in)
-window.proPair.download = async (name, content) => {
-    const url = URL.createObjectURL(new Blob([await content.arrayBuffer()], { type: 'application/pdf' }));
+window.proPair.download = async (name, content, type) => {
+    const url = URL.createObjectURL(new Blob([await content.arrayBuffer()], { type: type || 'application/pdf' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = name;

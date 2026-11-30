@@ -15,6 +15,12 @@ using ProPair.Domain.Pairing.Advice;
 //   by one step (staying in the middle); clear games (+ and -) both teams see right;
 // - both teams pair with their own view and their strategy; the result is the sum of the TRUE ratings.
 
+if (args.Length > 0 && args[0] == "quiz")
+{
+    QuizGenerator.Run(args[1..]);
+    return;
+}
+
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 var samples = args.Length > 0 ? int.Parse(args[0]) : 300;
 var noises = args.Length > 1 ? args[1].Split(',').Select(double.Parse).ToArray() : [0, 0.3, 0.5];

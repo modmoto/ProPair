@@ -1,0 +1,260 @@
+@page "/quiz/{Token}"
+@inject ProPairApi Api
+@using ProPair.Web.Services
+
+@* The captain quiz: 20 fixed pairing situations, one at a time. No sign-in – the link is the key, the server keeps the
+   answers, so opening the link again continues at the first open situation. No hints and no feedback. The look is the
+   one of the practice board; everything about the pairing (what is left, who defends) comes from the server. *@
+
+<PageTitle>ProPair – Captain quiz</PageTitle>
+
+@if (_notFound)
+{
+    <h1>Quiz not found</h1>
+    <p class="muted">This link does not open a quiz. Please check it with the person who sent it.</p>
+}
+else if (_quiz is null)
+{
+    @if (_error is null) { <p>Loading…</p> }
+}
+else
+{
+    <h1>Hi @_quiz.Name</h1>
+    <p class="muted">Pick what you would play. Green is good for you, red is bad; the opponent sees the same games the other way round.</p>
+
+    <div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="@_quiz.Situations.Count" aria-valuenow="@_answered">
+        <div class="progress"><span style="width:@(100 * _answered / _quiz.Situations.Count)%"></span></div>
+        <strong>@_answered / @_quiz.Situations.Count</strong>
+    </div>
+
+    @if (S is null)
+    {
+        <section class="quiz-thanks">
+            <h2>Thank you, @_quiz.Name!</h2>
+            <p>You answered all @_quiz.Situations.Count situations. Nothing more to do.</p>
+            <button class="btn" @onclick="BackAsync">‹ Change an answer</button>
+        </section>
+    }
+    else
+    {
+        <div class="practice-status" aria-live="polite">
+            <div class="quiz-nav">
+                <button class="btn" aria-label="Previous situation" disabled="@(_busy || S.Index == 0)" @onclick="BackAsync">‹</button>
+                <strong>@(_busy ? "Saving…" : $"Round {S.Round} · {Instruction}")</strong>
+            </div>
+        </div>
+
+        <div class="matrix-wrap settle" @key="@($"{S.Index}-{_showAll}")">
+            <table class="matrix pairing" style="--cols:@S.Opponent.Count">
+                <thead>
+                <tr>
+                    <th class="corner">
+                        @* full matrix ↔ remaining players *@
+                        <button class="flip @(_showAll ? "on" : "")" @onclick="() => _showAll = !_showAll"
+                                title="@(_showAll ? "Only remaining players" : "Show full matrix")"
+                                aria-label="@(_showAll ? "Only remaining players" : "Show full matrix")">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                @if (_showAll)
+                                {
+                                    <path d="M3 3l6 6" /><path d="M9 4v5H4" />
+                                    <path d="M21 3l-6 6" /><path d="M15 4v5h5" />
+                                    <path d="M3 21l6-6" /><path d="M9 20v-5H4" />
+                                    <path d="M21 21l-6-6" /><path d="M15 20v-5h5" />
+                                }
+                                else
+                                {
+                                    <path d="M9 9L3 3" /><path d="M3 8V3h5" />
+                                    <path d="M15 9l6-6" /><path d="M16 3h5v5" />
+                                    <path d="M9 15l-6 6" /><path d="M3 16v5h5" />
+                                    <path d="M15 15l6 6" /><path d="M21 16v5h-5" />
+                                }
+                            </svg>
+                        </button>
+                    </th>
+                    @foreach (var j in Columns)
+                    {
+                        <th class="@HeaderClass(j, false)">
+                            <button disabled="@(!CanTap(j, false))" @onclick="() => TapAsync(j, false)">
+                                <ArmyChip Player="S.Opponent[j]" />
+                                <span class="player">@S.Opponent[j].Name</span>
+                            </button>
+                        </th>
+                    }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var i in Rows)
+                {
+                    <tr>
+                        <th class="row @HeaderClass(i, true)">
+                            <button disabled="@(!CanTap(i, true))" @onclick="() => TapAsync(i, true)">
+                                <ArmyChip Player="S.Own[i]" />
+                                <span class="player">@S.Own[i].Name</span>
+                            </button>
+                        </th>
+                        @foreach (var j in Columns)
+                        {
+                            var level = Level(i, j);
+                            <td class="@CellClass(i, j)" style="background:@level.Color" @onclick="() => TapCellAsync(i, j)">@level.Label</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        @if (S.Games.Count > 0)
+        {
+            <section class="games">
+                <h2>Matchups</h2>
+                @foreach (var g in S.Games)
+                {
+                    var level = Level(g.Own, g.Opponent);
+                    <div class="gamerow">
+                        <span class="name own">@S.Own[g.Own].Name</span>
+                        <ArmyChip Player="S.Own[g.Own]" />
+                        <span class="rating" style="background:@level.Color">@level.Label</span>
+                        <ArmyChip Player="S.Opponent[g.Opponent]" />
+                        <span class="name opp">@S.Opponent[g.Opponent].Name</span>
+                    </div>
+                }
+            </section>
+        }
+    }
+}
+
+@if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private QuizDto? _quiz;
+    private int? _index;                       // the situation shown; null = all answered
+    private int _answered;
+    private readonly List<int> _attackers = []; // attacker step: our first tap, until the second one
+    private bool _busy;
+    private bool _notFound;
+    private bool _showAll;                     // full matrix instead of only the remaining players
+    private string? _error;
+
+    private QuizSituationDto? S => _quiz is not null && _index is { } i ? _quiz.Situations[i] : null;
+    private IEnumerable<int> Rows => Enumerable.Range(0, S!.Own.Count).Where(i => _showAll || S.RemainingOwn.Contains(i));
+    private IEnumerable<int> Columns => Enumerable.Range(0, S!.Opponent.Count).Where(j => _showAll || S.RemainingOpponent.Contains(j));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _error = null;
+        try
+        {
+            _quiz = await Api.GetQuizAsync(Token);
+            (_answered, _index) = (_quiz.Answered, _quiz.Next);
+        }
+        catch (ApiException e) when (e.IsNoAccess || e.IsNotFound) { _notFound = true; }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection – the quiz needs the network."; }
+    }
+
+    // ---------- picking ----------
+
+    private bool CanTap(int position, bool own)
+    {
+        if (S is not { } s || _busy) return false;
+        return s.Step switch
+        {
+            "defenders" => own && s.RemainingOwn.Contains(position),
+            "attackers" => own && s.RemainingOwn.Contains(position) && position != s.OwnDefender,
+            _ => !own && s.OpponentAttackers.Contains(position),
+        };
+    }
+
+    private async Task TapAsync(int position, bool own)
+    {
+        if (!CanTap(position, own)) return;
+        if (S!.Step == "attackers")
+        {
+            if (!_attackers.Remove(position)) _attackers.Add(position);
+            if (_attackers.Count < 2) return;
+            var picks = _attackers.ToList();
+            _attackers.Clear();
+            await PickAsync(picks);
+        }
+        else
+        {
+            await PickAsync([position]);
+        }
+    }
+
+    /// <summary>Cells pick too: attackers in their defender's column, the choice in our defender's row.</summary>
+    private Task TapCellAsync(int own, int opponent) => S?.Step switch
+    {
+        "attackers" when opponent == S.OpponentDefender => TapAsync(own, true),
+        "choices" when own == S.OwnDefender => TapAsync(opponent, false),
+        "defenders" => TapAsync(own, true),
+        _ => Task.CompletedTask,
+    };
+
+    private async Task PickAsync(IReadOnlyList<int> picks)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var index = S!.Index;
+            var progress = await Api.AnswerQuizAsync(Token, index, picks);
+            (_answered, _index) = (progress.Answered, progress.Next);
+            _showAll = false;
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection – your pick was not saved, please try again."; }
+        finally { _busy = false; }
+    }
+
+    /// <summary>One situation back, to change the answer (from the thank-you screen: the last one).</summary>
+    private Task BackAsync()
+    {
+        _index = _index is { } i ? i - 1 : _quiz!.Situations.Count - 1;
+        (_showAll, _error) = (false, null);
+        _attackers.Clear();
+        return Task.CompletedTask;
+    }
+
+    // ---------- view ----------
+
+    private string Instruction => S!.Step switch
+    {
+        "defenders" => "Pick your defender",
+        "attackers" => $"Pick two attackers against {S.Opponent[S.OpponentDefender!.Value].Name}" +
+                       (_attackers.Count == 1 ? " – one more" : ""),
+        _ => $"Pick the attacker {S.Own[S.OwnDefender!.Value].Name} plays",
+    };
+
+    private string HeaderClass(int position, bool own)
+    {
+        var s = S!;
+        if (!(own ? s.RemainingOwn : s.RemainingOpponent).Contains(position)) return "taken";
+        if ((own ? s.OwnDefender : s.OpponentDefender) == position) return "def";
+        if ((own ? s.OwnAttackers : s.OpponentAttackers).Contains(position) || (own && _attackers.Contains(position))) return "att";
+        return "";
+    }
+
+    private string CellClass(int own, int opponent)
+    {
+        var s = S!;
+        if (s.Games.Any(g => g.Own == own && g.Opponent == opponent)) return "game";
+        if (!s.RemainingOwn.Contains(own) || !s.RemainingOpponent.Contains(opponent)) return "taken";
+        return s.Step switch
+        {
+            "attackers" when opponent == s.OpponentDefender && own != s.OwnDefender => _attackers.Contains(own) ? "pick tap" : "tap",
+            "attackers" => "dim",
+            "choices" when own == s.OwnDefender && s.OpponentAttackers.Contains(opponent) => "tap",
+            "choices" => "dim",
+            _ => "",
+        };
+    }
+
+    private RatingLevelDto Level(int own, int opponent) => _quiz!.Scale[S!.Levels[own][opponent]];
+}

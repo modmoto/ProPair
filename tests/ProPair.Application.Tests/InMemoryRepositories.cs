@@ -4,6 +4,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Online;
+using ProPair.Domain.Pairing.Quiz;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -12,7 +13,7 @@ using ProPair.Domain.Users;
 
 namespace ProPair.Application.Tests;
 
-internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository, IPairingRecordRepository, IOnlinePairingRepository
+internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository, IPairingRecordRepository, IOnlinePairingRepository, IQuizInviteRepository
 {
     private readonly List<PairingSession> _sessions = [];
     private readonly List<Tournament> _tournaments = [];
@@ -102,6 +103,18 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
     public Task SaveAsync(OnlinePairing pairing, CancellationToken ct = default) => Upsert(_online, pairing);
     public Task DeleteOnlinePairingsAsync(PreparationId host, CancellationToken ct = default) =>
         Task.FromResult(_online.RemoveAll(p => p.HostPreparationId == host));
+
+    private readonly List<QuizInvite> _quiz = [];
+
+    public Task<QuizInvite?> GetAsync(QuizInviteId id, CancellationToken ct = default) =>
+        Task.FromResult(_quiz.FirstOrDefault(q => q.Id == id));
+    public Task<QuizInvite?> FindByTokenAsync(string token, CancellationToken ct = default) =>
+        Task.FromResult(_quiz.FirstOrDefault(q => q.Token.Value == token));
+    public Task<IReadOnlyList<QuizInvite>> ListInvitesAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<QuizInvite>>(_quiz.OrderBy(q => q.CreatedAt).ToList());
+    public Task SaveAsync(QuizInvite invite, CancellationToken ct = default) => Upsert(_quiz, invite);
+    public Task DeleteAsync(QuizInviteId id, CancellationToken ct = default) =>
+        Task.FromResult(_quiz.RemoveAll(q => q.Id == id));
 
     private static Task Upsert<T>(List<T> list, T item) where T : class
     {

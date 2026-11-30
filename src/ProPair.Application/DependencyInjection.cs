@@ -58,6 +58,12 @@ public static class DependencyInjection
         services.AddScoped<HostOnlinePairing>();
         services.AddScoped<GuestOnlinePairing>();
         services.AddScoped<PlayPractice>();
+        services.AddScoped<CreateQuizInvite>();
+        services.AddScoped<ListQuizInvites>();
+        services.AddScoped<DeleteQuizInvite>();
+        services.AddScoped<ExportQuiz>();
+        services.AddScoped<GetQuiz>();
+        services.AddScoped<AnswerQuiz>();
         return services;
     }
 }

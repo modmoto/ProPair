@@ -890,3 +890,28 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* next to a name in larger type the box of a chip is centred on the capitals, not set on the baseline */
 .me-text .army, .opphead .army, .armylist-ro header .army, .sheet header .army, .picks .pl .army { position: relative; top: -.15rem; }
 
+
+/* captain quiz: the page of the person (progress, back button) and the admin section (one bar, one row per link) */
+.quiz-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem; margin: .6rem 0; }
+.quiz-progress .progress { height: 8px; border-radius: 4px; }
+.quiz-progress strong { font-variant-numeric: tabular-nums; }
+.quiz-nav { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .6rem; }
+.quiz-nav .btn { width: var(--tap); padding: 0; font-size: 1.3rem; }
+.quiz-thanks h2 { margin-top: 0; }
+.quiz-thanks p { margin: .4rem 0 .8rem; }
+.quiz-thanks { margin-top: 1rem; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.quiz-new { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .5rem; margin: .6rem 0; }
+.stackbar { display: flex; height: 1.8rem; margin-top: .8rem; border-radius: 8px; overflow: hidden; background: #e8ebf1; }
+.stackbar span { display: grid; place-items: center; min-width: 1.6rem; font-weight: 700; font-size: .85rem; color: #fff; }
+.stackbar .done, .stacklegend .done { background: #2e9e44; }
+.stackbar .started, .stacklegend .started { background: #f2d54b; color: #3a3200; }
+.stackbar .fresh0, .stacklegend .fresh0 { background: #d9423a; }
+.stacklegend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .4rem 0 .8rem; font-size: .8rem; }
+.stacklegend i { display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; border-radius: 3px; vertical-align: middle; }
+.quizlist { display: flex; flex-direction: column; margin-bottom: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+.quizrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .7rem; border-top: 1px solid var(--line); }
+.quizrow:first-child { border-top: none; }
+.quizrow .quizwho { flex: 1 1 8rem; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2rem .6rem; }
+.quizrow .quizwho strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quizrow .quizwho .progress { grid-column: 1 / -1; }
+.quizrow .buttons { display: flex; gap: .4rem; }

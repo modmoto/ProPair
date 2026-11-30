@@ -203,4 +203,107 @@ public static class PracticeMapping
                 : null,
             v.Hints.Select(h => new PracticeHintDto(h.StepIndex, h.Mode.ToString().ToLowerInvariant(), Ids(h.Players))).ToList());
     }
+
+    // ----- captain quiz -----
+
+    public static QuizInviteDto ToDto(this Domain.Pairing.Quiz.QuizInvite q) =>
+        new(q.Id.Value, q.Name, q.Token.Value, q.AnsweredCount, q.Total, q.CreatedAt);
+
+    public static QuizDto ToQuizDto(this Domain.Pairing.Quiz.QuizInvite q) =>
+        new(q.Name, Domain.Pairing.Quiz.QuizSituation.Scale.ToDto(),
+            Domain.Pairing.Quiz.QuizSituations.All.Select(ToDto).ToList(),
+            q.Answers.OrderBy(a => a.Index).Select(a => new QuizAnswerDto(a.Index, a.Picks)).ToList(), q.AnsweredCount,
+            q.NextUnanswered);
+
+    public static QuizProgressDto ToProgressDto(this Domain.Pairing.Quiz.QuizInvite q) =>
+        new(q.AnsweredCount, q.Total, q.NextUnanswered);
+
+    public static QuizInviteListDto ToDto(this QuizInviteOverview o) =>
+        new(o.Invites.Select(i => i.ToDto()).ToList(), o.Finished, o.Started, o.NotStarted);
+
+    private static QuizSituationDto ToDto(Domain.Pairing.Quiz.QuizSituation s)
+    {
+        static List<int> Positions(IEnumerable<Domain.Common.PlayerId> ids) =>
+            ids.Select(Domain.Pairing.Quiz.QuizSituation.Position).ToList();
+        PlayerDto Player(Domain.Pairing.Quiz.QuizPlayer p, Domain.Common.PlayerId id)
+        {
+            var army = GameSystem.NinthAge.FindArmy(p.ArmyId);
+            return new PlayerDto(id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, "", ArmyIcon: army?.Icon);
+        }
+        var state = s.State;
+        return new QuizSituationDto(s.Index, state.Round, state.Step.ToString().ToLowerInvariant(),
+            s.Own.Select((p, i) => Player(p, Domain.Pairing.Quiz.QuizSituation.OwnId(i))).ToList(),
+            s.Opponent.Select((p, i) => Player(p, Domain.Pairing.Quiz.QuizSituation.OpponentId(i))).ToList(),
+            Enumerable.Range(0, Domain.Pairing.Quiz.QuizSituation.Players)
+                .Select(o => (IReadOnlyList<int>)Enumerable.Range(0, Domain.Pairing.Quiz.QuizSituation.Players).Select(p => s.Level(o, p)).ToList())
+                .ToList(),
+            Positions(state.RemainingOwn), Positions(state.RemainingOpponent),
+            state.OwnDefender is { } od ? Domain.Pairing.Quiz.QuizSituation.Position(od) : null,
+            state.OpponentDefender is { } pd ? Domain.Pairing.Quiz.QuizSituation.Position(pd) : null,
+            Positions(state.OwnAttackers), Positions(state.OpponentAttackers),
+            state.Games.Select(g => new QuizGameDto(Domain.Pairing.Quiz.QuizSituation.Position(g.Own),
+                Domain.Pairing.Quiz.QuizSituation.Position(g.Opponent))).ToList());
+    }
+
+    /// <summary>Everything an analysis needs: the situations (with the strategies' picks) and every answer.</summary>
+    public static QuizExportDto ToExportDto(this IReadOnlyList<Domain.Pairing.Quiz.QuizInvite> invites, DateTimeOffset now)
+    {
+        var situations = Domain.Pairing.Quiz.QuizSituations.All;
+        var scale = Domain.Pairing.Quiz.QuizSituation.Scale;
+        return new QuizExportDto(now,
+            "Captain quiz: each situation is one decision of 'our' team in an 8 v 8 team pairing (defender, then two attackers, " +
+            "then the choice of one of the opponent's two attackers). Positions are 0-based in the own / opponent team. Matrix and " +
+            "Scores are our rating of every game (rows: own players, columns: opponent players). In the choice step a pick is the " +
+            "opponent attacker we take against our defender. PlaySafe / BestAverage / AvoidMinus are the first options of the app's " +
+            "strategies; Tied = more than one option of Play safe is equally good. Answers hold the person's pick per situation.",
+            scale.ToDto(), situations.Select(s => ToExportDto(s, scale)).ToList(),
+            invites.Select(i => new QuizExportInviteDto(i.Name, i.CreatedAt, i.AnsweredCount,
+                i.Answers.OrderBy(a => a.Index).Select(a =>
+                {
+                    var s = situations[a.Index];
+                    bool Same(IReadOnlyList<int> pick) => pick.SequenceEqual(a.Picks);
+                    return new QuizExportAnswerDto(a.Index, Pick(s, a.Picks), a.AnsweredAt,
+                        Same(s.SafePick), Same(s.BestAveragePick), Same(s.AvoidMinusPick));
+                }).ToList())).ToList());
+    }
+
+    private static QuizExportSituationDto ToExportDto(Domain.Pairing.Quiz.QuizSituation s, RatingScale scale)
+    {
+        var state = s.State;
+        static string Step(Domain.Pairing.PairingStep step) => step.ToString().ToLowerInvariant();
+        static int Pos(Domain.Common.PlayerId id) => Domain.Pairing.Quiz.QuizSituation.Position(id);
+        List<QuizExportPlayerDto> Team(IReadOnlyList<Domain.Pairing.Quiz.QuizPlayer> team) => team
+            .Select((p, i) => new QuizExportPlayerDto(i, p.Name, GameSystem.NinthAge.FindArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
+        // the moves as they were made: ours / theirs per step (choices: the opponent attacker we took / our attacker they took)
+        var moves = new List<QuizExportMoveDto>();
+        var replay = Domain.Pairing.PairingState.Start(
+            Enumerable.Range(0, Domain.Pairing.Quiz.QuizSituation.Players).Select(Domain.Pairing.Quiz.QuizSituation.OwnId).ToList(),
+            Enumerable.Range(0, Domain.Pairing.Quiz.QuizSituation.Players).Select(Domain.Pairing.Quiz.QuizSituation.OpponentId).ToList());
+        foreach (var move in s.PriorMoves)
+        {
+            moves.Add(move switch
+            {
+                Domain.Pairing.DefendersMove d => new QuizExportMoveDto(Step(replay.Step), [Pos(d.Own)], [Pos(d.Opponent)]),
+                Domain.Pairing.AttackersMove a => new QuizExportMoveDto(Step(replay.Step), [Pos(a.OwnA), Pos(a.OwnB)], [Pos(a.OpponentA), Pos(a.OpponentB)]),
+                Domain.Pairing.ChoicesMove c => new QuizExportMoveDto(Step(replay.Step), [Pos(c.OwnAccepts)], [Pos(c.OpponentAccepts)]),
+                _ => throw new InvalidOperationException(),
+            });
+            replay = replay.Apply(move);
+        }
+
+        var step = state.Step;
+        return new QuizExportSituationDto(s.Index, state.Round, Step(step), Team(s.Own), Team(s.Opponent),
+            Enumerable.Range(0, 8).Select(o => (IReadOnlyList<string>)Enumerable.Range(0, 8).Select(p => scale.Levels[s.Level(o, p)].Label).ToList()).ToList(),
+            Enumerable.Range(0, 8).Select(o => (IReadOnlyList<double>)Enumerable.Range(0, 8).Select(p => s.Score(o, p)).ToList()).ToList(),
+            moves, state.Games.Select(g => new QuizGameDto(Pos(g.Own), Pos(g.Opponent))).ToList(),
+            s.Options().Select(o => Pick(s, o)).ToList(), Pick(s, s.SafePick), Pick(s, s.BestAveragePick), Pick(s, s.AvoidMinusPick),
+            s.SafeTopPicks.Select(p => Pick(s, p)).ToList(), s.Tied);
+    }
+
+    /// <summary>Positions with names: our players, except in the choice step where the opponent's attacker is picked.</summary>
+    private static QuizExportPickDto Pick(Domain.Pairing.Quiz.QuizSituation s, IReadOnlyList<int> positions)
+    {
+        var team = s.State.Step == Domain.Pairing.PairingStep.Choices ? s.Opponent : s.Own;
+        return new QuizExportPickDto(positions, positions.Select(p => team[p].Name).ToList());
+    }
 }

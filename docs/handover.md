@@ -127,6 +127,18 @@ assuming the opponent sees our matrix negated, and equal options shown as "★ 1
   decision, their matrix, new game, replay with hints, stepping through every decision incl. the automatic last games.
   Server-side, stateless (seed + all picks), small game cache.
 
+## Captain quiz (design #70, state 30.11.2026)
+
+Option B below is built: the admin (Admin page → "Captain quiz") creates one link per person (`/quiz/{token}`), the person
+answers 20 frozen situations without signing in, the admin sees progress (one stacked bar + "x / 20" per link) and exports
+all answers as JSON (`GET /api/admin/quiz/export`, button "Export answers (JSON)"). Hand that file to Claude for the
+analysis below (agreement rate per strategy is already in the file: `agreesPlaySafe` / `agreesBestAverage` / `agreesAvoidMinus`).
+Situations: `src/ProPair.Domain/Pairing/Quiz/QuizSituations.cs` (generated once, frozen; generator:
+`dotnet run -c Release --project tools/ProPair.Simulation -- quiz [seeds] [file]` – do not regenerate, existing answers would
+no longer match). Composition: 8 defender / 8 attacker / 4 choice; rounds 6 / 10 / 4; 3 ties, 3 controls (all strategies
+agree), 14 disagreements. Not checked locally: the admin page with a real admin sign-in (the identity provider blocks localhost;
+checked with the admin check lifted temporarily) and the JSON download in a browser's save dialog (the endpoint was checked with curl).
+
 ## Next: how would experienced captains decide?
 
 The user wants to show the app to friends who are strong at pairing and learn their "brain algorithm". What we know from
@@ -169,7 +181,7 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
   no rules texts; also check the licence of the texts.
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
-- Pro captains' decisions: choose option A/B/C above, then build (see "Next").
+- Pro captains' decisions: option B (quiz) is built, send the links and analyse the export (see "Captain quiz"); option A (analysis of saved practice pairings) is still open.
 - Practice: re-run the simulation with the tie-break; maybe the trainer's opponent strategy and noise as settings.
 - Further open questions: design doc, section "Open questions".
 

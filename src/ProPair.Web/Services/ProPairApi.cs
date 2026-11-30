@@ -60,6 +60,25 @@ public sealed class ProPairApi(HttpClient http)
     public async Task OpenDashboardSessionAsync() =>
         await EnsureAsync(await http.PostAsync("api/admin/dashboard-session", null));
 
+    // captain quiz (admin side, then the person's side – no sign-in, the token is the key)
+
+    public async Task<QuizInviteDto> CreateQuizInviteAsync(string name) =>
+        await ReadAsync<QuizInviteDto>(await http.PostAsJsonAsync("api/admin/quiz", new CreateQuizInviteRequest(name)));
+
+    public async Task<QuizInviteListDto> GetQuizInvitesAsync() =>
+        await ReadAsync<QuizInviteListDto>(await http.GetAsync("api/admin/quiz"));
+
+    public async Task DeleteQuizInviteAsync(Guid id) => await EnsureAsync(await http.DeleteAsync($"api/admin/quiz/{id}"));
+
+    public Task<(byte[] Content, string FileName)> ExportQuizAsync() => DownloadAsync("api/admin/quiz/export");
+
+    public async Task<QuizDto> GetQuizAsync(string token) =>
+        await ReadAsync<QuizDto>(await http.GetAsync($"api/quiz/{Uri.EscapeDataString(token)}"));
+
+    public async Task<QuizProgressDto> AnswerQuizAsync(string token, int index, IReadOnlyList<int> picks) =>
+        await ReadAsync<QuizProgressDto>(await http.PutAsJsonAsync(
+            $"api/quiz/{Uri.EscapeDataString(token)}/answers/{index}", new AnswerQuizRequest(picks)));
+
     public async Task CloseDashboardSessionAsync() => await EnsureAsync(await http.DeleteAsync("api/dashboard-session"));
 
     /// <summary>A file the app saves itself, with the name the server gives it.</summary>
@@ -214,6 +233,8 @@ public sealed class ProPairApi(HttpClient http)
 public sealed class ApiException(string message, System.Net.HttpStatusCode? status = null) : Exception(message)
 {
     /// <summary>The server refuses: when loading a preparation, this token (or none) does not open it.</summary>
+    public bool IsNotFound => status == System.Net.HttpStatusCode.NotFound;
+
     public bool IsNoAccess => status == System.Net.HttpStatusCode.Forbidden;
 
     /// <summary>The call needs a sign-in and came without a valid one.</summary>
