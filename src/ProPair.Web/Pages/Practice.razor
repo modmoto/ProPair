@@ -42,12 +42,36 @@ else
         }
     </div>
 
-    <div class="matrix-wrap">
+    @* rebuilt (settle-in) on flip, like the pairing *@
+    <div class="matrix-wrap settle" @key="ShowAll">
         <table class="matrix pairing">
             <thead>
             <tr>
-                <th class="corner"></th>
-                @foreach (var opp in _p.Opponent.Players)
+                <th class="corner">
+                    @* full matrix ↔ remaining players: expand / collapse arrows *@
+                    <button class="flip @(ShowAll ? "on" : "")" @onclick="() => _showAll = !_showAll" disabled="@Done"
+                            title="@(ShowAll ? "Only remaining players" : "Show full matrix")"
+                            aria-label="@(ShowAll ? "Only remaining players" : "Show full matrix")">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            @if (ShowAll)
+                            {
+                                <path d="M3 3l6 6" /><path d="M9 4v5H4" />
+                                <path d="M21 3l-6 6" /><path d="M15 4v5h5" />
+                                <path d="M3 21l6-6" /><path d="M9 20v-5H4" />
+                                <path d="M21 21l-6-6" /><path d="M15 20v-5h5" />
+                            }
+                            else
+                            {
+                                <path d="M9 9L3 3" /><path d="M3 8V3h5" />
+                                <path d="M15 9l6-6" /><path d="M16 3h5v5" />
+                                <path d="M9 15l-6 6" /><path d="M3 16v5h5" />
+                                <path d="M15 15l6 6" /><path d="M21 16v5h-5" />
+                            }
+                        </svg>
+                    </button>
+                </th>
+                @foreach (var opp in Columns)
                 {
                     <th class="@HeaderClass(opp.Id, false)">
                         <button disabled="@(!CanTap(opp.Id, false))" @onclick="() => TapAsync(opp.Id, false)">
@@ -59,7 +83,7 @@ else
             </tr>
             </thead>
             <tbody>
-            @foreach (var own in _p.Own.Players)
+            @foreach (var own in Rows)
             {
                 <tr>
                     <th class="row @HeaderClass(own.Id, true)">
@@ -68,7 +92,7 @@ else
                             <span class="player">@own.Name</span>
                         </button>
                     </th>
-                    @foreach (var opp in _p.Opponent.Players)
+                    @foreach (var opp in Columns)
                     {
                         var level = Level(own.Id, opp.Id, _theirView);
                         var differs = _theirView && level?.Key != Level(own.Id, opp.Id, false)?.Key;
@@ -155,6 +179,11 @@ else
     private bool _busy;
     private bool _signedOut;
     private bool _theirView;
+    private bool _showAll;   // full matrix instead of only the remaining players; always after the pairing
+
+    private bool ShowAll => _showAll || Done;
+    private IEnumerable<PlayerDto> Rows => _p!.Own.Players.Where(p => ShowAll || _p.RemainingOwn.Contains(p.Id));
+    private IEnumerable<PlayerDto> Columns => _p!.Opponent.Players.Where(p => ShowAll || _p.RemainingOpponent.Contains(p.Id));
     private string? _error;
 
     private bool Done => _p?.Step == "done";
