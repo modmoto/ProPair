@@ -1,12 +1,16 @@
 // Offline support for ProPair (from the Blazor PWA template). Caches the app files only:
 // API calls always go to the network; without network the app uses what LocalPairing stored on the device.
-// A new version is picked up on the next visit after all tabs were closed.
+// A new version is installed into its own cache and then waits until the page asks it to take over
+// (js/update.js), so one page never mixes files of two versions.
 // See https://aka.ms/blazor-offline-considerations
 
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall(event)));
 self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
 self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
+self.addEventListener('message', event => {
+    if (event.data === 'skipWaiting') self.skipWaiting();
+});
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;

@@ -266,6 +266,7 @@ Tactical DDD after Evans/Vernon:
 | 17 | NR sync | Separate process (`Adapters.Sync`, Hangfire, Mongo storage), daily, today to +12 months. Only T9A 3rd Edition, only team tournaments, no leagues, nothing closed/past. API only enqueues "Update" (`ISyncQueue`). |
 | 18 | List change | New list = new player id → ratings/notes start over, `ListChangedAt` → info icon. Hidden lists: last state stays, badge "No lists visible". |
 | 19 | Team size | 3–8, most common player count of teams with 3 or more (tie: the larger). Army from the list text (NR does not deliver JSON before the tournament). |
+| 20 | App updates | A new version is activated right away if it is ready before the first tap, otherwise offered in a banner (never reload under the user's hands). Checked on opening, on return to the foreground and every 5 minutes. |
 | 20 | Non-players | A player is whoever has a list. Coaches, judges, NPCs are not imported; teams without players and with fewer members than the team size are dropped. |
 | 21 | Incomplete rosters | Missing players/lists → "Dummy". Surplus lists stay out (the first ones count). Warning "Incomplete roster" in the tournament list, team choice, overview and matrix. |
 | 22 | List format | Anti-corruption layer in the New Recruit adapter (`ArmyListTranslator`): header lines, point totals, footers and duplicate lists removed; placeholders ("kadrowicz") are not a list; unknown formats only lose total and footer. Army is detected from the raw text beforehand. List comparison counts only the units. |

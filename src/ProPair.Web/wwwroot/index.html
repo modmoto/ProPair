@@ -24,6 +24,11 @@
         <div class="loading-progress-text"></div>
     </div>
 
+    <div id="update-ui" role="status">
+        <span>A new version is available.</span>
+        <button type="button">Reload</button>
+    </div>
+
     <div id="blazor-error-ui">
         An unhandled error has occurred.
         <a href="." class="reload">Reload</a>
@@ -34,7 +39,7 @@
     <script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
     <!-- plain name: the fingerprint placeholder is not replaced when the API project publishes the app -->
     <script src="_framework/blazor.webassembly.js"></script>
-    <script>navigator.serviceWorker?.register('service-worker.js', { updateViaCache: 'none' });</script>
+    <script src="js/update.js"></script>
 </body>
 
 </html>
