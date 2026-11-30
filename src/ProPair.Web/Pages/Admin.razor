@@ -119,7 +119,7 @@ else
     {
         var user = await Session.UserAsync();
         _signedIn = user is not null;
-        _admin = user?.IsInRole("admin") == true;
+        _admin = user?.IsInRole(Auth.Admin) == true;
         _loaded = true;
         if (_admin) await RunAsync(LoadQuizAsync);
     }

@@ -17,10 +17,10 @@ public sealed class AuthOptions
     public string Audience { get; set; } = "pro-pair-api";
 }
 
-internal static class Auth
+public static class Auth
 {
     /// <summary>Requires the admin role in the access token (API calls).</summary>
-    public const string Admin = "admin";
+    public const string Admin = "admin-pro-pair";
 
     /// <summary>
     /// Requires the admin role in the dashboard cookie: a page like /hangfire is opened by the browser itself,
