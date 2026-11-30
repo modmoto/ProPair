@@ -7,7 +7,7 @@
   <data name="PDFExport" xml:space="preserve"><value>PDF-Export</value></data>
   <data name="PossibleAsSoonAsOpponentListsAreKnown" xml:space="preserve"><value>Möglich, sobald die Gegnerlisten bekannt sind.</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
-  <data name="PerTeamTheMatrixWithAllListsNothing" xml:space="preserve"><value>Pro Team die Matrix mit allen Listen, sonst nichts.</value></data>
+  <data name="CoverContentsThenPerTeamOnlyTheMatrix" xml:space="preserve"><value>Deckblatt, Inhalt, dann pro Team die Matrix mit allen Listen. Keine Listenseiten.</value></data>
   <data name="CoverContentsThenPerTeamTheMatrixWith" xml:space="preserve"><value>Deckblatt, Inhalt, dann pro Team die Matrix mit allen Listen und eine Seite pro Liste mit deinen Notizen.</value></data>
   <data name="OnlyExportSummary" xml:space="preserve"><value>Nur Zusammenfassung exportieren</value></data>
   <data name="Teams" xml:space="preserve"><value>Teams</value></data>

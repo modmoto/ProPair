@@ -8,7 +8,7 @@
 @if (Flyout.Card is { } card)
 {
     <div class="rule-backdrop" @onclick="Flyout.Close"></div>
-    <section class="rule-flyout" role="dialog" aria-label="@card.Name" tabindex="-1" @onkeydown="KeyDown">
+    <section class="rule-flyout @(card.Profile.Count > 0 ? "profile-card" : "")" role="dialog" aria-label="@card.Name" tabindex="-1" @onkeydown="KeyDown">
         <header>
             @if (Flyout.CanGoBack)
             {
@@ -31,34 +31,59 @@
                     {
                         <h3>@section.Title</h3>
                     }
-                    @if (section.Kind != "Rule")
+                    @if (section.Kind == "Ranged Weapon")
                     {
-                        <p class="kind muted">@section.Kind</p>
+                        @* the values in a table, as army builders show a ranged weapon *@
+                        <h3>@section.Kind</h3>
+                        <table class="weapon-table">
+                            <thead>
+                            <tr>
+                                @foreach (var column in Shooting)
+                                {
+                                    <th scope="col">@column</th>
+                                }
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                @foreach (var column in Shooting)
+                                {
+                                    <td>
+                                        @if (section.Fields.FirstOrDefault(f => f.Label == column) is { } value)
+                                        {
+                                            <RuleRuns Text="value.Text" />
+                                        }
+                                        else
+                                        {
+                                            <text>–</text>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            </tbody>
+                        </table>
+                        @* below the table: the attack attributes and what else the weapon says *@
+                        @foreach (var field in section.Fields.Where(f => !Shooting.Contains(f.Label)))
+                        {
+                            <p><RuleRuns Text="field.Text" /></p>
+                        }
                     }
-                    @foreach (var field in section.Fields)
+                    else
                     {
-                        <p>
-                            @if (field.Label.Length > 0)
-                            {
-                                <span class="label muted">@field.Label: </span>
-                            }
-                            @foreach (var run in field.Text)
-                            {
-                                @if (run.Text == "\n")
+                        @if (section.Kind != "Rule")
+                        {
+                            <p class="kind muted">@section.Kind</p>
+                        }
+                        @foreach (var field in section.Fields)
+                        {
+                            <p>
+                                @if (field.Label.Length > 0)
                                 {
-                                    <br />
+                                    <span class="label muted">@field.Label: </span>
                                 }
-                                else if (Flyout.Has(run.Card))
-                                {
-                                    <span class="@Css(run) term" role="button" tabindex="0"
-                                          @onclick="() => Flyout.Follow(run.Card!)">@run.Text</span>
-                                }
-                                else
-                                {
-                                    <span class="@Css(run)">@run.Text</span>
-                                }
-                            }
-                        </p>
+                                <RuleRuns Text="field.Text" />
+                            </p>
+                        }
                     }
                 </div>
             }
@@ -67,6 +92,9 @@
 }
 
 @code {
+    /// <summary>The values of a ranged weapon, named as in the army books.</summary>
+    private static readonly string[] Shooting = ["Aim", "Range", "Shots", "Str", "AP"];
+
     protected override void OnInitialized()
     {
         Flyout.Changed += StateHasChanged;
@@ -85,6 +113,4 @@
     {
         if (e.Key == "Escape") Flyout.Close();
     }
-
-    private static string Css(TextRunDto run) => $"{(run.Bold ? "b" : "")} {(run.Italic ? "i" : "")}";
 }

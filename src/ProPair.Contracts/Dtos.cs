@@ -362,7 +362,8 @@ public sealed record ProfileRowDto(string Name, MountRefDto? Mount, IReadOnlyLis
 public sealed record MountRefDto(string Name, string? Card, bool Upgrade);
 
 /// <param name="Now">The value with equipment, upgrades and mount, where it differs from the printed one.</param>
-public sealed record ProfileCellDto(string Label, string Value, string? Now);
+/// <param name="Conditional">With the bonuses that only count sometimes (charge …), where they add something.</param>
+public sealed record ProfileCellDto(string Label, string Value, string? Now, string? Conditional = null);
 
 /// <param name="Upgrade">The unit only has it because of its upgrades.</param>
 public sealed record RuleRefDto(string Name, string? Card, bool Upgrade);

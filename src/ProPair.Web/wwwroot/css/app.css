@@ -948,22 +948,26 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .rule-body > :first-child > h3:first-child, .rule-body > h3:first-child { margin-top: .2rem; }
 .rule-section .kind { font-size: .72rem; margin: .1rem 0; }
 .rule-section p { margin: .25rem 0; overflow-wrap: anywhere; }
+/* a ranged weapon's values */
+.weapon-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; margin: .2rem 0 .35rem; }
+.weapon-table th, .weapon-table td { border: 1px solid var(--line); padding: .25rem .2rem; overflow-wrap: anywhere; }
+.weapon-table th { font-size: .75rem; font-weight: 600; background: #f1f3f6; }
 .rule-body .b { font-weight: 700; }
 .rule-body .i { font-style: italic; }
-/* the profile: global, defensive, offensive, every block a table with the same column width */
+/* the profile: global, defensive, offensive; the same columns in every block, rules below on phones */
 .profile-section { padding: .35rem 0 .45rem; }
 .profile-section + .profile-section { border-top: 1px solid var(--line); }
-.profile-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
-.profile-table th, .profile-table td { padding: .1rem 0; vertical-align: top; }
-.profile-table thead th { font-size: .7rem; font-weight: 400; font-style: italic; color: var(--muted); }
-.profile-table th.name { width: 36%; padding-right: .3rem; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
-.profile-table thead th.name { font-size: .75rem; font-weight: 600; }
-.profile-table td { font-weight: 700; overflow-wrap: anywhere; }
-.profile-table .now { display: block; color: var(--accent); }
-.profile-table .rowrules td { padding: 0 0 .3rem; font-weight: 400; text-align: left; }
-.profile-table tr.mount th { padding-top: .35rem; text-align: left; font-size: .75rem; color: var(--muted); }
-.profile-table tr.mount.upgrade th { color: var(--accent); }
-.sectionrules { margin: .2rem 0 0; }
+.profile-line { display: grid; grid-template-columns: 28% repeat(5, minmax(0, 1fr)); text-align: center; }
+.profile-line > * { min-width: 0; padding: .1rem 0; }
+.profile-line .name { padding-right: .3rem; text-align: left; overflow-wrap: anywhere; }
+.profile-line .name.upgrade { color: var(--accent); }
+.profile-line .value { font-weight: 700; overflow-wrap: anywhere; }
+.profile-line.head { font-size: .7rem; font-style: italic; color: var(--muted); }
+.profile-line.head .name { font-size: .75rem; font-weight: 600; }
+.profile-line .changed { display: inline-block; color: #1f7f3f; } /* wraps below the value if there is no room */
+.profile-line .side { grid-column: 1 / -1; padding-bottom: .3rem; text-align: left; }
+.profile-line.head .side, .profile-side .heading { display: none; }
+.profile-side { margin-top: .2rem; }
 /* rules as a line of links: dark what the unit always has, blue what upgrades bring */
 .rulelinks { line-height: 1.9; }
 .rulelink {
@@ -975,6 +979,17 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .rulelinks .tags { color: var(--muted); }
 @media (min-width: 640px) {
     .rule-flyout { bottom: auto; top: 12vh; width: 440px; margin: 0 auto; }
+}
+/* room for the rules in a column on the right, as in army builders */
+@media (min-width: 760px) {
+    .rule-flyout.profile-card { top: 8vh; width: min(760px, calc(100% - 1rem)); }
+    .profile-section:not(.attacks) { display: grid; grid-template-columns: 25rem minmax(0, 1fr); column-gap: .8rem; align-items: start; }
+    .profile-line { grid-template-columns: 7.5rem repeat(5, 3.5rem); }
+    .profile-section.attacks .profile-line { grid-template-columns: 7.5rem repeat(5, 3.5rem) minmax(0, 1fr); }
+    .profile-line .side { grid-column: auto; padding-left: .8rem; }
+    .profile-line.head .side { display: block; }
+    .profile-side { grid-column: 2; margin-top: 0; }
+    .profile-side .heading { display: block; padding: .1rem 0; font-size: .7rem; font-style: italic; color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) {
     .rule-backdrop, .rule-flyout { animation: none; }

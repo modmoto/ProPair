@@ -87,11 +87,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Per team the matrix with all lists, nothing else..
+        ///   Looks up a localized string similar to Cover, contents, then per team the matrix with all lists. No list pages..
         /// </summary>
-        internal static string PerTeamTheMatrixWithAllListsNothing {
+        internal static string CoverContentsThenPerTeamOnlyTheMatrix {
             get {
-                return ResourceManager.GetString("PerTeamTheMatrixWithAllListsNothing", resourceCulture);
+                return ResourceManager.GetString("CoverContentsThenPerTeamOnlyTheMatrix", resourceCulture);
             }
         }
         

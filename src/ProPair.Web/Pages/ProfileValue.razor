@@ -1,11 +1,12 @@
-@* One characteristic: the printed value, below it in brackets what it becomes. *@
+@* One characteristic as army builders write it: the printed value and behind it, in green brackets, what it is with
+   equipment, upgrades, mount and the bonuses that only count sometimes (charge …). *@
 
 @if (Cell is not null)
 {
     <span>@Cell.Value</span>
-    @if (Cell.Now is not null)
+    @if ((Cell.Conditional ?? Cell.Now) is { } changed)
     {
-        <span class="now">(@Cell.Now)</span>
+        @(" ")<span class="changed">(@changed)</span>
     }
 }
 

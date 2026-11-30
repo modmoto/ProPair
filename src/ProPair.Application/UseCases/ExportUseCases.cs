@@ -11,7 +11,7 @@ public sealed class ExportPreparationPdf(
     IPreparationPdfRenderer renderer, IClock clock)
 {
     /// <param name="selected">Opponents to include; empty = all. Opponents without lists are always left out.</param>
-    /// <param name="summaryOnly">Only the overview page of each opponent.</param>
+    /// <param name="summaryOnly">Without the list pages: cover, contents and the overview of each opponent.</param>
     public async Task<ExportedFile> ExecuteAsync(PreparationRef at, IReadOnlyCollection<ParticipantId> selected,
         bool summaryOnly = false, CancellationToken ct = default)
     {

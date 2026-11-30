@@ -1,0 +1,30 @@
+@* A formatted text of a rule; the rules named in it open from there. *@
+@inject RuleFlyoutState Flyout
+
+@foreach (var run in Text)
+{
+    @if (run.Text == "\n")
+    {
+        <br />
+    }
+    else if (Flyout.Has(run.Card))
+    {
+        <span class="@Css(run) term" role="button" tabindex="0" @onclick="() => Flyout.Follow(run.Card!)"
+              @onkeydown="e => KeyDown(e, run.Card!)">@run.Text</span>
+    }
+    else
+    {
+        <span class="@Css(run)">@run.Text</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TextRunDto> Text { get; set; } = [];
+
+    private static string Css(TextRunDto run) => $"{(run.Bold ? "b" : "")} {(run.Italic ? "i" : "")}";
+
+    private void KeyDown(KeyboardEventArgs e, string card)
+    {
+        if (e.Key is "Enter" or " ") Flyout.Follow(card);
+    }
+}

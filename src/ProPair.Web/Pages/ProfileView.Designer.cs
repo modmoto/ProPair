@@ -60,11 +60,20 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Mount:.
+        ///   Looks up a localized string similar to Model rules.
         /// </summary>
-        internal static string Mount {
+        internal static string ModelRules {
             get {
-                return ResourceManager.GetString("Mount", resourceCulture);
+                return ResourceManager.GetString("ModelRules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weapons, attack attributes and properties.
+        /// </summary>
+        internal static string WeaponsAndProperties {
+            get {
+                return ResourceManager.GetString("WeaponsAndProperties", resourceCulture);
             }
         }
     }

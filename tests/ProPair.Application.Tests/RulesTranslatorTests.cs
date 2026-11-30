@@ -68,6 +68,7 @@ public class RulesTranslatorTests
         var unit = Assert.Single(Army.Units, u => u.Name == "Myrmidons");
         var model = Assert.Single(unit.Models);
         Assert.Equal([new Stat("Adv", "5")], model.Lines[0].Stats);
+        Assert.Equal(["fury"], model.Lines[1].Carries!);
         // rules stay with the characteristics they are written under
         Assert.Equal(["Stomp Attack (1)", "Swift"], model.Lines[0].Rules.Select(r => r.Name));
         var fury = Assert.Single(model.Lines[1].Rules);
@@ -80,9 +81,13 @@ public class RulesTranslatorTests
     {
         var model = Army.Units.Single(u => u.Name == "Myrmidons").Options.Single(o => o.Name == "Myrmidon");
 
-        var change = Assert.Single(model.Options.Single(o => o.Name == "Spear").Changes!);
-        Assert.Equal(new StatChange("spear", "Offensive", "AP", ChangeKind.Add, "1", Weapon: true), change);
-        // once per game: not part of the profile
+        // the one marked as conditional is kept as such; the one depending on the army is left out
+        Assert.Equal(
+        [
+            new StatChange("spear", "Offensive", "AP", ChangeKind.Add, "1", Weapon: true),
+            new StatChange("spear", "Offensive", "AP", ChangeKind.Add, "2", Weapon: true, Conditional: true),
+        ], model.Options.Single(o => o.Name == "Spear").Changes!);
+        // once per game and not marked: not part of the profile
         Assert.Null(model.Options.Single(o => o.Name == "Banner").Changes);
     }
 
@@ -108,24 +113,6 @@ public class RulesTranslatorTests
     }
 
     [Fact]
-    public void The_shield_counts_although_it_is_marked_as_conditional()
-    {
-        const string army = """
-            { "catalogue": { "id": "cat", "sharedSelectionEntries": [ { "id": "unit", "name": "Guard", "type": "unit",
-              "selectionEntries": [ { "id": "o", "name": "Shield", "type": "upgrade", "modifiers": [
-                { "field": "t-ap", "type": "increment", "value": 1, "affects": "self.profiles.Defensive",
-                  "comment": "<conditional> see rule" } ] } ] } ] } }
-            """;
-
-        var rules = Assert.Single(RulesTranslator.Translate(new Dictionary<string, string>
-        {
-            ["_t9a.gamesystem.json"] = GameSystem, ["daemon_legions.cat.json"] = army,
-        }));
-
-        Assert.Single(Assert.Single(Assert.Single(rules.Units).Options).Changes!);
-    }
-
-    [Fact]
     public void Mobility_set_as_the_old_march_distance_is_halved()
     {
         const string army = """
@@ -140,6 +127,76 @@ public class RulesTranslatorTests
         }));
 
         Assert.Equal("8", Assert.Single(Assert.Single(Assert.Single(rules.Units).Options).Changes!).Value);
+    }
+
+    // texts of a weapon and a banner that name rules without marking them
+    private const string Archers = """
+        { "catalogue": { "id": "cat",
+          "sharedProfiles": [
+            { "id": "quick", "name": "Quick to Fire", "typeName": "Attack Attribute",
+              "characteristics": [ { "name": "Attack Attribute", "$text": "Shoots on the march." } ] },
+            { "id": "dice", "name": "Dice", "typeName": "Rule",
+              "characteristics": [ { "name": "Rule", "$text": "Six sided." } ] },
+            { "id": "bow", "name": "Long Bow", "typeName": "Ranged Weapon", "characteristics": [
+              { "name": "Aim", "typeId": "t-aim", "$text": "" }, { "name": "Range", "typeId": "t-range", "$text": "30\"" },
+              { "name": "Attack Attributes", "typeId": "t-attr",
+                "$text": "Quick to Fire<br><table><tr><td>Long Bow</td><td>X</td></tr></table>" } ] },
+            { "id": "flag", "name": "War Flag", "typeName": "Banner Enchant", "characteristics": [
+              { "name": "Banner Enchant", "$text": "Roll Dice: the unit gains Fury and Quick to Fire. Furyless units do not." } ] } ],
+          "sharedSelectionEntries": [ { "id": "unit", "name": "Archers", "type": "unit",
+            "profiles": [ { "id": "p", "name": "Archer", "typeName": "Offensive", "characteristics": [
+              { "name": "Rules", "$text": "Fury, Multiple Wounds (2, towards Height (4-5)), Long Bow" } ] } ],
+            "selectionEntries": [
+              { "id": "o-bow", "name": "Long Bow", "type": "upgrade", "infoLinks": [
+                { "id": "l-bow", "name": "Long Bow", "targetId": "bow",
+                  "modifiers": [ { "field": "t-aim", "type": "set", "value": "3+" } ] } ] },
+              { "id": "o-flag", "name": "War Flag", "type": "upgrade",
+                "infoLinks": [ { "id": "l-flag", "name": "War Flag", "targetId": "flag" } ] } ] } ]
+        } }
+        """;
+
+    private static ArmyRules Translated(string army) => Assert.Single(RulesTranslator.Translate(
+        new Dictionary<string, string> { ["_t9a.gamesystem.json"] = GameSystem, ["daemon_legions.cat.json"] = army }));
+
+    private static RuleSection Section(ArmyRules rules, string upgrade) => Assert.Single(rules.Cards[
+        Assert.Single(Assert.Single(rules.Units).Options, o => o.Name == upgrade).Card!].Sections);
+
+    /// <summary>"text→rule" for every part of a field that opens a rule.</summary>
+    private static string[] Links(ArmyRules rules, RuleField field) => field.Text.Where(r => r.Card is not null)
+        .Select(r => $"{r.Text}→{rules.Cards[r.Card!].Name}").ToArray();
+
+    [Fact]
+    public void Special_rules_open_wherever_a_text_names_them_but_not_words_the_rulebook_merely_explains()
+    {
+        var rules = Translated(Archers);
+
+        var banner = Assert.Single(Section(rules, "War Flag").Fields);
+
+        Assert.Equal(["Fury→Fury", "Quick to Fire→Quick to Fire"], Links(rules, banner));
+        Assert.Equal("Roll Dice: the unit gains Fury and Quick to Fire. Furyless units do not.",
+            string.Concat(banner.Text.Select(r => r.Text)));
+    }
+
+    [Fact]
+    public void A_ranged_weapon_has_the_values_of_the_unit_and_no_second_table_in_its_attributes()
+    {
+        var rules = Translated(Archers);
+
+        var fields = Section(rules, "Long Bow").Fields;
+
+        Assert.Equal(["Aim", "Range", "Attack Attributes"], fields.Select(f => f.Label));
+        Assert.Equal("3+", Assert.Single(fields[0].Text).Text);
+        Assert.Equal("Quick to Fire", string.Concat(fields[2].Text.Select(r => r.Text)));
+        Assert.Equal(["Quick to Fire→Quick to Fire"], Links(rules, fields[2]));
+    }
+
+    [Fact]
+    public void A_value_with_brackets_of_its_own_stays_one_rule()
+    {
+        var model = Assert.Single(Assert.Single(Translated(Archers).Units).Models);
+
+        Assert.Equal(["Fury", "Multiple Wounds (2, towards Height (4-5))", "Long Bow"],
+            Assert.Single(model.Lines).Rules.Select(r => r.Name));
     }
 
     [Theory]

@@ -9,8 +9,23 @@ public static partial class RuleName
     public static string Of(string name) =>
         Spaces().Replace(name.Replace('’', '\'').Replace('‘', '\''), " ").Trim().ToLowerInvariant();
 
-    /// <summary>Without a trailing value: "Stomp Attack (1)" → "Stomp Attack".</summary>
-    public static string Base(string name) => TrailingValue().Replace(name, "").Trim();
+    /// <summary>
+    /// Without a trailing value, which may have brackets of its own: "Multiple Wounds (2, towards Height (4-5))" →
+    /// "Multiple Wounds".
+    /// </summary>
+    public static string Base(string name)
+    {
+        var text = name.Trim();
+        if (!text.EndsWith(')')) return text;
+        var depth = 0;
+        for (var i = text.Length - 1; i >= 0; i--)
+        {
+            if (text[i] == ')') depth++;
+            else if (text[i] == '(' && --depth == 0) return text[..i].Trim();
+        }
+
+        return text;
+    }
 
     /// <summary>The name, then what its singular could look like: lists count units ("10 Greybeards", "3 Great Bats").</summary>
     public static IEnumerable<string> Forms(string name)
@@ -33,7 +48,4 @@ public static partial class RuleName
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
-
-    [GeneratedRegex(@"\s*\([^()]*\)\s*$")]
-    private static partial Regex TrailingValue();
 }

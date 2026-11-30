@@ -14,16 +14,19 @@ namespace ProPair.Adapters.NewRecruit.Acl;
 /// <item>A unit's own profiles are those of its models (and of a mount it must have); chosen mounts come with
 ///   their option.</item>
 /// <item>Groups of options are only structure of the army builder and are dissolved.</item>
-/// <item>Changes of characteristics ("modifiers" with "affects") are kept per upgrade and per model. Left out:
-///   those with conditions on the rest of the army, changes of rule names, and bonuses that do not always apply –
-///   marked "&lt;conditional&gt;" by the army books (charge, duel …), or items used once or activated. The shield is
-///   marked too (not with a two-handed weapon in close combat) but counts, as it applies nearly always.</item>
+/// <item>Changes of characteristics ("modifiers" with "affects") are kept per upgrade and per model; those the army
+///   books mark "&lt;conditional&gt;" (charge, duel, shield …) are kept as such. Left out: those with conditions on
+///   the rest of the army, changes of rule names, and unmarked bonuses of items used once or activated.</item>
+/// <item>A text of a weapon or item shows it as the list takes it: what a link sets on it (e.g. the aim of a
+///   ranged weapon) counts.</item>
+/// <item>Rules named in a text can be opened: every name written in bold, and the special rules a model, weapon or
+///   item can have wherever they are written.</item>
 /// </list>
 /// </summary>
 public static partial class RulesTranslator
 {
     /// <summary>Raise it when the translation changes: stored rules are then built again.</summary>
-    public const int Version = 2;
+    public const int Version = 4;
 
     private const int MaxDepth = 8;
 
@@ -73,7 +76,7 @@ public static partial class RulesTranslator
             foreach (var root in shared) AddTexts(root);
 
             var units = UnitEntries(catalogue).Select(Unit).ToList();
-            LinkNamedRules();
+            LinkNamedRules(units);
             return new ArmyRules(armyId, units, _cards, _names, ArmyRules.CurrentFormat);
         }
 
@@ -185,7 +188,7 @@ public static partial class RulesTranslator
         {
             var ordered = stats.OrderBy(p => Array.IndexOf(StatKinds, Text(p, "typeName"))).ToList();
             var linked = WithTarget(entry).SelectMany(n => Items(n, "infoLinks")).Where(Shown)
-                .Select(l => (Name: LinkName(l), Section: Section(Resolve(l))))
+                .Select(l => (Name: LinkName(l), Section: Section(Resolve(l), l)))
                 .Where(l => l.Section is not null)
                 .Select(l => (l.Name, l.Section!.Kind, Card: Card(new RuleCard(l.Section.Title, [l.Section], []))))
                 .ToList();
@@ -221,7 +224,8 @@ public static partial class RulesTranslator
                         .Where(s => s.Value.Length > 0)
                         .ToList(),
                     refs[i],
-                    string.Join(", ", SplitRules(Characteristic(p, "Tags")))))
+                    string.Join(", ", SplitRules(Characteristic(p, "Tags"))),
+                    SplitRules(Characteristic(p, "Rules")).Select(r => RuleName.Of(RuleName.Base(r))).ToList()))
                 .ToList();
         }
 
@@ -250,27 +254,28 @@ public static partial class RulesTranslator
                 foreach (var profile in Items(node, "profiles"))
                 {
                     var weapon = Text(profile, "typeName") == "Melee Weapon";
-                    if (weapon || !Temporary(profile)) Add(profile, RuleName.Of(Text(profile, "name")), weapon);
+                    Add(profile, RuleName.Of(Text(profile, "name")), weapon, !weapon && Temporary(profile));
                 }
                 foreach (var link in Items(node, "infoLinks").Where(Shown))
                 {
                     var target = Resolve(link);
                     var name = RuleName.Of(Name(link));
                     var weapon = Text(target, "typeName") == "Melee Weapon";
-                    if (!weapon && Temporary(target)) continue;
-                    Add(link, name, weapon);
-                    Add(target, name, weapon);
+                    var temporary = !weapon && Temporary(target);
+                    Add(link, name, weapon, temporary);
+                    Add(target, name, weapon, temporary);
                 }
             }
 
             return changes.Distinct().ToList();
 
-            void Add(JsonElement node, string from, bool weapon)
+            // a bonus that only lasts a while counts only if the army book marks it, then as conditional
+            void Add(JsonElement node, string from, bool weapon, bool temporary = false)
             {
                 var modifiers = Items(node, "modifiers")
                     .Concat(Items(node, "modifierGroups").Where(g => !Conditional(g)).SelectMany(g => Items(g, "modifiers")));
                 foreach (var modifier in modifiers)
-                    if (Change(modifier, from, weapon) is { } change)
+                    if (Change(modifier, from, weapon) is { } change && (!temporary || change.Conditional))
                         changes.Add(change);
             }
         }
@@ -280,9 +285,7 @@ public static partial class RulesTranslator
 
         private StatChange? Change(JsonElement modifier, string source, bool weapon)
         {
-            if (source != "shield"
-                && Text(modifier, "comment").StartsWith("<conditional>", StringComparison.OrdinalIgnoreCase))
-                return null;
+            var conditional = Text(modifier, "comment").StartsWith("<conditional>", StringComparison.OrdinalIgnoreCase);
             // "self.profiles.Offensive"; the "entries.recursive" twins repeat it for upgrades of whole units
             const string Own = "self.profiles.";
             var affects = Text(modifier, "affects");
@@ -319,7 +322,7 @@ public static partial class RulesTranslator
             }
 
             return new StatChange(source, affects[Own.Length..], stat, kind.Value, value, weapon,
-                Text(modifier, "scope") == "parent", needs);
+                Text(modifier, "scope") == "parent", needs, conditional);
         }
 
         private static string Value(string text)
@@ -333,14 +336,15 @@ public static partial class RulesTranslator
         private List<RuleSection> Sections(JsonElement entry) => WithTarget(entry)
             .SelectMany(n => Items(n, "profiles")
                 .Concat(Items(n, "rules"))
-                .Concat(Items(n, "infoLinks").Where(Shown).Select(Resolve)))
-            .Select(Section)
+                .Select(p => Section(p))
+                .Concat(Items(n, "infoLinks").Where(Shown).Select(l => Section(Resolve(l), l))))
             .OfType<RuleSection>()
             .DistinctBy(s => (s.Title, s.Kind))
             .ToList();
 
         /// <summary>A profile with a text, or a rule with a description; null for everything else.</summary>
-        private static RuleSection? Section(JsonElement node)
+        /// <param name="link">The link it is taken through, which may set values of its own.</param>
+        private static RuleSection? Section(JsonElement node, JsonElement? link = null)
         {
             var name = Text(node, "name");
             if (Text(node, "description") is { Length: > 0 } description)
@@ -348,11 +352,21 @@ public static partial class RulesTranslator
 
             var kind = Text(node, "typeName");
             if (kind.Length == 0 || StatKinds.Contains(kind)) return null;
+            var set = link is { } through
+                ? Items(through, "modifiers")
+                    .Where(m => Text(m, "type") == "set" && Text(m, "affects").Length == 0 && !Conditional(m))
+                    .GroupBy(m => Text(m, "field"))
+                    .ToDictionary(g => g.Key, g => Text(g.Last(), "value"))
+                : [];
             var fields = Items(node, "characteristics")
+                .Select(c => (Label: Text(c, "name"),
+                    Text: set.GetValueOrDefault(Text(c, "typeId")) ?? Text(c, "$text")))
+                // some ranged weapons repeat their own values as a table inside their attributes
+                .Select(c => kind == "Ranged Weapon" ? c with { Text = Table().Replace(c.Text, "") } : c)
                 // "Bound: false" only says that a spell is an ordinary one
-                .Where(c => Text(c, "$text").Trim() is { Length: > 0 } and not "false")
-                .Select(c => new RuleField(Text(c, "name") is var label && (label == kind || label == "Description") ? "" : label,
-                    RuleMarkup.Parse(Text(c, "$text"))))
+                .Where(c => c.Text.Trim() is { Length: > 0 } and not "false")
+                .Select(c => new RuleField(c.Label == kind || c.Label == "Description" ? "" : c.Label,
+                    RuleMarkup.Parse(c.Text)))
                 .ToList();
             return fields.Count == 0 ? null : new RuleSection(name, kind, fields);
         }
@@ -371,9 +385,15 @@ public static partial class RulesTranslator
             return key;
         }
 
-        /// <summary>Rules named in bold inside a text can be opened from there.</summary>
-        private void LinkNamedRules()
+        /// <summary>Rules named inside a text can be opened from there.</summary>
+        private void LinkNamedRules(IReadOnlyList<UnitRules> units)
         {
+            var abilities = Abilities(units);
+            // the longest first: "Light Lance" is not the "Lance" inside it
+            var written = abilities.Count == 0
+                ? null
+                : new Regex($@"(?<![\w'’])({string.Join('|', abilities.OrderByDescending(a => a.Length).Select(Regex.Escape))})(?![\w'’-])");
+
             foreach (var (key, card) in _cards.ToList())
                 _cards[key] = card with
                 {
@@ -381,19 +401,67 @@ public static partial class RulesTranslator
                     {
                         Fields = s.Fields.Select(f => f with
                         {
-                            Text = f.Text.Select(run => Named(run, card.Name) is { } named
-                                ? run with { Card = named }
-                                : run).ToList(),
+                            Text = f.Text.SelectMany(run => Link(run, card.Name, written)).ToList(),
                         }).ToList(),
                     }).ToList(),
                 };
         }
 
-        private string? Named(TextRun run, string self)
+        /// <summary>
+        /// Special rules as they are written: those a model or an option can have, and the attack attributes. Words the
+        /// rulebook merely explains ("Dice", "Duration") are not among them.
+        /// </summary>
+        private List<string> Abilities(IReadOnlyList<UnitRules> units)
         {
-            if (!run.Bold) return null;
-            var name = RuleName.Of(RuleName.Base(run.Text.Trim().TrimEnd('.', ',', ':', ';')));
-            return name == RuleName.Of(self) ? null : _names.GetValueOrDefault(name);
+            var keys = new HashSet<string>();
+
+            void Take(IEnumerable<ModelProfile> models) =>
+                keys.UnionWith(models.SelectMany(m => m.AllRules()).Select(r => r.Card).OfType<string>());
+
+            void Walk(UnitOption option)
+            {
+                if (option.Card is { } card && _cards[card].Sections.Any(s => s.Kind is "Rule" or "Attack Attribute"))
+                    keys.Add(card);
+                Take(option.Models);
+                foreach (var below in option.Options) Walk(below);
+            }
+
+            foreach (var unit in units)
+            {
+                Take(unit.Models);
+                foreach (var option in unit.Options) Walk(option);
+            }
+
+            keys.UnionWith(_cards.Where(c => c.Value.Sections.Any(s => s.Kind == "Attack Attribute")).Select(c => c.Key));
+            return keys.Select(k => _cards[k].Name).Where(n => _names.ContainsKey(RuleName.Of(n))).Distinct().ToList();
+        }
+
+        /// <summary>A bold name as a whole, otherwise the special rules inside the run.</summary>
+        private IEnumerable<TextRun> Link(TextRun run, string self, Regex? written)
+        {
+            if (run.Text == "\n") return [run];
+            var own = RuleName.Of(self);
+            if (run.Bold)
+            {
+                var whole = RuleName.Of(RuleName.Base(run.Text.Trim().TrimEnd('.', ',', ':', ';')));
+                if (whole == own) return [run];
+                if (_names.TryGetValue(whole, out var named)) return [run with { Card = named }];
+            }
+
+            var parts = new List<TextRun>();
+            var at = 0;
+            foreach (Match match in written?.Matches(run.Text) ?? Enumerable.Empty<Match>())
+            {
+                var name = RuleName.Of(match.Value);
+                if (name == own || !_names.TryGetValue(name, out var card)) continue;
+                if (match.Index > at) parts.Add(run with { Text = run.Text[at..match.Index] });
+                parts.Add(run with { Text = match.Value, Card = card });
+                at = match.Index + match.Length;
+            }
+
+            if (parts.Count == 0) return [run];
+            if (at < run.Text.Length) parts.Add(run with { Text = run.Text[at..] });
+            return parts;
         }
 
         private JsonElement Resolve(JsonElement node) =>
@@ -455,8 +523,23 @@ public static partial class RulesTranslator
         .Replace('\n', ' ').Trim();
 
     /// <summary>"Fearless, Devastating Charge (1 St, 1 AP)" → two rules.</summary>
-    private static IEnumerable<string> SplitRules(string text) =>
-        Comma().Split(Plain(text.Replace("<br>", ","))).Select(r => r.Trim()).Where(r => r.Length > 0);
+    private static IEnumerable<string> SplitRules(string text)
+    {
+        var plain = Plain(text.Replace("<br>", ","));
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i <= plain.Length; i++)
+        {
+            if (i < plain.Length && plain[i] == '(') depth++;
+            if (i < plain.Length && plain[i] == ')') depth--;
+            if (i < plain.Length && (plain[i] != ',' || depth > 0)) continue;
+            if (plain[start..i].Trim() is { Length: > 0 } rule) yield return rule;
+            start = i + 1;
+        }
+    }
+
+    [GeneratedRegex(@"<table.*?</table>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    private static partial Regex Table();
 
     /// <summary>Items whose bonus lasts only a while; the army books do not mark all of them.</summary>
     [GeneratedRegex(@"one use only|\b(can|may) be activated|can choose to|while another friendly", RegexOptions.IgnoreCase)]
@@ -466,7 +549,4 @@ public static partial class RulesTranslator
     [GeneratedRegex(@"\s*\(mount\)\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex MountSuffix();
 
-    /// <summary>A comma outside brackets.</summary>
-    [GeneratedRegex(@",(?![^()]*\))")]
-    private static partial Regex Comma();
 }

@@ -42,7 +42,7 @@ internal static class DtoMapping
     private static ProfileSectionDto ToDto(this ProfileSection s) => new(s.Kind,
         s.Rows.Select(r => new ProfileRowDto(r.Name,
             r.Mount is { } m ? new MountRefDto(m.Name, m.Card, m.Upgrade) : null,
-            r.Cells.Select(c => new ProfileCellDto(c.Label, c.Value, c.Now)).ToList(),
+            r.Cells.Select(c => new ProfileCellDto(c.Label, c.Value, c.Now, c.Conditional)).ToList(),
             r.Rules.Select(ToDto).ToList(), r.Tags)).ToList(),
         s.Rules.Select(ToDto).ToList());
 

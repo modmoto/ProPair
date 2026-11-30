@@ -48,8 +48,9 @@ public sealed record ModelProfile(string Name, IReadOnlyList<StatLine> Lines, st
 /// <param name="Kind">"Global", "Defensive", "Offensive" or "Size".</param>
 /// <param name="Rules">Special rules, weapons and attack attributes that belong to these characteristics.</param>
 /// <param name="Tags">Words without a rule, e.g. "Mount, Construct".</param>
+/// <param name="Carries">What the army book writes at exactly these characteristics, as in <see cref="RuleName.Of"/>.</param>
 public sealed record StatLine(string Kind, string Name, IReadOnlyList<Stat> Stats, IReadOnlyList<RuleRef> Rules,
-    string Tags = "");
+    string Tags = "", IReadOnlyList<string>? Carries = null);
 
 public sealed record Stat(string Label, string Value);
 
@@ -65,5 +66,6 @@ public enum ChangeKind { Set, Add, AtMost, AtLeast }
 /// <param name="Weapon">A close combat weapon: with several to choose from, none can be assumed.</param>
 /// <param name="ToRider">Changes the rider, not the mount that brings it.</param>
 /// <param name="Needs">Only if the model has this many of the source.</param>
+/// <param name="Conditional">Only sometimes, e.g. on the charge; the army books mark these.</param>
 public sealed record StatChange(string Source, string Line, string Stat, ChangeKind Kind, string Value,
-    bool Weapon = false, bool ToRider = false, int Needs = 1);
+    bool Weapon = false, bool ToRider = false, int Needs = 1, bool Conditional = false);

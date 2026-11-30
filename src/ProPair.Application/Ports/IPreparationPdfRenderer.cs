@@ -5,7 +5,7 @@ using ProPair.Domain.Tournaments;
 namespace ProPair.Application.Ports;
 
 /// <summary>Everything the offline document of a preparation shows.</summary>
-/// <param name="SummaryOnly">Only the overview of every opponent (matrix and lists): no cover, contents or list pages.</param>
+/// <param name="SummaryOnly">Cover, contents and the overview of every opponent (matrix and lists), but no list pages.</param>
 public sealed record PreparationReport(
     Tournament Tournament, Preparation Preparation, Participant Own, IReadOnlyList<OpponentReport> Opponents,
     DateTimeOffset CreatedAt, bool SummaryOnly = false);

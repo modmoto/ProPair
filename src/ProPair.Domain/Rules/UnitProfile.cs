@@ -15,7 +15,8 @@ public sealed record MountRef(string Name, string? Card, bool Upgrade);
 
 /// <param name="Value">As printed for the model.</param>
 /// <param name="Now">With its equipment, upgrades and mount – only where that differs.</param>
-public sealed record ProfileCell(string Label, string Value, string? Now = null);
+/// <param name="Conditional">With the bonuses that only count sometimes (charge …) – only where they add something.</param>
+public sealed record ProfileCell(string Label, string Value, string? Now = null, string? Conditional = null);
 
 /// <summary>A mount and what was taken for it.</summary>
 public sealed record Mounted(MountRef Ref, IReadOnlyList<ModelProfile> Models);
@@ -62,7 +63,7 @@ public static class UnitProfile
         var parts = riders.Select(m => new Part(m, null))
             .Concat(mounts.SelectMany(mount => mount.Models.Select(m => new Part(m, mount.Ref))))
             .ToList();
-        foreach (var part in parts) part.Changes = ChangesOf(part, parts, taken);
+        foreach (var part in parts) Collect(part, parts, taken);
 
         var upgrades = Upgrades(parts, taken);
         return new[]
@@ -79,7 +80,12 @@ public static class UnitProfile
     {
         public ModelProfile Model => model;
         public MountRef? Mount => mount;
-        public IReadOnlyList<StatChange> Changes { get; set; } = [];
+
+        /// <summary>What it has anyway, and what a mount does to it as its rider.</summary>
+        public List<StatChange> Always { get; } = [];
+
+        /// <summary>What the list gives it.</summary>
+        public List<StatChange> Chosen { get; } = [];
 
         public StatLine? Line(string kind) => model.Lines.FirstOrDefault(l => l.Kind == kind);
 
@@ -87,33 +93,41 @@ public static class UnitProfile
         public string Printed(string kind, string stat) =>
             Line(stat == Height ? "Size" : kind)?.Stats.FirstOrDefault(s => s.Label == stat)?.Value ?? "";
 
-        public string Now(string kind, string stat, string printed) =>
-            Apply(printed, Changes.Where(c => c.Stat == stat && c.Line == (stat == Height ? "Size" : kind)));
+        public string Now(string kind, string stat, string printed, bool conditional) => Apply(printed,
+            Changes(stat == Height ? "Size" : kind, null)
+                .Where(c => c.Stat == stat && (conditional || !c.Conditional)));
+
+        /// <summary>The changes of one block, or of one attacking row.</summary>
+        public IEnumerable<StatChange> Changes(string kind, StatLine? row)
+        {
+            // a weapon or rule the army book writes at some attacks counts for those only
+            bool Counts(StatChange change) => row is null
+                || row.Carries?.Contains(change.Source) == true
+                || !model.Lines.Any(l => l.Kind == "Offensive" && l.Carries?.Contains(change.Source) == true);
+
+            var always = Always.Where(Counts).ToList();
+            var chosen = Chosen.Where(Counts).ToList();
+
+            // a chosen weapon replaces what the model carries anyway; with several to choose from none is assumed
+            var picked = chosen.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
+            var carried = always.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
+            var weapon = picked.Count == 1 ? picked[0] : picked.Count == 0 && carried.Count == 1 ? carried[0] : null;
+
+            return always.Concat(chosen).Where(c => c.Line == kind && (!c.Weapon || c.Source == weapon)).Distinct();
+        }
     }
 
     /// <summary>What changes this part: its own equipment, what was taken for it, and mounts that change their rider.</summary>
-    private static List<StatChange> ChangesOf(Part part, List<Part> parts, IReadOnlyList<Taken> taken)
+    private static void Collect(Part part, List<Part> parts, IReadOnlyList<Taken> taken)
     {
+        part.Always.AddRange((part.Model.Changes ?? []).Where(c => !c.ToRider && c.Needs <= 1));
         // upgrades of the rider apply to the rider, those taken for a mount to that mount
-        var own = taken.Where(t => t.Mount == part.Mount?.Name)
-            .SelectMany(t => (t.Option?.Changes ?? []).Where(c => !c.ToRider && t.Count >= c.Needs))
-            .ToList();
-        var always = (part.Model.Changes ?? []).Where(c => !c.ToRider && c.Needs <= 1).ToList();
-
-        // a chosen weapon replaces what the model carries anyway; with several to choose from none is assumed
-        var chosen = own.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
-        var carried = always.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
-        var weapon = chosen.Count == 1 ? chosen[0] : chosen.Count == 0 && carried.Count == 1 ? carried[0] : null;
-
-        var changes = always.Concat(own).Where(c => !c.Weapon || c.Source == weapon).ToList();
-        if (part.Mount is null)
-        {
-            changes.AddRange(parts.Where(p => p.Mount is not null)
-                .SelectMany(p => p.Model.Changes ?? []).Where(c => c.ToRider));
-            changes.AddRange(taken.SelectMany(t => t.Option?.Changes ?? []).Where(c => c.ToRider));
-        }
-
-        return changes.Distinct().ToList();
+        part.Chosen.AddRange(taken.Where(t => t.Mount == part.Mount?.Name)
+            .SelectMany(t => (t.Option?.Changes ?? []).Where(c => !c.ToRider && t.Count >= c.Needs)));
+        if (part.Mount is not null) return;
+        part.Always.AddRange(parts.Where(p => p.Mount is not null)
+            .SelectMany(p => p.Model.Changes ?? []).Where(c => c.ToRider));
+        part.Always.AddRange(taken.SelectMany(t => t.Option?.Changes ?? []).Where(c => c.ToRider));
     }
 
     private static string Apply(string value, IEnumerable<StatChange> changes)
@@ -170,34 +184,47 @@ public static class UnitProfile
         var rules = parts.SelectMany(p => (p.Line(kind)?.Rules ?? [])
                 .Select(r => r with { Upgrade = p.Mount?.Upgrade == true }))
             .Concat(upgrades.Where(u => u.Section == kind).Select(u => u.Ref));
-        return new ProfileSection(kind, rows, Unique(rules));
+        // as army builders list them: what the unit always has, then what upgrades bring, each by name
+        return new ProfileSection(kind, rows, Unique(rules).OrderBy(r => r.Upgrade)
+            .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList());
     }
 
     private static ProfileCell Cell(string kind, string stat, Part row, List<Part> mounts)
     {
         var printed = row.Printed(kind, stat);
-        var now = row.Now(kind, stat, printed);
-        MountRef? from = null;
-        if (row.Mount is null)
-            foreach (var mount in mounts)
-            {
-                var value = mount.Now(kind, stat, mount.Printed(kind, stat));
-                if (value.Length == 0 || value is "C" or "Mount") continue;
-                (now, from) = (value, mount.Mount);
-            }
+        var (now, from) = Combine(kind, stat, row, mounts, conditional: false);
+        var (sometimes, _) = Combine(kind, stat, row, mounts, conditional: true);
 
         var label = Label(stat);
+        var extra = sometimes == now || sometimes is "" or "Mount" ? null : Shown(stat, sometimes);
         // "Mount" or nothing: the model has no value of its own
         if (printed is "" or "Mount")
         {
             if (now is "" or "Mount") return new ProfileCell(label, printed.Length == 0 ? "" : "–");
             // from a mount it always has: that simply is the value
             return from is { Upgrade: false }
-                ? new ProfileCell(label, Shown(stat, now))
-                : new ProfileCell(label, "–", Shown(stat, now));
+                ? new ProfileCell(label, Shown(stat, now), Conditional: extra)
+                : new ProfileCell(label, "–", Shown(stat, now), extra);
         }
 
-        return new ProfileCell(label, Shown(stat, printed), now == printed ? null : Shown(stat, now));
+        return new ProfileCell(label, Shown(stat, printed), now == printed ? null : Shown(stat, now), extra);
+    }
+
+    /// <summary>The value of a rider (or of a mount without one) once the mount is worked in.</summary>
+    private static (string Value, MountRef? From) Combine(string kind, string stat, Part row, List<Part> mounts,
+        bool conditional)
+    {
+        var now = row.Now(kind, stat, row.Printed(kind, stat), conditional);
+        MountRef? from = null;
+        if (row.Mount is null)
+            foreach (var mount in mounts)
+            {
+                var value = mount.Now(kind, stat, mount.Printed(kind, stat), conditional);
+                if (value.Length == 0 || value is "C" or "Mount") continue;
+                (now, from) = (value, mount.Mount);
+            }
+
+        return (now, from);
     }
 
     /// <summary>One row per attacking part, riders first.</summary>
@@ -216,10 +243,14 @@ public static class UnitProfile
                         .Select(u => u.Ref).ToList()
                     : [];
                 first = false;
+                var changes = part.Changes("Offensive", line).ToList();
                 var cells = line.Stats.Select(s =>
                 {
-                    var now = part.Now("Offensive", s.Label, s.Value);
-                    return new ProfileCell(s.Label, s.Value, now == s.Value ? null : now);
+                    var own = changes.Where(c => c.Stat == s.Label).ToList();
+                    var now = Apply(s.Value, own.Where(c => !c.Conditional));
+                    var sometimes = Apply(s.Value, own);
+                    return new ProfileCell(s.Label, s.Value, now == s.Value ? null : now,
+                        sometimes == now ? null : sometimes);
                 }).ToList();
                 var rules = line.Rules.Select(r => r with { Upgrade = part.Mount?.Upgrade == true }).Concat(added);
                 rows.Add(new ProfileRow(line.Name, part.Mount, cells, Unique(rules), line.Tags));

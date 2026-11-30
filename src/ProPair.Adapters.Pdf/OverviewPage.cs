@@ -67,9 +67,8 @@ internal static class OverviewPage
                     t.Span("vs ").FontSize(18).FontColor(Theme.Muted);
                     t.Span(opponent.Team.Name).FontSize(18).Bold();
                 });
-                if (!book.Report.SummaryOnly)
-                    row.ConstantItem(70).AlignRight().PaddingTop(6).SectionLink(Book.Contents)
-                        .Text("Contents").FontSize(9).FontColor(Theme.Accent);
+                row.ConstantItem(70).AlignRight().PaddingTop(6).SectionLink(Book.Contents)
+                    .Text("Contents").FontSize(9).FontColor(Theme.Accent);
             });
         });
         content(page.Content());

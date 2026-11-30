@@ -6,7 +6,7 @@ namespace ProPair.Adapters.Pdf;
 
 /// <summary>
 /// A4 document of a preparation: cover, contents, then per opponent an overview (matrix + all lists small)
-/// followed by one page per list with the marks and notes. As a summary it is the overviews alone.
+/// followed by one page per list with the marks and notes. As a summary the list pages are left out.
 /// </summary>
 public sealed class PreparationPdfRenderer : IPreparationPdfRenderer
 {
@@ -25,11 +25,8 @@ public sealed class PreparationPdfRenderer : IPreparationPdfRenderer
         var book = new Book(report);
         return Document.Create(document =>
             {
-                if (!report.SummaryOnly)
-                {
-                    CoverPage.Add(document, book);
-                    ContentsPage.Add(document, book);
-                }
+                CoverPage.Add(document, book);
+                ContentsPage.Add(document, book);
                 foreach (var opponent in report.Opponents)
                 {
                     OverviewPage.Add(document, book, opponent);

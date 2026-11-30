@@ -1,95 +1,62 @@
-@* A unit's profile in the blocks army builders use: global, defensive, offensive. A value in brackets is what it
-   becomes with equipment, upgrades and mount. *@
+@* A unit's profile as army builders show it: global, defensive, offensive, one row per attacking part. A value in
+   brackets is what it becomes with equipment, upgrades and mount. On wide screens the rules stand in a column on the
+   right, on phones below. *@
 @inject RuleFlyoutState Flyout
 
 <div class="profileview">
     @foreach (var section in Sections)
     {
-        <section class="profile-section">
-            @if (section.Kind == "Offensive")
+        var attacks = section.Kind == "Offensive";
+        var columns = Columns(section);
+        <section class="profile-section @(attacks ? "attacks" : "")" aria-label="@section.Kind">
+            @if (section.Rows.Count > 0)
             {
-                <table class="profile-table attacks">
-                    <thead>
-                    <tr>
-                        <th class="name">@section.Kind</th>
-                        @foreach (var column in Columns(section))
+                <div class="profile-grid" role="table">
+                    <div class="profile-line head" role="row">
+                        <span class="name" role="columnheader">@section.Kind</span>
+                        @foreach (var column in columns)
                         {
-                            <th>@column</th>
+                            <span role="columnheader">@column</span>
                         }
-                    </tr>
-                    </thead>
-                    @* one body per owner: the rider's parts, then each mount under its name *@
-                    @foreach (var group in section.Rows.GroupBy(r => r.Mount?.Name))
-                    {
-                        <tbody>
-                        @if (group.First().Mount is { } mount)
+                        @if (attacks)
                         {
-                            <tr class="mount @(mount.Upgrade ? "upgrade" : "")">
-                                <th colspan="@(Columns(section).Count + 1)">
-                                    @Texts.ProfileView.Mount@(" ")
-                                    @if (Flyout.Has(mount.Card))
-                                    {
-                                        <span class="rulelink" role="button" tabindex="0"
-                                              @onclick="() => Flyout.Follow(mount.Card!)">@mount.Name</span>
-                                    }
-                                    else
-                                    {
-                                        <span>@mount.Name</span>
-                                    }
-                                </th>
-                            </tr>
+                            <span class="side" role="columnheader">@Texts.ProfileView.WeaponsAndProperties</span>
                         }
-                        @foreach (var row in group)
-                        {
-                            <tr class="values">
-                                <th class="name" scope="row">@row.Name</th>
-                                @foreach (var column in Columns(section))
-                                {
-                                    <td><ProfileValue Cell="row.Cells.FirstOrDefault(c => c.Label == column)" /></td>
-                                }
-                            </tr>
-                            @if (row.Rules.Count > 0 || row.Tags.Length > 0)
-                            {
-                                <tr class="rowrules">
-                                    <td colspan="@(Columns(section).Count + 1)">
-                                        <RuleLinks Refs="row.Rules" Tags="@row.Tags" />
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        </tbody>
-                    }
-                </table>
-            }
-            else
-            {
-                <table class="profile-table">
-                    <thead>
-                    <tr>
-                        <th class="name">@section.Kind</th>
-                        @foreach (var column in Columns(section))
-                        {
-                            <th>@column</th>
-                        }
-                    </tr>
-                    </thead>
-                    <tbody>
+                    </div>
                     @foreach (var row in section.Rows)
                     {
-                        <tr class="values">
-                            <th class="name" scope="row">@row.Name</th>
-                            @foreach (var column in Columns(section))
+                        <div class="profile-line" role="row">
+                            @* rows of a chosen mount are blue and open it *@
+                            <span class="name @(row.Mount is { Upgrade: true } ? "upgrade" : "")" role="rowheader">
+                                @if (row.Mount is { Upgrade: true, Card: { } card } && Flyout.Has(card))
+                                {
+                                    <span class="rulelink" role="button" tabindex="0" title="@row.Mount.Name"
+                                          @onclick="() => Flyout.Follow(card)" @onkeydown="e => KeyDown(e, card)">@row.Name</span>
+                                }
+                                else
+                                {
+                                    @row.Name
+                                }
+                            </span>
+                            @foreach (var column in columns)
                             {
-                                <td><ProfileValue Cell="row.Cells.FirstOrDefault(c => c.Label == column)" /></td>
+                                <span class="value" role="cell"><ProfileValue Cell="row.Cells.FirstOrDefault(c => c.Label == column)" /></span>
                             }
-                        </tr>
+                            @if (attacks && (row.Rules.Count > 0 || row.Tags.Length > 0))
+                            {
+                                <div class="side" role="cell"><RuleLinks Refs="row.Rules" Tags="@row.Tags" /></div>
+                            }
+                        </div>
                     }
-                    </tbody>
-                </table>
+                </div>
             }
             @if (section.Rules.Count > 0)
             {
-                <p class="sectionrules"><RuleLinks Refs="section.Rules" /></p>
+                <div class="profile-side">
+                    @* empty elsewhere, so the rules stand beside the values, not beside the column names *@
+                    <span class="heading">@(section.Kind == "Global" ? Texts.ProfileView.ModelRules : "\u00a0")</span>
+                    <RuleLinks Refs="section.Rules" />
+                </div>
             }
         </section>
     }
@@ -98,7 +65,12 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<ProfileSectionDto> Sections { get; set; } = [];
 
-    /// <summary>All characteristics any row has, in their usual order.</summary>
+    private const int Width = 5;
+
+    /// <summary>
+    /// The characteristics the block has, in their usual order, filled up to the same number everywhere so the blocks
+    /// stand below each other.
+    /// </summary>
     private static IReadOnlyList<string> Columns(ProfileSectionDto section)
     {
         var order = section.Kind switch
@@ -107,8 +79,14 @@
             "Defensive" => ["HP", "Def", "Res", "Arm", "Aeg"],
             _ => ["Att", "Off", "Str", "AP", "Agi"],
         };
-        // attacks keep all columns: a mount's part with only strength stays aligned
+        // attacks keep all columns: a part with only strength stays aligned
         if (section.Kind == "Offensive") return order;
-        return order.Where(c => section.Rows.Any(r => r.Cells.Any(x => x.Label == c))).ToList();
+        var used = order.Where(c => section.Rows.Any(r => r.Cells.Any(x => x.Label == c))).ToList();
+        return used.Concat(Enumerable.Repeat("", Width - used.Count)).ToList();
+    }
+
+    private void KeyDown(KeyboardEventArgs e, string card)
+    {
+        if (e.Key is "Enter" or " ") Flyout.Follow(card);
     }
 }

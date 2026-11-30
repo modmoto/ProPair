@@ -43,9 +43,10 @@ public class UnitProfileTests
             [Line("Offensive", "Chassis", "Str:5 AP:2"), Line("Size", "Chassis", "Height:5")], "Sacred Platform"),
     ]);
 
+    /// <summary>"Str:3(4)[5]": printed 3, always 4, sometimes 5.</summary>
     private static string Row(IReadOnlyList<ProfileSection> profile, string kind, int row = 0) => string.Join(" ",
-        profile.Single(s => s.Kind == kind).Rows[row].Cells
-            .Select(c => $"{c.Label}:{c.Value}{(c.Now is null ? "" : $"({c.Now})")}"));
+        profile.Single(s => s.Kind == kind).Rows[row].Cells.Select(c =>
+            $"{c.Label}:{c.Value}{(c.Now is null ? "" : $"({c.Now})")}{(c.Conditional is null ? "" : $"[{c.Conditional}]")}"));
 
     private static Taken Upgrade(string name, string? kind, params StatChange[] changes) =>
         new(new RuleRef(name, null), new UnitOption(name, null, [], [], changes), kind, null, 1);
@@ -123,5 +124,42 @@ public class UnitProfileTests
         Assert.Equal("Att:1 Off:2 Str:3(4) AP:0 Agi:4(10)", Row(UnitProfile.Build([Priest], [], [runes]), "Offensive"));
         Assert.Equal("Att:1 Off:2 Str:3(5) AP:0 Agi:4(10)",
             Row(UnitProfile.Build([Priest], [], [runes with { Count = 2 }]), "Offensive"));
+    }
+
+    // the sloop of the army book: the lance is written at the crew, the chassis has none
+    private static readonly ModelProfile Sloop = new("Sky Sloop",
+        [
+            Line("Defensive", "Sky Sloop", "HP:4 Arm:2"),
+            Line("Offensive", "Crew (2)", "Str:3 AP:0") with { Carries = ["light lance"] },
+            Line("Offensive", "Chassis", "Str:5 AP:2") with { Carries = ["sky reaper"] },
+        ],
+        Changes:
+        [
+            Add("light lance", "Offensive", "Str", "1", true) with { Conditional = true },
+            Add("light lance", "Offensive", "AP", "1", true) with { Conditional = true },
+        ]);
+
+    [Fact]
+    public void A_bonus_of_the_charge_stands_beside_the_value_only_where_the_weapon_is_carried()
+    {
+        var profile = UnitProfile.Build([Sloop], [], []);
+
+        Assert.Equal("Str:3[4] AP:0[1]", Row(profile, "Offensive"));
+        Assert.Equal("Str:5 AP:2", Row(profile, "Offensive", 1));
+    }
+
+    [Fact]
+    public void Conditional_bonuses_come_on_top_of_what_always_applies()
+    {
+        var profile = UnitProfile.Build([Sloop], [],
+        [
+            Upgrade("Rune", "Weapon Enchant", Add("rune", "Offensive", "Str", "1")),
+            Upgrade("Shield", "Rule", Add("shield", "Defensive", "Arm", "1") with { Conditional = true }),
+        ]);
+
+        Assert.Equal("Str:3(4)[5] AP:0[1]", Row(profile, "Offensive"));
+        // nothing written at a row: it counts for every attack
+        Assert.Equal("Str:5(6) AP:2", Row(profile, "Offensive", 1));
+        Assert.Equal("HP:4 Arm:2[3]", Row(profile, "Defensive"));
     }
 }
