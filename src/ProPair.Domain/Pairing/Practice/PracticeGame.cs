@@ -10,12 +10,7 @@ namespace ProPair.Domain.Pairing.Practice;
 public sealed record PracticeStep(int Round, PairingStep Step, IReadOnlyList<PlayerId> Ours, IReadOnlyList<PlayerId> Theirs)
 {
     /// <summary>The step as a pairing move, seen from us (in the choice step each pick is the attacker that team takes).</summary>
-    public PairingMove ToMove() => Step switch
-    {
-        PairingStep.Defenders => new DefendersMove(Ours[0], Theirs[0]),
-        PairingStep.Attackers => new AttackersMove(Ours[0], Ours[1], Theirs[0], Theirs[1]),
-        _ => new ChoicesMove(Ours[0], Theirs[0]),
-    };
+    public PairingMove ToMove() => PairingMove.Reveal(Step, Ours, Theirs);
 }
 
 /// <summary>One of our decisions, judged afterwards.</summary>

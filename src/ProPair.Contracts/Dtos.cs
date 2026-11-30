@@ -190,6 +190,36 @@ public sealed record StartDto(bool HasTeams, FeaturedTeamDto? Featured, IReadOnl
 /// <summary>Null: show the most urgent tournament again.</summary>
 public sealed record PinTournamentRequest(Guid? TournamentId);
 
+// ---------- online pairing ----------
+
+/// <summary>What does not change while an online pairing runs. Own = the team looking.</summary>
+public sealed record OnlineSetupDto(string TournamentName, string TournamentSlug, ParticipantDto Own, ParticipantDto Opponent);
+
+/// <summary>The state of an online pairing as one side may see it – never the other side's unrevealed pick.</summary>
+/// <param name="Run">Changes when the pairing starts over.</param>
+/// <param name="Moves">Revealed steps, own team first.</param>
+/// <param name="Choosable">What this side may pick now; empty once locked in or finished.</param>
+/// <param name="Locked">This side's locked pick of the current step.</param>
+/// <param name="Opponent">waiting | joined | lost</param>
+/// <param name="Code">The invite code – only for the inviting team.</param>
+public sealed record OnlineStateDto(
+    Guid Run, IReadOnlyList<PairingMoveDto> Moves, IReadOnlyList<Guid> Choosable, int ChooseCount,
+    IReadOnlyList<Guid>? Locked, bool OpponentLocked, string Opponent, string? Code = null);
+
+/// <param name="SeatKey">The guest's secret for every further call; null for the inviting team.</param>
+public sealed record OnlineDto(OnlineSetupDto Setup, OnlineStateDto State, string? SeatKey = null);
+
+/// <summary>Where an invite link leads.</summary>
+public sealed record OnlineInviteDto(
+    string TournamentName, string TournamentSlug, string HostTeamName, string HostTeamSlug,
+    string GuestTeamName, string GuestTeamSlug, bool SeatTaken);
+
+/// <param name="SeatKey">The key from an earlier join of this device.</param>
+public sealed record JoinOnlineRequest(string? SeatKey);
+
+/// <param name="Run">Run and Step (= number of revealed steps) say what the pick was made for.</param>
+public sealed record LockInRequest(Guid Run, int Step, IReadOnlyList<Guid> Players, bool HintsShown = false);
+
 // ---------- practice pairing ----------
 
 /// <summary>A fully rated matrix of one of my teams to practise on.</summary>

@@ -6,6 +6,7 @@ using ProPair.Application.Ports;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Online;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -147,6 +148,22 @@ internal sealed class MatrixRepository(MongoContext db) : IMatrixRepository
 
     public Task DeleteMatricesAsync(PreparationId preparationId, CancellationToken ct = default) =>
         db.Matrices.DeleteManyAsync(d => d.PreparationId == preparationId.Value, ct);
+}
+
+internal sealed class OnlinePairingRepository(MongoContext db) : IOnlinePairingRepository
+{
+    public async Task<OnlinePairing?> FindAsync(PreparationId host, ParticipantId guest, CancellationToken ct = default) =>
+        await db.OnlinePairings.Find(d => d.HostPreparationId == host.Value && d.GuestParticipantId == guest.Value)
+            .FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task<OnlinePairing?> FindByCodeAsync(string code, CancellationToken ct = default) =>
+        await db.OnlinePairings.Find(d => d.Code == code).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+
+    public async Task SaveAsync(OnlinePairing pairing, CancellationToken ct = default) =>
+        pairing.SetPersistedVersion(await VersionedSave.SaveAsync(db.OnlinePairings, Mapping.ToDoc(pairing), ct));
+
+    public Task DeleteOnlinePairingsAsync(PreparationId host, CancellationToken ct = default) =>
+        db.OnlinePairings.DeleteManyAsync(d => d.HostPreparationId == host.Value, ct);
 }
 
 internal sealed class PairingRecordRepository(MongoContext db) : IPairingRecordRepository

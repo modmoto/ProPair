@@ -2,6 +2,7 @@ using ProPair.Adapters.Mongo.Documents;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Online;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
@@ -137,6 +138,29 @@ internal static class Mapping
         Moves = s.Moves.Select(ToDoc).ToList(),
         RunId = s.RunId, HintsShown = s.HintsShown, FromOnline = s.FromOnline,
     };
+
+    public static OnlinePairingDoc ToDoc(OnlinePairing p) => new()
+    {
+        Id = p.Id.Value, Version = p.Version, TournamentId = p.TournamentId.Value,
+        HostPreparationId = p.HostPreparationId.Value, HostParticipantId = p.HostParticipantId.Value,
+        GuestParticipantId = p.GuestParticipantId.Value,
+        HostPlayerIds = p.HostPlayerIds.Select(i => i.Value).ToList(),
+        GuestPlayerIds = p.GuestPlayerIds.Select(i => i.Value).ToList(),
+        Code = p.InviteCode.Value, RunId = p.RunId, Moves = p.Moves.Select(ToDoc).ToList(),
+        HostPick = p.PickOf(PairingSide.Host)?.Select(i => i.Value).ToList(),
+        GuestPick = p.PickOf(PairingSide.Guest)?.Select(i => i.Value).ToList(),
+        SeatKey = p.SeatKey, HostUser = p.HostUser?.Value, GuestUser = p.GuestUser?.Value,
+        GuestPreparationId = p.GuestPreparationId?.Value, HostSawHints = p.HostSawHints, GuestSawHints = p.GuestSawHints,
+    };
+
+    public static OnlinePairing ToDomain(OnlinePairingDoc d) => WithVersion(new OnlinePairing(
+        new OnlinePairingId(d.Id), new TournamentId(d.TournamentId), new PreparationId(d.HostPreparationId),
+        new ParticipantId(d.HostParticipantId), new ParticipantId(d.GuestParticipantId),
+        d.HostPlayerIds.Select(i => new PlayerId(i)).ToList(), d.GuestPlayerIds.Select(i => new PlayerId(i)).ToList(),
+        new ShareToken(d.Code), d.RunId, d.Moves.Select(ToDomain),
+        d.HostPick?.Select(i => new PlayerId(i)).ToList(), d.GuestPick?.Select(i => new PlayerId(i)).ToList(),
+        d.SeatKey, d.HostUser is { } h ? new UserId(h) : null, d.GuestUser is { } g ? new UserId(g) : null,
+        d.GuestPreparationId is { } gp ? new PreparationId(gp) : null, d.HostSawHints, d.GuestSawHints), d.Version);
 
     public static PairingRecordDoc ToDoc(PairingRecord r) => new()
     {

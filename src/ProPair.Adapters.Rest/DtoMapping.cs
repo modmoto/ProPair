@@ -134,6 +134,24 @@ internal static class DtoMapping
 
     private static List<Guid> Ids(IEnumerable<Domain.Common.PlayerId> ids) => ids.Select(i => i.Value).ToList();
 
+    public static OnlineDto ToDto(this OnlineView v, string? seatKey = null) => new(
+        new OnlineSetupDto(v.Tournament.Name, v.Tournament.Slug, v.Own.ToDto(), v.Opponent.ToDto()),
+        v.ToStateDto(), seatKey);
+
+    public static OnlineStateDto ToStateDto(this OnlineView v)
+    {
+        var options = v.Pairing.OptionsFor(v.Side);
+        return new OnlineStateDto(v.Pairing.RunId, v.Pairing.MovesFor(v.Side).Select(ToDto).ToList(),
+            Ids(options.Players), options.Count,
+            v.Pairing.PickOf(v.Side) is { } locked ? Ids(locked) : null,
+            v.Pairing.PickOf(v.Other) is not null, // that it is locked, never what
+            v.Connection.ToString().ToLowerInvariant(),
+            v.Side == Domain.Pairing.Online.PairingSide.Host ? v.Pairing.InviteCode.Value : null);
+    }
+
+    public static OnlineInviteDto ToDto(this OnlineInvite i) => new(i.Tournament.Name, i.Tournament.Slug,
+        i.Host.Name, i.Host.Slug, i.Guest.Name, i.Guest.Slug, i.SeatTaken);
+
     private static MoveOptionDto ToDto(this Domain.Pairing.Advice.MoveOption o) =>
         new(Ids(o.Players), o.Expected, o.Worst, o.Probability, o.Average, o.Top);
 

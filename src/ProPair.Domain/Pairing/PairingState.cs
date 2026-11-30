@@ -11,6 +11,19 @@ public abstract record PairingMove
 {
     /// <summary>The same step seen from the other team.</summary>
     public abstract PairingMove Mirrored();
+
+    /// <summary>
+    /// The step both teams revealed, from each one's own pick: the defender, the two attackers, or – in the choice
+    /// step – the attacker of the other team it takes.
+    /// </summary>
+    public static PairingMove Reveal(PairingStep step, IReadOnlyList<PlayerId> own, IReadOnlyList<PlayerId> opponent) =>
+        step switch
+        {
+            PairingStep.Defenders => new DefendersMove(own[0], opponent[0]),
+            PairingStep.Attackers => new AttackersMove(own[0], own[1], opponent[0], opponent[1]),
+            PairingStep.Choices => new ChoicesMove(own[0], opponent[0]),
+            _ => throw new DomainException("Pairing is finished."),
+        };
 }
 
 public sealed record DefendersMove(PlayerId Own, PlayerId Opponent) : PairingMove

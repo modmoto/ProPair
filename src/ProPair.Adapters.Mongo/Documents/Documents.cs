@@ -192,6 +192,29 @@ public sealed class PairingSessionDoc : IVersionedDocument
     public bool FromOnline { get; set; }
 }
 
+public sealed class OnlinePairingDoc : IVersionedDocument
+{
+    [BsonId] public Guid Id { get; set; }
+    public long Version { get; set; }
+    public Guid TournamentId { get; set; }
+    public Guid HostPreparationId { get; set; }
+    public Guid HostParticipantId { get; set; }
+    public Guid GuestParticipantId { get; set; }
+    public List<Guid> HostPlayerIds { get; set; } = [];
+    public List<Guid> GuestPlayerIds { get; set; } = [];
+    public string Code { get; set; } = "";
+    public Guid RunId { get; set; }
+    public List<PairingMoveDoc> Moves { get; set; } = [];
+    public List<Guid>? HostPick { get; set; }
+    public List<Guid>? GuestPick { get; set; }
+    public string? SeatKey { get; set; }
+    public Guid? HostUser { get; set; }
+    public Guid? GuestUser { get; set; }
+    public Guid? GuestPreparationId { get; set; }
+    public bool HostSawHints { get; set; }
+    public bool GuestSawHints { get; set; }
+}
+
 public sealed class RecordedPlayerDoc
 {
     public Guid Id { get; set; }

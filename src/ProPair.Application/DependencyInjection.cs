@@ -52,6 +52,10 @@ public static class DependencyInjection
         services.AddScoped<GetRoundValues>();
         services.AddScoped<ListPracticeMatrices>();
         services.AddScoped<PairingRecorder>();
+        services.AddSingleton<IOnlinePresence, InMemoryPresence>();
+        services.AddScoped<OnlinePairings>();
+        services.AddScoped<HostOnlinePairing>();
+        services.AddScoped<GuestOnlinePairing>();
         services.AddScoped<PlayPractice>();
         return services;
     }

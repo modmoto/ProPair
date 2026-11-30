@@ -30,6 +30,7 @@ internal sealed class MongoContext
         PairingSessions = db.GetCollection<PairingSessionDoc>("pairingSessions");
         Users = db.GetCollection<UserDoc>("users");
         PairingRecords = db.GetCollection<PairingRecordDoc>("pairingRecords");
+        OnlinePairings = db.GetCollection<OnlinePairingDoc>("onlinePairings");
     }
 
     public IMongoCollection<TeamDoc> Teams { get; }
@@ -39,6 +40,7 @@ internal sealed class MongoContext
     public IMongoCollection<PairingSessionDoc> PairingSessions { get; }
     public IMongoCollection<UserDoc> Users { get; }
     public IMongoCollection<PairingRecordDoc> PairingRecords { get; }
+    public IMongoCollection<OnlinePairingDoc> OnlinePairings { get; }
 
     public async Task EnsureIndexesAsync()
     {
@@ -72,6 +74,11 @@ internal sealed class MongoContext
             new() { Unique = true }));
         await PairingRecords.Indexes.CreateOneAsync(new CreateIndexModel<PairingRecordDoc>(
             Builders<PairingRecordDoc>.IndexKeys.Ascending(d => d.IsPractice).Ascending(d => d.RecordedAt)));
+        await OnlinePairings.Indexes.CreateManyAsync([
+            new(Builders<OnlinePairingDoc>.IndexKeys.Ascending(d => d.HostPreparationId).Ascending(d => d.GuestParticipantId),
+                new() { Unique = true }),
+            new(Builders<OnlinePairingDoc>.IndexKeys.Ascending(d => d.Code), new() { Unique = true }),
+        ]);
         await Teams.Indexes.CreateOneAsync(new CreateIndexModel<TeamDoc>(
             Builders<TeamDoc>.IndexKeys.Ascending(d => d.Name), new() { Unique = true }));
     }

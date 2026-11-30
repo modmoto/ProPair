@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
 using ProPair.Application;
 using ProPair.Application.UseCases;
 using ProPair.Contracts;
@@ -67,6 +68,8 @@ internal static class Endpoints
             });
 
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
+        MapOnlineHost(api.MapGroup("/preparations/{tour}/{team}/matrices/{opp}/online"));
+        MapOnlineGuest(api.MapGroup("/online/{code}"));
         MapSharing(api.MapGroup("/preparations/{tour}/{team}"));
     }
 
@@ -286,6 +289,56 @@ internal static class Endpoints
         pairing.MapPost("/restart", async ([AsParameters] Address at, string opp, RestartPairing uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
     }
+
+    /// <summary>Online pairing, the inviting team's side: needs edit rights on its preparation.</summary>
+    private static void MapOnlineHost(RouteGroupBuilder online)
+    {
+        // "create online pairing link" – asked again it returns the same pairing
+        online.MapPost("", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
+            (await uc.CreateAsync(at.Ref, opp, ct)).ToDto());
+
+        // polled every second or two
+        online.MapGet("", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
+            (await uc.GetAsync(at.Ref, opp, ct)).ToStateDto());
+
+        online.MapPost("/lock",
+            async ([AsParameters] Address at, string opp, LockInRequest req, HostOnlinePairing uc, CancellationToken ct) =>
+                (await uc.LockInAsync(at.Ref, opp, req.Run, req.Step, Players(req), req.HintsShown, ct)).ToStateDto());
+
+        online.MapPost("/restart", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
+            (await uc.RestartAsync(at.Ref, opp, ct)).ToStateDto());
+
+        online.MapPost("/reset-seat", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
+            (await uc.ResetSeatAsync(at.Ref, opp, ct)).ToStateDto());
+    }
+
+    /// <summary>Online pairing, the invited team's side: the invite code, then the key of its seat (header X-Seat).</summary>
+    private static void MapOnlineGuest(RouteGroupBuilder online)
+    {
+        online.MapGet("", async (string code, GuestOnlinePairing uc, CancellationToken ct) =>
+            (await uc.InviteAsync(code, ct)).ToDto());
+
+        // ?k={token of the invited team's own preparation}, if the device has one
+        online.MapPost("/join",
+            async (string code, string? k, JoinOnlineRequest req, Caller caller, GuestOnlinePairing uc, CancellationToken ct) =>
+            {
+                var joined = await uc.JoinAsync(code, req.SeatKey, k, caller.User, ct);
+                return joined.View.ToDto(joined.SeatKey);
+            });
+
+        online.MapGet("/state",
+            async (string code, [FromHeader(Name = SeatHeader)] string? seat, GuestOnlinePairing uc, CancellationToken ct) =>
+                (await uc.GetAsync(code, seat, ct)).ToStateDto());
+
+        online.MapPost("/lock",
+            async (string code, [FromHeader(Name = SeatHeader)] string? seat, LockInRequest req, GuestOnlinePairing uc,
+                    CancellationToken ct) =>
+                (await uc.LockInAsync(code, seat, req.Run, req.Step, Players(req), req.HintsShown, ct)).ToStateDto());
+    }
+
+    private const string SeatHeader = "X-Seat";
+
+    private static List<PlayerId> Players(LockInRequest req) => req.Players.Select(p => new PlayerId(p)).ToList();
 
     /// <summary>Route and query of every preparation call.</summary>
     private sealed record Address(string Tour, string Team, string? K, Caller Caller)

@@ -125,7 +125,7 @@ public sealed class GetPreparation(
 /// <summary>Takes "That's us" back: the preparation goes with everything in it, and the team can be picked again.</summary>
 public sealed class TakeBackPreparation(
     IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices,
-    IPairingSessionRepository sessions, IUserRepository users, IClock clock)
+    IPairingSessionRepository sessions, IOnlinePairingRepository onlinePairings, IUserRepository users, IClock clock)
 {
     private const int MaxAttempts = 5;
 
@@ -146,6 +146,7 @@ public sealed class TakeBackPreparation(
         }
         await matrices.DeleteMatricesAsync(preparation.Id, ct);
         await sessions.DeleteSessionsAsync(preparation.Id, ct);
+        await onlinePairings.DeleteOnlinePairingsAsync(preparation.Id, ct);
         if (at.Caller is { } user)
         {
             user.UnlinkPlayer(preparation.Id);

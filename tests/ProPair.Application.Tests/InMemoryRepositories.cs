@@ -3,6 +3,7 @@ using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Online;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -11,7 +12,7 @@ using ProPair.Domain.Users;
 
 namespace ProPair.Application.Tests;
 
-internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository, IPairingRecordRepository
+internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository, IPairingRecordRepository, IOnlinePairingRepository
 {
     private readonly List<PairingSession> _sessions = [];
     private readonly List<Tournament> _tournaments = [];
@@ -91,6 +92,16 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
     }
 
     public PairingRecorder Recorder => new(this, new FixedClock());
+
+    private readonly List<OnlinePairing> _online = [];
+
+    Task<OnlinePairing?> IOnlinePairingRepository.FindAsync(PreparationId host, ParticipantId guest, CancellationToken ct) =>
+        Task.FromResult(_online.FirstOrDefault(p => p.HostPreparationId == host && p.GuestParticipantId == guest));
+    public Task<OnlinePairing?> FindByCodeAsync(string code, CancellationToken ct = default) =>
+        Task.FromResult(_online.FirstOrDefault(p => p.InviteCode.Value == code));
+    public Task SaveAsync(OnlinePairing pairing, CancellationToken ct = default) => Upsert(_online, pairing);
+    public Task DeleteOnlinePairingsAsync(PreparationId host, CancellationToken ct = default) =>
+        Task.FromResult(_online.RemoveAll(p => p.HostPreparationId == host));
 
     private static Task Upsert<T>(List<T> list, T item) where T : class
     {

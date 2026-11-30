@@ -13,7 +13,7 @@ public class TeamChoiceFlowTests
     private readonly FixedClock _clock = new();
 
     private StartPreparation Start => new(_store, _store, _store, _clock);
-    private TakeBackPreparation TakeBack => new(_store, _store, _store, _store, _store, _clock);
+    private TakeBackPreparation TakeBack => new(_store, _store, _store, _store, _store, _store, _clock);
     private GetPreparation Overview => new(_store, _store, _store, _clock);
     private GetMatrix Matrices => new(_store, _store, _store, _clock);
 

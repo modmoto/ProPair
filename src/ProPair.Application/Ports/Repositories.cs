@@ -1,6 +1,7 @@
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Online;
 using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
@@ -63,6 +64,18 @@ public interface IPairingSessionRepository
     Task<PairingSession?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default);
     Task SaveAsync(PairingSession session, CancellationToken ct = default);
     Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default);
+}
+
+public interface IOnlinePairingRepository
+{
+    Task<OnlinePairing?> FindAsync(PreparationId host, ParticipantId guest, CancellationToken ct = default);
+
+    /// <param name="code">The invite code, in lower case.</param>
+    Task<OnlinePairing?> FindByCodeAsync(string code, CancellationToken ct = default);
+    Task SaveAsync(OnlinePairing pairing, CancellationToken ct = default);
+
+    /// <summary>All pairings this preparation invited to.</summary>
+    Task DeleteOnlinePairingsAsync(PreparationId host, CancellationToken ct = default);
 }
 
 /// <summary>Finished pairings, kept for good (they outlive the preparation they came from).</summary>
