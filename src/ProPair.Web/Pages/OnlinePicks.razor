@@ -12,7 +12,7 @@
                     <li class="@Css(p.Id, own)">
                         <button class="player-pick" disabled="@(!Session.CanSelect(p.Id))" aria-pressed="@Session.Picks.Contains(p.Id)"
                                 @onclick="() => Session.Toggle(p.Id)">
-                            <span class="army">@p.ArmyShort</span>
+                            <ArmyChip Player="p" />
                             <span class="player-text">
                                 <span class="name">@p.Name</span>
                                 @if (Role(p.Id, own) is { } role) { <small>@role</small> }
@@ -42,9 +42,9 @@
             var b = Player(g.OpponentPlayerId);
             <div class="gamerow">
                 <span class="name own">@a.Name</span>
-                <span class="army">@a.ArmyShort</span>
+                <ArmyChip Player="a" />
                 <span class="vs muted">vs</span>
-                <span class="army">@b.ArmyShort</span>
+                <ArmyChip Player="b" />
                 <span class="name opp">@b.Name</span>
             </div>
         }
@@ -56,7 +56,7 @@
     <div class="sheet-backdrop" @onclick="() => _list = null"></div>
     <section class="sheet share" role="dialog" aria-label="List of @_list.Name">
         <header>
-            <strong>@_list.Name · @_list.ArmyName</strong>
+            <strong>@_list.Name · <ArmyIcon Player="_list" /> @_list.ArmyName</strong>
             <button class="x" aria-label="Close" @onclick="() => _list = null">✕</button>
         </header>
         <ArmyList Player="_list" ShowHeader="false" />

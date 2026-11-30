@@ -25,7 +25,8 @@ internal static class DtoMapping
     public static PlayerDto ToDto(this Player p)
     {
         var army = GameSystem.NinthAge.FindArmy(p.ArmyId);
-        return new(p.Id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, p.ListText, p.ListChangedAt, p.IsDummy);
+        return new(p.Id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, p.ListText, p.ListChangedAt, p.IsDummy,
+            army?.Icon);
     }
 
     public static IReadOnlyList<RatingLevelDto> ToDto(this RatingScale s) =>

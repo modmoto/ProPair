@@ -81,7 +81,7 @@ internal static class OverviewPage
             {
                 table.ColumnsDefinition(c =>
                 {
-                    c.ConstantColumn(100);
+                    c.ConstantColumn(108);
                     foreach (var _ in opponent.Team.Roster) c.RelativeColumn();
                 });
 
@@ -101,7 +101,7 @@ internal static class OverviewPage
                 {
                     table.Cell().Height(rowHeight).Row(row =>
                     {
-                        row.ConstantItem(30).AlignLeft().ArmyChip(own);
+                        row.ConstantItem(40).AlignLeft().ArmyChip(own);
                         row.RelativeItem().AlignMiddle().PaddingRight(3).Text(own.Name).FontSize(8).ClampLines(1);
                     });
                     foreach (var player in opponent.Team.Roster)

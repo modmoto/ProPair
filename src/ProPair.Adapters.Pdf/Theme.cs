@@ -60,8 +60,18 @@ internal static class Theme
 
     public static IContainer ArmyChip(this IContainer container, Player player, float fontSize = 7)
     {
+        var army = Book.Army(player);
         container.AlignMiddle().Background(Chip).CornerRadius(3).PaddingHorizontal(fontSize * .4f).PaddingVertical(1)
-            .Text(Book.Army(player).Short).FontSize(fontSize).SemiBold().FontColor(Ink);
+            .Row(row =>
+            {
+                if (ArmyIcons.Find(army) is { } icon)
+                {
+                    var size = fontSize * 1.2f; // not higher than the line of text next to it
+                    row.Spacing(fontSize * .2f);
+                    row.ConstantItem(size).AlignMiddle().Height(size).Image(icon);
+                }
+                row.AutoItem().AlignMiddle().Text(army.Short).FontSize(fontSize).SemiBold().FontColor(Ink);
+            });
         return container;
     }
 }

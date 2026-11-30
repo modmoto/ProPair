@@ -1,0 +1,9 @@
+@* The symbol of a player's army, if its game system has one. Always next to the army or player name, so no alt text. *@
+@if (Player.ArmyIcon is { } icon)
+{
+    <img class="army-icon" src="img/armies/@icon" alt="" />
+}
+
+@code {
+    [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
+}

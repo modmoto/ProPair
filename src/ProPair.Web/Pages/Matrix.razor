@@ -62,7 +62,7 @@ else
                     <th>
                         <button class="@(_shown is null && CurrentOpp == opp ? "active" : "") @(HasPlayerNote(opp.Id) ? "has-note" : "")"
                                 title="List & note" @onclick="() => ShowOpponent(opp)">
-                            <span class="army">@opp.ArmyShort</span>
+                            <ArmyChip Player="opp" />
                             <span class="player">@opp.Name</span>
                             @if (ListReset(opp))
                             {
@@ -81,7 +81,7 @@ else
                     <th class="row">
                         <button class="@(_shown == own ? "active" : "") @(HasPlayerNote(own.Id) ? "has-note" : "")"
                                 title="List & note" @onclick="() => ShowOwn(own)">
-                            <span class="army">@own.ArmyShort</span>
+                            <ArmyChip Player="own" />
                             <span class="player">@own.Name</span>
                             @if (ListReset(own))
                             {
@@ -146,14 +146,14 @@ else
                         var rated = _me is null ? null : LevelAt(_me.Id, players[index].Id);
                         <button class="dot @(index == _listIndex ? "on" : "") @(rated is null ? "" : "rated")"
                                 style="@(rated is null ? null : $"background:{rated.Color}")" aria-label="@players[index].Name"
-                                @onclick="() => _listIndex = index">@players[index].ArmyShort</button>
+                                @onclick="() => _listIndex = index"><ArmyIcon Player="players[index]" />@players[index].ArmyShort</button>
                     }
                 </span>
                 <button class="btn" aria-label="Next list" disabled="@(players.Count < 2)" @onclick="() => MoveList(1)">›</button>
             </div>
             <div class="settle" @key="opp.Id">
                 <header class="opphead">
-                    <span class="army">@opp.ArmyShort</span>
+                    <ArmyChip Player="opp" />
                     <strong>@opp.Name</strong>
                     <span class="muted">@opp.ArmyName</span>
                 </header>
@@ -187,7 +187,7 @@ else
         <div class="sheet-backdrop" @onclick="() => _quick = null"></div>
         <section class="sheet quick" role="dialog" aria-label="Rate">
             <header>
-                <strong><span class="army">@qOwn.ArmyShort</span> @qOwn.Name <span class="muted">vs</span> <span class="army">@qOpp.ArmyShort</span> @qOpp.Name</strong>
+                <strong><ArmyChip Player="qOwn" /> @qOwn.Name <span class="muted">vs</span> <ArmyChip Player="qOpp" /> @qOpp.Name</strong>
                 <button class="x" aria-label="Close" @onclick="() => _quick = null">✕</button>
             </header>
             <div class="sheet-levels">
@@ -211,7 +211,7 @@ else
         <div class="sheet-backdrop" @onclick="CloseSheet"></div>
         <section class="sheet" role="dialog" aria-label="Matchup">
             <header>
-                <strong><span class="army">@own.ArmyShort</span> @own.Name <span class="muted">vs</span> <span class="army">@opp.ArmyShort</span> @opp.Name</strong>
+                <strong><ArmyChip Player="own" /> @own.Name <span class="muted">vs</span> <ArmyChip Player="opp" /> @opp.Name</strong>
                 <button class="x" aria-label="Close" @onclick="CloseSheet">✕</button>
             </header>
 

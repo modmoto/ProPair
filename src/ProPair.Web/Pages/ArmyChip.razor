@@ -1,0 +1,7 @@
+@* Army of a player as a chip: symbol and short name. *@
+<span class="army" title="@Title"><ArmyIcon Player="Player" />@Player.ArmyShort</span>
+
+@code {
+    [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
+    [Parameter] public string? Title { get; set; }
+}

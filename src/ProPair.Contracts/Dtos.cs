@@ -12,8 +12,9 @@ public sealed record ImportTournamentRequest(string ExternalId);
 
 /// <param name="ListChangedAt">Set when New Recruit delivered a different list: ratings and notes for this player started over.</param>
 /// <param name="IsDummy">Placeholder for a missing player or list.</param>
+/// <param name="ArmyIcon">Image of the army below img/armies/, if the game system has one.</param>
 public sealed record PlayerDto(Guid Id, string Name, string ArmyId, string ArmyName, string ArmyShort, string ListText,
-    DateTimeOffset? ListChangedAt = null, bool IsDummy = false);
+    DateTimeOffset? ListChangedAt = null, bool IsDummy = false, string? ArmyIcon = null);
 
 /// <param name="LeftOut">Players with a list who did not fit into the roster.</param>
 public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDto> Players, IReadOnlyList<string>? LeftOut = null,

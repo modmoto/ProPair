@@ -18,21 +18,26 @@ public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armie
 
     public static readonly GameSystem NinthAge = new("t9a", "The 9th Age",
     [
-        new("beast-herds", "Beast Herds", "BH"),
-        new("daemon-legions", "Daemon Legions", "DL"),
-        new("dread-elves", "Dread Elves", "DE"),
-        new("dwarven-holds", "Dwarven Holds", "DH"),
-        new("empire-of-sonnstahl", "Empire of Sonnstahl", "EoS"),
-        new("highborn-elves", "Highborn Elves", "HbE"),
-        new("infernal-dwarves", "Infernal Dwarves", "ID"),
-        new("kingdom-of-equitaine", "Kingdom of Equitaine", "KoE"),
-        new("ogre-khans", "Ogre Khans", "OK"),
-        new("orcs-and-goblins", "Orcs and Goblins", "O&G"),
-        new("saurian-ancients", "Saurian Ancients", "SA"),
-        new("sylvan-elves", "Sylvan Elves", "SE"),
-        new("undying-dynasties", "Undying Dynasties", "UD"),
-        new("vampire-covenant", "Vampire Covenant", "VC"),
-        new("vermin-swarm", "Vermin Swarm", "VS"),
-        new("warriors-of-the-dark-gods", "Warriors of the Dark Gods", "WDG"),
+        T9a("beast-herds", "Beast Herds", "BH"),
+        T9a("daemon-legions", "Daemon Legions", "DL"),
+        T9a("dread-elves", "Dread Elves", "DE"),
+        T9a("dwarven-holds", "Dwarven Holds", "DH"),
+        T9a("empire-of-sonnstahl", "Empire of Sonnstahl", "EoS"),
+        T9a("highborn-elves", "Highborn Elves", "HbE"),
+        T9a("infernal-dwarves", "Infernal Dwarves", "ID"),
+        T9a("kingdom-of-equitaine", "Kingdom of Equitaine", "KoE"),
+        T9a("ogre-khans", "Ogre Khans", "OK"),
+        T9a("orcs-and-goblins", "Orcs and Goblins", "O&G"),
+        T9a("saurian-ancients", "Saurian Ancients", "SA"),
+        T9a("sylvan-elves", "Sylvan Elves", "SE"),
+        T9a("undying-dynasties", "Undying Dynasties", "UD"),
+        T9a("vampire-covenant", "Vampire Covenant", "VC"),
+        T9a("vermin-swarm", "Vermin Swarm", "VS"),
+        T9a("warriors-of-the-dark-gods", "Warriors of the Dark Gods", "WDG"),
     ]);
+
+    public static IReadOnlyList<GameSystem> All => [NinthAge];
+
+    /// <summary>The 9th Age has an icon for every army, named like the army.</summary>
+    private static Army T9a(string id, string name, string shortName) => new(id, name, shortName, $"t9a/{id}.png");
 }

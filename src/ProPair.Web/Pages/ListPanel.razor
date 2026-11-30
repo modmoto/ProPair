@@ -8,7 +8,7 @@
     @if (OnClose.HasDelegate)
     {
         <header>
-            <strong>@Player.Name · @Player.ArmyName</strong>
+            <strong>@Player.Name · <ArmyIcon Player="Player" /> @Player.ArmyName</strong>
             <button class="btn" @onclick="OnClose">Close</button>
         </header>
     }

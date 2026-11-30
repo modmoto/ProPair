@@ -113,12 +113,8 @@ internal static class ListPage
                         .Background(level is null ? Theme.White : Color.FromHex(level.Color))
                         .Border(.6f).BorderColor(level is null ? Theme.Line : Color.FromHex(level.Color)).CornerRadius(3)
                         .AlignCenter().AlignMiddle().Text(level?.Label ?? "").FontSize(10).Bold();
-                    row.RelativeItem().PaddingLeft(5).AlignMiddle().Text(t =>
-                    {
-                        t.ClampLines(1);
-                        t.Span(own.Name).FontSize(9);
-                        t.Span($"  {Book.Army(own).Short}").FontSize(7).FontColor(Theme.Muted);
-                    });
+                    row.RelativeItem().PaddingLeft(5).AlignMiddle().Text(own.Name).FontSize(9).ClampLines(1);
+                    row.AutoItem().PaddingLeft(3).AlignMiddle().ArmyChip(own);
                 });
             }
         });

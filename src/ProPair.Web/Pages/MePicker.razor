@@ -12,7 +12,7 @@
     {
         <span class="me-text">
             <span class="muted">I am</span>
-            <span><span class="army">@Selected.ArmyShort</span> <strong>@Selected.Name</strong></span>
+            <span><ArmyChip Player="Selected" /> <strong>@Selected.Name</strong></span>
         </span>
     }
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
@@ -31,7 +31,7 @@
             @foreach (var p in Players)
             {
                 <button class="me-option @(p.Id == Selected?.Id ? "on" : "")" @onclick="() => PickAsync(p)">
-                    <span class="army">@p.ArmyShort</span>
+                    <ArmyChip Player="p" />
                     <strong>@p.Name</strong>
                     <span class="muted">@p.ArmyName</span>
                 </button>

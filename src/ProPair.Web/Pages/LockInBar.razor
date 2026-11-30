@@ -2,7 +2,7 @@
 
 <div class="lockbar" aria-live="polite">
     @if (Session.Error is not null) { <p class="error">@Session.Error</p> }
-    @if (LastRevealed is { } revealed) { <p class="muted">@revealed</p> }
+    @if (LastRevealed is { } revealed) { <p class="muted">@RevealedAs(revealed.Step) @Names(revealed.Opponent).</p> }
 
     @if (Done)
     {
@@ -18,7 +18,15 @@
         <strong>Round @View.Round · @Instruction</strong>
         @if (Session.State.OpponentLocked) { <span class="muted">The opponent has locked in.</span> }
         <button class="btn primary lock" disabled="@(!Session.CanLockIn)" @onclick="Session.LockInAsync">
-            @(Session.Sending ? "Sending…" : Session.Picks.Count > 0 ? $"Lock in {Names(Session.Picks)}" : "Lock in")
+            @if (Session.Sending)
+            {
+                <text>Sending…</text>
+            }
+            else
+            {
+                <text>Lock in</text>
+                @if (Session.Picks.Count > 0) { <text> @Names(Session.Picks)</text> }
+            }
         </button>
     }
 </div>
@@ -31,8 +39,16 @@
 
     private PlayerDto Player(Guid id) => View.Own.Players.Concat(View.Opponent.Players).First(p => p.Id == id);
 
-    private string Names(IReadOnlyList<Guid> ids) =>
-        string.Join(" + ", ids.Select(id => $"{Player(id).Name} ({Player(id).ArmyShort})"));
+    /// <summary>"Anna [army] + Ben [army]".</summary>
+    private RenderFragment Names(IReadOnlyList<Guid> ids) => __builder =>
+    {
+        for (var i = 0; i < ids.Count; i++)
+        {
+            var player = Player(ids[i]);
+            if (i > 0) { <text> + </text> }
+            <text>@player.Name <ArmyChip Player="player" /></text>
+        }
+    };
 
     private string Instruction => View.Step switch
     {
@@ -42,12 +58,12 @@
     };
 
     /// <summary>What the step before turned out to be.</summary>
-    private string? LastRevealed => View.Moves.LastOrDefault() is not { } m || Done
-        ? null
-        : m.Step switch
-        {
-            "defenders" => $"They defend with {Names(m.Opponent)}.",
-            "attackers" => $"They attack with {Names(m.Opponent)}.",
-            _ => $"They took {Names(m.Opponent)}.",
-        };
+    private PairingMoveDto? LastRevealed => Done ? null : View.Moves.LastOrDefault();
+
+    private static string RevealedAs(string step) => step switch
+    {
+        "defenders" => "They defend with",
+        "attackers" => "They attack with",
+        _ => "They took",
+    };
 }

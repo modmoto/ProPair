@@ -37,7 +37,7 @@ else
                     <span class="armies">
                         @foreach (var pl in p.Players)
                         {
-                            <span class="army" title="@pl.ArmyName">@pl.ArmyShort</span>
+                            <ArmyChip Player="pl" Title="@pl.ArmyName" />
                         }
                     </span>
                     @if (hit.PlayerName is not null)

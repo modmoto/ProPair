@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="../../src/ProPair.Web/wwwroot/img/armies/**/*.png" LinkBase="armies" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\ProPair.Domain\ProPair.Domain.csproj" />
   </ItemGroup>
 

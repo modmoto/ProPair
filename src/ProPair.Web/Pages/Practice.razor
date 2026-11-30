@@ -139,7 +139,7 @@ else
                 {
                     <th class="@HeaderClass(opp.Id, false)">
                         <button disabled="@(!CanTap(opp.Id, false))" @onclick="() => TapAsync(opp.Id, false)">
-                            <span class="army">@opp.ArmyShort</span>
+                            <ArmyChip Player="opp" />
                             <span class="player">@opp.Name</span>
                         </button>
                     </th>
@@ -152,7 +152,7 @@ else
                 <tr>
                     <th class="row @HeaderClass(own.Id, true)">
                         <button disabled="@(!CanTap(own.Id, true))" @onclick="() => TapAsync(own.Id, true)">
-                            <span class="army">@own.ArmyShort</span>
+                            <ArmyChip Player="own" />
                             <span class="player">@own.Name</span>
                         </button>
                     </th>
@@ -218,9 +218,9 @@ else
                 var level = Level(g.Own, g.Opponent, false);
                 <div class="gamerow">
                     <span class="name own">@own.Name</span>
-                    <span class="army">@own.ArmyShort</span>
+                    <ArmyChip Player="own" />
                     <span class="rating" style="background:@(level?.Color ?? "#e8ebf1")">@(level?.Label ?? "–")</span>
-                    <span class="army">@opp.ArmyShort</span>
+                    <ArmyChip Player="opp" />
                     <span class="name opp">@opp.Name</span>
                 </div>
             }

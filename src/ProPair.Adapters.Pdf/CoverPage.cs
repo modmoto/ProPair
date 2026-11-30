@@ -56,7 +56,7 @@ internal static class CoverPage
             {
                 c.Item().BorderTop(.7f).BorderColor(Rule).PaddingVertical(5).Row(row =>
                 {
-                    row.ConstantItem(46).AlignLeft().ArmyChip(player, 9);
+                    row.ConstantItem(56).AlignLeft().ArmyChip(player, 9);
                     row.RelativeItem().AlignMiddle().Text(player.Name).SemiBold();
                     row.RelativeItem().AlignMiddle().AlignRight().Text(Book.Army(player).Name).FontSize(10).FontColor(Pale);
                 });

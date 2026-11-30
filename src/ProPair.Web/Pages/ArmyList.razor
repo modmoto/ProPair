@@ -4,7 +4,7 @@
     @if (ShowHeader)
     {
         <header>
-            <span class="army">@Player.ArmyShort</span>
+            <ArmyChip Player="Player" />
             <strong>@Player.Name</strong>
             <span class="muted">@Player.ArmyName@(Taken ? " (picked)" : "")</span>
             @if (OnToggleNotes.HasDelegate && HasNotes)
