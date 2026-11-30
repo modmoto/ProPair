@@ -70,7 +70,7 @@ This gives:
 - 4v4: final with 4 → 4 games.
 - 3v3: final with 3 → 3 games.
 
-Model the flow as a rule object (replaceable per tournament/system). Table/scenario choice possibly later.
+Model the flow as a rule object (replaceable per tournament/system). Table and scenario choice happen on site, not in the app.
 
 ## Pairing assistant
 
@@ -329,6 +329,4 @@ Tactical DDD after Evans/Vernon:
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
 
-- Model table/scenario choice in the pairing?
-- Sync rules from NR (`id_book` from reports?).
 - With reserve players, let the user choose who plays (currently the first lists count).

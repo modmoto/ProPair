@@ -1,6 +1,6 @@
 # ProPair – Site concept
 
-Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34). Dropped: e-mail invites (#39).
+Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34). Dropped: e-mail invites (#39), notifications, personal stats.
 
 ## Problems today
 
@@ -28,7 +28,6 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
   - My teams in the profile, on every device.
   - To-do list and pinned tournament on the start page.
   - Linked once to your player → no "who am I" picking, real name as author.
-  - Later: notifications ("new lists for ETC are visible"), personal stats.
 - Admin (sync, dashboard): login + admin role only.
 - Nudge without pressure: small hints where login would help ("Sign in to see your to-dos on every device"), never a wall.
 
