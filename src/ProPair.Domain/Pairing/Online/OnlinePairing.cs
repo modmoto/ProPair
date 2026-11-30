@@ -203,7 +203,7 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         if (PickOf(side) is { } locked)
         {
             if (locked.Count == players.Count && locked.All(players.Contains)) return; // sent twice
-            throw new DomainException("Locked in – the pick cannot be changed.");
+            throw new DomainException("Confirmed – the pick cannot be changed.");
         }
 
         var options = OptionsFor(side);

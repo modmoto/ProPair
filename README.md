@@ -167,8 +167,8 @@ and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{t
 ## Online pairing
 
 Two teams pair over the network, each side picks for itself. Pairing page → "Create online pairing link"
-(`…/{opponent}/online`) gives the link `/online/{code}` for the other team. Pick, then "Lock in"; a step is revealed
-once both are locked in. With its own matrix at hand (team link or login on the device) a team gets the usual board with
+(`…/{opponent}/online`) gives the link `/online/{code}` for the other team. Pick, then "Confirm"; a step is revealed
+once both have confirmed. With its own matrix at hand (team link or login on the device) a team gets the usual board with
 lists and recommendations, otherwise only both teams' players and their lists. The rules live in the aggregate
 `OnlinePairing`; the app polls every 1.5 s, so it needs the network.
 
