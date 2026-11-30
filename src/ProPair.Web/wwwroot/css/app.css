@@ -129,6 +129,8 @@ p { margin: .3rem 0; }
 .muted { color: var(--muted); }
 .error { color: #b3261e; }
 button, input, select { font: inherit; }
+/* iOS Safari paints button text blue unless it is told otherwise */
+button { color: inherit; }
 
 .topbar {
     position: sticky; top: 0; z-index: 10;
