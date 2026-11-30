@@ -100,7 +100,9 @@ OpenID Connect with an existing identity provider; the app is a public client (`
 
 On a server the release sets `IDENTITY_BASE_URI` for `docker-compose.yml`, a host without `https://`: test uses `test.identity.modmoto.dev`, without it the production provider applies.
 
-The provider needs the client with the scopes `openid profile email roles pro-pair-api` and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Without a sign-in everything else works through links.
+A device stays signed in with a refresh token (`offline_access`), kept in the browser until sign out.
+
+The provider needs the client with the scopes `openid profile email roles pro-pair-api offline_access` (refresh tokens allowed and stored in its database; deploy it before the app, otherwise sign-in fails) and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Without a sign-in everything else works through links.
 
 ## Status (POC)
 

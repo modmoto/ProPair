@@ -56,7 +56,10 @@ public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvi
             var result = await request;
             if (result.TryGetToken(out var token)) return (TokenState.Available, token.Value);
             if (result.Status != AccessTokenResultStatus.RequiresRedirect) return (TokenState.Unreachable, null);
-            // the library says the same when the provider does not answer: only forget the sign-in if it does
+            // The library says the same when anything goes wrong. A refresh token that is still there may work
+            // next time (auth.js drops it once the provider rejects it).
+            if (await js.InvokeAsync<bool>("proPair.signInKept")) return (TokenState.Unreachable, null);
+            // without one: only forget the sign-in if the provider answers
             if (!await js.InvokeAsync<bool>("proPair.reachable", options.Value.ProviderOptions.Authority))
                 return (TokenState.Unreachable, null);
             await ForgetAsync(); // the session at the identity provider is over

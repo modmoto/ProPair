@@ -18,7 +18,7 @@ internal static class Endpoints
         var api = app.MapGroup("/api");
 
         api.MapGet("/auth-config", (AuthOptions auth) => new AuthConfigDto(auth.Authority, auth.ClientId,
-            ["openid", "profile", "email", "roles", auth.Audience]));
+            ["openid", "profile", "email", "roles", auth.Audience, "offline_access"])); // a refresh token
 
         MapProfile(api.MapGroup("/me").RequireAuthorization());
         // signing out also closes the dashboard in this browser; needs no sign-in, it only takes away

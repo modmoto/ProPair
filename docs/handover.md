@@ -113,6 +113,7 @@ src/
 - Single sync of a new tournament has no date (only via search).
 - Sync rules from NR (`id_book`?), table/scenario choice.
 - The client `pro-pair` must be registered at the production identity provider (the test one has it).
+- Refresh tokens (design #68) need the identity provider with `offline_access` for `pro-pair` and its grant store in Mongo: deploy it before this app.
 - Future: tournament day with New Recruit round pairings (#34), e-mail invites (#39), game systems (#36).
 - Further open questions: design doc, section "Open questions".
 
