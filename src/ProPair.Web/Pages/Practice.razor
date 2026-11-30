@@ -29,13 +29,18 @@ else
     <div class="practice-status" aria-live="polite">
         @if (_review is { } i && _p.Result is { } rr)
         {
-            var d = rr.Decisions[i];
+            var last = i == rr.Decisions.Count; // one more step than decisions: the games that follow by themselves
             <div class="review-nav">
-                <button class="btn" aria-label="Previous decision" disabled="@(i == 0)" @onclick="() => _review = i - 1">‹</button>
-                <strong>Decision @(i + 1) of @rr.Decisions.Count · R@(d.Round) @StepName(d.Step)</strong>
-                <button class="btn" aria-label="Next decision" disabled="@(i == rr.Decisions.Count - 1)" @onclick="() => _review = i + 1">›</button>
+                <button class="btn" aria-label="Previous step" disabled="@(i == 0)" @onclick="() => _review = i - 1">‹</button>
+                <strong>@(last ? $"Step {i + 1} of {i + 1} · Last games" : $"Step {i + 1} of {rr.Decisions.Count + 1} · R{rr.Decisions[i].Round} {StepName(rr.Decisions[i].Step)}")</strong>
+                <button class="btn" aria-label="Next step" disabled="@last" @onclick="() => _review = i + 1">›</button>
                 <button class="btn" @onclick="() => _review = null">Close</button>
             </div>
+        }
+        else if (_lastPending)
+        {
+            <strong>Round @_p.Round · Last games</strong>
+            <span class="muted">@Revealed(LastStep!) The rest pairs itself – tap a marked cell.</span>
         }
         else if (_busy)
         {
@@ -55,7 +60,18 @@ else
         }
     </div>
 
-    @if (_review is { } ri && _p.Result is { } rv)
+    @if (_review is { } fi && _p.Result is { } fr && fi == fr.Decisions.Count || _lastPending)
+    {
+        @* the games nobody picks: what the picks of this round (and the one before) left over *@
+        <div class="practice-hints settle" @key="@("last")">
+            @foreach (var (g, why) in AutomaticGames)
+            {
+                var level = Level(g.Own, g.Opponent, false);
+                <div class="hint"><span>@why</span><strong>@Player(g.Own).Name – @Player(g.Opponent).Name (@(level?.Label ?? "–"))</strong></div>
+            }
+        </div>
+    }
+    else if (_review is { } ri && _p.Result is { } rv)
     {
         var d = rv.Decisions[ri];
         var step = _p.Steps[ri];
@@ -89,7 +105,7 @@ else
             <tr>
                 <th class="corner">
                     @* full matrix ↔ remaining players: expand / collapse arrows *@
-                    <button class="flip @(ShowAll ? "on" : "")" @onclick="() => _showAll = !_showAll" disabled="@(Done && _review is null)"
+                    <button class="flip @(ShowAll ? "on" : "")" @onclick="() => _showAll = !_showAll" disabled="@(Done && _review is null && !_lastPending)"
                             title="@(ShowAll ? "Only remaining players" : "Show full matrix")"
                             aria-label="@(ShowAll ? "Only remaining players" : "Show full matrix")">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
@@ -148,7 +164,7 @@ else
         </table>
     </div>
 
-    @if (_p.Result is { } r)
+    @if (_p.Result is { } r && !_lastPending)
     {
         <section class="practice-result settle">
             <div class="scores">
@@ -225,7 +241,9 @@ else
     private bool _withHints; // replay: show what the app's strategies recommend at every step
     private int? _review;    // after the pairing: the decision being looked at (board as it was then)
 
-    private bool ShowAll => _showAll || (Done && _review is null);
+    private bool _lastPending; // the pairing is done, but the games that follow by themselves are not shown yet
+
+    private bool ShowAll => _showAll || (Done && _review is null && !_lastPending);
     private IEnumerable<PlayerDto> Rows => _p!.Own.Players.Where(p => ShowAll || B.RemainingOwn.Contains(p.Id));
     private IEnumerable<PlayerDto> Columns => _p!.Opponent.Players.Where(p => ShowAll || B.RemainingOpponent.Contains(p.Id));
 
@@ -234,7 +252,36 @@ else
         Guid? OwnDefender, Guid? OpponentDefender, IReadOnlyList<Guid> OwnAttackers, IReadOnlyList<Guid> OpponentAttackers,
         IReadOnlyList<(Guid Own, Guid Opponent)> Games);
 
-    private Board B => _review is { } i ? Before(i) : Live;
+    private Board B => _review is { } i ? (i == _p!.Steps.Count ? LastGames() : Before(i)) : _lastPending ? LastGames() : Live;
+
+    /// <summary>
+    /// The last round's own picks are done; what is left pairs itself (refused attackers against each other, with 4
+    /// left also the last two). Board: those players still open, their games marked.
+    /// </summary>
+    private Board LastGames()
+    {
+        var end = Before(_p!.Steps.Count);
+        var auto = AutomaticGames.Select(x => x.Game).ToList();
+        return end with
+        {
+            Step = "last",
+            RemainingOwn = auto.Select(g => g.Own).ToList(),
+            RemainingOpponent = auto.Select(g => g.Opponent).ToList(),
+            Games = end.Games.Where(g => !auto.Contains(g)).ToList(),
+        };
+    }
+
+    /// <summary>The games after the last choice: the first two came from the choice, the rest by themselves.</summary>
+    private List<((Guid Own, Guid Opponent) Game, string Why)> AutomaticGames
+    {
+        get
+        {
+            if (_p is not { Step: "done" }) return [];
+            var before = Before(_p.Steps.Count - 1).Games.Count;
+            return Before(_p.Steps.Count).Games.Skip(before + 2)
+                .Select((g, k) => (g, k == 0 ? "Refused attackers" : "The last two")).ToList();
+        }
+    }
 
     private Board Live => new(_p!.Step, _p.RemainingOwn, _p.RemainingOpponent, _p.OwnDefender, _p.OpponentDefender,
         _p.OwnAttackers, _p.OpponentAttackers, _p.Games.Select(g => (g.OwnPlayerId, g.OpponentPlayerId)).ToList());
@@ -281,6 +328,7 @@ else
         _picks.Clear();
         _review = null;
         _showAll = false;
+        _lastPending = false;
         _attackers.Clear();
         _theirView = false;
         _p = null;
@@ -313,7 +361,9 @@ else
         StateHasChanged();
         try
         {
+            var wasDone = Done;
             _p = await Api.PracticeAsync(At, Opp, new PracticeRequest(_seed, _picks.Select(p => (IReadOnlyList<Guid>)p).ToList(), _withHints));
+            _lastPending = Done && !wasDone && _picks.Count > 0 && AutomaticGames.Count > 0;
         }
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
         catch (ApiException e)
@@ -358,6 +408,7 @@ else
     /// <summary>Cells pick too: attackers in their defender's column, the choice in our defender's row.</summary>
     private Task TapCellAsync(Guid own, Guid opp)
     {
+        if (_lastPending && _review is null && AutomaticGames.Any(x => x.Game == (own, opp))) _lastPending = false; // → result
         if (_p is null || _review is not null) return Task.CompletedTask;
         return _p.Step switch
         {
@@ -394,13 +445,13 @@ else
     private string HeaderClass(Guid id, bool own)
     {
         var p = B;
-        if (_review is { } i)
+        if (_review is { } i && i < _p!.Steps.Count)
         {
             // the decision: our pick and theirs, on the board as it was
             var step = _p!.Steps[i];
             if ((own ? step.Ours : step.Theirs).Contains(id) && step.Step != "choices") return step.Step == "defenders" ? "def" : "att";
         }
-        else if (Done) return ""; // afterwards the whole matrix is readable again (compare with theirs)
+        else if (Done && !_lastPending && _review is null) return ""; // afterwards the whole matrix is readable again (compare with theirs)
         if (!(own ? p.RemainingOwn : p.RemainingOpponent).Contains(id)) return "taken";
         if ((own ? p.OwnDefender : p.OpponentDefender) == id) return "def";
         if ((own ? p.OwnAttackers : p.OpponentAttackers).Contains(id) || (own && _attackers.Contains(id))) return "att";
@@ -411,6 +462,9 @@ else
     {
         var p = B;
         if (p.Games.Any(g => g.Own == own && g.Opponent == opp)) return "game";
+        if (p.Step == "last") return p.RemainingOwn.Contains(own) && p.RemainingOpponent.Contains(opp)
+            ? (AutomaticGames.Any(x => x.Game == (own, opp)) ? "pick tap" : "dim")
+            : "taken";
         if (_review is { } i && _p!.Steps[i] is { Step: "choices" } c && own == p.OwnDefender && c.Ours.Contains(opp)) return "pick";
         if (Done && _review is null) return "";
         if (!p.RemainingOwn.Contains(own) || !p.RemainingOpponent.Contains(opp)) return "taken";
