@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- the army icons the web app serves, so there is only one copy of them -->
-    <EmbeddedResource Include="../ProPair.Web/wwwroot/img/armies/**/*.png" LogicalName="armies/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- the large army icons for print; the app serves small ones with the same names -->
+    <EmbeddedResource Include="armies/**/*.png" LogicalName="armies/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -36,7 +36,6 @@
 else
 {
     <div class="titlebar">
-        <span class="matchup muted">@_p.Own.Name vs @_p.Opponent.Name</span>
         <button class="eye @(_showAdvice ? "on" : "")" @onclick="ToggleAdviceAsync" disabled="@_busy"
                 title="@(_showAdvice ? "Hide recommendations" : "Show recommendations")"
                 aria-label="@(_showAdvice ? "Hide recommendations" : "Show recommendations")" aria-pressed="@_showAdvice">
@@ -76,11 +75,7 @@ else
         }
     </div>
 
-    @if (_local is not null && _p.CanEdit && !IsOnline)
-    {
-        <p class="sync @_local.Status.ToString().ToLowerInvariant()">@SyncText</p>
-    }
-
+    <div class="viewbar">
     <nav class="viewtabs" aria-label="View">
         @if (IsOnline)
         {
@@ -93,6 +88,11 @@ else
             <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(_at!, Opp)">Lists</a>
         }
     </nav>
+    @if (_local is not null && _p.CanEdit && !IsOnline)
+    {
+        <p class="sync @_local.Status.ToString().ToLowerInvariant()">@SyncText</p>
+    }
+    </div>
 
     @if (_listView)
     {

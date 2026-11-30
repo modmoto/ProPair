@@ -39,13 +39,14 @@ internal static class Theme
     };
 
     /// <summary>A4 page with a header of fixed height and the footer "tournament · team   page / pages".</summary>
-    public static void Frame(this PageDescriptor page, Book book, Action<IContainer> header)
+    public static void Frame(this PageDescriptor page, Book book, Action<IContainer> header,
+        float headerHeight = HeaderHeight)
     {
         page.Size(PageSizes.A4);
         page.Margin(Margin);
         page.PageColor(White);
         page.DefaultTextStyle(s => s.FontSize(10).FontColor(Ink));
-        header(page.Header().Height(HeaderHeight));
+        header(page.Header().Height(headerHeight));
         page.Footer().Height(FooterHeight).AlignBottom().DefaultTextStyle(s => s.FontSize(8).FontColor(Muted)).Row(row =>
         {
             row.RelativeItem().Text($"{book.Report.Tournament.Name} · {book.Own.Name}").ClampLines(1);
@@ -60,10 +61,11 @@ internal static class Theme
 
     /// <summary>Symbol and short name of the player's army.</summary>
     /// <param name="iconSize">Default: not higher than the line of text next to it.</param>
-    public static IContainer ArmyChip(this IContainer container, Player player, float fontSize = 7, float? iconSize = null)
+    public static IContainer ArmyChip(this IContainer container, Player player, float fontSize = 7, float? iconSize = null,
+        float verticalPadding = 1)
     {
         var army = Book.Army(player);
-        container.AlignMiddle().Background(Chip).CornerRadius(3).PaddingHorizontal(fontSize * .4f).PaddingVertical(1)
+        container.AlignMiddle().Background(Chip).CornerRadius(3).PaddingHorizontal(fontSize * .4f).PaddingVertical(verticalPadding)
             .Row(row =>
             {
                 if (ArmyIcons.Find(army) is { } icon)

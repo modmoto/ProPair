@@ -12,6 +12,16 @@ internal static class ListPage
     private const float FontSize = 10.5f;
     private const int RatingColumns = 4;
 
+    // header: the army chip, name and army line share its top and bottom edge
+    private const float ChipHeight = 44;
+    private const float HeaderHeight = ChipHeight + 10;
+    private const float ContentHeight = Theme.ContentHeight - (HeaderHeight - Theme.HeaderHeight);
+    private const float NameSize = 26;
+    private const float ArmyLineSize = 12;
+    private const float LinkSize = 9;
+    private const float AboveCapitals = .27f; // of the font size: the space of a line above its capitals (Lato)
+    private const float BelowBaseline = .21f; // and below its baseline
+
     /// <summary>Up to this factor too long, a page is scaled down; beyond that it continues on the next page.</summary>
     private const float MaxShrink = 1.35f;
 
@@ -26,10 +36,10 @@ internal static class ListPage
                 .Select(m => (m.Own, Note: m.Note!))
                 .ToList();
 
-            page.Frame(book, header => Header(header, opponent, player));
+            page.Frame(book, header => Header(header, opponent, player), HeaderHeight);
 
             var content = page.Content();
-            if (EstimatedHeight(book, lines, note, matchups) <= Theme.ContentHeight * MaxShrink)
+            if (EstimatedHeight(book, lines, note, matchups) <= ContentHeight * MaxShrink)
                 content = content.ScaleToFit();
 
             content.Column(column =>
@@ -82,16 +92,21 @@ internal static class ListPage
     private static void Header(IContainer header, OpponentReport opponent, Player player) =>
         header.Section(Book.ListSection(player)).Row(row =>
         {
-            // the army as high as the two lines beside it, so it is seen first
-            row.AutoItem().AlignTop().Height(36).ArmyChip(player, 20, iconSize: 32);
-            row.RelativeItem().PaddingLeft(8).Column(c =>
+            // large, so the army is seen first
+            const float icon = 38;
+            row.AutoItem().AlignTop().Height(ChipHeight)
+                .ArmyChip(player, 24, icon, verticalPadding: (ChipHeight - icon) / 2);
+            row.RelativeItem().PaddingLeft(10).AlignTop().Height(ChipHeight).Layers(layers =>
             {
-                c.Item().Text(player.Name).FontSize(18).Bold().ClampLines(1);
-                c.Item().Text($"{Book.Army(player).Name} · {opponent.Team.Name}").FontSize(9).FontColor(Theme.Muted)
-                    .ClampLines(1);
+                layers.PrimaryLayer().OffsetY(-AboveCapitals * NameSize)
+                    .Text(player.Name).FontSize(NameSize).Bold().ClampLines(1);
+                layers.Layer().AlignBottom().OffsetY(BelowBaseline * ArmyLineSize)
+                    .Text($"{Book.Army(player).Name} · {opponent.Team.Name}").FontSize(ArmyLineSize)
+                    .FontColor(Theme.Muted).ClampLines(1);
             });
-            row.ConstantItem(70).AlignRight().PaddingTop(6).SectionLink(Book.OpponentSection(opponent.Team))
-                .Text("Overview").FontSize(9).FontColor(Theme.Accent);
+            row.ConstantItem(70).AlignRight().OffsetY(-AboveCapitals * LinkSize)
+                .SectionLink(Book.OpponentSection(opponent.Team))
+                .Text("Overview").FontSize(LinkSize).FontColor(Theme.Accent);
         });
 
     /// <summary>How each of our players rates the matchup against this list.</summary>

@@ -19,7 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../../src/ProPair.Web/wwwroot/img/armies/**/*.png" LinkBase="armies" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/ProPair.Web/wwwroot/img/armies/**/*.png" LinkBase="armies/app" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/ProPair.Adapters.Pdf/armies/**/*.png" LinkBase="armies/print" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
