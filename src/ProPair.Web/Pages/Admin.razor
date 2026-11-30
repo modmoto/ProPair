@@ -83,7 +83,7 @@ else
                     @if (_deleting == invite.Id)
                     {
                         <div class="confirm">
-                            <span>Delete @(invite.Name)'s quiz and his answers? This cannot be undone.</span>
+                            <span>Delete @(invite.Name)'s quiz and all answers? This cannot be undone.</span>
                             <div class="buttons">
                                 <button class="btn danger" disabled="@_busy" @onclick="() => DeleteQuizAsync(invite)">Delete</button>
                                 <button class="btn" @onclick="() => _deleting = null">Cancel</button>
