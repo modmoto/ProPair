@@ -19,8 +19,8 @@ public sealed class AuthOptions
 
 public static class Auth
 {
-    /// <summary>Requires the admin role in the access token (API calls).</summary>
-    public const string Admin = "admin-pro-pair";
+    /// <summary>Policy: requires the admin role in the access token (API calls).</summary>
+    public const string Admin = "admin";
 
     /// <summary>
     /// Requires the admin role in the dashboard cookie: a page like /hangfire is opened by the browser itself,
@@ -30,7 +30,8 @@ public static class Auth
 
     private const string NameClaim = "given_name"; // "name" holds the e-mail address at our provider
     private const string RoleClaim = "role";
-    private const string AdminRole = "admin";
+    /// <summary>The role the identity provider gives ProPair admins (claim "role"); the app checks the same one.</summary>
+    private const string AdminRole = "admin-pro-pair";
 
     public static IServiceCollection AddProPairAuth(this IServiceCollection services, AuthOptions options,
         bool development)

@@ -82,12 +82,24 @@ else
         }
     </div>
 
+    @if (_admin)
+    {
+        @* only for admins: the pages behind the admin role *@
+        <h2>Admin</h2>
+        <div class="practice-list">
+            <a class="practice-row" href="@Routes.AdminQuiz">
+                <span><strong>Captain quiz</strong><small class="muted">Links for strong captains, progress, export</small></span>
+                <span class="chev" aria-hidden="true">›</span>
+            </a>
+            <a class="practice-row" href="@Routes.Admin">
+                <span><strong>Admin</strong><small class="muted">New Recruit sync, job dashboard</small></span>
+                <span class="chev" aria-hidden="true">›</span>
+            </a>
+        </div>
+    }
+
     <h2>Account</h2>
     <div class="account">
-        @if (_admin)
-        {
-            <a class="btn" href="@Routes.Admin">Admin</a>
-        }
         <button class="btn" @onclick="SignOutAsync">Sign out</button>
     </div>
     <p class="subtle">Recommendations and notes on/off stay per device.</p>
@@ -115,7 +127,7 @@ else
             _signedOut = true;
             return;
         }
-        _admin = user.IsInRole(Auth.Admin);
+        _admin = user.IsInRole(Auth.AdminRole);
         await LoadAsync();
     }
 

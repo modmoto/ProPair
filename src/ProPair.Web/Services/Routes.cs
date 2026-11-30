@@ -12,6 +12,7 @@ public static class Routes
     public const string Tournaments = "";
     public const string Profile = "me";
     public const string Admin = "admin";
+    public const string AdminQuiz = "admin/quiz";
 
     /// <summary>The captain quiz of one link (see Admin).</summary>
     public static string Quiz(string token) => $"quiz/{token}";

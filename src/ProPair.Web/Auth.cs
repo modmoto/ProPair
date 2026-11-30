@@ -2,6 +2,6 @@ namespace ProPair.Web;
 
 public static class Auth
 {
-    /// <summary>Requires the admin role in the access token (API calls).</summary>
-    public const string Admin = "admin-pro-pair";
+    /// <summary>The role the identity provider gives ProPair admins – the server's admin policy checks the same one.</summary>
+    public const string AdminRole = "admin-pro-pair";
 }

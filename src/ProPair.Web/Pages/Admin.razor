@@ -2,7 +2,6 @@
 @inject ProPairApi Api
 @inject Session Session
 @inject NavigationManager Nav
-@inject IJSRuntime Js
 @using ProPair.Web.Services
 
 <PageTitle>ProPair – Admin</PageTitle>
@@ -33,68 +32,8 @@ else
     <button class="btn" disabled="@_busy" @onclick="DashboardAsync">Open job dashboard</button>
 
     <h2>Captain quiz</h2>
-    <p class="muted">
-        How would strong captains pair? One link per person: they answer a fixed set of pairing situations,
-        no sign-in needed. The answers are for the analysis only, nothing of it shows up in the normal pairing.
-    </p>
-    <form class="quiz-new" @onsubmit="CreateQuizAsync">
-        <label class="field">Name
-            <input maxlength="@ProPair.Domain.Pairing.Quiz.QuizInvite.MaxNameLength" placeholder="e.g. Thomas" @bind="_quizName" @bind:event="oninput" />
-        </label>
-        <button class="btn primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_quizName))">Create link</button>
-    </form>
-    @if (_fresh is not null)
-    {
-        <div class="fresh">
-            <strong>@_fresh.Name</strong>
-            <code>@QuizUrl(_fresh)</code>
-            <div class="buttons">
-                <button class="btn" @onclick="() => CopyQuizAsync(_fresh)">@(_copied == _fresh.Id ? "Copied ✓" : "Copy link")</button>
-            </div>
-        </div>
-    }
-
-    @if (_quiz is { Invites.Count: > 0 } quiz)
-    {
-        var all = quiz.Invites.Count;
-        <div class="stackbar" role="img" aria-label="@quiz.Finished finished, @quiz.Started started, @quiz.NotStarted not started">
-            @if (quiz.Finished > 0) { <span class="done" style="flex:@quiz.Finished">@quiz.Finished</span> }
-            @if (quiz.Started > 0) { <span class="started" style="flex:@quiz.Started">@quiz.Started</span> }
-            @if (quiz.NotStarted > 0) { <span class="fresh0" style="flex:@quiz.NotStarted">@quiz.NotStarted</span> }
-        </div>
-        <p class="muted stacklegend">
-            <span><i class="done"></i>Finished @quiz.Finished</span>
-            <span><i class="started"></i>Started @quiz.Started</span>
-            <span><i class="fresh0"></i>Nothing yet @quiz.NotStarted</span>
-        </p>
-        <div class="quizlist">
-            @foreach (var invite in quiz.Invites)
-            {
-                <div class="quizrow">
-                    <div class="quizwho">
-                        <strong>@invite.Name</strong>
-                        <span class="progresslabel @(invite.Answered == invite.Total ? "done" : invite.Answered == 0 ? "muted" : "")">@invite.Answered / @invite.Total</span>
-                        <div class="progress"><span style="width:@(100 * invite.Answered / invite.Total)%"></span></div>
-                    </div>
-                    <div class="buttons">
-                        <button class="btn" @onclick="() => CopyQuizAsync(invite)">@(_copied == invite.Id ? "Copied ✓" : "Copy link")</button>
-                        <button class="btn danger" aria-label="Delete @invite.Name's quiz" disabled="@_busy" @onclick="() => _deleting = invite.Id">Delete</button>
-                    </div>
-                    @if (_deleting == invite.Id)
-                    {
-                        <div class="confirm">
-                            <span>Delete @(invite.Name)'s quiz and all answers? This cannot be undone.</span>
-                            <div class="buttons">
-                                <button class="btn danger" disabled="@_busy" @onclick="() => DeleteQuizAsync(invite)">Delete</button>
-                                <button class="btn" @onclick="() => _deleting = null">Cancel</button>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-        <button class="btn" disabled="@_busy" @onclick="ExportQuizAsync">Export answers (JSON)</button>
-    }
+    <p class="muted">Links for strong captains to answer pairing situations, and their answers.</p>
+    <a class="btn" href="@Routes.AdminQuiz">Open captain quiz</a>
 }
 
 @if (_message is not null)
@@ -109,60 +48,14 @@ else
     private bool _busy;
     private string? _message;
 
-    private QuizInviteListDto? _quiz;
-    private string _quizName = "";
-    private QuizInviteDto? _fresh;   // the link just made, to copy
-    private Guid? _copied;
-    private Guid? _deleting;         // asked "delete?" for this one
 
     protected override async Task OnInitializedAsync()
     {
         var user = await Session.UserAsync();
         _signedIn = user is not null;
-        _admin = user?.IsInRole(Auth.Admin) == true;
+        _admin = user?.IsInRole(Auth.AdminRole) == true;
         _loaded = true;
-        if (_admin) await RunAsync(LoadQuizAsync);
     }
-
-    private async Task LoadQuizAsync() => _quiz = await Api.GetQuizInvitesAsync();
-
-    private string QuizUrl(QuizInviteDto invite) => Nav.ToAbsoluteUri(Routes.Quiz(invite.Token)).ToString();
-
-    private Task CreateQuizAsync() => RunAsync(async () =>
-    {
-        _fresh = await Api.CreateQuizInviteAsync(_quizName);
-        _quizName = "";
-        await LoadQuizAsync();
-    });
-
-    private async Task CopyQuizAsync(QuizInviteDto invite)
-    {
-        try
-        {
-            await Js.InvokeVoidAsync("navigator.clipboard.writeText", QuizUrl(invite));
-            _copied = invite.Id;
-        }
-        catch (JSException)
-        {
-            _fresh = invite; // clipboard blocked: show the address to copy by hand
-        }
-    }
-
-    private Task DeleteQuizAsync(QuizInviteDto invite) => RunAsync(async () =>
-    {
-        await Api.DeleteQuizInviteAsync(invite.Id);
-        _deleting = null;
-        if (_fresh?.Id == invite.Id) _fresh = null;
-        await LoadQuizAsync();
-    });
-
-    private Task ExportQuizAsync() => RunAsync(async () =>
-    {
-        var (content, name) = await Api.ExportQuizAsync();
-        using var stream = new DotNetStreamReference(new MemoryStream(content));
-        try { await Js.InvokeVoidAsync("proPair.download", name, stream, "application/json"); }
-        catch (JSException) { _message = "The browser did not save the file."; }
-    });
 
     private Task SyncAsync() => RunAsync(async () =>
     {

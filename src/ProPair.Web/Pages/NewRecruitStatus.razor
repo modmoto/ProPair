@@ -34,7 +34,7 @@
     private string? _message;
 
     protected override async Task OnInitializedAsync() =>
-        _admin = (await Session.UserAsync())?.IsInRole(Auth.Admin) == true;
+        _admin = (await Session.UserAsync())?.IsInRole(Auth.AdminRole) == true;
 
     private async Task SyncAsync()
     {
