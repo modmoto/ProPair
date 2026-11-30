@@ -21,7 +21,7 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (176 domain + 71 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
+- Tests: `dotnet test` (179 domain + 71 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
 - Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
 - UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
@@ -163,7 +163,11 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 - Sync rules from NR (`id_book`?), table/scenario choice.
 - The client `pro-pair` must be registered at the production identity provider (the test one has it).
 - Refresh tokens (design #68) need the identity provider with `offline_access` for `pro-pair` and its grant store in Mongo: deploy it before this app.
-- Future: tournament day with New Recruit round pairings (#34), e-mail invites (#39), game systems (#36).
+- Practice matrices, later: check with real matrices whether teams rate their own side positive in sum, and how both
+  teams' views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent
+  (today he sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
+- Later, not urgent: tournament day with New Recruit round pairings (#34).
+- Future: game systems (#36).
 - Pro captains' decisions: choose option A/B/C above, then build (see "Next").
 - Practice: re-run the simulation with the tie-break; maybe the trainer's opponent strategy and noise as settings.
 - Further open questions: design doc, section "Open questions".

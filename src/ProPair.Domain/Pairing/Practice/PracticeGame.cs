@@ -201,10 +201,11 @@ public static class PracticeMatrix
     /// <summary>How often the opponent rates a middle cell one level differently.</summary>
     public const double DefaultNoise = 0.3;
 
-    // default scale (+, 0/+, 0, 0/-, -): clear games are rarer than middle ones
-    private static readonly double[] FiveLevels = [0.12, 0.22, 0.32, 0.22, 0.12];
+    // default scale (+, 0/+, 0, 0/-, -): clear games are rarer than middle ones, and a team tends to see its own
+    // matrix slightly positive (an assumption, not yet checked against real matrices)
+    private static readonly double[] FiveLevels = [0.13, 0.25, 0.32, 0.20, 0.10];
 
-    /// <summary>A random matrix of the given size.</summary>
+    /// <summary>A random matrix of the given size; with the default scale it leans slightly our way.</summary>
     public static int[,] Random(int players, int levels, Random rnd)
     {
         var m = new int[players, players];

@@ -1,6 +1,6 @@
 # ProPair – Site concept
 
-Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34), e-mail invites (#39).
+Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34). Dropped: e-mail invites (#39).
 
 ## Problems today
 
@@ -148,7 +148,6 @@ Today's preparation page, plus:
 - **Share** button (every member with edit rights) opens a sheet with two tabs, **People** first and preselected:
   - **People:** search users registered on ProPair by display name (min. 3 characters, shows name + avatar only, never e-mail) → pick *Edit* or *Read* → they see the preparation on their start page.
   - **Link:** pick *Edit* or *Read* → a new token just for this link → copy / system share sheet. Optional label ("Team chat", "Coach").
-  - Later: invite by e-mail for people without an account.
 - Below: **Who has access** – members (with level) and active links (label, level, created by). Remove a member / revoke a link = its token stops working at once.
 - The original creator cannot be removed by others; nobody can remove themselves as the last edit member.
 

@@ -134,6 +134,19 @@ public class PracticeTests
     }
 
     [Fact]
+    public void Random_matrices_lean_our_way_but_not_always()
+    {
+        var rnd = new Random(1);
+        var sums = Enumerable.Range(0, 2000)
+            .Select(_ => PracticeMatrix.Random(8, 5, rnd).Cast<int>().Sum(level => 2 - level)) // + = 2 … - = −2
+            .ToList();
+
+        Assert.InRange(sums.Average(), 5.0, 9.0);                    // about +7 over 64 games
+        Assert.InRange(sums.Count(s => s > 0) / 2000.0, 0.70, 0.85); // mostly positive
+        Assert.Contains(sums, s => s < 0);
+    }
+
+    [Fact]
     public void Random_teams_are_the_same_for_the_same_seed()
     {
         var a = PracticeTeams.Create(9);
