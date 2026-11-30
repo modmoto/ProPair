@@ -26,6 +26,14 @@ else if (_p is null)
 else
 {
     <h1>@_p.Title</h1>
+    @* current score of the fixed matchups, like the pairing (while stepping through: as it was then) *@
+    <div class="titlebar">
+        <span class="matchup muted">@_p.Own.Name vs @_p.Opponent.Name</span>
+        <span class="total @(Score > 0 ? "pos" : Score < 0 ? "neg" : "")" title="Sum of fixed matchups (@B.Games.Count/@_p.Own.Players.Count)">
+            <strong>@Format.Score(Score)</strong>
+            <small>@B.Games.Count/@_p.Own.Players.Count</small>
+        </span>
+    </div>
     <div class="practice-status" aria-live="polite">
         @if (_review is { } i && _p.Result is { } rr)
         {
@@ -484,6 +492,9 @@ else
         var key = cells.FirstOrDefault(c => c.OwnPlayerId == own && c.OpponentPlayerId == opp)?.LevelKey;
         return key is null ? null : _p!.Scale.FirstOrDefault(l => l.Key == key);
     }
+
+    /// <summary>Sum of the matchups fixed on the board shown, rated with our matrix.</summary>
+    private double Score => B.Games.Sum(g => (double)(Level(g.Own, g.Opponent, false)?.Score ?? 0));
 
     private IEnumerable<PracticeHintDto> HintsAt(int step) =>
         (_p?.Hints ?? []).Where(h => h.StepIndex == step);
