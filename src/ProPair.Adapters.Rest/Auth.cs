@@ -1,3 +1,4 @@
+using ProPair.Contracts;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -30,8 +31,6 @@ public static class Auth
 
     private const string NameClaim = "given_name"; // "name" holds the e-mail address at our provider
     private const string RoleClaim = "role";
-    /// <summary>The role the identity provider gives ProPair admins (claim "role"); the app checks the same one.</summary>
-    private const string AdminRole = "admin-pro-pair";
 
     public static IServiceCollection AddProPairAuth(this IServiceCollection services, AuthOptions options,
         bool development)
@@ -61,8 +60,8 @@ public static class Auth
                 cookie.Events.OnRedirectToAccessDenied = c => ToAdminPage(c);
             });
         services.AddAuthorizationBuilder()
-            .AddPolicy(Admin, p => p.RequireRole(AdminRole))
-            .AddPolicy(Dashboard, p => p.AddAuthenticationSchemes(Dashboard).RequireRole(AdminRole));
+            .AddPolicy(Admin, p => p.RequireRole(Roles.Admin))
+            .AddPolicy(Dashboard, p => p.AddAuthenticationSchemes(Dashboard).RequireRole(Roles.Admin));
         return services;
 
         static Task ToAdminPage(Microsoft.AspNetCore.Authentication.RedirectContext<CookieAuthenticationOptions> c)

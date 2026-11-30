@@ -127,7 +127,7 @@ else
             _signedOut = true;
             return;
         }
-        _admin = user.IsInRole(Auth.AdminRole);
+        _admin = user.IsInRole(Roles.Admin);
         await LoadAsync();
     }
 

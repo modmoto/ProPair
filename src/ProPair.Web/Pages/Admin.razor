@@ -53,7 +53,7 @@ else
     {
         var user = await Session.UserAsync();
         _signedIn = user is not null;
-        _admin = user?.IsInRole(Auth.AdminRole) == true;
+        _admin = user?.IsInRole(Roles.Admin) == true;
         _loaded = true;
     }
 
