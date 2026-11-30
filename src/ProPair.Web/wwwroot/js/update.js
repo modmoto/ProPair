@@ -3,7 +3,8 @@
 // - ready before the first tap (e.g. waiting at app start): activate it and reload right away
 // - ready while the app is in use: show the banner, the user decides when to reload
 (() => {
-    if (!('serviceWorker' in navigator)) return;
+    // not in the hidden iframe of a silent sign-in: only the visible page decides about updates
+    if (!('serviceWorker' in navigator) || window !== window.top) return;
 
     const checkEveryMillis = 5 * 60 * 1000;
     const banner = document.getElementById('update-ui');
@@ -15,6 +16,8 @@
         addEventListener(type, () => used = true, { once: true, capture: true });
 
     const showBanner = () => banner.classList.add('show');
+    // never reload under the user's hands, nor while a sign-in is being completed
+    const mayReload = () => !used && !location.pathname.startsWith('/authentication/');
 
     const activate = () => {
         requested = true;
@@ -26,8 +29,8 @@
     // without a controller there is no old version to replace (first visit)
     const offer = () => {
         if (!navigator.serviceWorker.controller) return;
-        if (used) showBanner();
-        else activate();
+        if (mayReload()) activate();
+        else showBanner();
     };
 
     const watch = worker => worker?.addEventListener('statechange', () => {
@@ -36,7 +39,7 @@
 
     // the new version took over, asked for by this tab or by another one
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (requested || !used) location.reload();
+        if (requested || mayReload()) location.reload();
         else showBanner();
     });
 
