@@ -34,6 +34,10 @@ public class PdfExportTests
 
         await export.ExecuteAsync(prep.Edit, [t.Participants[1].Id]);
         Assert.Equal(t.Participants[1].Id, Assert.Single(renderer.Report.Opponents).Team.Id);
+        Assert.False(renderer.Report.SummaryOnly);
+
+        await export.ExecuteAsync(prep.Read, [], summaryOnly: true);
+        Assert.True(renderer.Report.SummaryOnly);
 
         await Assert.ThrowsAsync<DomainException>(() => export.ExecuteAsync(prep.Read, [prep.Preparation.OwnParticipantId]));
         await Assert.ThrowsAsync<ForbiddenException>(() => export.ExecuteAsync(prep.Read with { Key = "unknown" }, []));
@@ -77,6 +81,11 @@ public class PdfExportTests
             [new OpponentReport(opponent, matrix), new OpponentReport(Team("Not opened yet"), null)], now));
 
         Assert.Equal("%PDF", Encoding.ASCII.GetString(pdf, 0, 4));
+
+        var summary = Renderer.Render(new PreparationReport(tournament, preparation, own,
+            [new OpponentReport(opponent, matrix)], now, SummaryOnly: true));
+
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(summary, 0, 4));
     }
 
     private sealed class RecordingRenderer : IPreparationPdfRenderer

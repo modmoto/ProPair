@@ -67,8 +67,9 @@ internal static class OverviewPage
                     t.Span("vs ").FontSize(18).FontColor(Theme.Muted);
                     t.Span(opponent.Team.Name).FontSize(18).Bold();
                 });
-                row.ConstantItem(70).AlignRight().PaddingTop(6).SectionLink(Book.Contents)
-                    .Text("Contents").FontSize(9).FontColor(Theme.Accent);
+                if (!book.Report.SummaryOnly)
+                    row.ConstantItem(70).AlignRight().PaddingTop(6).SectionLink(Book.Contents)
+                        .Text("Contents").FontSize(9).FontColor(Theme.Accent);
             });
         });
         content(page.Content());
@@ -124,7 +125,8 @@ internal static class OverviewPage
             });
 
             column.Item().Height(LegendHeight).AlignBottom()
-                .Text("Rows: our team · columns: opponents · dot: note on the matchup (see the opponent's list page)")
+                .Text("Rows: our team · columns: opponents · dot: note on the matchup" +
+                      (book.Report.SummaryOnly ? "" : " (see the opponent's list page)"))
                 .FontSize(7).FontColor(Theme.Muted);
         });
 

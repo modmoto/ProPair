@@ -23,9 +23,11 @@ internal sealed class Book(PreparationReport report)
 
     public static Army Army(Player player) => GameSystem.NinthAge.FindArmy(player.ArmyId) ?? GameSystem.UnknownArmy;
 
-    /// <summary>A missing player has nothing to show unless the team wrote something about them.</summary>
-    public bool HasListPage(Player player) =>
-        !player.IsDummy || !string.IsNullOrWhiteSpace(player.ListText) || PlayerNote(player) is not null;
+    /// <summary>
+    /// A missing player has nothing to show unless the team wrote something about them. A summary has no list pages.
+    /// </summary>
+    public bool HasListPage(Player player) => !report.SummaryOnly &&
+        (!player.IsDummy || !string.IsNullOrWhiteSpace(player.ListText) || PlayerNote(player) is not null);
 
     public Note? PlayerNote(Player player) => report.Preparation.PlayerNotes.GetValueOrDefault(player.Id);
 

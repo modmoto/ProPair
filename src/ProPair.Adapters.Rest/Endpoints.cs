@@ -241,12 +241,13 @@ internal static class Endpoints
                 return (await get.ExecuteAsync(at.Ref, opp, ct)).ToDto();
             });
 
-        // offline PDF; ?opponent=…&opponent=… limits it to these teams
+        // offline PDF; ?opponent=…&opponent=… limits it to these teams, ?summary=true to their overview pages
         prep.MapGet("/export.pdf",
-            async ([AsParameters] Address at, Guid[]? opponent, ExportPreparationPdf uc, CancellationToken ct) =>
+            async ([AsParameters] Address at, Guid[]? opponent, bool? summary, ExportPreparationPdf uc,
+                CancellationToken ct) =>
             {
                 var selected = (opponent ?? []).Select(id => new ParticipantId(id)).ToList();
-                var file = await uc.ExecuteAsync(at.Ref, selected, ct);
+                var file = await uc.ExecuteAsync(at.Ref, selected, summary ?? false, ct);
                 return Results.File(file.Content, "application/pdf", file.FileName);
             });
 

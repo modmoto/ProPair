@@ -11,8 +11,9 @@ public sealed class ExportPreparationPdf(
     IPreparationPdfRenderer renderer, IClock clock)
 {
     /// <param name="selected">Opponents to include; empty = all. Opponents without lists are always left out.</param>
+    /// <param name="summaryOnly">Only the overview page of each opponent.</param>
     public async Task<ExportedFile> ExecuteAsync(PreparationRef at, IReadOnlyCollection<ParticipantId> selected,
-        CancellationToken ct = default)
+        bool summaryOnly = false, CancellationToken ct = default)
     {
         var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
@@ -25,7 +26,8 @@ public sealed class ExportPreparationPdf(
             .ToList();
         if (opponents.Count == 0) throw new DomainException("No opponent with lists to export.");
 
-        var content = renderer.Render(new PreparationReport(tournament, preparation, own, opponents, clock.Now));
+        var content = renderer.Render(
+            new PreparationReport(tournament, preparation, own, opponents, clock.Now, summaryOnly));
         return new ExportedFile(FileName(tournament.Name, own.Name), content);
     }
 

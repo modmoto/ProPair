@@ -125,7 +125,7 @@ Limit: only as good as the matrix; maybe an "uncertainty" slider later.
 
 ## PDF export
 
-Button "PDF export" on the overview page (edit and read-only link) → flyout to pick the opposing teams (default: all with lists) → download. A4 portrait, built on the server.
+Button "PDF export" on the overview page (edit and read-only link) → flyout to pick the opposing teams (default: all with lists) → download. A4 portrait, built on the server. With **Only export summary** the file holds just the overview (3.) of each picked team: no cover, contents or list pages.
 
 1. **Cover:** tournament, own team with armies, date.
 2. **Contents:** every opponent with armies and rating progress, linked to the team.

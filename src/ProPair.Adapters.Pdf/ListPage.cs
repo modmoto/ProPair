@@ -82,13 +82,11 @@ internal static class ListPage
     private static void Header(IContainer header, OpponentReport opponent, Player player) =>
         header.Section(Book.ListSection(player)).Row(row =>
         {
-            row.RelativeItem().Column(c =>
+            // the army as high as the two lines beside it, so it is seen first
+            row.AutoItem().AlignTop().Height(36).ArmyChip(player, 20, iconSize: 32);
+            row.RelativeItem().PaddingLeft(8).Column(c =>
             {
-                c.Item().Row(title =>
-                {
-                    title.AutoItem().AlignTop().PaddingTop(3).Height(16).ArmyChip(player, 10);
-                    title.RelativeItem().PaddingLeft(6).Text(player.Name).FontSize(18).Bold().ClampLines(1);
-                });
+                c.Item().Text(player.Name).FontSize(18).Bold().ClampLines(1);
                 c.Item().Text($"{Book.Army(player).Name} · {opponent.Team.Name}").FontSize(9).FontColor(Theme.Muted)
                     .ClampLines(1);
             });
@@ -113,8 +111,8 @@ internal static class ListPage
                         .Background(level is null ? Theme.White : Color.FromHex(level.Color))
                         .Border(.6f).BorderColor(level is null ? Theme.Line : Color.FromHex(level.Color)).CornerRadius(3)
                         .AlignCenter().AlignMiddle().Text(level?.Label ?? "").FontSize(10).Bold();
-                    row.RelativeItem().PaddingLeft(5).AlignMiddle().Text(own.Name).FontSize(9).ClampLines(1);
-                    row.AutoItem().PaddingLeft(3).AlignMiddle().ArmyChip(own);
+                    row.AutoItem().PaddingLeft(5).AlignMiddle().ArmyChip(own);
+                    row.RelativeItem().PaddingLeft(4).AlignMiddle().Text(own.Name).FontSize(9).ClampLines(1);
                 });
             }
         });

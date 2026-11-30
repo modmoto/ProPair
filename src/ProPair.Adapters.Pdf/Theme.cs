@@ -58,7 +58,9 @@ internal static class Theme
         });
     }
 
-    public static IContainer ArmyChip(this IContainer container, Player player, float fontSize = 7)
+    /// <summary>Symbol and short name of the player's army.</summary>
+    /// <param name="iconSize">Default: not higher than the line of text next to it.</param>
+    public static IContainer ArmyChip(this IContainer container, Player player, float fontSize = 7, float? iconSize = null)
     {
         var army = Book.Army(player);
         container.AlignMiddle().Background(Chip).CornerRadius(3).PaddingHorizontal(fontSize * .4f).PaddingVertical(1)
@@ -66,7 +68,7 @@ internal static class Theme
             {
                 if (ArmyIcons.Find(army) is { } icon)
                 {
-                    var size = fontSize * 1.2f; // not higher than the line of text next to it
+                    var size = iconSize ?? fontSize * 1.2f;
                     row.Spacing(fontSize * .2f);
                     row.ConstantItem(size).AlignMiddle().Height(size).Image(icon);
                 }

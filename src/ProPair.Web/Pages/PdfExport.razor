@@ -17,7 +17,17 @@
             <strong>PDF export</strong>
             <button class="x" aria-label="Close" @onclick="() => _open = false">✕</button>
         </header>
-        <p class="muted">Cover, contents, then per team the matrix with all lists and one page per list with your notes.</p>
+        <p class="muted">
+            @(_summaryOnly
+                ? "Per team the matrix with all lists, nothing else."
+                : "Cover, contents, then per team the matrix with all lists and one page per list with your notes.")
+        </p>
+        <div class="pdf-teams">
+            <label>
+                <input type="checkbox" @bind="_summaryOnly" />
+                <span>Only export summary</span>
+            </label>
+        </div>
         <div class="pdf-head">
             <span class="muted">@_selected.Count / @Teams.Count teams</span>
             <button class="link" @onclick="ToggleAll">@(AllSelected ? "Select none" : "Select all")</button>
@@ -61,6 +71,7 @@
     [Parameter, EditorRequired] public IReadOnlyList<ProPair.Contracts.ParticipantDto> Teams { get; set; } = [];
 
     private bool _open;
+    private bool _summaryOnly;
     private HashSet<Guid> _selected = [];
     private bool _busy;
     private string? _error;
@@ -68,7 +79,7 @@
     private bool AllSelected => _selected.Count == Teams.Count;
 
     /// <summary>All teams need no query: the server then takes every opponent.</summary>
-    private string Url => Routes.PdfExport(At, AllSelected ? [] : _selected);
+    private string Url => Routes.PdfExport(At, AllSelected ? [] : _selected, _summaryOnly);
 
     private void Open()
     {

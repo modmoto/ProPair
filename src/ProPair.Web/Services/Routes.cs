@@ -36,8 +36,9 @@ public static class Routes
     }
 
     /// <summary>Not a page: the file download from the API. No opponents = all of them.</summary>
-    public static string PdfExport(PrepAddress at, IEnumerable<Guid> opponents) =>
-        ProPairApi.Url(at, "/export.pdf", opponents.Select(id => ("opponent", (string?)id.ToString())).ToArray());
+    public static string PdfExport(PrepAddress at, IEnumerable<Guid> opponents, bool summaryOnly = false) =>
+        ProPairApi.Url(at, "/export.pdf", opponents.Select(id => ("opponent", (string?)id.ToString()))
+            .Append(("summary", summaryOnly ? "true" : null)).ToArray());
 
     private static string Page(PrepAddress at, string path) =>
         $"{Tournament(at.Tournament)}/{at.Team}{path}{(at.Key is null ? "" : $"?k={Uri.EscapeDataString(at.Key)}")}";

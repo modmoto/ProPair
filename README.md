@@ -70,7 +70,7 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 
 ## PDF export
 
-`GET /api/preparations/{tournament}/{team}/export.pdf?k={token}` (optional `&opponent={id}`, repeatable) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
+`GET /api/preparations/{tournament}/{team}/export.pdf?k={token}` (optional `&opponent={id}`, repeatable, and `&summary=true` for the overview pages only) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
 
 ## New Recruit sync
 
