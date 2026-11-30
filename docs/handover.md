@@ -1,6 +1,7 @@
 # Handover
 
-Status: 29.11.2026, site concept built (decisions 40–54). For a new session (e.g. cloud) that continues without prior history.
+Status: 30.11.2026 – site concept built (decisions 40–61), recommendation strategies reworked and practice pairing
+added (decisions 15, 15a, 15b, 62). For a new session (e.g. cloud) that continues without prior history.
 
 ## What is ProPair
 
@@ -20,7 +21,7 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (176 domain + 71 application, all green).
+- Tests: `dotnet test` (176 domain + 71 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
 - Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
 - UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
@@ -107,6 +108,54 @@ src/
 - Army from the raw text: names + translations, otherwise typical units; empty → "unknown" ("?").
 - Force update in the tournament (public, admin UI later). Backfill `POST /sync/backfill?from&to` for testing only.
 
+## Recommendations and practice (state 30.11.2026)
+
+Why it changed: the user found the old recommendations "wrong" – Nash on the sum of ratings (a "+" makes up for a "-"),
+assuming the opponent sees our matrix negated, and equal options shown as "★ 100 %".
+
+- **Three strategies** in the pairing (switch above the picks, device remembers): *Play safe* (lexicographic maximin:
+  fewest bad games the opponent can force), *Best average* (Nash on the sum), *Avoid minus* (Nash, "-" 1.5×, "0/-"
+  1.25×, **default**). Code: `AdviceModes`, `GameTreeAdvisor`, README "Pairing recommendations".
+- **Equal options** (< 0.1 apart) all get ★ and rank 1; tie-break after safety: the option that leaves fewer minus
+  matchups (captain's rule "get rid of the '-', not the '0/-'"; real example Julian/Giulio is a test). Own players show
+  percentages only where the equilibrium mixes; a lone 100 % is just ★.
+- **Simulation** `tools/ProPair.Simulation` (console, not in the app): strategies against opponents who misjudge middle
+  ratings. Result (2000 matrices): Best average most points, Avoid minus almost the same with ~30 % fewer "-" games,
+  Play safe ~1 point less. Full tables in the tool's README. Caveat: scored as plain rating sum.
+- **Practice pairing** (decision 62): profile → random matrix or a fully rated matrix of one's teams. Computer opponent
+  misjudges middle ratings (30 %) and plays Best average. At the end: you vs perfect play (knowing him), loss per
+  decision, their matrix, new game, replay with hints, stepping through every decision incl. the automatic last games.
+  Server-side, stateless (seed + all picks), small game cache.
+
+## Next: how would experienced captains decide?
+
+The user wants to show the app to friends who are strong at pairing and learn their "brain algorithm". What we know from
+the user so far (hypotheses, not verified):
+
+- They play safe only sometimes, mostly in rounds 1–2, then look at other things – not one linear rule.
+- The penultimate round (6 left) is often called the most important: it decides which 4 v 4 remain and so the last games.
+- Matrices of two teams mostly agree on clear games (+ / -) and differ in the middle (0/-, 0, 0/+).
+- Of equal options, get rid of the worse minus (built in as tie-break).
+
+**Options to collect their decisions** (not decided yet – ask the user):
+
+| | What | Effort | Data |
+|---|---|---|---|
+| A | **Practice games of the pros**: they play the trainer (or real pairings); finished pairings are **already saved** (decision 64, `pairingRecords`: matrix snapshot, both sides' steps, user, hints shown). Missing: an analysis view/export, optionally a one-line "why" per decision, and telling them it is recorded | small – storage exists | many decisions, real opponent noise; reasons only if they write them |
+| B | **Quiz mode**: fixed situations (matrix + state), "what would you pick and why?", answers stored, comparison view | medium – new page, scenario set, answer store | targeted (ties, penultimate round), with reasons; fewer decisions |
+| C | **Offline**: 10–15 situations as screenshots/PDF, answers by chat or form, analysed by hand | none | slow, error-prone, few data |
+
+Recommendation: start with **A** (storage exists, only analysis is missing), add **B** for situations A does not cover (e.g. the
+Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell the pros, and keep any export anonymous.
+
+**What to do with the data:**
+1. Agreement rate: how often each strategy's first option equals the pro's pick, per round and step type.
+2. Fit a small, explainable model on option features (minus games left, worst case, Best average value, Avoid minus
+   value, round, step) – a few weights instead of a neural net (too few examples for one). Becomes a fourth strategy
+   ("Captain"), plugged in via `IPairingAdvisor` / `AdviceModes`.
+3. Check it in `tools/ProPair.Simulation` against the other strategies (points and "-" games) and against perfect play
+   in the trainer.
+
 ## Open points
 
 - Reserve players: choose yourself who plays (currently the first lists count).
@@ -115,6 +164,8 @@ src/
 - The client `pro-pair` must be registered at the production identity provider (the test one has it).
 - Refresh tokens (design #68) need the identity provider with `offline_access` for `pro-pair` and its grant store in Mongo: deploy it before this app.
 - Future: tournament day with New Recruit round pairings (#34), e-mail invites (#39), game systems (#36).
+- Pro captains' decisions: choose option A/B/C above, then build (see "Next").
+- Practice: re-run the simulation with the tie-break; maybe the trainer's opponent strategy and noise as settings.
 - Further open questions: design doc, section "Open questions".
 
 ## Pitfalls
@@ -124,3 +175,6 @@ src/
 - Hangfire.Mongo: `CheckQueuedJobsStrategy.TailNotificationsCollection` (standalone mongod without replica set). Newtonsoft.Json pinned to 13.0.4 (CVE).
 - The Blazor component is called `NewRecruitStatus`, because `SyncStatus` enum already exists in Pairing.
 - No users yet: the database (local and deployed) may be wiped at any time (decision 56).
+- No test login locally: the test identity provider blocks localhost (CORS). To look at sign-in-only pages (profile,
+  practice) the sign-in check was lifted locally for the check and put back before committing – never commit that.
+- `tools/ProPair.Simulation` takes ~15 min for 2000 matrices × 3 noise levels; run it in the background.
