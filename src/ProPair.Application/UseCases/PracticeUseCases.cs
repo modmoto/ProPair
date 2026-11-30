@@ -26,7 +26,7 @@ public sealed class ListPracticeMatrices(
             var tournament = await tournaments.GetAsync(preparation.TournamentId, ct);
             var own = tournament?.Participants.FirstOrDefault(p => p.Id == preparation.OwnParticipantId);
             if (own is null) continue;
-            var byOpponent = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(m => m.OpponentParticipantId);
+            var byOpponent = (await matrices.ListFollowingAsync(preparation, own, ct)).ToDictionary(m => m.OpponentParticipantId);
             foreach (var opponent in tournament!.Participants)
                 if (opponent.Id != own.Id && byOpponent.TryGetValue(opponent.Id, out var matrix) && IsComplete(matrix, own, opponent))
                     entries.Add(new PracticeMatrixEntry(tournament, own, opponent));

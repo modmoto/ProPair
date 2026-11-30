@@ -1,6 +1,9 @@
 using ProPair.Application.Ports;
 using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
+using ProPair.Domain.Matrices;
+using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Advice;
 using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.Tests;
@@ -61,6 +64,45 @@ public class SyncTournamentsTests
         Assert.Equal("ogre-khans", roster[0].ArmyId);
         Assert.Equal(before[1], roster[1].Id);
         Assert.Null(roster[1].ListChangedAt);
+    }
+
+    [Fact]
+    public async Task A_new_list_resets_ratings_only_for_the_opposing_team()
+    {
+        _source.Add("t", Today.AddDays(10), Today.AddDays(11), SourceStatus.Open);
+        await Sync().OneAsync("t");
+        var tournament = (await _store.FindByExternalIdAsync("t"))!;
+        var (a, b) = (tournament.Participants[0], tournament.Participants[1]);
+        var ours = await TestPreparation.StartAsync(_store, tournament, a.Id);
+        var theirs = await TestPreparation.StartAsync(_store, tournament, b.Id);
+        var (changed, other) = (a.Roster[0].Id, b.Roster[0].Id);
+        var getMatrix = new GetMatrix(_store, _store, _store, new FixedClock());
+        var rate = new SetRating(getMatrix, _store, new FixedClock());
+        var note = new SetPlayerNote(_store, _store, new FixedClock());
+        await rate.ExecuteAsync(ours.Edit, b.Slug, new CellKey(changed, other), "plus", "A");
+        await rate.ExecuteAsync(theirs.Edit, a.Slug, new CellKey(other, changed), "minus", "B");
+        await note.ExecuteAsync(ours.Edit, changed, "our own list", "A");
+        var pairing = new PlayPairingMove(
+            new GetPairing(getMatrix, _store, new DefaultPairingAdvisorProvider()), _store, _store.Recorder);
+        await pairing.ExecuteAsync(ours.Edit, b.Slug, new DefendersMove(changed, other));
+
+        _source.SetList("t", player: 0, OK); // a player of team A
+        await Sync().OneAsync("t");
+        var now = (await _store.FindByExternalIdAsync("t"))!.Participants[0].Roster[0].Id;
+
+        // own team: everything is still there, also before the matrix is opened
+        var overview = new GetPreparation(_store, _store, _store, new FixedClock());
+        var own = await overview.ExecuteAsync(ours.Edit);
+        Assert.Equal(1, own.Opponents.Single().Team.Rated);
+        Assert.Equal("our own list", own.Preparation.PlayerNotes[now].Text);
+        var matrix = (await getMatrix.ExecuteAsync(ours.Edit, b.Slug)).Matrix;
+        Assert.Equal("plus", matrix.RatingAt(new CellKey(now, other)));
+        var live = await new GetPairing(getMatrix, _store, new DefaultPairingAdvisorProvider()).ExecuteAsync(ours.Edit, b.Slug);
+        Assert.Equal(new DefendersMove(now, other), Assert.Single(live.Session.Moves));
+
+        // opposing team: the rating against the changed list is gone
+        Assert.Equal(0, (await overview.ExecuteAsync(theirs.Edit)).Opponents.Single().Team.Rated);
+        Assert.Empty((await getMatrix.ExecuteAsync(theirs.Edit, a.Slug)).Matrix.Cells);
     }
 
     [Fact]

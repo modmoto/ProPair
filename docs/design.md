@@ -272,7 +272,7 @@ Tactical DDD after Evans/Vernon:
 | 16 | Offline | Local-first pairing: domain assembly also in the browser, moves local + queue, sync via complete move list, recommendations with round values pre-calculated by the backend. PWA: app starts without network after the first visit. |
 | 14 | List marks | 6 colours + line note, list on top, notes below. |
 | 17 | NR sync | Separate process (`Adapters.Sync`, Hangfire, Mongo storage), daily, today to +12 months. Only T9A 3rd Edition, only team tournaments, no leagues, nothing closed/past. API only enqueues "Update" (`ISyncQueue`). |
-| 18 | List change | New list = new player id → ratings/notes start over, `ListChangedAt` → info icon. Hidden lists: last state stays, badge "No lists visible". |
+| 18 | List change | New list = new player id. **Opponent:** ratings/notes against them start over, `ListChangedAt` → info icon and to-do. **Own team:** nothing happens and nothing is shown – ratings, notes, list marks, pairing and "who am I" follow the player to the new id (`FormerIds`); the team decides itself what to change. Hidden lists: last state stays, badge "No lists visible". |
 | 19 | Team size | 3–8, most common player count of teams with 3 or more (tie: the larger). Army from the list text (NR does not deliver JSON before the tournament). |
 | 20 | Non-players | A player is whoever has a list. Coaches, judges, NPCs are not imported; teams without players and with fewer members than the team size are dropped. |
 | 21 | Incomplete rosters | Missing players/lists → "Dummy". Surplus lists stay out (the first ones count). Warning "Incomplete roster" in the tournament list, team choice, overview and matrix. |

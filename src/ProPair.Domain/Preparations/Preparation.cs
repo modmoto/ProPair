@@ -211,6 +211,20 @@ public sealed class Preparation : AggregateRoot<PreparationId>
             throw new DomainException("Access is either edit or read.");
     }
 
+    /// <summary>Notes and marks on our own players' lists stay when such a list changes: they move to the new id.</summary>
+    public void FollowOwnLists(Tournaments.Participant own)
+    {
+        foreach (var (former, now) in own.ReplacedIds)
+        {
+            if (_playerNotes.Remove(former, out var note)) _playerNotes.TryAdd(now, note);
+            foreach (var key in _listMarks.Keys.Where(k => k.PlayerId == former).ToList())
+            {
+                _listMarks.Remove(key, out var mark);
+                _listMarks.TryAdd(key with { PlayerId = now }, mark!);
+            }
+        }
+    }
+
     /// <summary>Sets the note on a player's list; empty text removes it. The caller checks the player is in the tournament.</summary>
     public void SetPlayerNote(PlayerId playerId, string? text, string author, DateTimeOffset now)
     {

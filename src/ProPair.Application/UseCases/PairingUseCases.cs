@@ -68,10 +68,12 @@ public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository se
             session = PairingSession.Start(matrix.Preparation.Id, matrix.Opponent.Id, own, opp);
             if (canEdit) await sessions.SaveAsync(session, ct);
         }
-        else if (!session.OwnPlayerIds.SequenceEqual(own) || !session.OpponentPlayerIds.SequenceEqual(opp))
+        else
         {
-            session.Restart(own, opp); // roster changed by a re-import
-            if (canEdit) await sessions.SaveAsync(session, ct);
+            var followed = session.FollowOwnLists(matrix.Own);
+            var changed = !session.OwnPlayerIds.SequenceEqual(own) || !session.OpponentPlayerIds.SequenceEqual(opp);
+            if (changed) session.Restart(own, opp); // roster changed by a re-import
+            if ((changed || followed) && canEdit) await sessions.SaveAsync(session, ct);
         }
         return session;
     }

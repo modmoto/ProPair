@@ -9,6 +9,9 @@ public sealed record Game(PlayerId Own, PlayerId Opponent);
 /// <summary>A step both teams reveal at the same time. Entered by the captain after the reveal.</summary>
 public abstract record PairingMove
 {
+    /// <summary>The same step with other player ids.</summary>
+    public abstract PairingMove Renamed(Func<PlayerId, PlayerId> id);
+
     /// <summary>The same step seen from the other team.</summary>
     public abstract PairingMove Mirrored();
 
@@ -29,12 +32,15 @@ public abstract record PairingMove
 public sealed record DefendersMove(PlayerId Own, PlayerId Opponent) : PairingMove
 {
     public override PairingMove Mirrored() => new DefendersMove(Opponent, Own);
+    public override PairingMove Renamed(Func<PlayerId, PlayerId> id) => new DefendersMove(id(Own), id(Opponent));
 }
 
 /// <summary>Own attackers go against the opponent defender, opponent attackers against ours.</summary>
 public sealed record AttackersMove(PlayerId OwnA, PlayerId OwnB, PlayerId OpponentA, PlayerId OpponentB) : PairingMove
 {
     public override PairingMove Mirrored() => new AttackersMove(OpponentA, OpponentB, OwnA, OwnB);
+    public override PairingMove Renamed(Func<PlayerId, PlayerId> id) =>
+        new AttackersMove(id(OwnA), id(OwnB), id(OpponentA), id(OpponentB));
 }
 
 /// <summary>
@@ -44,6 +50,7 @@ public sealed record AttackersMove(PlayerId OwnA, PlayerId OwnB, PlayerId Oppone
 public sealed record ChoicesMove(PlayerId OwnAccepts, PlayerId OpponentAccepts) : PairingMove
 {
     public override PairingMove Mirrored() => new ChoicesMove(OpponentAccepts, OwnAccepts);
+    public override PairingMove Renamed(Func<PlayerId, PlayerId> id) => new ChoicesMove(id(OwnAccepts), id(OpponentAccepts));
 }
 
 /// <summary>

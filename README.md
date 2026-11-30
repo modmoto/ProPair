@@ -80,7 +80,7 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 - Only players with a list are imported: coaches, judges and NPCs are not imported.
 - Team size 3–8 (most common player count). Missing players/lists → "Dummy"; surplus lists stay out; the UI shows "Incomplete roster".
 - Lists hidden: badge "No lists visible", the last known state stays.
-- List changed: the player gets a new id → ratings/notes for them start over, info icon in the matrix.
+- List changed: the player gets a new id. Opposing teams: ratings/notes against them start over, info icon in the matrix and a to-do. The player's own team keeps everything, without a message.
 - Lists are cleaned during sync (anti-corruption layer in the New Recruit adapter): header lines, point totals, footers and duplicate lists are dropped; placeholders without units do not count as a list.
 - Army: detected from the list text (names + translations FR/DE/ES/IT/PL, otherwise typical units). Not recognised → "?".
 - Runs at 04:00 UTC and once when the process starts outside Development (a deployment).

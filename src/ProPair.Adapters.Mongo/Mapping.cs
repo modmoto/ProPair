@@ -43,7 +43,8 @@ internal static class Mapping
             Id = p.Id.Value, Name = p.Name, LeftOut = p.LeftOut.ToList(), Slug = p.Slug,
             Roster = p.Roster.Select(r => new PlayerDoc
                 { Id = r.Id.Value, Name = r.Name, ArmyId = r.ArmyId, ListText = r.ListText,
-                    ListChangedAt = r.ListChangedAt, IsDummy = r.IsDummy }).ToList(),
+                    ListChangedAt = r.ListChangedAt, IsDummy = r.IsDummy,
+                    FormerIds = r.FormerIds?.Select(i => i.Value).ToList() }).ToList(),
         }).ToList(),
     };
 
@@ -51,7 +52,8 @@ internal static class Mapping
         new TournamentId(d.Id), d.ExternalId, d.Name, d.GameSystemId, d.TeamSize is { } size ? new TeamSize(size) : null,
         d.StartDate,
         d.Participants.Select(p => new Participant(new ParticipantId(p.Id), p.Name,
-            p.Roster.Select(r => new Player(new PlayerId(r.Id), r.Name, r.ArmyId, r.ListText, r.ListChangedAt, r.IsDummy)).ToList(),
+            p.Roster.Select(r => new Player(new PlayerId(r.Id), r.Name, r.ArmyId, r.ListText, r.ListChangedAt, r.IsDummy,
+                r.FormerIds?.Select(i => new PlayerId(i)).ToList())).ToList(),
             p.LeftOut, p.Slug)),
         d.EndDate, d.ListsVisible, d.LastSyncedAt, d.Slug, d.PreviousSlugs), d.Version);
 

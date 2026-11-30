@@ -65,6 +65,7 @@ public sealed class PlayerDoc
     public string ListText { get; set; } = "";
     public DateTimeOffset? ListChangedAt { get; set; }
     public bool IsDummy { get; set; }
+    public List<Guid>? FormerIds { get; set; }
 }
 
 public sealed class ParticipantDoc

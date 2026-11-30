@@ -50,7 +50,8 @@ else
     {
         <MePicker Players="_matrix.Own.Players" OnSelect="SelectMeAsync" />
     }
-    @if (_matrix.Own.Players.Concat(_matrix.Opponent.Players).Any(ListReset))
+    @* only opponents: a new list in the own team changes nothing here *@
+    @if (_matrix.Opponent.Players.Any(ListReset))
     {
         <p class="list-changed-hint muted"><i class="list-changed">i</i> New list from New Recruit – ratings and notes for this player start over.</p>
     }
@@ -86,10 +87,6 @@ else
                                 title="List & note" @onclick="() => ShowOwn(own)">
                             <ArmyChip Player="own" />
                             <span class="player">@own.Name</span>
-                            @if (ListReset(own))
-                            {
-                                <i class="list-changed" title="List changed on @own.ListChangedAt?.ToLocalTime().ToString("dd.MM.")">i</i>
-                            }
                         </button>
                     </th>
                     @foreach (var opp in _matrix.Opponent.Players)
@@ -346,7 +343,7 @@ else
 
     private PlayerDto Player(Guid id) => _matrix!.Own.Players.Concat(_matrix.Opponent.Players).First(p => p.Id == id);
 
-    /// <summary>The list changed in New Recruit and nothing is rated for this player yet.</summary>
+    /// <summary>An opponent's list changed in New Recruit and nothing is rated against them yet.</summary>
     private bool ListReset(PlayerDto p) => p.ListChangedAt is not null && !_cells.Keys.Any(k => k.Item1 == p.Id || k.Item2 == p.Id);
 
     private RatingLevelDto? LevelAt(Guid own, Guid opp) =>

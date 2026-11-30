@@ -1,4 +1,6 @@
 using ProPair.Domain.Common;
+using ProPair.Domain.Matrices;
+using ProPair.Domain.Pairing;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Teams;
@@ -58,6 +60,47 @@ public class TournamentTests
         Assert.Equal(now, t.Participants[0].Roster[0].ListChangedAt);
         Assert.Equal(before[1], t.Participants[0].Roster[1].Id);
         Assert.Null(t.Participants[0].Roster[1].ListChangedAt);
+    }
+
+    [Fact]
+    public void The_own_team_follows_its_player_through_several_new_lists()
+    {
+        var t = NewTournament();
+        var a = t.Participants[0];
+        var (first, other) = (a.Roster[0].Id, t.Participants[1].Roster[0].Id);
+        var preparation = Preparation.Start(Team.Create("A"), t, a.Id, DateTimeOffset.UnixEpoch);
+        var matrix = Matrix.Create(preparation.Id, t.Participants[1].Id, a.Roster.Select(p => p.Id).ToList(),
+            t.Participants[1].Roster.Select(p => p.Id).ToList());
+        var cell = new CellKey(first, other);
+        matrix.SetRating(cell, "plus", "me", preparation.RatingScale, DateTimeOffset.UnixEpoch);
+        matrix.SetNote(cell, "careful", "me", DateTimeOffset.UnixEpoch);
+        preparation.SetPlayerNote(first, "my list", "me", DateTimeOffset.UnixEpoch);
+        preparation.MarkListLine(first, "500 - Khan", 0, "500 - Khan", MarkColor.Red, null, "me", DateTimeOffset.UnixEpoch);
+        var session = PairingSession.Start(preparation.Id, t.Participants[1].Id, matrix.OwnPlayerIds, matrix.OpponentPlayerIds);
+        session.Apply(new DefendersMove(first, other));
+
+        foreach (var list in new[] { "500 - Khan\n300 - Bruisers", "500 - Khan\n400 - Yetis" }) // twice, unseen in between
+        {
+            var roster = t.Participants[0].Roster.Select((p, i) => i == 0 ? p with { ListText = list } : p).ToList();
+            t.Update("Cup", null, [new(a.Name, roster)]);
+        }
+        var own = t.Participants[0];
+        var now = own.Roster[0].Id;
+
+        Assert.True(matrix.FollowOwnLists(own));
+        matrix.SyncPlayers(own.Roster.Select(p => p.Id).ToList(), matrix.OpponentPlayerIds);
+        preparation.FollowOwnLists(own);
+        Assert.True(session.FollowOwnLists(own));
+
+        var moved = new CellKey(now, other);
+        Assert.NotEqual(first, now);
+        Assert.Equal("plus", matrix.RatingAt(moved));
+        Assert.Equal("careful", matrix.NoteAt(moved)?.Text);
+        Assert.Single(matrix.HistoryOf(moved));
+        Assert.Equal("my list", preparation.PlayerNotes[now].Text);
+        Assert.Single(preparation.MarksFor(now, own.Roster[0].ListText));
+        Assert.Equal(new DefendersMove(now, other), Assert.Single(session.Moves));
+        Assert.False(matrix.FollowOwnLists(own));
     }
 
     [Fact]

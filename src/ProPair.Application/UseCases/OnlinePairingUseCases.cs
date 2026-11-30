@@ -170,6 +170,7 @@ public sealed class OnlineResults(
         var preparationId = host ? pairing.HostPreparationId : pairing.GuestPreparationId;
         var preparation = preparationId is { } id ? await preparations.GetAsync(id, ct) : null;
         var matrix = preparation is null ? null : await matrices.FindAsync(preparation.Id, opponent, ct);
+        matrix?.FollowOwnLists(team);
 
         var bare = new RecordedSide(team.Name, PairingRecorder.Players(team), [], [],
             host ? pairing.HostSawHints : pairing.GuestSawHints, host ? pairing.HostUser : pairing.GuestUser,

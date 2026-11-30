@@ -1,4 +1,5 @@
 using ProPair.Domain.Common;
+using ProPair.Domain.Tournaments;
 
 namespace ProPair.Domain.Pairing;
 
@@ -89,6 +90,19 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         _moves.AddRange(moves);
         RunId = runId;
         FromOnline = true;
+    }
+
+    /// <summary>A new list of one of our own players does not touch the pairing: it moves to their new id.</summary>
+    public bool FollowOwnLists(Participant own)
+    {
+        var replaced = own.ReplacedIds;
+        if (!OwnPlayerIds.Any(replaced.ContainsKey)) return false;
+
+        PlayerId Now(PlayerId id) => replaced.GetValueOrDefault(id, id);
+        OwnPlayerIds = OwnPlayerIds.Select(Now).ToList();
+        for (var i = 0; i < _moves.Count; i++) _moves[i] = _moves[i].Renamed(Now);
+        State = Replay(OwnPlayerIds, OpponentPlayerIds, _moves);
+        return true;
     }
 
     /// <summary>Starts over, e.g. after a roster change.</summary>

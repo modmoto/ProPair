@@ -17,7 +17,7 @@ public sealed class ExportPreparationPdf(
     {
         var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
-        var byOpponent = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(m => m.OpponentParticipantId);
+        var byOpponent = (await matrices.ListFollowingAsync(preparation, own, ct)).ToDictionary(m => m.OpponentParticipantId);
 
         var opponents = tournament.Participants
             .Where(p => p.Id != own.Id && p.Roster.Count > 0 && (selected.Count == 0 || selected.Contains(p.Id)))

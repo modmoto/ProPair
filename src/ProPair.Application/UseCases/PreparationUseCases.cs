@@ -102,7 +102,7 @@ public sealed class GetPreparation(
         var ownIds = own.Roster.Select(p => p.Id).ToList();
         var caller = CallerView.Of(at, preparation, own);
         PlayerId[]? mine = (caller?.Player ?? me) is { } id && ownIds.Contains(id) ? [id] : null;
-        var rated = (await matrices.ListAsync(preparation.Id, ct))
+        var rated = (await matrices.ListFollowingAsync(preparation, own, ct))
             .ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
 
         var opponents = tournament.Participants
@@ -180,9 +180,11 @@ public sealed class GetMatrix(
             matrix = Matrix.Create(preparation.Id, them.Id, ownIds, oppIds);
             if (access == AccessLevel.Edit) await matrices.SaveAsync(matrix, ct);
         }
-        else if (matrix.SyncPlayers(ownIds, oppIds) && access == AccessLevel.Edit)
+        else
         {
-            await matrices.SaveAsync(matrix, ct);
+            var followed = matrix.FollowOwnLists(own);
+            if ((matrix.SyncPlayers(ownIds, oppIds) || followed) && access == AccessLevel.Edit)
+                await matrices.SaveAsync(matrix, ct);
         }
 
         return new MatrixView(preparation, access, tournament, own, them, matrix, CallerView.Of(at, preparation, own));
@@ -195,6 +197,18 @@ public sealed class SetRating(GetMatrix getMatrix, IMatrixRepository matrices, I
         string author, CancellationToken ct = default) =>
         MatrixUpdate.RunAsync(getMatrix, matrices, at, opponent,
             view => view.Matrix.SetRating(cell, levelKey, at.Author(author), view.Preparation.RatingScale, clock.Now), ct);
+}
+
+internal static class OwnMatrices
+{
+    /// <summary>All matrices of a preparation, with the rows of own players who got a new list in place.</summary>
+    public static async Task<IReadOnlyList<Matrix>> ListFollowingAsync(this IMatrixRepository matrices,
+        Preparation preparation, Participant own, CancellationToken ct)
+    {
+        var all = await matrices.ListAsync(preparation.Id, ct);
+        foreach (var matrix in all) matrix.FollowOwnLists(own);
+        return all;
+    }
 }
 
 /// <summary>Load → change → save with optimistic concurrency; on conflict reload and apply again (last write wins).</summary>
@@ -255,6 +269,7 @@ internal static class Access
                 try { await preparations.SaveAsync(preparation, ct); }
                 catch (ConcurrencyException) when (attempt < MaxAttempts) { continue; } // changed meanwhile: look again
             }
+            preparation.FollowOwnLists(team!);
             return (preparation, level, tournament!);
         }
     }

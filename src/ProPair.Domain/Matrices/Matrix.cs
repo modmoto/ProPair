@@ -1,5 +1,6 @@
 using ProPair.Domain.Common;
 using ProPair.Domain.Ratings;
+using ProPair.Domain.Tournaments;
 
 namespace ProPair.Domain.Matrices;
 
@@ -43,6 +44,33 @@ public sealed class Matrix : AggregateRoot<MatrixId>
         IReadOnlyList<PlayerId> ownPlayerIds, IReadOnlyList<PlayerId> opponentPlayerIds) =>
         new(MatrixId.New(), preparationId, opponentParticipantId, ownPlayerIds, opponentPlayerIds,
             new Dictionary<CellKey, string>(), []);
+
+    /// <summary>
+    /// Our own players with a new list keep their row: ratings, notes and history move to their new id.
+    /// Call before <see cref="SyncPlayers"/>, which drops whatever belongs to unknown players.
+    /// </summary>
+    public bool FollowOwnLists(Participant own)
+    {
+        var replaced = own.ReplacedIds;
+        if (!OwnPlayerIds.Any(replaced.ContainsKey)) return false;
+
+        CellKey Now(CellKey c) =>
+            replaced.TryGetValue(c.OwnPlayerId, out var id) ? c with { OwnPlayerId = id } : c;
+        void Move<T>(Dictionary<CellKey, T> values)
+        {
+            foreach (var (cell, value) in values.Where(v => Now(v.Key) != v.Key).ToList())
+            {
+                values.Remove(cell);
+                values[Now(cell)] = value;
+            }
+        }
+
+        Move(_cells);
+        Move(_notes);
+        for (var i = 0; i < _history.Count; i++) _history[i] = _history[i] with { Cell = Now(_history[i].Cell) };
+        OwnPlayerIds = OwnPlayerIds.Select(id => replaced.GetValueOrDefault(id, id)).ToList();
+        return true;
+    }
 
     /// <summary>After a roster re-import: adopt the new players, drop cells of players that left.</summary>
     public bool SyncPlayers(IReadOnlyList<PlayerId> ownPlayerIds, IReadOnlyList<PlayerId> opponentPlayerIds)

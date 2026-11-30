@@ -4,10 +4,13 @@ using ProPair.Domain.GameSystems;
 
 namespace ProPair.Domain.Tournaments;
 
-/// <param name="ListChangedAt">Set when a sync brought a different list for this player: ratings and notes were reset.</param>
+/// <param name="ListChangedAt">Set when a sync brought a different list for this player: for teams playing against
+/// them, ratings and notes start over.</param>
 /// <param name="IsDummy">Placeholder for a missing player or list.</param>
+/// <param name="FormerIds">The ids this player had with earlier lists. The player's own team follows them, so nothing of
+/// theirs is lost.</param>
 public sealed record Player(PlayerId Id, string Name, string ArmyId, string ListText, DateTimeOffset? ListChangedAt = null,
-    bool IsDummy = false)
+    bool IsDummy = false, IReadOnlyList<PlayerId>? FormerIds = null)
 {
     public static Player Dummy(int number) =>
         new(PlayerId.New(), number == 1 ? "Dummy" : $"Dummy {number}", ArmyDetector.Unknown, "", IsDummy: true);
@@ -30,6 +33,11 @@ public sealed class Participant(ParticipantId id, string name, IReadOnlyList<Pla
 
     /// <summary>The source did not deliver exactly one list per place – the matrix may be wrong.</summary>
     public bool IsIncomplete => LeftOut.Count > 0 || Roster.Any(p => p.IsDummy);
+
+    /// <summary>Earlier player ids and the id each of them has now.</summary>
+    public IReadOnlyDictionary<PlayerId, PlayerId> ReplacedIds =>
+        Roster.SelectMany(p => (p.FormerIds ?? []).Select(former => (former, p.Id)))
+            .ToDictionary(x => x.former, x => x.Id);
 
     internal void ReplaceRoster(IReadOnlyList<Player> roster, IReadOnlyList<string>? leftOut)
     {
@@ -139,8 +147,9 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     /// <list type="bullet">
     /// <item>Lists hidden: rosters stay as last seen (lists can be closed and reopened), new teams are added empty.</item>
     /// <item>Same list as before: the player keeps its id – ratings and notes stay.</item>
-    /// <item>Different list: the player gets a new id, so ratings and notes of the old list no longer apply,
-    ///   and <see cref="Player.ListChangedAt"/> tells the team to rate again.</item>
+    /// <item>Different list: the player gets a new id, so for opposing teams ratings and notes of the old list no
+    ///   longer apply, and <see cref="Player.ListChangedAt"/> tells them to rate again. The player's own team keeps
+    ///   everything: it follows <see cref="Player.FormerIds"/>.</item>
     /// <item>Lists visible: empty teams that are no longer delivered are removed.</item>
     /// </list>
     /// </summary>
@@ -174,8 +183,9 @@ public sealed class Tournament : AggregateRoot<TournamentId>
             var merged = roster.Select(p => existing.Roster.FirstOrDefault(o => o.Name == p.Name && o.IsDummy == p.IsDummy) switch
             {
                 null => p,
-                var old when ArmyList.Same(old.ListText, p.ListText) => p with { Id = old.Id, ListChangedAt = old.ListChangedAt },
-                _ => p with { Id = PlayerId.New(), ListChangedAt = now },
+                var old when ArmyList.Same(old.ListText, p.ListText) =>
+                    p with { Id = old.Id, ListChangedAt = old.ListChangedAt, FormerIds = old.FormerIds },
+                var old => p with { Id = PlayerId.New(), ListChangedAt = now, FormerIds = [.. old.FormerIds ?? [], old.Id] },
             }).ToList();
             existing.ReplaceRoster(merged, leftOut);
         }

@@ -21,7 +21,7 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (179 domain + 71 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
+- Tests: `dotnet test` (199 domain + 81 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
 - Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
 - UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
@@ -103,7 +103,8 @@ src/
 - A player is whoever has a list; coaches, judges, NPCs are not imported (domain: `Lineups`).
 - Team size = most common player count (3–8). Missing → "Dummy", surplus left out; UI shows "Incomplete roster".
 - List hidden → last state stays, badge "No lists visible".
-- List changed → new player id (ratings/notes gone), `ListChangedAt` → info icon in the matrix.
+- List changed → new player id. Opponents: ratings/notes gone, `ListChangedAt` → info icon in the matrix. Own team:
+  keeps everything, no message (`FormerIds`).
 - Lists arrive cleaned (ACL `Adapters.NewRecruit/Acl/ArmyListTranslator`): units only, placeholder = no list.
 - Army from the raw text: names + translations, otherwise typical units; empty → "unknown" ("?").
 - Force update in the tournament (public, admin UI later). Backfill `POST /sync/backfill?from&to` for testing only.

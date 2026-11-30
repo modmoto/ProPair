@@ -42,7 +42,7 @@ public sealed class GetStartPage(
             if (own is null) continue; // the team is gone from the tournament
 
             var over = (tournament!.EndDate ?? tournament.StartDate) < today;
-            var rated = (await matrices.ListAsync(preparation.Id, ct)).ToDictionary(
+            var rated = (await matrices.ListFollowingAsync(preparation, own, ct)).ToDictionary(
                 m => m.OpponentParticipantId, IReadOnlyCollection<CellKey> (m) => m.Cells.Keys.ToList());
             var status = PreparationStatus.Of(tournament, own, user.PlayerIn(preparation.Id, own)?.Id,
                 preparation.AccessOf(user.Id), rated);

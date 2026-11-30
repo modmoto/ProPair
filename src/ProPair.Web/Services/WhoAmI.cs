@@ -21,6 +21,12 @@ public sealed class WhoAmI(IJSRuntime js)
     public async Task<Guid?> GetOrPickForDemoAsync(ParticipantDto own, bool isDemo)
     {
         var stored = await GetAsync(own.Id);
+        // the player kept their place but got a new id with a new list
+        if (own.Players.FirstOrDefault(p => stored is { } old && p.FormerIds?.Contains(old) == true) is { } moved)
+        {
+            await SetAsync(own.Id, moved.Id);
+            return moved.Id;
+        }
         if (!isDemo || own.Players.Any(p => p.Id == stored) || own.Players.FirstOrDefault() is not { } first) return stored;
         await SetAsync(own.Id, first.Id);
         return first.Id;
