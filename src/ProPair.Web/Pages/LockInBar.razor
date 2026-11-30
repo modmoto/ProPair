@@ -18,15 +18,7 @@
         <strong>Round @View.Round · @Instruction</strong>
         @if (Session.State.OpponentLocked) { <span class="muted">The opponent has locked in.</span> }
         <button class="btn primary lock" disabled="@(!Session.CanLockIn)" @onclick="Session.LockInAsync">
-            @if (Session.Sending)
-            {
-                <text>Sending…</text>
-            }
-            else
-            {
-                <text>Lock in</text>
-                @if (Session.Picks.Count > 0) { <text> @Names(Session.Picks)</text> }
-            }
+            @(Session.Sending ? "Sending…" : "Lock in")
         </button>
     }
 </div>

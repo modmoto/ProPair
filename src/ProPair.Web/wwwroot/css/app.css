@@ -151,8 +151,9 @@ button, input, select { font: inherit; }
 .card:disabled { opacity: .6; cursor: wait; }
 
 .armies { display: flex; flex-wrap: wrap; gap: .25rem; }
-.army { display: inline-flex; align-items: center; justify-content: center; gap: .2rem; vertical-align: middle; font-size: .7rem; font-weight: 600; background: #e8ebf1; border-radius: 4px; padding: .1rem .3rem; }
-.army-icon { width: 1.15rem; height: 1.15rem; flex: none; object-fit: contain; vertical-align: middle; }
+.army { display: inline-flex; align-items: baseline; justify-content: center; gap: .2rem; font-size: .7rem; font-weight: 600; background: #e8ebf1; border-radius: 4px; padding: .1rem .3rem; }
+/* centred on its own, so the baseline of a chip is the one of its text and it lines up with the name next to it */
+.army-icon { width: 1.15rem; height: 1.15rem; flex: none; align-self: center; object-fit: contain; vertical-align: middle; }
 
 .progress { height: 4px; background: #e8ebf1; border-radius: 2px; overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--accent); }
@@ -500,7 +501,7 @@ button, input, select { font: inherit; }
 /* predicted matchups in the timeline: flush left, ratings in one column */
 .timeline .st { color: var(--muted); }
 .pgames {
-    display: grid; grid-template-columns: 5.2rem 2.4rem 2.2rem 2.4rem 1fr;
+    display: grid; grid-template-columns: 5.2rem 3.6rem 2.2rem 3.6rem 1fr;
     align-items: center; gap: .25rem .3rem; margin-top: .25rem; font-size: .8rem;
 }
 .pgames .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -865,19 +866,18 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---- army icons (black symbols) ---- */
 /* narrow places: symbol above the short name */
-.matrix th .army, .listnav .dot, .pgames .army, .picksides .army { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.matrix th .army, .listnav .dot, .picksides .army { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
 .matrix th .army-icon { width: 1.35rem; height: 1.35rem; }
 /* row headers: side by side, so the rows stay as high as the cells */
 .matrix th.row .army { flex-direction: row; gap: .1rem; padding: .05rem .1rem; }
 .matrix th.row .army-icon { width: 1rem; height: 1rem; }
 /* white on dark ground */
 .matrix.pairing th.def .army-icon, .matrix tr.me th.row .army-icon, .listnav .dot.on .army-icon,
-.picksides li.selected .army-icon, .lockbar .btn .army-icon { filter: invert(1); }
+.picksides li.selected .army-icon { filter: invert(1); }
 .opplists .dot.on .army-icon { filter: none; }
 .listnav .dot.taken:not(.on) .army-icon { opacity: .3; }
-.lockbar .btn .army { background: rgba(255, 255, 255, .25); }
 .listnav .dot .army-icon { width: 1rem; height: 1rem; }
-/* these headers align their texts at the baseline, a chip with an image sits better centred */
-.opphead .army, .armylist-ro header .army { align-self: center; }
 .listpanel header .army-icon, .sheet header strong > .army-icon { margin-bottom: .15rem; }
+/* next to a name in larger type the box of a chip is centred on the capitals, not set on the baseline */
+.me-text .army, .opphead .army, .armylist-ro header .army, .sheet header .army, .picks .pl .army { position: relative; top: -.15rem; }
 
