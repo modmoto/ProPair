@@ -164,6 +164,26 @@ strategies recommend there (they only know our matrix, perfect play knows the op
 replayed with those hints. The server plays it: the client sends the seed
 and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{tour}/{team}/matrices/{opp}/practice`).
 
+## Online pairing
+
+Two teams pair over the network, each side picks for itself. Pairing page → "Create online pairing link"
+(`…/{opponent}/online`) gives the link `/online/{code}` for the other team. Pick, then "Lock in"; a step is revealed
+once both are locked in. With its own matrix at hand (team link or login on the device) a team gets the usual board with
+lists and recommendations, otherwise only both teams' players and their lists. The rules live in the aggregate
+`OnlinePairing`; the app polls every 1.5 s, so it needs the network.
+
+- Inviting team: `POST|GET /api/preparations/{tour}/{team}/matrices/{opp}/online`, `…/online/lock|restart|reset-seat`.
+- Invited team: `GET /api/online/{code}`, `POST …/join`, `GET …/state` and `POST …/lock` with the header `X-Seat`.
+
+## Saved pairings
+
+Every finished pairing is kept in the collection `pairingRecords` (`PairingRecord`): the steps of both teams, their
+matrices at that time and whether recommendations were shown. `IsPractice` tells practice from real pairings:
+
+```js
+db.pairingRecords.find({ IsPractice: false })
+```
+
 ## Offline: local-first pairing
 
 Internet connections at tournaments are often gone. Pairing must therefore never depend on the network:

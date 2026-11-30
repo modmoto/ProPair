@@ -20,7 +20,7 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (145 domain + 55 application, all green).
+- Tests: `dotnet test` (176 domain + 71 application, all green).
 - Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
 - UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
