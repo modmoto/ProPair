@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CaptainQuiz" xml:space="preserve"><value>Quiz dei capitani</value></data>
+  <data name="QuizNotFound" xml:space="preserve"><value>Quiz non trovato</value></data>
+  <data name="ThisLinkDoesNotOpenAQuizPlease" xml:space="preserve"><value>Questo link non apre nessun quiz. Verificalo con la persona che te l'ha inviato.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="HiArg0" xml:space="preserve"><value>Ciao {0}</value></data>
+  <data name="PickWhatYouWouldPlayGreenIsGood" xml:space="preserve"><value>Scegli cosa giocheresti. Il verde è buono per te, il rosso è cattivo; l'avversario vede le stesse partite al contrario.</value></data>
+  <data name="ThankYouArg0" xml:space="preserve"><value>Grazie, {0}!</value></data>
+  <data name="YouAnsweredAllArg0SituationsNothingMoreTo" xml:space="preserve"><value>Hai risposto a tutte le {0} situazioni. Non c'è altro da fare.</value></data>
+  <data name="ChangeAnAnswer" xml:space="preserve"><value>Cambia una risposta</value></data>
+  <data name="PreviousSituation" xml:space="preserve"><value>Situazione precedente</value></data>
+  <data name="Saving" xml:space="preserve"><value>Salvataggio…</value></data>
+  <data name="RoundArg0Arg1" xml:space="preserve"><value>Round {0} · {1}</value></data>
+  <data name="OnlyRemainingPlayers" xml:space="preserve"><value>Solo i giocatori rimasti</value></data>
+  <data name="ShowFullMatrix" xml:space="preserve"><value>Mostra matrice completa</value></data>
+  <data name="Matchups" xml:space="preserve"><value>Abbinamenti</value></data>
+  <data name="NoConnectionTheQuizNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – il quiz richiede la rete.</value></data>
+  <data name="NoConnectionYourPickWasNotSavedPlease" xml:space="preserve"><value>Nessuna connessione – la tua scelta non è stata salvata, riprova.</value></data>
+  <data name="PickYourDefender" xml:space="preserve"><value>Scegli il tuo difensore</value></data>
+  <data name="PickTwoAttackersAgainstArg0" xml:space="preserve"><value>Scegli due attaccanti contro {0}</value></data>
+  <data name="OneMore" xml:space="preserve"><value>ancora uno</value></data>
+  <data name="PickTheAttackerArg0Plays" xml:space="preserve"><value>Scegli l'attaccante che gioca {0}</value></data>
+</root>

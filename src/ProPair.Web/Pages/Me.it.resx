@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MyProfile" xml:space="preserve"><value>Il mio profilo</value></data>
+  <data name="SignInToSeeYourTeamsOnEvery" xml:space="preserve"><value>Accedi per vedere le tue squadre su ogni dispositivo.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="SignedInAuthorOfYourRatings" xml:space="preserve"><value>Accesso effettuato · autore delle tue valutazioni</value></data>
+  <data name="PracticePairing" xml:space="preserve"><value>Abbinamento di allenamento</value></data>
+  <data name="GenerateRandomPracticeMatrix" xml:space="preserve"><value>Genera una matrice di allenamento casuale</value></data>
+  <data name="Vs" xml:space="preserve"><value>contro</value></data>
+  <data name="ShowAllArg0" xml:space="preserve"><value>Mostra tutte ({0})</value></data>
+  <data name="MyTeams" xml:space="preserve"><value>Le mie squadre</value></data>
+  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Nessuna squadra. Cerca un torneo e premi «Siamo noi».</value></data>
+  <data name="PlayerNotPickedYet" xml:space="preserve"><value>giocatore non ancora scelto</value></data>
+  <data name="YouAreArg0" xml:space="preserve"><value>sei {0}</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>solo lettura</value></data>
+  <data name="PinArg0" xml:space="preserve"><value>Fissa {0}</value></data>
+  <data name="PinnedOnTheStartPage" xml:space="preserve"><value>Fissato nella pagina iniziale</value></data>
+  <data name="PinOnTheStartPage" xml:space="preserve"><value>Fissa nella pagina iniziale</value></data>
+  <data name="RemoveArg0" xml:space="preserve"><value>Rimuovi {0}</value></data>
+  <data name="RemoveThisTeamFromYourProfileYouNeed" xml:space="preserve"><value>Rimuovere questa squadra dal tuo profilo? Per rientrare ti serve un link.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="CaptainQuiz" xml:space="preserve"><value>Quiz dei capitani</value></data>
+  <data name="LinksForStrongCaptainsProgressExport" xml:space="preserve"><value>Link per i capitani forti, progressi, esportazione</value></data>
+  <data name="NewRecruitSyncJobDashboard" xml:space="preserve"><value>Sincronizzazione New Recruit, pannello dei job</value></data>
+  <data name="Account" xml:space="preserve"><value>Account</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Esci</value></data>
+  <data name="RecommendationsAndNotesOnOffStayPerDevice" xml:space="preserve"><value>Consigli e note attivi/disattivi restano per dispositivo.</value></data>
+  <data name="NoConnectionYourProfileNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – il profilo richiede la rete.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
+</root>

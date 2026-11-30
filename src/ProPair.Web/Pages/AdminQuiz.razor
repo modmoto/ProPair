@@ -7,35 +7,34 @@
 
 @* Admin: links for the captain quiz (one per person), their progress, delete, export of the answers. *@
 
-<PageTitle>ProPair – Captain quiz</PageTitle>
+<PageTitle>ProPair – @Texts.AdminQuiz.CaptainQuiz</PageTitle>
 
-<p><a href="@Routes.Profile">‹ Profile</a></p>
-<h1>Captain quiz</h1>
+<p><a href="@Routes.Profile">‹ @Texts.AdminQuiz.Profile</a></p>
+<h1>@Texts.AdminQuiz.CaptainQuiz</h1>
 
 @if (!_loaded)
 {
-    <p>Loading…</p>
+    <p>@Texts.AdminQuiz.Loading</p>
 }
 else if (!_signedIn)
 {
-    <p>Sign in with an admin account.</p>
+    <p>@Texts.AdminQuiz.SignInWithAnAdminAccount</p>
     <SignInButton />
 }
 else if (!_admin)
 {
-    <p>This page is for admins.</p>
+    <p>@Texts.AdminQuiz.ThisPageIsForAdmins</p>
 }
 else
 {
     <p class="muted">
-        How would strong captains pair? One link per person: they answer a fixed set of pairing situations,
-        no sign-in needed. The answers are for the analysis only, nothing of it shows up in the normal pairing.
+        @Texts.AdminQuiz.HowWouldStrongCaptainsPairOneLinkPer
     </p>
     <form class="quiz-new" @onsubmit="CreateQuizAsync">
-        <label class="field">Name
-            <input maxlength="@ProPair.Domain.Pairing.Quiz.QuizInvite.MaxNameLength" placeholder="e.g. Thomas" @bind="_quizName" @bind:event="oninput" />
+        <label class="field">@Texts.AdminQuiz.Name
+            <input maxlength="@ProPair.Domain.Pairing.Quiz.QuizInvite.MaxNameLength" placeholder="@Texts.AdminQuiz.EGThomas" @bind="_quizName" @bind:event="oninput" />
         </label>
-        <button class="btn primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_quizName))">Create link</button>
+        <button class="btn primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_quizName))">@Texts.AdminQuiz.CreateLink</button>
     </form>
     @if (_fresh is not null)
     {
@@ -43,7 +42,7 @@ else
             <strong>@_fresh.Name</strong>
             <code>@QuizUrl(_fresh)</code>
             <div class="buttons">
-                <button class="btn" @onclick="() => CopyQuizAsync(_fresh)">@(_copied == _fresh.Id ? "Copied ✓" : "Copy link")</button>
+                <button class="btn" @onclick="() => CopyQuizAsync(_fresh)">@(_copied == _fresh.Id ? Texts.AdminQuiz.Copied : Texts.AdminQuiz.CopyLink)</button>
             </div>
         </div>
     }
@@ -51,15 +50,15 @@ else
     @if (_quiz is { Invites.Count: > 0 } quiz)
     {
         var all = quiz.Invites.Count;
-        <div class="stackbar" role="img" aria-label="@quiz.Finished finished, @quiz.Started started, @quiz.NotStarted not started">
+        <div class="stackbar" role="img" aria-label="@string.Format(Texts.AdminQuiz.Arg0FinishedArg1StartedArg2NotStarted, quiz.Finished, quiz.Started, quiz.NotStarted)">
             @if (quiz.Finished > 0) { <span class="done" style="flex:@quiz.Finished">@quiz.Finished</span> }
             @if (quiz.Started > 0) { <span class="started" style="flex:@quiz.Started">@quiz.Started</span> }
             @if (quiz.NotStarted > 0) { <span class="fresh0" style="flex:@quiz.NotStarted">@quiz.NotStarted</span> }
         </div>
         <p class="muted stacklegend">
-            <span><i class="done"></i>Finished @quiz.Finished</span>
-            <span><i class="started"></i>Started @quiz.Started</span>
-            <span><i class="fresh0"></i>Nothing yet @quiz.NotStarted</span>
+            <span><i class="done"></i>@Texts.AdminQuiz.Finished @quiz.Finished</span>
+            <span><i class="started"></i>@Texts.AdminQuiz.Started @quiz.Started</span>
+            <span><i class="fresh0"></i>@Texts.AdminQuiz.NothingYet @quiz.NotStarted</span>
         </p>
         <div class="quizlist">
             @foreach (var invite in quiz.Invites)
@@ -71,23 +70,23 @@ else
                         <div class="progress"><span style="width:@(100 * invite.Answered / invite.Total)%"></span></div>
                     </div>
                     <div class="buttons">
-                        <button class="btn" @onclick="() => CopyQuizAsync(invite)">@(_copied == invite.Id ? "Copied ✓" : "Copy link")</button>
-                        <button class="btn danger" aria-label="Delete @invite.Name's quiz" disabled="@_busy" @onclick="() => _deleting = invite.Id">Delete</button>
+                        <button class="btn" @onclick="() => CopyQuizAsync(invite)">@(_copied == invite.Id ? Texts.AdminQuiz.Copied : Texts.AdminQuiz.CopyLink)</button>
+                        <button class="btn danger" aria-label="@string.Format(Texts.AdminQuiz.DeleteArg0SQuiz, invite.Name)" disabled="@_busy" @onclick="() => _deleting = invite.Id">@Texts.AdminQuiz.Delete</button>
                     </div>
                     @if (_deleting == invite.Id)
                     {
                         <div class="confirm">
-                            <span>Delete @(invite.Name)'s quiz and all answers? This cannot be undone.</span>
+                            <span>@string.Format(Texts.AdminQuiz.DeleteArg0SQuizAndAllAnswersThis, invite.Name)</span>
                             <div class="buttons">
-                                <button class="btn danger" disabled="@_busy" @onclick="() => DeleteQuizAsync(invite)">Delete</button>
-                                <button class="btn" @onclick="() => _deleting = null">Cancel</button>
+                                <button class="btn danger" disabled="@_busy" @onclick="() => DeleteQuizAsync(invite)">@Texts.AdminQuiz.Delete</button>
+                                <button class="btn" @onclick="() => _deleting = null">@Texts.AdminQuiz.Cancel</button>
                             </div>
                         </div>
                     }
                 </div>
             }
         </div>
-        <button class="btn" disabled="@_busy" @onclick="ExportQuizAsync">Export answers (JSON)</button>
+        <button class="btn" disabled="@_busy" @onclick="ExportQuizAsync">@Texts.AdminQuiz.ExportAnswersJSON</button>
     }
 }
 
@@ -155,7 +154,7 @@ else
         var (content, name) = await Api.ExportQuizAsync();
         using var stream = new DotNetStreamReference(new MemoryStream(content));
         try { await Js.InvokeVoidAsync("proPair.download", name, stream, "application/json"); }
-        catch (JSException) { _message = "The browser did not save the file."; }
+        catch (JSException) { _message = Texts.AdminQuiz.TheBrowserDidNotSaveTheFile; }
     });
 
     private async Task RunAsync(Func<Task> action)
@@ -164,7 +163,7 @@ else
         _message = null;
         try { await action(); }
         catch (ApiException e) { _message = e.Message; }
-        catch (HttpRequestException) { _message = "No connection."; }
+        catch (HttpRequestException) { _message = Texts.AdminQuiz.NoConnection; }
         finally { _busy = false; }
     }
 }

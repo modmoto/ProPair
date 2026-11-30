@@ -9,11 +9,11 @@
 
 @if (_signedIn)
 {
-    <a class="avatar" href="@Routes.Profile" aria-label="My profile">@Initial</a>
+    <a class="avatar" href="@Routes.Profile" aria-label="@Texts.AccountButton.MyProfile">@Initial</a>
 }
 else
 {
-    <button class="signin" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+    <button class="signin" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">@Texts.AccountButton.SignIn</button>
 }
 
 @code {

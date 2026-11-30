@@ -2,18 +2,18 @@
 
 @* A preparation page without a way in: no token, a wrong or revoked one, and no membership. *@
 
-<h1>No access</h1>
-<p>You need the team's link or a sign-in with access.</p>
+<h1>@Texts.NoAccess.NoAccessText</h1>
+<p>@Texts.NoAccess.YouNeedTheTeamSLinkOrA</p>
 @if (_name is not null)
 {
-    <p class="muted">You are signed in as @_name, but not a member of this preparation. Open the team's link once and you are.</p>
+    <p class="muted">@string.Format(Texts.NoAccess.YouAreSignedInAsArg0ButNot, _name)</p>
 }
 else
 {
-    <p class="muted">Ask a team mate to send you the link, for example in your team chat.</p>
+    <p class="muted">@Texts.NoAccess.AskATeamMateToSendYouThe</p>
     <p><SignInButton /></p>
 }
-<a class="link" href="@Routes.Tournament(Tournament)">Go to the tournament</a>
+<a class="link" href="@Routes.Tournament(Tournament)">@Texts.NoAccess.GoToTheTournament</a>
 
 @code {
     [Parameter, EditorRequired] public string Tournament { get; set; } = "";

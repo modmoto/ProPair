@@ -34,8 +34,8 @@
 
     private string Text => Connection switch
     {
-        "joined" => "Opponent joined the pairing",
-        "lost" => "Opponent connection lost",
-        _ => "Waiting for opponent…",
+        "joined" => Texts.OpponentStatus.OpponentJoinedThePairing,
+        "lost" => Texts.OpponentStatus.OpponentConnectionLost,
+        _ => Texts.OpponentStatus.WaitingForOpponent,
     };
 }

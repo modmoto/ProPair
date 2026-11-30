@@ -6,21 +6,21 @@
    answers, so opening the link again continues at the first open situation. No hints and no feedback. The look is the
    one of the practice board; everything about the pairing (what is left, who defends) comes from the server. *@
 
-<PageTitle>ProPair – Captain quiz</PageTitle>
+<PageTitle>ProPair – @Texts.Quiz.CaptainQuiz</PageTitle>
 
 @if (_notFound)
 {
-    <h1>Quiz not found</h1>
-    <p class="muted">This link does not open a quiz. Please check it with the person who sent it.</p>
+    <h1>@Texts.Quiz.QuizNotFound</h1>
+    <p class="muted">@Texts.Quiz.ThisLinkDoesNotOpenAQuizPlease</p>
 }
 else if (_quiz is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.Quiz.Loading</p> }
 }
 else
 {
-    <h1>Hi @_quiz.Name</h1>
-    <p class="muted">Pick what you would play. Green is good for you, red is bad; the opponent sees the same games the other way round.</p>
+    <h1>@string.Format(Texts.Quiz.HiArg0, _quiz.Name)</h1>
+    <p class="muted">@Texts.Quiz.PickWhatYouWouldPlayGreenIsGood</p>
 
     <div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="@_quiz.Situations.Count" aria-valuenow="@_answered">
         <div class="progress"><span style="width:@(100 * _answered / _quiz.Situations.Count)%"></span></div>
@@ -30,17 +30,17 @@ else
     @if (S is null)
     {
         <section class="quiz-thanks">
-            <h2>Thank you, @_quiz.Name!</h2>
-            <p>You answered all @_quiz.Situations.Count situations. Nothing more to do.</p>
-            <button class="btn" @onclick="BackAsync">‹ Change an answer</button>
+            <h2>@string.Format(Texts.Quiz.ThankYouArg0, _quiz.Name)</h2>
+            <p>@string.Format(Texts.Quiz.YouAnsweredAllArg0SituationsNothingMoreTo, _quiz.Situations.Count)</p>
+            <button class="btn" @onclick="BackAsync">‹ @Texts.Quiz.ChangeAnAnswer</button>
         </section>
     }
     else
     {
         <div class="practice-status" aria-live="polite">
             <div class="quiz-nav">
-                <button class="btn" aria-label="Previous situation" disabled="@(_busy || S.Index == 0)" @onclick="BackAsync">‹</button>
-                <strong>@(_busy ? "Saving…" : $"Round {S.Round} · {Instruction}")</strong>
+                <button class="btn" aria-label="@Texts.Quiz.PreviousSituation" disabled="@(_busy || S.Index == 0)" @onclick="BackAsync">‹</button>
+                <strong>@(_busy ? Texts.Quiz.Saving : string.Format(Texts.Quiz.RoundArg0Arg1, S.Round, Instruction))</strong>
             </div>
         </div>
 
@@ -51,8 +51,8 @@ else
                     <th class="corner">
                         @* full matrix ↔ remaining players *@
                         <button class="flip @(_showAll ? "on" : "")" @onclick="() => _showAll = !_showAll"
-                                title="@(_showAll ? "Only remaining players" : "Show full matrix")"
-                                aria-label="@(_showAll ? "Only remaining players" : "Show full matrix")">
+                                title="@(_showAll ? Texts.Quiz.OnlyRemainingPlayers : Texts.Quiz.ShowFullMatrix)"
+                                aria-label="@(_showAll ? Texts.Quiz.OnlyRemainingPlayers : Texts.Quiz.ShowFullMatrix)">
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 @if (_showAll)
@@ -107,7 +107,7 @@ else
         @if (S.Games.Count > 0)
         {
             <section class="games">
-                <h2>Matchups</h2>
+                <h2>@Texts.Quiz.Matchups</h2>
                 @foreach (var g in S.Games)
                 {
                     var level = Level(g.Own, g.Opponent);
@@ -155,7 +155,7 @@ else
         }
         catch (ApiException e) when (e.IsNoAccess || e.IsNotFound) { _notFound = true; }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – the quiz needs the network."; }
+        catch (HttpRequestException) { _error = Texts.Quiz.NoConnectionTheQuizNeedsTheNetwork; }
     }
 
     // ---------- picking ----------
@@ -209,7 +209,7 @@ else
             _showAll = false;
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – your pick was not saved, please try again."; }
+        catch (HttpRequestException) { _error = Texts.Quiz.NoConnectionYourPickWasNotSavedPlease; }
         finally { _busy = false; }
     }
 
@@ -226,10 +226,10 @@ else
 
     private string Instruction => S!.Step switch
     {
-        "defenders" => "Pick your defender",
-        "attackers" => $"Pick two attackers against {S.Opponent[S.OpponentDefender!.Value].Name}" +
-                       (_attackers.Count == 1 ? " – one more" : ""),
-        _ => $"Pick the attacker {S.Own[S.OwnDefender!.Value].Name} plays",
+        "defenders" => Texts.Quiz.PickYourDefender,
+        "attackers" => string.Format(Texts.Quiz.PickTwoAttackersAgainstArg0, S.Opponent[S.OpponentDefender!.Value].Name) +
+                       (_attackers.Count == 1 ? " – " + Texts.Quiz.OneMore : ""),
+        _ => string.Format(Texts.Quiz.PickTheAttackerArg0Plays, S.Own[S.OwnDefender!.Value].Name),
     };
 
     private string HeaderClass(int position, bool own)

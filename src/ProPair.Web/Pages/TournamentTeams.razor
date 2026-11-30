@@ -7,20 +7,20 @@
 
 @* One tournament: "That's us" starts a team's preparation. Who has a team here gets it straight away. *@
 
-<PageTitle>ProPair – @(_tournament?.Name ?? "Tournament")</PageTitle>
+<PageTitle>ProPair – @(_tournament?.Name ?? Texts.TournamentTeams.Tournament)</PageTitle>
 
-<a class="link" href="@Routes.Tournaments">← Tournaments</a>
+<a class="link" href="@Routes.Tournaments">← @Texts.TournamentTeams.Tournaments</a>
 @if (_tournament is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.TournamentTeams.Loading</p> }
 }
 else
 {
     <h1>@_tournament.Name</h1>
     <NewRecruitStatus TournamentId="_tournament.Id" ListsVisible="_tournament.ListsVisible" IsDemo="_tournament.IsDemo"
                 LastSyncedAt="_tournament.LastSyncedAt" OnSynced="LoadAsync" />
-    <p>Which is your team?</p>
-    <input class="search" type="search" placeholder="Team or player name" aria-label="Search team or player"
+    <p>@Texts.TournamentTeams.WhichIsYourTeam</p>
+    <input class="search" type="search" placeholder="@Texts.TournamentTeams.TeamOrPlayerName" aria-label="@Texts.TournamentTeams.SearchTeamOrPlayer"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">
@@ -32,7 +32,7 @@ else
                     <strong>@p.Name</strong>
                     @if (p.Players.Count == 0)
                     {
-                        <span class="muted">No players/lists known yet</span>
+                        <span class="muted">@Texts.TournamentTeams.NoPlayersListsKnownYet</span>
                     }
                     <span class="armies">
                         @foreach (var pl in p.Players)
@@ -42,17 +42,17 @@ else
                     </span>
                     @if (hit.PlayerName is not null)
                     {
-                        <span class="muted hit">Player: @hit.PlayerName</span>
+                        <span class="muted hit">@Texts.TournamentTeams.Player @hit.PlayerName</span>
                     }
                     <RosterWarning Team="p" />
                 </div>
                 @if (mine is not null)
                 {
-                    <a class="btn primary" href="@Routes.Preparation(mine)">Open</a>
+                    <a class="btn primary" href="@Routes.Preparation(mine)">@Texts.TournamentTeams.Open</a>
                 }
                 else if (_canPick)
                 {
-                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => StartAsync(p)">That's us</button>
+                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => StartAsync(p)">@Texts.TournamentTeams.ThatSUs</button>
                 }
                 @if (_refused?.Team == p.Id)
                 {
@@ -63,7 +63,7 @@ else
     </div>
     @if (hits.Count == 0)
     {
-        <p class="muted">No team or player found.</p>
+        <p class="muted">@Texts.TournamentTeams.NoTeamOrPlayerFound</p>
     }
 }
 
@@ -106,7 +106,7 @@ else
             if (tournament.Slug != Tour) Nav.NavigateTo(Routes.Tournament(tournament.Slug), replace: true); // renamed
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – the tournament needs the network."; }
+        catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnectionTheTournamentNeedsTheNetwork; }
     }
 
     /// <summary>The teams this device has a link for and, signed in, the teams of the profile.</summary>
@@ -151,7 +151,7 @@ else
             Nav.NavigateTo(Routes.Preparation(at));
         }
         catch (ApiException e) { _refused = (team.Id, e.Message); }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnection; }
         finally { _busy = false; }
     }
 }

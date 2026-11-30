@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CaptainQuiz" xml:space="preserve"><value>Kapitän-Quiz</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Loading" xml:space="preserve"><value>Lädt…</value></data>
+  <data name="SignInWithAnAdminAccount" xml:space="preserve"><value>Mit einem Admin-Konto anmelden.</value></data>
+  <data name="ThisPageIsForAdmins" xml:space="preserve"><value>Diese Seite ist für Admins.</value></data>
+  <data name="HowWouldStrongCaptainsPairOneLinkPer" xml:space="preserve"><value>Wie würden starke Kapitäne paaren? Ein Link pro Person: Sie beantworten eine feste Reihe von Paarungssituationen, ohne Anmeldung. Die Antworten dienen nur der Auswertung, nichts davon erscheint in der normalen Paarung.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="EGThomas" xml:space="preserve"><value>z. B. Thomas</value></data>
+  <data name="CreateLink" xml:space="preserve"><value>Link erstellen</value></data>
+  <data name="Copied" xml:space="preserve"><value>Kopiert ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="Arg0FinishedArg1StartedArg2NotStarted" xml:space="preserve"><value>{0} fertig, {1} begonnen, {2} nicht begonnen</value></data>
+  <data name="Finished" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Started" xml:space="preserve"><value>Begonnen</value></data>
+  <data name="NothingYet" xml:space="preserve"><value>Noch nichts</value></data>
+  <data name="DeleteArg0SQuiz" xml:space="preserve"><value>Quiz von {0} löschen</value></data>
+  <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="DeleteArg0SQuizAndAllAnswersThis" xml:space="preserve"><value>Quiz von {0} und alle Antworten löschen? Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="ExportAnswersJSON" xml:space="preserve"><value>Antworten exportieren (JSON)</value></data>
+  <data name="TheBrowserDidNotSaveTheFile" xml:space="preserve"><value>Der Browser hat die Datei nicht gespeichert.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
+</root>

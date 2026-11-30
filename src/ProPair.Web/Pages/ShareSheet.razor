@@ -7,38 +7,38 @@
 @* Sharing a preparation: add registered people or make a link, and see (and take back) who has access. *@
 
 <div class="sheet-backdrop" @onclick="OnClose"></div>
-<section class="sheet share" role="dialog" aria-label="Share">
+<section class="sheet share" role="dialog" aria-label="@Texts.ShareSheet.Share">
     <header>
-        <strong>Share @Title</strong>
-        <button class="x" aria-label="Close" @onclick="OnClose">✕</button>
+        <strong>@Texts.ShareSheet.Share @Title</strong>
+        <button class="x" aria-label="@Texts.ShareSheet.Close" @onclick="OnClose">✕</button>
     </header>
 
     <div class="sharetabs" role="tablist">
-        <button role="tab" aria-selected="@(!_linkTab)" class="@(_linkTab ? "" : "on")" @onclick="() => _linkTab = false">People</button>
-        <button role="tab" aria-selected="@_linkTab" class="@(_linkTab ? "on" : "")" @onclick="() => _linkTab = true">Link</button>
+        <button role="tab" aria-selected="@(!_linkTab)" class="@(_linkTab ? "" : "on")" @onclick="() => _linkTab = false">@Texts.ShareSheet.People</button>
+        <button role="tab" aria-selected="@_linkTab" class="@(_linkTab ? "on" : "")" @onclick="() => _linkTab = true">@Texts.ShareSheet.Link</button>
     </div>
 
-    <div class="levels" role="radiogroup" aria-label="Access">
-        <span>Access</span>
-        <button role="radio" aria-checked="@(_level == "edit")" class="@(_level == "edit" ? "on" : "")" @onclick='() => _level = "edit"'>Edit</button>
-        <button role="radio" aria-checked="@(_level == "read")" class="@(_level == "read" ? "on" : "")" @onclick='() => _level = "read"'>Read only</button>
+    <div class="levels" role="radiogroup" aria-label="@Texts.ShareSheet.Access">
+        <span>@Texts.ShareSheet.Access</span>
+        <button role="radio" aria-checked="@(_level == "edit")" class="@(_level == "edit" ? "on" : "")" @onclick='() => _level = "edit"'>@Texts.ShareSheet.Edit</button>
+        <button role="radio" aria-checked="@(_level == "read")" class="@(_level == "read" ? "on" : "")" @onclick='() => _level = "read"'>@Texts.ShareSheet.ReadOnly</button>
     </div>
 
     @if (_linkTab)
     {
-        <label class="field">Label (optional)
-            <input maxlength="@ProPair.Domain.Preparations.ShareLink.MaxLabelLength" placeholder="e.g. Team chat, Coach" @bind="_label" @bind:event="oninput" />
+        <label class="field">@Texts.ShareSheet.LabelOptional
+            <input maxlength="@ProPair.Domain.Preparations.ShareLink.MaxLabelLength" placeholder="@Texts.ShareSheet.EGTeamChatCoach" @bind="_label" @bind:event="oninput" />
         </label>
-        <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">Create link</button>
+        <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">@Texts.ShareSheet.CreateLink</button>
         @if (_fresh is not null)
         {
             <div class="fresh">
                 <code>@UrlOf(_fresh)</code>
                 <div class="buttons">
-                    <button class="btn" @onclick="() => CopyAsync(_fresh)">@(_copied == _fresh.Id ? "Copied ✓" : "Copy link")</button>
+                    <button class="btn" @onclick="() => CopyAsync(_fresh)">@(_copied == _fresh.Id ? Texts.ShareSheet.Copied : Texts.ShareSheet.CopyLink)</button>
                     @if (_canShare)
                     {
-                        <button class="btn" @onclick="() => SystemShareAsync(_fresh)">Share…</button>
+                        <button class="btn" @onclick="() => SystemShareAsync(_fresh)">@Texts.ShareSheet.Share2</button>
                     }
                 </div>
             </div>
@@ -46,13 +46,13 @@
     }
     else if (_access is { CanAddPeople: false })
     {
-        <p class="muted">Sign in to add people who use ProPair. Without an account they can use a link.</p>
+        <p class="muted">@Texts.ShareSheet.SignInToAddPeopleWhoUseProPair</p>
         <SignInButton />
     }
     else if (_access is not null)
     {
-        <input class="search" type="search" placeholder="Search ProPair users (min. @User.MinSearchLength letters)"
-               aria-label="Search users" value="@_search" @oninput="e => SearchAsync(e.Value?.ToString() ?? string.Empty)" />
+        <input class="search" type="search" placeholder="@string.Format(Texts.ShareSheet.SearchProPairUsersMinArg0Letters, User.MinSearchLength)"
+               aria-label="@Texts.ShareSheet.SearchUsers" value="@_search" @oninput="e => SearchAsync(e.Value?.ToString() ?? string.Empty)" />
         @if (_hits is not null)
         {
             @foreach (var person in _hits)
@@ -60,12 +60,12 @@
                 <div class="who-row" @key="person.UserId">
                     <span class="avatar" aria-hidden="true">@person.Name[..1].ToUpperInvariant()</span>
                     <span class="text">@person.Name</span>
-                    <button class="btn" disabled="@_busy" @onclick="() => AddAsync(person)">Add</button>
+                    <button class="btn" disabled="@_busy" @onclick="() => AddAsync(person)">@Texts.ShareSheet.Add</button>
                 </div>
             }
             @if (_hits.Count == 0)
             {
-                <p class="muted">No user found. E-mail invites come later.</p>
+                <p class="muted">@Texts.ShareSheet.NoUserFoundEMailInvitesComeLater</p>
             }
         }
     }
@@ -78,25 +78,25 @@
     @if (_access is not null)
     {
         <div class="who">
-            <h3>Who has access</h3>
+            <h3>@Texts.ShareSheet.WhoHasAccess</h3>
             @foreach (var m in _access.Members)
             {
                 <div class="who-row" @key="m.UserId">
                     <span class="avatar" aria-hidden="true">@m.Name[..1].ToUpperInvariant()</span>
                     <span class="text">
-                        <span>@m.Name@(m.IsYou ? " (you)" : "")</span>
-                        <small>@Level(m.Level)@(m.IsCreator ? " · created the preparation" : "")</small>
+                        <span>@m.Name@(m.IsYou ? " (" + Texts.ShareSheet.You + ")" : "")</span>
+                        <small>@Level(m.Level)@(m.IsCreator ? " · " + Texts.ShareSheet.CreatedThePreparation : "")</small>
                     </span>
                     @if (m.CanRemove && _removing != m.UserId)
                     {
-                        <button class="x" aria-label="Remove @m.Name" @onclick="() => _removing = m.UserId">✕</button>
+                        <button class="x" aria-label="@string.Format(Texts.ShareSheet.RemoveArg0, m.Name)" @onclick="() => _removing = m.UserId">✕</button>
                     }
                     @if (_removing == m.UserId)
                     {
                         <div class="confirm" role="alert">
-                            <span>@(m.IsYou ? "Remove yourself? You need a link to get back in." : $"Remove {m.Name}?")</span>
-                            <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m)">Remove</button>
-                            <button class="btn" @onclick="() => _removing = null">Cancel</button>
+                            <span>@(m.IsYou ? Texts.ShareSheet.RemoveYourselfYouNeedALinkToGet : string.Format(Texts.ShareSheet.RemoveArg02, m.Name))</span>
+                            <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m)">@Texts.ShareSheet.Remove</button>
+                            <button class="btn" @onclick="() => _removing = null">@Texts.ShareSheet.Cancel</button>
                         </div>
                     }
                 </div>
@@ -106,33 +106,33 @@
                 <div class="who-row" @key="link.Id">
                     <span class="avatar link-icon" aria-hidden="true">🔗</span>
                     <span class="text">
-                        <span>@(link.Label ?? "Link")</span>
-                        <small>@Level(link.Level) · @(link.CreatedBy is null ? "made without sign-in" : $"by {link.CreatedBy}")@(link.IsCurrent ? " · you are using it" : "")</small>
+                        <span>@(link.Label ?? Texts.ShareSheet.Link)</span>
+                        <small>@Level(link.Level) · @(link.CreatedBy is null ? Texts.ShareSheet.MadeWithoutSignIn : string.Format(Texts.ShareSheet.ByArg0, link.CreatedBy))@(link.IsCurrent ? " · " + Texts.ShareSheet.YouAreUsingIt : "")</small>
                     </span>
-                    <button class="textbutton" @onclick="() => CopyAsync(link)">@(_copied == link.Id ? "Copied ✓" : "Copy")</button>
+                    <button class="textbutton" @onclick="() => CopyAsync(link)">@(_copied == link.Id ? Texts.ShareSheet.Copied : Texts.ShareSheet.Copy)</button>
                     @if (link.CanRevoke && _revoking != link.Id)
                     {
-                        <button class="textbutton danger" @onclick="() => _revoking = link.Id">Revoke</button>
+                        <button class="textbutton danger" @onclick="() => _revoking = link.Id">@Texts.ShareSheet.Revoke</button>
                     }
                     @if (_revoking == link.Id)
                     {
                         <div class="confirm" role="alert">
-                            <span>Revoke this link? It stops working at once.</span>
-                            <button class="btn danger" disabled="@_busy" @onclick="() => RevokeAsync(link)">Revoke</button>
-                            <button class="btn" @onclick="() => _revoking = null">Cancel</button>
+                            <span>@Texts.ShareSheet.RevokeThisLinkItStopsWorkingAtOnce</span>
+                            <button class="btn danger" disabled="@_busy" @onclick="() => RevokeAsync(link)">@Texts.ShareSheet.Revoke</button>
+                            <button class="btn" @onclick="() => _revoking = null">@Texts.ShareSheet.Cancel</button>
                         </div>
                     }
                 </div>
             }
             @if (_access.Members.Count > 0 && _access.Links.Count > 0)
             {
-                <p class="subtle">Someone you removed gets in again with a link that still works.</p>
+                <p class="subtle">@Texts.ShareSheet.SomeoneYouRemovedGetsInAgainWithA</p>
             }
         </div>
     }
     else if (_error is null)
     {
-        <p class="muted">Loading…</p>
+        <p class="muted">@Texts.ShareSheet.Loading</p>
     }
 </section>
 
@@ -167,7 +167,7 @@
 
     private async Task LoadAsync() => _access = await Api.GetAccessAsync(At);
 
-    private static string Level(string level) => level == "edit" ? "Can edit" : "Read only";
+    private string Level(string level) => level == "edit" ? Texts.ShareSheet.CanEdit : Texts.ShareSheet.ReadOnly;
 
     private string UrlOf(ShareLinkDto link) =>
         Nav.ToAbsoluteUri(Routes.Preparation(At with { Key = link.Token })).ToString();
@@ -233,7 +233,7 @@
 
     private async Task SystemShareAsync(ShareLinkDto link)
     {
-        try { await Js.InvokeVoidAsync("proPair.share", $"ProPair · {Title}", UrlOf(link)); }
+        try { await Js.InvokeVoidAsync("proPair.share", string.Format(Texts.ShareSheet.ProPairArg0, Title), UrlOf(link)); }
         catch (JSException) { /* closed without sharing */ }
     }
 
@@ -253,6 +253,6 @@
         _error = null;
         try { await action(); }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – sharing needs the network."; }
+        catch (HttpRequestException) { _error = Texts.ShareSheet.NoConnectionSharingNeedsTheNetwork; }
     }
 }

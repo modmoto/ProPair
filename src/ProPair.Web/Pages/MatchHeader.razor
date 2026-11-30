@@ -4,37 +4,37 @@
 @* Header of matrix and pairing: back to the overview, switch the opponent, switch between matrix and pairing. *@
 
 <header class="matchbar">
-    <a class="back" href="@Routes.Preparation(At)" aria-label="Back to overview">
+    <a class="back" href="@Routes.Preparation(At)" aria-label="@Texts.MatchHeader.BackToOverview">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </a>
     <h1>
-        <button aria-haspopup="dialog" title="Switch opponent" @onclick="OpenAsync">
-            <span>@(OpponentName ?? Opponents?.FirstOrDefault(o => o.Slug == Opponent)?.Name ?? "Opponent")</span>
+        <button aria-haspopup="dialog" title="@Texts.MatchHeader.SwitchOpponent" @onclick="OpenAsync">
+            <span>@(OpponentName ?? Opponents?.FirstOrDefault(o => o.Slug == Opponent)?.Name ?? Texts.MatchHeader.Opponent)</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
     </h1>
     @Actions
-    <nav class="segmented" aria-label="View">
+    <nav class="segmented" aria-label="@Texts.MatchHeader.View">
         <a class="@(View == MatchView.Matrix ? "on" : "")" aria-current="@(View == MatchView.Matrix ? "page" : null)"
-           href="@Routes.Matrix(At, Opponent)">Matrix</a>
+           href="@Routes.Matrix(At, Opponent)">@Texts.MatchHeader.Matrix</a>
         <a class="@(View != MatchView.Matrix ? "on" : "")" aria-current="@(View != MatchView.Matrix ? "page" : null)"
-           href="@Routes.Pairing(At, Opponent)">Pairing</a>
+           href="@Routes.Pairing(At, Opponent)">@Texts.MatchHeader.Pairing</a>
     </nav>
 </header>
 
 @if (_open)
 {
     <div class="sheet-backdrop" @onclick="() => _open = false"></div>
-    <section class="sheet" role="dialog" aria-label="Switch opponent">
+    <section class="sheet" role="dialog" aria-label="@Texts.MatchHeader.SwitchOpponent">
         <header>
-            <strong>Switch opponent</strong>
-            <button class="x" aria-label="Close" @onclick="() => _open = false">✕</button>
+            <strong>@Texts.MatchHeader.SwitchOpponent</strong>
+            <button class="x" aria-label="@Texts.MatchHeader.Close" @onclick="() => _open = false">✕</button>
         </header>
         @if (Opponents is null)
         {
-            <p class="muted">@(_loading ? "Loading…" : "The opponent list needs the network once.")</p>
+            <p class="muted">@(_loading ? Texts.MatchHeader.Loading : Texts.MatchHeader.TheOpponentListNeedsTheNetworkOnce)</p>
         }
         else
         {

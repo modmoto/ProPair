@@ -2,9 +2,9 @@
 
 <section class="featured">
     <div class="featured-head">
-        <small>@(Featured.IsPinned ? "PINNED" : "NEXT UP · MOST URGENT")</small>
+        <small>@(Featured.IsPinned ? Texts.FeaturedTeam.PINNED : Texts.FeaturedTeam.NEXTUPMOSTURGENT)</small>
         <button class="pin @(Featured.IsPinned ? "on" : "")" aria-pressed="@Featured.IsPinned" disabled="@Busy" @onclick="OnTogglePin">
-            <PinIcon /> @(Featured.IsPinned ? "Pinned" : "Pin")
+            <PinIcon /> @(Featured.IsPinned ? Texts.FeaturedTeam.Pinned : Texts.FeaturedTeam.Pin)
         </button>
     </div>
     <a class="featured-name" href="@Routes.Preparation(At)">
@@ -14,12 +14,12 @@
     @if (Featured.Team.Total > 0)
     {
         <div class="bars">
-            <span class="muted">Team</span>
+            <span class="muted">@Texts.FeaturedTeam.Team</span>
             <span class="progress"><span style="width:@(Percent(Featured.Team))%"></span></span>
             <span class="num">@Percent(Featured.Team) %</span>
             @if (Featured.Mine is { Total: > 0 } mine)
             {
-                <span class="muted">You</span>
+                <span class="muted">@Texts.FeaturedTeam.You</span>
                 <span class="progress mine"><span style="width:@(Percent(mine))%"></span></span>
                 <span class="num">@mine.Rated/@mine.Total</span>
             }
@@ -39,21 +39,21 @@
 
     private string When => Featured switch
     {
-        { Over: true } => "finished",
-        { Running: true } => "running now",
-        { DaysUntil: 0 } => "today",
-        { DaysUntil: 1 } => "tomorrow",
-        { DaysUntil: { } days } => $"in {days} days",
-        _ => "no date",
+        { Over: true } => Texts.FeaturedTeam.Finished,
+        { Running: true } => Texts.FeaturedTeam.RunningNow,
+        { DaysUntil: 0 } => Texts.FeaturedTeam.Today,
+        { DaysUntil: 1 } => Texts.FeaturedTeam.Tomorrow,
+        { DaysUntil: { } days } => string.Format(Texts.FeaturedTeam.InArg0Days, days),
+        _ => Texts.FeaturedTeam.NoDate,
     };
 
     private string NextLabel => Featured.Next.Kind switch
     {
-        "opentournament" => "Open tournament",
-        "pickplayer" => "Pick who you are",
-        "checknewlist" => $"Check new list → {Featured.Next.OpponentName}",
-        "rate" => $"Continue rating → {Featured.Next.OpponentName}",
-        _ => "Open preparation",
+        "opentournament" => Texts.FeaturedTeam.OpenTournament,
+        "pickplayer" => Texts.FeaturedTeam.PickWhoYouAre,
+        "checknewlist" => string.Format(Texts.FeaturedTeam.CheckNewListArg0, Featured.Next.OpponentName),
+        "rate" => string.Format(Texts.FeaturedTeam.ContinueRatingArg0, Featured.Next.OpponentName),
+        _ => Texts.FeaturedTeam.OpenPreparation,
     };
 
     private string NextUrl => Featured.Next.OpponentSlug is { } opponent ? Routes.Matrix(At, opponent) : Routes.Preparation(At);

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Share" xml:space="preserve"><value>Udostępnij</value></data>
+  <data name="Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="People" xml:space="preserve"><value>Osoby</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Access" xml:space="preserve"><value>Dostęp</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edycja</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Tylko do odczytu</value></data>
+  <data name="LabelOptional" xml:space="preserve"><value>Etykieta (opcjonalnie)</value></data>
+  <data name="EGTeamChatCoach" xml:space="preserve"><value>np. czat drużyny, trener</value></data>
+  <data name="CreateLink" xml:space="preserve"><value>Utwórz link</value></data>
+  <data name="Copied" xml:space="preserve"><value>Skopiowano ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Kopiuj link</value></data>
+  <data name="Share2" xml:space="preserve"><value>Udostępnij…</value></data>
+  <data name="SignInToAddPeopleWhoUseProPair" xml:space="preserve"><value>Zaloguj się, aby dodać osoby korzystające z ProPair. Bez konta mogą korzystać z linku.</value></data>
+  <data name="SearchProPairUsersMinArg0Letters" xml:space="preserve"><value>Szukaj użytkowników ProPair (min. {0} liter)</value></data>
+  <data name="SearchUsers" xml:space="preserve"><value>Szukaj użytkowników</value></data>
+  <data name="Add" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="NoUserFoundEMailInvitesComeLater" xml:space="preserve"><value>Nie znaleziono użytkownika. Zaproszenia e-mailem będą później.</value></data>
+  <data name="WhoHasAccess" xml:space="preserve"><value>Kto ma dostęp</value></data>
+  <data name="You" xml:space="preserve"><value>ty</value></data>
+  <data name="CreatedThePreparation" xml:space="preserve"><value>utworzył zestawienie</value></data>
+  <data name="RemoveArg0" xml:space="preserve"><value>Usuń {0}</value></data>
+  <data name="RemoveYourselfYouNeedALinkToGet" xml:space="preserve"><value>Usunąć siebie? Żeby wrócić, potrzebujesz linku.</value></data>
+  <data name="RemoveArg02" xml:space="preserve"><value>Usunąć {0}?</value></data>
+  <data name="Remove" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="MadeWithoutSignIn" xml:space="preserve"><value>utworzony bez logowania</value></data>
+  <data name="ByArg0" xml:space="preserve"><value>przez {0}</value></data>
+  <data name="YouAreUsingIt" xml:space="preserve"><value>używasz go</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopiuj</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Odwołaj</value></data>
+  <data name="RevokeThisLinkItStopsWorkingAtOnce" xml:space="preserve"><value>Odwołać ten link? Przestaje działać od razu.</value></data>
+  <data name="SomeoneYouRemovedGetsInAgainWithA" xml:space="preserve"><value>Kogoś usuniętego wróci z linkiem, który nadal działa.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Ładowanie…</value></data>
+  <data name="CanEdit" xml:space="preserve"><value>Może edytować</value></data>
+  <data name="ProPairArg0" xml:space="preserve"><value>ProPair · {0}</value></data>
+  <data name="NoConnectionSharingNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – udostępnianie wymaga sieci.</value></data>
+</root>

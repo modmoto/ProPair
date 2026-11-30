@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AdminText" xml:space="preserve"><value>Admin</value></data>
+  <data name="Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="SignInWithAnAdminAccount" xml:space="preserve"><value>Inicia sesión con una cuenta de administrador.</value></data>
+  <data name="ThisPageIsForAdmins" xml:space="preserve"><value>Esta página es para administradores.</value></data>
+  <data name="TheSyncRunsDailyThisQueuesARun" xml:space="preserve"><value>La sincronización se ejecuta a diario. Esto pone ya en cola una ejecución para todos los torneos próximos.</value></data>
+  <data name="SyncUpcomingTournaments" xml:space="preserve"><value>Sincronizar torneos próximos</value></data>
+  <data name="Jobs" xml:space="preserve"><value>Trabajos</value></data>
+  <data name="TheHangfireDashboardOpenForOneHour" xml:space="preserve"><value>El panel de Hangfire, abierto durante una hora.</value></data>
+  <data name="OpenJobDashboard" xml:space="preserve"><value>Abrir panel de trabajos</value></data>
+  <data name="CaptainQuiz" xml:space="preserve"><value>Quiz de capitanes</value></data>
+  <data name="LinksForStrongCaptainsToAnswerPairingSituations" xml:space="preserve"><value>Enlaces para que capitanes fuertes respondan situaciones de emparejamiento, y sus respuestas.</value></data>
+  <data name="OpenCaptainQuiz" xml:space="preserve"><value>Abrir quiz de capitanes</value></data>
+  <data name="Queued" xml:space="preserve"><value>En cola.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Sin conexión.</value></data>
+</root>

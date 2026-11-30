@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlinePairing" xml:space="preserve"><value>Parowanie online</value></data>
+  <data name="Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="ThisIsYourOwnInviteLinkSendIt" xml:space="preserve"><value>To twój własny link zaproszenia – wyślij go do</value></data>
+  <data name="OpenYourSide" xml:space="preserve"><value>Otwórz swoją stronę</value></data>
+  <data name="Loading" xml:space="preserve"><value>Ładowanie…</value></data>
+  <data name="TryAgain" xml:space="preserve"><value>Spróbuj ponownie</value></data>
+  <data name="NoConnectionTryingAgain" xml:space="preserve"><value>Brak połączenia – ponawiam próbę…</value></data>
+  <data name="InviteLinkForArg0" xml:space="preserve"><value>Link zaproszenia dla {0}</value></data>
+  <data name="InviteLink" xml:space="preserve"><value>Link zaproszenia</value></data>
+  <data name="Copied" xml:space="preserve"><value>Skopiowano ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Kopiuj link</value></data>
+  <data name="Share" xml:space="preserve"><value>Udostępnij…</value></data>
+  <data name="ReallyStartOver" xml:space="preserve"><value>Na pewno zacząć od nowa?</value></data>
+  <data name="StartOver" xml:space="preserve"><value>Zacznij od nowa</value></data>
+  <data name="ReallyTheOldLinkStops" xml:space="preserve"><value>Na pewno? Stary link przestanie działać</value></data>
+  <data name="NewLink" xml:space="preserve"><value>Nowy link</value></data>
+  <data name="StartOverTheSameLinkAllStepsFrom" xml:space="preserve"><value>Zacznij od nowa: ten sam link, wszystkie kroki od początku. Nowy link: usuwa osobę, która dołączyła.</value></data>
+  <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>Macierz twojej drużyny w ProPair? Otwórz raz link drużyny na tym urządzeniu albo zaloguj się.</value></data>
+  <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – parowanie online wymaga sieci.</value></data>
+  <data name="ProPairOnlinePairing" xml:space="preserve"><value>ProPair · Parowanie online</value></data>
+</root>

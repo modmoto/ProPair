@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PINNED" xml:space="preserve"><value>PRZYPIĘTE</value></data>
+  <data name="NEXTUPMOSTURGENT" xml:space="preserve"><value>NASTĘPNE · NAJPILNIEJSZE</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Przypięte</value></data>
+  <data name="Pin" xml:space="preserve"><value>Przypnij</value></data>
+  <data name="Team" xml:space="preserve"><value>Drużyna</value></data>
+  <data name="You" xml:space="preserve"><value>Ty</value></data>
+  <data name="Finished" xml:space="preserve"><value>zakończony</value></data>
+  <data name="RunningNow" xml:space="preserve"><value>trwa</value></data>
+  <data name="Today" xml:space="preserve"><value>dzisiaj</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>jutro</value></data>
+  <data name="InArg0Days" xml:space="preserve"><value>za {0} dni</value></data>
+  <data name="NoDate" xml:space="preserve"><value>brak daty</value></data>
+  <data name="OpenTournament" xml:space="preserve"><value>Otwórz turniej</value></data>
+  <data name="PickWhoYouAre" xml:space="preserve"><value>Wybierz, kim jesteś</value></data>
+  <data name="CheckNewListArg0" xml:space="preserve"><value>Sprawdź nową listę → {0}</value></data>
+  <data name="ContinueRatingArg0" xml:space="preserve"><value>Dalej oceniaj → {0}</value></data>
+  <data name="OpenPreparation" xml:space="preserve"><value>Otwórz zestawienie</value></data>
+</root>

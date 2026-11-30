@@ -24,4 +24,787 @@
     <ProjectReference Include="..\ProPair.Domain\ProPair.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Update="Layout\AccountButton.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AccountButton.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\AccountButton.de.resx">
+      <DependentUpon>AccountButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\AccountButton.fr.resx">
+      <DependentUpon>AccountButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\AccountButton.it.resx">
+      <DependentUpon>AccountButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\AccountButton.es.resx">
+      <DependentUpon>AccountButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\AccountButton.pl.resx">
+      <DependentUpon>AccountButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>LanguageSwitch.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.de.resx">
+      <DependentUpon>LanguageSwitch.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.fr.resx">
+      <DependentUpon>LanguageSwitch.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.it.resx">
+      <DependentUpon>LanguageSwitch.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.es.resx">
+      <DependentUpon>LanguageSwitch.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\LanguageSwitch.pl.resx">
+      <DependentUpon>LanguageSwitch.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>RuleFlyout.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.de.resx">
+      <DependentUpon>RuleFlyout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.fr.resx">
+      <DependentUpon>RuleFlyout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.it.resx">
+      <DependentUpon>RuleFlyout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.es.resx">
+      <DependentUpon>RuleFlyout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Layout\RuleFlyout.pl.resx">
+      <DependentUpon>RuleFlyout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Admin.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.de.resx">
+      <DependentUpon>Admin.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.fr.resx">
+      <DependentUpon>Admin.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.it.resx">
+      <DependentUpon>Admin.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.es.resx">
+      <DependentUpon>Admin.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Admin.pl.resx">
+      <DependentUpon>Admin.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AdminQuiz.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.de.resx">
+      <DependentUpon>AdminQuiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.fr.resx">
+      <DependentUpon>AdminQuiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.it.resx">
+      <DependentUpon>AdminQuiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.es.resx">
+      <DependentUpon>AdminQuiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\AdminQuiz.pl.resx">
+      <DependentUpon>AdminQuiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ArmyList.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.de.resx">
+      <DependentUpon>ArmyList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.fr.resx">
+      <DependentUpon>ArmyList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.it.resx">
+      <DependentUpon>ArmyList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.es.resx">
+      <DependentUpon>ArmyList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ArmyList.pl.resx">
+      <DependentUpon>ArmyList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Authentication.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.de.resx">
+      <DependentUpon>Authentication.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.fr.resx">
+      <DependentUpon>Authentication.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.it.resx">
+      <DependentUpon>Authentication.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.es.resx">
+      <DependentUpon>Authentication.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Authentication.pl.resx">
+      <DependentUpon>Authentication.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>CellHistory.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.de.resx">
+      <DependentUpon>CellHistory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.fr.resx">
+      <DependentUpon>CellHistory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.it.resx">
+      <DependentUpon>CellHistory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.es.resx">
+      <DependentUpon>CellHistory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\CellHistory.pl.resx">
+      <DependentUpon>CellHistory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Demo.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.de.resx">
+      <DependentUpon>Demo.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.fr.resx">
+      <DependentUpon>Demo.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.it.resx">
+      <DependentUpon>Demo.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.es.resx">
+      <DependentUpon>Demo.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Demo.pl.resx">
+      <DependentUpon>Demo.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>DemoBanner.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.de.resx">
+      <DependentUpon>DemoBanner.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.fr.resx">
+      <DependentUpon>DemoBanner.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.it.resx">
+      <DependentUpon>DemoBanner.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.es.resx">
+      <DependentUpon>DemoBanner.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\DemoBanner.pl.resx">
+      <DependentUpon>DemoBanner.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>FeaturedTeam.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.de.resx">
+      <DependentUpon>FeaturedTeam.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.fr.resx">
+      <DependentUpon>FeaturedTeam.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.it.resx">
+      <DependentUpon>FeaturedTeam.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.es.resx">
+      <DependentUpon>FeaturedTeam.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\FeaturedTeam.pl.resx">
+      <DependentUpon>FeaturedTeam.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Home.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.de.resx">
+      <DependentUpon>Home.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.fr.resx">
+      <DependentUpon>Home.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.it.resx">
+      <DependentUpon>Home.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.es.resx">
+      <DependentUpon>Home.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Home.pl.resx">
+      <DependentUpon>Home.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>LeaveTeamPanel.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.de.resx">
+      <DependentUpon>LeaveTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.fr.resx">
+      <DependentUpon>LeaveTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.it.resx">
+      <DependentUpon>LeaveTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.es.resx">
+      <DependentUpon>LeaveTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LeaveTeamPanel.pl.resx">
+      <DependentUpon>LeaveTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ListPanel.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.de.resx">
+      <DependentUpon>ListPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.fr.resx">
+      <DependentUpon>ListPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.it.resx">
+      <DependentUpon>ListPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.es.resx">
+      <DependentUpon>ListPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ListPanel.pl.resx">
+      <DependentUpon>ListPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>LockInBar.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.de.resx">
+      <DependentUpon>LockInBar.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.fr.resx">
+      <DependentUpon>LockInBar.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.it.resx">
+      <DependentUpon>LockInBar.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.es.resx">
+      <DependentUpon>LockInBar.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\LockInBar.pl.resx">
+      <DependentUpon>LockInBar.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>MatchHeader.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.de.resx">
+      <DependentUpon>MatchHeader.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.fr.resx">
+      <DependentUpon>MatchHeader.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.it.resx">
+      <DependentUpon>MatchHeader.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.es.resx">
+      <DependentUpon>MatchHeader.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MatchHeader.pl.resx">
+      <DependentUpon>MatchHeader.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Matrix.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.de.resx">
+      <DependentUpon>Matrix.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.fr.resx">
+      <DependentUpon>Matrix.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.it.resx">
+      <DependentUpon>Matrix.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.es.resx">
+      <DependentUpon>Matrix.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Matrix.pl.resx">
+      <DependentUpon>Matrix.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Me.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.de.resx">
+      <DependentUpon>Me.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.fr.resx">
+      <DependentUpon>Me.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.it.resx">
+      <DependentUpon>Me.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.es.resx">
+      <DependentUpon>Me.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Me.pl.resx">
+      <DependentUpon>Me.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>MePicker.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.de.resx">
+      <DependentUpon>MePicker.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.fr.resx">
+      <DependentUpon>MePicker.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.it.resx">
+      <DependentUpon>MePicker.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.es.resx">
+      <DependentUpon>MePicker.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MePicker.pl.resx">
+      <DependentUpon>MePicker.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>NewRecruitStatus.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.de.resx">
+      <DependentUpon>NewRecruitStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.fr.resx">
+      <DependentUpon>NewRecruitStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.it.resx">
+      <DependentUpon>NewRecruitStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.es.resx">
+      <DependentUpon>NewRecruitStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NewRecruitStatus.pl.resx">
+      <DependentUpon>NewRecruitStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>NoAccess.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.de.resx">
+      <DependentUpon>NoAccess.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.fr.resx">
+      <DependentUpon>NoAccess.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.it.resx">
+      <DependentUpon>NoAccess.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.es.resx">
+      <DependentUpon>NoAccess.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoAccess.pl.resx">
+      <DependentUpon>NoAccess.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>NotFound.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.de.resx">
+      <DependentUpon>NotFound.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.fr.resx">
+      <DependentUpon>NotFound.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.it.resx">
+      <DependentUpon>NotFound.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.es.resx">
+      <DependentUpon>NotFound.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NotFound.pl.resx">
+      <DependentUpon>NotFound.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>NoteEditor.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.de.resx">
+      <DependentUpon>NoteEditor.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.fr.resx">
+      <DependentUpon>NoteEditor.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.it.resx">
+      <DependentUpon>NoteEditor.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.es.resx">
+      <DependentUpon>NoteEditor.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\NoteEditor.pl.resx">
+      <DependentUpon>NoteEditor.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Online.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.de.resx">
+      <DependentUpon>Online.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.fr.resx">
+      <DependentUpon>Online.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.it.resx">
+      <DependentUpon>Online.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.es.resx">
+      <DependentUpon>Online.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Online.pl.resx">
+      <DependentUpon>Online.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnlineEntry.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.de.resx">
+      <DependentUpon>OnlineEntry.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.fr.resx">
+      <DependentUpon>OnlineEntry.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.it.resx">
+      <DependentUpon>OnlineEntry.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.es.resx">
+      <DependentUpon>OnlineEntry.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlineEntry.pl.resx">
+      <DependentUpon>OnlineEntry.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnlinePicks.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.de.resx">
+      <DependentUpon>OnlinePicks.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.fr.resx">
+      <DependentUpon>OnlinePicks.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.it.resx">
+      <DependentUpon>OnlinePicks.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.es.resx">
+      <DependentUpon>OnlinePicks.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OnlinePicks.pl.resx">
+      <DependentUpon>OnlinePicks.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>OpponentStatus.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.de.resx">
+      <DependentUpon>OpponentStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.fr.resx">
+      <DependentUpon>OpponentStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.it.resx">
+      <DependentUpon>OpponentStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.es.resx">
+      <DependentUpon>OpponentStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\OpponentStatus.pl.resx">
+      <DependentUpon>OpponentStatus.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Pairing.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.de.resx">
+      <DependentUpon>Pairing.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.fr.resx">
+      <DependentUpon>Pairing.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.it.resx">
+      <DependentUpon>Pairing.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.es.resx">
+      <DependentUpon>Pairing.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Pairing.pl.resx">
+      <DependentUpon>Pairing.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>PdfExport.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.de.resx">
+      <DependentUpon>PdfExport.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.fr.resx">
+      <DependentUpon>PdfExport.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.it.resx">
+      <DependentUpon>PdfExport.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.es.resx">
+      <DependentUpon>PdfExport.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\PdfExport.pl.resx">
+      <DependentUpon>PdfExport.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Practice.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.de.resx">
+      <DependentUpon>Practice.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.fr.resx">
+      <DependentUpon>Practice.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.it.resx">
+      <DependentUpon>Practice.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.es.resx">
+      <DependentUpon>Practice.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Practice.pl.resx">
+      <DependentUpon>Practice.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Preparation.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.de.resx">
+      <DependentUpon>Preparation.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.fr.resx">
+      <DependentUpon>Preparation.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.it.resx">
+      <DependentUpon>Preparation.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.es.resx">
+      <DependentUpon>Preparation.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Preparation.pl.resx">
+      <DependentUpon>Preparation.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProgressLabel.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.de.resx">
+      <DependentUpon>ProgressLabel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.fr.resx">
+      <DependentUpon>ProgressLabel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.it.resx">
+      <DependentUpon>ProgressLabel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.es.resx">
+      <DependentUpon>ProgressLabel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProgressLabel.pl.resx">
+      <DependentUpon>ProgressLabel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Quiz.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.de.resx">
+      <DependentUpon>Quiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.fr.resx">
+      <DependentUpon>Quiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.it.resx">
+      <DependentUpon>Quiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.es.resx">
+      <DependentUpon>Quiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Quiz.pl.resx">
+      <DependentUpon>Quiz.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>RosterWarning.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.de.resx">
+      <DependentUpon>RosterWarning.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.fr.resx">
+      <DependentUpon>RosterWarning.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.it.resx">
+      <DependentUpon>RosterWarning.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.es.resx">
+      <DependentUpon>RosterWarning.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RosterWarning.pl.resx">
+      <DependentUpon>RosterWarning.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ShareSheet.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.de.resx">
+      <DependentUpon>ShareSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.fr.resx">
+      <DependentUpon>ShareSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.it.resx">
+      <DependentUpon>ShareSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.es.resx">
+      <DependentUpon>ShareSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ShareSheet.pl.resx">
+      <DependentUpon>ShareSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>SignInButton.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.de.resx">
+      <DependentUpon>SignInButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.fr.resx">
+      <DependentUpon>SignInButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.it.resx">
+      <DependentUpon>SignInButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.es.resx">
+      <DependentUpon>SignInButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SignInButton.pl.resx">
+      <DependentUpon>SignInButton.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ToDoList.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.de.resx">
+      <DependentUpon>ToDoList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.fr.resx">
+      <DependentUpon>ToDoList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.it.resx">
+      <DependentUpon>ToDoList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.es.resx">
+      <DependentUpon>ToDoList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ToDoList.pl.resx">
+      <DependentUpon>ToDoList.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>TournamentCard.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.de.resx">
+      <DependentUpon>TournamentCard.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.fr.resx">
+      <DependentUpon>TournamentCard.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.it.resx">
+      <DependentUpon>TournamentCard.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.es.resx">
+      <DependentUpon>TournamentCard.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentCard.pl.resx">
+      <DependentUpon>TournamentCard.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>TournamentTeams.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.de.resx">
+      <DependentUpon>TournamentTeams.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.fr.resx">
+      <DependentUpon>TournamentTeams.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.it.resx">
+      <DependentUpon>TournamentTeams.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.es.resx">
+      <DependentUpon>TournamentTeams.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\TournamentTeams.pl.resx">
+      <DependentUpon>TournamentTeams.resx</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

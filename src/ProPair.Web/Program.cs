@@ -36,4 +36,6 @@ builder.Services.AddOidcAuthentication(options =>
 
 var host = builder.Build();
 auth = await AuthConfig.LoadAsync(builder.HostEnvironment.BaseAddress, host.Services.GetRequiredService<Preferences>());
+// the language the user chose on this device; without a choice the browser's language (set by the runtime)
+Loc.Use(await host.Services.GetRequiredService<Preferences>().GetStringAsync("language"));
 await host.RunAsync();

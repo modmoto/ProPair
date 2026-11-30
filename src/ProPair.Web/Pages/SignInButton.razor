@@ -3,9 +3,9 @@
 
 @* Signs in and comes back to the current page. *@
 
-<button class="btn @Class" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">@Text</button>
+<button class="btn @Class" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">@(Text ?? Texts.SignInButton.SignIn)</button>
 
 @code {
-    [Parameter] public string Text { get; set; } = "Sign in";
+    [Parameter] public string? Text { get; set; }
     [Parameter] public string Class { get; set; } = "primary";
 }

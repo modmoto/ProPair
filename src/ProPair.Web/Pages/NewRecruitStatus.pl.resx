@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TheOrganiserHidTheListsInNewRecruit" xml:space="preserve"><value>Organizator ukrył listy w New Recruit. Pokazujemy ostatni znany stan.</value></data>
+  <data name="NoListsVisible" xml:space="preserve"><value>Listy niewidoczne</value></data>
+  <data name="Updating" xml:space="preserve"><value>Aktualizowanie…</value></data>
+  <data name="AsOfArg0" xml:space="preserve"><value>Stan z {0}</value></data>
+  <data name="NotSyncedYet" xml:space="preserve"><value>Jeszcze niesynchronizowane</value></data>
+  <data name="UpdateFromNewRecruit" xml:space="preserve"><value>Aktualizuj z New Recruit</value></data>
+  <data name="StillRunningReloadLater" xml:space="preserve"><value>Nadal trwa – odśwież później.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+</root>

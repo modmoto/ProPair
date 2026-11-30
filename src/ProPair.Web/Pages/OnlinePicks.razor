@@ -5,7 +5,7 @@
     {
         var team = own ? View.Own : View.Opponent;
         <section aria-label="@team.Name">
-            <h2>@(own ? "Your team" : "Opponent")<small class="muted">@team.Name</small></h2>
+            <h2>@(own ? Texts.OnlinePicks.YourTeam : Texts.OnlinePicks.Opponent)<small class="muted">@team.Name</small></h2>
             <ul>
                 @foreach (var p in team.Players)
                 {
@@ -18,7 +18,7 @@
                                 @if (Role(p.Id, own) is { } role) { <small>@role</small> }
                             </span>
                         </button>
-                        <button class="list-open" aria-label="List of @p.Name" title="List of @p.Name" @onclick="() => _list = p">
+                        <button class="list-open" aria-label="@string.Format(Texts.OnlinePicks.ListOfArg0, p.Name)" title="@string.Format(Texts.OnlinePicks.ListOfArg0, p.Name)" @onclick="() => _list = p">
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 6h11" /><path d="M9 12h11" /><path d="M9 18h11" />
@@ -35,7 +35,7 @@
 @if (View.Games.Count > 0)
 {
     <section class="games">
-        <h2>Matchups</h2>
+        <h2>@Texts.OnlinePicks.Matchups</h2>
         @foreach (var g in View.Games)
         {
             var a = Player(g.OwnPlayerId);
@@ -43,7 +43,7 @@
             <div class="gamerow">
                 <span class="name own">@a.Name</span>
                 <ArmyChip Player="a" />
-                <span class="vs muted">vs</span>
+                <span class="vs muted">@Texts.OnlinePicks.Vs</span>
                 <ArmyChip Player="b" />
                 <span class="name opp">@b.Name</span>
             </div>
@@ -54,10 +54,10 @@
 @if (_list is not null)
 {
     <div class="sheet-backdrop" @onclick="() => _list = null"></div>
-    <section class="sheet share" role="dialog" aria-label="List of @_list.Name">
+    <section class="sheet share" role="dialog" aria-label="@string.Format(Texts.OnlinePicks.ListOfArg0, _list.Name)">
         <header>
             <strong>@_list.Name · <ArmyIcon Player="_list" /> @_list.ArmyName</strong>
-            <button class="x" aria-label="Close" @onclick="() => _list = null">✕</button>
+            <button class="x" aria-label="@Texts.OnlinePicks.Close" @onclick="() => _list = null">✕</button>
         </header>
         <ArmyList Player="_list" ShowHeader="false" />
     </section>
@@ -82,8 +82,8 @@
 
     private string? Role(Guid id, bool own)
     {
-        if (!Remaining(id, own)) return "paired";
-        if ((own ? View.OwnDefender : View.OpponentDefender) == id) return "Defender";
-        return (own ? View.OwnAttackers : View.OpponentAttackers).Contains(id) ? "Attacker" : null;
+        if (!Remaining(id, own)) return Texts.OnlinePicks.Paired;
+        if ((own ? View.OwnDefender : View.OpponentDefender) == id) return Texts.OnlinePicks.Defender;
+        return (own ? View.OwnAttackers : View.OpponentAttackers).Contains(id) ? Texts.OnlinePicks.Attacker : null;
     }
 }

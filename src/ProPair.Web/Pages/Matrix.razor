@@ -6,7 +6,7 @@
 @inject KnownPreparations Known
 @inject ListRulesStore RulesStore
 
-<PageTitle>ProPair – @_matrix?.Own.Name vs @_matrix?.Opponent.Name</PageTitle>
+<PageTitle>ProPair – @_matrix?.Own.Name @Texts.Matrix.Vs @_matrix?.Opponent.Name</PageTitle>
 
 @if (_noAccess)
 {
@@ -21,14 +21,14 @@
             @if (_matrix is { IsDemo: true, CanEdit: true } && _cells.Count < CellCount)
             {
                 @* Tabler "wand" (MIT) *@
-                <button class="fill-demo" title="Fill demo values" aria-label="Fill demo values" @onclick="FillDemoAsync">
+                <button class="fill-demo" title="@Texts.Matrix.FillDemoValues" aria-label="@Texts.Matrix.FillDemoValues" @onclick="FillDemoAsync">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M6 21l15 -15l-3 -3l-15 15l3 3" /><path d="M15 6l3 3" />
                         <path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
                         <path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
                     </svg>
-                    <span>Fill demo values</span>
+                    <span>@Texts.Matrix.FillDemoValues</span>
                 </button>
             }
         </Actions>
@@ -40,7 +40,7 @@
 }
 @if (_matrix is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.Matrix.Loading</p> }
 }
 else
 {
@@ -54,7 +54,7 @@ else
     @* only opponents: a new list in the own team changes nothing here *@
     @if (_matrix.Opponent.Players.Any(ListReset))
     {
-        <p class="list-changed-hint muted"><i class="list-changed">i</i> New list from New Recruit – ratings and notes for this player start over.</p>
+        <p class="list-changed-hint muted"><i class="list-changed">i</i> @Texts.Matrix.NewListFromNewRecruitRatingsAndNotes</p>
     }
 
     <div class="matrix-wrap settle" @key="_matrix.Opponent.Id">
@@ -66,12 +66,12 @@ else
                 {
                     <th>
                         <button class="@(_shown is null && CurrentOpp == opp ? "active" : "") @(HasPlayerNote(opp.Id) ? "has-note" : "")"
-                                title="List & note" @onclick="() => ShowOpponent(opp)">
+                                title="@Texts.Matrix.ListNote" @onclick="() => ShowOpponent(opp)">
                             <ArmyChip Player="opp" />
                             <span class="player">@opp.Name</span>
                             @if (ListReset(opp))
                             {
-                                <i class="list-changed" title="List changed on @opp.ListChangedAt?.ToLocalTime().ToString("dd.MM.")">i</i>
+                                <i class="list-changed" title="@string.Format(Texts.Matrix.ListChangedOnArg0, opp.ListChangedAt?.ToLocalTime().ToString("dd.MM."))">i</i>
                             }
                         </button>
                     </th>
@@ -85,7 +85,7 @@ else
                 <tr class="@(isMe ? "me" : "")">
                     <th class="row">
                         <button class="@(_shown == own ? "active" : "") @(HasPlayerNote(own.Id) ? "has-note" : "")"
-                                title="List & note" @onclick="() => ShowOwn(own)">
+                                title="@Texts.Matrix.ListNote" @onclick="() => ShowOwn(own)">
                             <ArmyChip Player="own" />
                             <span class="player">@own.Name</span>
                         </button>
@@ -97,7 +97,7 @@ else
                         var current = isMe && _shown is null && CurrentOpp == opp;
                         <td style="background:@(level?.Color ?? "transparent")"
                             class="@(_cellNotes.ContainsKey((own.Id, opp.Id)) ? "has-note" : "") @(open ? "sheet-open" : "") @(current ? "current" : "")">
-                            <button class="cellbtn" aria-label="@(CanEditNow ? "Rate" : "Show") @own.Name vs @opp.Name"
+                            <button class="cellbtn" aria-label="@(CanEditNow ? Texts.Matrix.Rate : Texts.Matrix.Show) @own.Name @Texts.Matrix.Vs @opp.Name"
                                     @onclick="() => _sheet = (own.Id, opp.Id)">@level?.Label</button>
                         </td>
                     }
@@ -123,7 +123,7 @@ else
         @* swipe left/right (or the arrows) through the opponent lists *@
         <section class="listview opplists" @ontouchstart="TouchStart" @ontouchend="TouchEnd">
             <div class="listnav">
-                <button class="btn" aria-label="Previous list" disabled="@(players.Count < 2)" @onclick="() => MoveList(-1)">‹</button>
+                <button class="btn" aria-label="@Texts.Matrix.PreviousList" disabled="@(players.Count < 2)" @onclick="() => MoveList(-1)">‹</button>
                 <span class="dots">
                     @for (var i = 0; i < players.Count; i++)
                     {
@@ -135,7 +135,7 @@ else
                                 @onclick="() => _listIndex = index"><ArmyIcon Player="players[index]" />@players[index].ArmyShort</button>
                     }
                 </span>
-                <button class="btn" aria-label="Next list" disabled="@(players.Count < 2)" @onclick="() => MoveList(1)">›</button>
+                <button class="btn" aria-label="@Texts.Matrix.NextList" disabled="@(players.Count < 2)" @onclick="() => MoveList(1)">›</button>
             </div>
             <div class="settle" @key="opp.Id">
                 <header class="opphead">
@@ -152,10 +152,10 @@ else
                             <button class="lvl @(mine?.Key == l.Key ? "on" : "")" style="background:@l.Color"
                                     disabled="@(!CanEditNow)" @onclick="() => SetAsync(me.Id, opp.Id, l.Key)">@l.Label</button>
                         }
-                        <button class="lvl clear" disabled="@(!CanEditNow || mine is null)" title="Clear rating"
-                                aria-label="Clear rating" @onclick="() => SetAsync(me.Id, opp.Id, null)"><TrashIcon /></button>
+                        <button class="lvl clear" disabled="@(!CanEditNow || mine is null)" title="@Texts.Matrix.ClearRating"
+                                aria-label="@Texts.Matrix.ClearRating" @onclick="() => SetAsync(me.Id, opp.Id, null)"><TrashIcon /></button>
                     </div>
-                    <p class="subtle">Your rating: @me.Name vs @opp.Name</p>
+                    <p class="subtle">@string.Format(Texts.Matrix.YourRatingArg0VsArg1, me.Name, opp.Name)</p>
                 }
                 <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
                            CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
@@ -179,10 +179,10 @@ else
         var opp = Player(sheetOpp);
         var current = LevelAt(sheetOwn, sheetOpp);
         <div class="sheet-backdrop" @onclick="CloseSheet"></div>
-        <section class="sheet" role="dialog" aria-label="Matchup">
+        <section class="sheet" role="dialog" aria-label="@Texts.Matrix.Matchup">
             <header>
-                <strong><ArmyChip Player="own" /> @own.Name <span class="muted">vs</span> <ArmyChip Player="opp" /> @opp.Name</strong>
-                <button class="x" aria-label="Close" @onclick="CloseSheet">✕</button>
+                <strong><ArmyChip Player="own" /> @own.Name <span class="muted">@Texts.Matrix.Vs</span> <ArmyChip Player="opp" /> @opp.Name</strong>
+                <button class="x" aria-label="@Texts.Matrix.Close" @onclick="CloseSheet">✕</button>
             </header>
 
             <div class="sheet-levels">
@@ -191,13 +191,13 @@ else
                     <button class="lvl @(current?.Key == l.Key ? "on" : "")" style="background:@l.Color"
                             disabled="@(!CanEditNow)" @onclick="() => RateAsync(sheetOwn, sheetOpp, l.Key)">@l.Label</button>
                 }
-                <button class="lvl clear" disabled="@(!CanEditNow || current is null)" title="Clear rating"
-                        aria-label="Clear rating" @onclick="() => RateAsync(sheetOwn, sheetOpp, null)"><TrashIcon /></button>
+                <button class="lvl clear" disabled="@(!CanEditNow || current is null)" title="@Texts.Matrix.ClearRating"
+                        aria-label="@Texts.Matrix.ClearRating" @onclick="() => RateAsync(sheetOwn, sheetOpp, null)"><TrashIcon /></button>
             </div>
 
-            <h3>Note</h3>
+            <h3>@Texts.Matrix.Note</h3>
             <NoteEditor Note="CellNote(sheetOwn, sheetOpp)" CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
-                        Placeholder="Note on this matchup, e.g. scenario, terrain …" OnSave="text => SaveCellNoteAsync(sheetOwn, sheetOpp, text)" />
+                        Placeholder="@Texts.Matrix.NoteOnThisMatchupEGScenarioTerrain" OnSave="text => SaveCellNoteAsync(sheetOwn, sheetOpp, text)" />
 
             <CellHistory @key="(sheetOwn, sheetOpp)" Source="_source" Own="sheetOwn" Opponent="sheetOpp"
                          Scale="_matrix.Scale" Version="_saved" />
@@ -312,7 +312,7 @@ else
         if (_matrix.CallerName is null) return;
         try { await Api.SetMyPlayerAsync(_at!, player.Id); }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.Matrix.NoConnection; }
     }
 
     private async Task LoadAsync()
@@ -333,7 +333,7 @@ else
         catch (Exception e) when (e is ApiException or HttpRequestException)
         {
             if (source != _source) return; // belongs to a matrix we already left
-            _error = e is ApiException ? e.Message : "No connection – the matrix needs the network.";
+            _error = e is ApiException ? e.Message : Texts.Matrix.NoConnectionTheMatrixNeedsTheNetwork;
         }
     }
 

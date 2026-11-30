@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PairingText" xml:space="preserve"><value>Emparejamiento</value></data>
+  <data name="Vs" xml:space="preserve"><value>vs</value></data>
+  <data name="Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="HideRecommendations" xml:space="preserve"><value>Ocultar recomendaciones</value></data>
+  <data name="ShowRecommendations" xml:space="preserve"><value>Mostrar recomendaciones</value></data>
+  <data name="BackToOurView" xml:space="preserve"><value>Volver a nuestra vista</value></data>
+  <data name="OpponentViewRatingsFlipped" xml:space="preserve"><value>Vista del rival: valoraciones invertidas</value></data>
+  <data name="OpponentView" xml:space="preserve"><value>Vista del rival</value></data>
+  <data name="SumOfFixedMatchupsArg0Arg1" xml:space="preserve"><value>Suma de los enfrentamientos fijos ({0}/{1})</value></data>
+  <data name="Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="View" xml:space="preserve"><value>Vista</value></data>
+  <data name="Board" xml:space="preserve"><value>Tablero</value></data>
+  <data name="Lists" xml:space="preserve"><value>Listas</value></data>
+  <data name="PreviousList" xml:space="preserve"><value>Lista anterior</value></data>
+  <data name="NextList" xml:space="preserve"><value>Lista siguiente</value></data>
+  <data name="OnlyRemainingPlayers" xml:space="preserve"><value>Solo los jugadores restantes</value></data>
+  <data name="ShowFullMatrix" xml:space="preserve"><value>Mostrar matriz completa</value></data>
+  <data name="OpponentAttackers" xml:space="preserve"><value>Atacantes rivales</value></data>
+  <data name="Calculating" xml:space="preserve"><value>Calculando…</value></data>
+  <data name="RecommendationsAppearOnceTheNetworkHasBeenAvailable" xml:space="preserve"><value>Las recomendaciones aparecen cuando la red ha estado disponible.</value></data>
+  <data name="Recommendation" xml:space="preserve"><value>Recomendación</value></data>
+  <data name="Mode" xml:space="preserve"><value>Modo</value></data>
+  <data name="AvoidBadMatchups" xml:space="preserve"><value>Evita los malos enfrentamientos:</value></data>
+  <data name="Counts" xml:space="preserve"><value>cuenta</value></data>
+  <data name="PicksMarked1AreEquallyGoodLessThan" xml:space="preserve"><value>Las opciones marcadas con 1 son igual de buenas (menos de 0,1 de diferencia). La primera nos deja menos enfrentamientos negativos.</value></data>
+  <data name="AtLeast" xml:space="preserve"><value>Al menos</value></data>
+  <data name="AverageIfTheOpponentPlaysWellNotPerfectly" xml:space="preserve"><value>Media si el rival juega bien, pero no perfectamente contra nosotros</value></data>
+  <data name="WorstCase" xml:space="preserve"><value>Peor caso</value></data>
+  <data name="NoMinusPossible" xml:space="preserve"><value>Ningún menos posible</value></data>
+  <data name="TotalScore" xml:space="preserve"><value>Puntuación total</value></data>
+  <data name="ThisRound" xml:space="preserve"><value>Esta ronda</value></data>
+  <data name="RoundArg0" xml:space="preserve"><value>Ronda {0}</value></data>
+  <data name="Choice" xml:space="preserve"><value>Elección</value></data>
+  <data name="Us" xml:space="preserve"><value>nosotros:</value></data>
+  <data name="Them" xml:space="preserve"><value>ellos:</value></data>
+  <data name="WorstCaseEndsAt" xml:space="preserve"><value>El peor caso termina en</value></data>
+  <data name="ShownPathEndsAt" xml:space="preserve"><value>El camino mostrado termina en</value></data>
+  <data name="Matchups" xml:space="preserve"><value>Enfrentamientos</value></data>
+  <data name="PlaySafe" xml:space="preserve"><value>Jugar seguro</value></data>
+  <data name="BestAverage" xml:space="preserve"><value>Mejor media</value></data>
+  <data name="AvoidMinus" xml:space="preserve"><value>Evitar el menos</value></data>
+  <data name="NotSavedYetSentAsSoonAsThe" xml:space="preserve"><value>Aún no guardado: se envía en cuanto vuelva la red.</value></data>
+  <data name="OfflineYouAreWorkingWithThisDeviceS" xml:space="preserve"><value>Sin conexión: trabajas con la copia de este dispositivo.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Guardado</value></data>
+  <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Como los capitanes experimentados: da al rival las mínimas oportunidades de imponer un mal enfrentamiento. Ningún plus compensa un menos. Los números muestran el peor caso, Ø la media.</value></data>
+  <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Evita los malos enfrentamientos: los negativos pesan más en la decisión.</value></data>
+  <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Mejor media: plus y menos cuentan igual, el rival también juega de forma óptima. % = con qué frecuencia la elige un jugador perfecto; ★ = tan buena como la mejor.</value></data>
+  <data name="D" xml:space="preserve"><value>D</value></data>
+  <data name="A" xml:space="preserve"><value>A</value></data>
+</root>

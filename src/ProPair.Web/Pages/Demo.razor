@@ -4,11 +4,11 @@
 
 @* Not linked anywhere: leads straight into the demo preparation. *@
 
-<PageTitle>ProPair – Demo</PageTitle>
+<PageTitle>ProPair – @Texts.Demo.DemoText</PageTitle>
 
 @if (_error is null)
 {
-    <p>Opening the demo…</p>
+    <p>@Texts.Demo.OpeningTheDemo</p>
 }
 else
 {
@@ -26,6 +26,6 @@ else
             Nav.NavigateTo(Routes.Preparation(new PrepAddress(demo.Tournament, demo.Team, demo.Key)), replace: true);
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – the demo needs the network."; }
+        catch (HttpRequestException) { _error = Texts.Demo.NoConnectionTheDemoNeedsTheNetwork; }
     }
 }

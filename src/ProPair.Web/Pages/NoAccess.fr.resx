@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NoAccessText" xml:space="preserve"><value>Pas d'accès</value></data>
+  <data name="YouNeedTheTeamSLinkOrA" xml:space="preserve"><value>Il te faut le lien de l'équipe ou une connexion avec accès.</value></data>
+  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>Tu es connecté comme {0}, mais tu ne fais pas partie de cette préparation. Ouvre une fois le lien de l'équipe et tu y es.</value></data>
+  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Demande à un coéquipier de t'envoyer le lien, par exemple dans le chat de l'équipe.</value></data>
+  <data name="GoToTheTournament" xml:space="preserve"><value>Aller au tournoi</value></data>
+</root>

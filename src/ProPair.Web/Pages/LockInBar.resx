@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NoConnectionNotSentTryAgain" xml:space="preserve"><value>No connection – not sent. Try again.</value></data>
+  <data name="PairingFinished" xml:space="preserve"><value>Pairing finished</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Confirmed:</value></data>
+  <data name="WaitingForTheOpponentSPick" xml:space="preserve"><value>Waiting for the opponent's pick…</value></data>
+  <data name="RoundArg0" xml:space="preserve"><value>Round {0}</value></data>
+  <data name="TheOpponentHasConfirmed" xml:space="preserve"><value>The opponent has confirmed.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Sending…</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="PickYourDefender" xml:space="preserve"><value>Pick your defender</value></data>
+  <data name="PickTwoAttackersAgainstArg0" xml:space="preserve"><value>Pick two attackers against {0}</value></data>
+  <data name="PickTheAttackerArg0Plays" xml:space="preserve"><value>Pick the attacker {0} plays</value></data>
+  <data name="TheyDefendWith" xml:space="preserve"><value>They defend with</value></data>
+  <data name="TheyAttackWith" xml:space="preserve"><value>They attack with</value></data>
+  <data name="TheyTook" xml:space="preserve"><value>They took</value></data>
+</root>

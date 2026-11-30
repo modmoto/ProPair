@@ -9,7 +9,7 @@
     opened on this device; on a first visit a short explanation. The tournament search is always there.
 *@
 
-<PageTitle>ProPair – Team pairing matrix</PageTitle>
+<PageTitle>ProPair – @Texts.Home.TeamPairingMatrix</PageTitle>
 
 @if (_start?.Featured is { } featured)
 {
@@ -22,20 +22,20 @@
 
 @if (_showRecent && _recent.Count > 0)
 {
-    <h2>Recently opened</h2>
+    <h2>@Texts.Home.RecentlyOpened</h2>
     <div class="cards">
         @foreach (var r in _recent.Take(RecentShown))
         {
             <a class="card" href="@Routes.Preparation(new PrepAddress(r.Tournament, r.Team, r.Key))">
                 <strong>@r.TournamentName</strong>
-                <span class="muted">@r.TeamName@(r.CanEdit ? "" : " · read only")</span>
+                <span class="muted">@r.TeamName@(r.CanEdit ? "" : " · " + Texts.Home.ReadOnly)</span>
             </a>
         }
     </div>
     @if (!_signedIn)
     {
         <div class="signin-hint">
-            <span>Sign in to see your to-dos on every device.</span>
+            <span>@Texts.Home.SignInToSeeYourToDosOn</span>
             <SignInButton Class="" />
         </div>
     }
@@ -44,19 +44,19 @@
 @if (_firstVisit)
 {
     <section class="hero">
-        <h1>Your team's pairing matrix</h1>
-        <p>Rate the opponents together, then pair at the table on your phone – with recommendations, also offline.</p>
+        <h1>@Texts.Home.YourTeamSPairingMatrix</h1>
+        <p>@Texts.Home.RateTheOpponentsTogetherThenPairAtThe</p>
     </section>
 }
 
-<h2>@(_firstVisit ? "Find your tournament" : "Tournaments")</h2>
+<h2>@(_firstVisit ? Texts.Home.FindYourTournament : Texts.Home.Tournaments)</h2>
 @if (_tournaments is null)
 {
-    <p>Loading…</p>
+    <p>@Texts.Home.Loading</p>
 }
 else
 {
-    <input class="search" type="search" placeholder="Search tournament" aria-label="Search tournament"
+    <input class="search" type="search" placeholder="@Texts.Home.SearchTournament" aria-label="@Texts.Home.SearchTournament"
            @bind="_query" @bind:event="oninput" />
     var upcoming = Filtered(upcoming: true).ToList();
     var past = Filtered(upcoming: false).ToList();
@@ -69,7 +69,7 @@ else
     @if (past.Count > 0)
     {
         <details class="past">
-            <summary>Past tournaments</summary>
+            <summary>@Texts.Home.PastTournaments</summary>
             <div class="cards">
                 @foreach (var t in past)
                 {
@@ -80,7 +80,7 @@ else
     }
     @if (upcoming.Count == 0 && past.Count == 0 && _error is null)
     {
-        <p class="muted">No tournament found.</p>
+        <p class="muted">@Texts.Home.NoTournamentFound</p>
     }
 }
 
@@ -91,11 +91,11 @@ else
 
 @if (_firstVisit)
 {
-    <h2>How it works</h2>
+    <h2>@Texts.Home.HowItWorks</h2>
     <ol class="steps">
-        <li><span class="no">1</span><span><strong>Find the tournament</strong>Teams and lists come from New Recruit.</span></li>
-        <li><span class="no">2</span><span><strong>Rate together</strong>Every player rates the matchups, with notes and list marks.</span></li>
-        <li><span class="no">3</span><span><strong>Pair at the table</strong>Tap through defender, attackers, choice.</span></li>
+        <li><span class="no">1</span><span><strong>@Texts.Home.FindTheTournament</strong>@Texts.Home.TeamsAndListsComeFromNewRecruit</span></li>
+        <li><span class="no">2</span><span><strong>@Texts.Home.RateTogether</strong>@Texts.Home.EveryPlayerRatesTheMatchupsWithNotesAnd</span></li>
+        <li><span class="no">3</span><span><strong>@Texts.Home.PairAtTheTable</strong>@Texts.Home.TapThroughDefenderAttackersChoice</span></li>
     </ol>
 }
 
@@ -125,7 +125,7 @@ else
     {
         try { _tournaments = (await Api.GetTournamentsAsync()).Where(t => !t.IsDemo).ToList(); }
         catch (ApiException e) { (_tournaments, _error) = ([], e.Message); }
-        catch (HttpRequestException) { (_tournaments, _error) = ([], "No connection – the tournament search needs the network."); }
+        catch (HttpRequestException) { (_tournaments, _error) = ([], Texts.Home.NoConnectionTheTournamentSearchNeedsTheNetwork); }
         StateHasChanged();
     }
 
@@ -174,7 +174,7 @@ else
             await LoadStartAsync();
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.Home.NoConnection; }
         finally { _busy = false; }
     }
 

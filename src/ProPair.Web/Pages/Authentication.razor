@@ -6,22 +6,22 @@
 
 <RemoteAuthenticatorView Action="@Action" OnLogInSucceeded="_ => Session.RememberAsync()"
                          OnLogOutSucceeded="_ => Session.ForgetAsync()">
-    <LoggingIn><p>Signing in…</p></LoggingIn>
-    <CompletingLoggingIn><p>Signing in…</p></CompletingLoggingIn>
+    <LoggingIn><p>@Texts.Authentication.SigningIn</p></LoggingIn>
+    <CompletingLoggingIn><p>@Texts.Authentication.SigningIn</p></CompletingLoggingIn>
     <LogInFailed>
-        <h1>Sign-in failed</h1>
+        <h1>@Texts.Authentication.SignInFailed</h1>
         <p class="error">@context</p>
-        <a class="link" href="">Back to the start page</a>
+        <a class="link" href="">@Texts.Authentication.BackToTheStartPage</a>
     </LogInFailed>
-    <LogOut><p>Signing out…</p></LogOut>
-    <CompletingLogOut><p>Signing out…</p></CompletingLogOut>
+    <LogOut><p>@Texts.Authentication.SigningOut</p></LogOut>
+    <CompletingLogOut><p>@Texts.Authentication.SigningOut</p></CompletingLogOut>
     <LogOutFailed>
         <p class="error">@context</p>
-        <a class="link" href="">Back to the start page</a>
+        <a class="link" href="">@Texts.Authentication.BackToTheStartPage</a>
     </LogOutFailed>
     <LogOutSucceeded>
-        <p>You are signed out.</p>
-        <a class="link" href="">Back to the start page</a>
+        <p>@Texts.Authentication.YouAreSignedOut</p>
+        <a class="link" href="">@Texts.Authentication.BackToTheStartPage</a>
     </LogOutSucceeded>
 </RemoteAuthenticatorView>
 

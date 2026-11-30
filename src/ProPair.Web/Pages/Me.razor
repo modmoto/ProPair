@@ -5,17 +5,17 @@
 @inject KnownPreparations Known
 @inject NavigationManager Nav
 
-<PageTitle>ProPair – My profile</PageTitle>
+<PageTitle>ProPair – @Texts.Me.MyProfile</PageTitle>
 
 @if (_signedOut)
 {
-    <h1>My profile</h1>
-    <p>Sign in to see your teams on every device.</p>
+    <h1>@Texts.Me.MyProfile</h1>
+    <p>@Texts.Me.SignInToSeeYourTeamsOnEvery</p>
     <SignInButton />
 }
 else if (_me is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.Me.Loading</p> }
 }
 else
 {
@@ -23,33 +23,33 @@ else
         <span class="avatar large" aria-hidden="true">@_me.DisplayName[..1].ToUpperInvariant()</span>
         <div>
             <h1>@_me.DisplayName</h1>
-            <p class="muted">Signed in · author of your ratings</p>
+            <p class="muted">@Texts.Me.SignedInAuthorOfYourRatings</p>
         </div>
     </div>
 
-    <h2>Practice pairing</h2>
+    <h2>@Texts.Me.PracticePairing</h2>
     <div class="practice-list">
         <a class="practice-row" href="@Routes.RandomPractice">
-            <span><strong>Generate random practice matrix</strong></span>
+            <span><strong>@Texts.Me.GenerateRandomPracticeMatrix</strong></span>
             <span class="chev" aria-hidden="true">›</span>
         </a>
         @foreach (var m in _practice.Take(_allPractice ? int.MaxValue : 3))
         {
             <a class="practice-row" href="@Routes.Practice(m.TournamentSlug, m.TeamSlug, m.OpponentSlug)">
-                <span>vs <strong>@m.OpponentName</strong><small class="muted">@m.TeamName · @m.TournamentName</small></span>
+                <span>@Texts.Me.Vs <strong>@m.OpponentName</strong><small class="muted">@m.TeamName · @m.TournamentName</small></span>
                 <span class="chev" aria-hidden="true">›</span>
             </a>
         }
         @if (!_allPractice && _practice.Count > 3)
         {
-            <button class="practice-row more" @onclick="() => _allPractice = true">Show all @_practice.Count</button>
+            <button class="practice-row more" @onclick="() => _allPractice = true">@string.Format(Texts.Me.ShowAllArg0, _practice.Count)</button>
         }
     </div>
 
-    <h2>My teams</h2>
+    <h2>@Texts.Me.MyTeams</h2>
     @if (_me.Teams.Count == 0)
     {
-        <p class="muted">No teams. Search a tournament and press "That's us".</p>
+        <p class="muted">@Texts.Me.NoTeamsSearchATournamentAndPressThat</p>
     }
     <div class="cards">
         @foreach (var t in _me.Teams)
@@ -58,24 +58,24 @@ else
                 <a class="teaminfo" href="@Routes.Preparation(new PrepAddress(t.TournamentSlug, t.TeamSlug, null))">
                     <strong>@t.TournamentName</strong>
                     <span class="muted">
-                        @t.TeamName · @(t.PlayerName is null ? "player not picked yet" : $"you are {t.PlayerName}")@(t.Access == "read" ? " · read only" : "")
+                        @t.TeamName · @(t.PlayerName is null ? Texts.Me.PlayerNotPickedYet : string.Format(Texts.Me.YouAreArg0, t.PlayerName))@(t.Access == "read" ? " · " + Texts.Me.ReadOnly : "")
                     </span>
                 </a>
                 <button class="pin @(t.IsPinned ? "on" : "")" aria-pressed="@t.IsPinned" disabled="@_busy"
-                        aria-label="Pin @t.TournamentName" title="@(t.IsPinned ? "Pinned on the start page" : "Pin on the start page")"
+                        aria-label="@string.Format(Texts.Me.PinArg0, t.TournamentName)" title="@(t.IsPinned ? Texts.Me.PinnedOnTheStartPage : Texts.Me.PinOnTheStartPage)"
                         @onclick="() => PinAsync(t)">
                     <PinIcon />
                 </button>
                 @if (t.CanLeave && _leaving != t.PreparationId)
                 {
-                    <button class="x" aria-label="Remove @t.TournamentName" @onclick="() => _leaving = t.PreparationId">✕</button>
+                    <button class="x" aria-label="@string.Format(Texts.Me.RemoveArg0, t.TournamentName)" @onclick="() => _leaving = t.PreparationId">✕</button>
                 }
                 @if (_leaving == t.PreparationId)
                 {
                     <div class="confirm" role="alert">
-                        <span>Remove this team from your profile? You need a link to get back in.</span>
-                        <button class="btn danger" disabled="@_busy" @onclick="() => LeaveAsync(t)">Remove</button>
-                        <button class="btn" @onclick="() => _leaving = null">Cancel</button>
+                        <span>@Texts.Me.RemoveThisTeamFromYourProfileYouNeed</span>
+                        <button class="btn danger" disabled="@_busy" @onclick="() => LeaveAsync(t)">@Texts.Me.Remove</button>
+                        <button class="btn" @onclick="() => _leaving = null">@Texts.Me.Cancel</button>
                     </div>
                 }
             </div>
@@ -85,24 +85,24 @@ else
     @if (_admin)
     {
         @* only for admins: the pages behind the admin role *@
-        <h2>Admin</h2>
+        <h2>@Texts.Me.Admin</h2>
         <div class="practice-list">
             <a class="practice-row" href="@Routes.AdminQuiz">
-                <span><strong>Captain quiz</strong><small class="muted">Links for strong captains, progress, export</small></span>
+                <span><strong>@Texts.Me.CaptainQuiz</strong><small class="muted">@Texts.Me.LinksForStrongCaptainsProgressExport</small></span>
                 <span class="chev" aria-hidden="true">›</span>
             </a>
             <a class="practice-row" href="@Routes.Admin">
-                <span><strong>Admin</strong><small class="muted">New Recruit sync, job dashboard</small></span>
+                <span><strong>@Texts.Me.Admin</strong><small class="muted">@Texts.Me.NewRecruitSyncJobDashboard</small></span>
                 <span class="chev" aria-hidden="true">›</span>
             </a>
         </div>
     }
 
-    <h2>Account</h2>
+    <h2>@Texts.Me.Account</h2>
     <div class="account">
-        <button class="btn" @onclick="SignOutAsync">Sign out</button>
+        <button class="btn" @onclick="SignOutAsync">@Texts.Me.SignOut</button>
     </div>
-    <p class="subtle">Recommendations and notes on/off stay per device.</p>
+    <p class="subtle">@Texts.Me.RecommendationsAndNotesOnOffStayPerDevice</p>
 }
 
 @if (_error is not null)
@@ -140,7 +140,7 @@ else
         }
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – your profile needs the network."; }
+        catch (HttpRequestException) { _error = Texts.Me.NoConnectionYourProfileNeedsTheNetwork; }
     }
 
     private async Task PinAsync(MyTeamDto team)
@@ -153,7 +153,7 @@ else
             await LoadAsync();
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.Me.NoConnection; }
         finally { _busy = false; }
     }
 
@@ -181,7 +181,7 @@ else
             await LoadAsync();
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.Me.NoConnection; }
         finally { _busy = false; }
     }
 }

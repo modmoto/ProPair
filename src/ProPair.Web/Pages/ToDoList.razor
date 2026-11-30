@@ -1,6 +1,6 @@
 @* What is left to do across all my teams, most urgent first (the server's order). *@
 
-<h2>To do</h2>
+<h2>@Texts.ToDoList.ToDo</h2>
 <div class="cards">
     @foreach (var t in ToDos)
     {
@@ -19,11 +19,11 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<ToDoDto> ToDos { get; set; } = [];
 
-    private static string Text(ToDoDto t) => t.Kind switch
+    private string Text(ToDoDto t) => t.Kind switch
     {
-        "pickplayer" => "Pick who you are",
-        "newlist" => $"New list for {t.OpponentName} – check your rating",
-        "unrated" => t.Opponents == 1 ? "1 opponent not rated by you" : $"{t.Opponents} opponents not rated by you",
-        _ => "Lists not visible yet",
+        "pickplayer" => Texts.ToDoList.PickWhoYouAre,
+        "newlist" => string.Format(Texts.ToDoList.NewListForArg0CheckYourRating, t.OpponentName),
+        "unrated" => t.Opponents == 1 ? Texts.ToDoList.T1OpponentNotRatedByYou : string.Format(Texts.ToDoList.Arg0OpponentsNotRatedByYou, t.Opponents),
+        _ => Texts.ToDoList.ListsNotVisibleYet,
     };
 }

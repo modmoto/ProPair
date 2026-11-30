@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PINNED" xml:space="preserve"><value>FISSATO</value></data>
+  <data name="NEXTUPMOSTURGENT" xml:space="preserve"><value>PROSSIMO · PIÙ URGENTE</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Fissato</value></data>
+  <data name="Pin" xml:space="preserve"><value>Fissa</value></data>
+  <data name="Team" xml:space="preserve"><value>Squadra</value></data>
+  <data name="You" xml:space="preserve"><value>Tu</value></data>
+  <data name="Finished" xml:space="preserve"><value>concluso</value></data>
+  <data name="RunningNow" xml:space="preserve"><value>in corso</value></data>
+  <data name="Today" xml:space="preserve"><value>oggi</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>domani</value></data>
+  <data name="InArg0Days" xml:space="preserve"><value>tra {0} giorni</value></data>
+  <data name="NoDate" xml:space="preserve"><value>nessuna data</value></data>
+  <data name="OpenTournament" xml:space="preserve"><value>Apri torneo</value></data>
+  <data name="PickWhoYouAre" xml:space="preserve"><value>Scegli chi sei</value></data>
+  <data name="CheckNewListArg0" xml:space="preserve"><value>Controlla nuova lista → {0}</value></data>
+  <data name="ContinueRatingArg0" xml:space="preserve"><value>Continua a valutare → {0}</value></data>
+  <data name="OpenPreparation" xml:space="preserve"><value>Apri preparazione</value></data>
+</root>

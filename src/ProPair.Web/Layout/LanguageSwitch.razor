@@ -1,0 +1,25 @@
+@inject Preferences Prefs
+@inject NavigationManager Nav
+
+@* The app's language, names shown in their own language. Stored on this device; the page reloads in the new one. *@
+
+<select class="lang" aria-label="@Texts.LanguageSwitch.Language" @onchange="ChangeAsync">
+    @foreach (var (code, name) in Languages)
+    {
+        <option value="@(code)" selected="@(code == Loc.Current)">@name</option>
+    }
+</select>
+
+@code {
+    private static readonly (string Code, string Name)[] Languages =
+    [
+        ("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("it", "Italiano"), ("es", "Español"), ("pl", "Polski"),
+    ];
+
+    private async Task ChangeAsync(ChangeEventArgs e)
+    {
+        if (e.Value is not string code || code == Loc.Current) return;
+        await Prefs.SetStringAsync("language", code);
+        Nav.NavigateTo(Nav.Uri, forceLoad: true); // every text is rendered again
+    }
+}

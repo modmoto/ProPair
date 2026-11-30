@@ -4,14 +4,14 @@
     @if (Selected is null)
     {
         <span class="me-text">
-            <strong>Who are you?</strong>
-            <span class="muted">@(Required ? "Pick to rate" : "Highlights your row")</span>
+            <strong>@Texts.MePicker.WhoAreYou</strong>
+            <span class="muted">@(Required ? Texts.MePicker.PickToRate : Texts.MePicker.HighlightsYourRow)</span>
         </span>
     }
     else
     {
         <span class="me-text">
-            <span class="muted">I am</span>
+            <span class="muted">@Texts.MePicker.IAm</span>
             <span><ArmyChip Player="Selected" /> <strong>@Selected.Name</strong></span>
         </span>
     }
@@ -22,10 +22,10 @@
 @if (_open)
 {
     <div class="sheet-backdrop" @onclick="() => _open = false"></div>
-    <section class="sheet me-flyout" role="dialog" aria-label="Who are you?">
+    <section class="sheet me-flyout" role="dialog" aria-label="@Texts.MePicker.WhoAreYou">
         <header>
-            <strong>Who are you?</strong>
-            <button class="x" aria-label="Close" @onclick="() => _open = false">✕</button>
+            <strong>@Texts.MePicker.WhoAreYou</strong>
+            <button class="x" aria-label="@Texts.MePicker.Close" @onclick="() => _open = false">✕</button>
         </header>
         <div class="me-options">
             @foreach (var p in Players)

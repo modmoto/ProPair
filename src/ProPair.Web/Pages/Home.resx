@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TeamPairingMatrix" xml:space="preserve"><value>Team pairing matrix</value></data>
+  <data name="RecentlyOpened" xml:space="preserve"><value>Recently opened</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>read only</value></data>
+  <data name="SignInToSeeYourToDosOn" xml:space="preserve"><value>Sign in to see your to-dos on every device.</value></data>
+  <data name="YourTeamSPairingMatrix" xml:space="preserve"><value>Your team's pairing matrix</value></data>
+  <data name="RateTheOpponentsTogetherThenPairAtThe" xml:space="preserve"><value>Rate the opponents together, then pair at the table on your phone – with recommendations, also offline.</value></data>
+  <data name="FindYourTournament" xml:space="preserve"><value>Find your tournament</value></data>
+  <data name="Tournaments" xml:space="preserve"><value>Tournaments</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="SearchTournament" xml:space="preserve"><value>Search tournament</value></data>
+  <data name="PastTournaments" xml:space="preserve"><value>Past tournaments</value></data>
+  <data name="NoTournamentFound" xml:space="preserve"><value>No tournament found.</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>How it works</value></data>
+  <data name="FindTheTournament" xml:space="preserve"><value>Find the tournament</value></data>
+  <data name="TeamsAndListsComeFromNewRecruit" xml:space="preserve"><value>Teams and lists come from New Recruit.</value></data>
+  <data name="RateTogether" xml:space="preserve"><value>Rate together</value></data>
+  <data name="EveryPlayerRatesTheMatchupsWithNotesAnd" xml:space="preserve"><value>Every player rates the matchups, with notes and list marks.</value></data>
+  <data name="PairAtTheTable" xml:space="preserve"><value>Pair at the table</value></data>
+  <data name="TapThroughDefenderAttackersChoice" xml:space="preserve"><value>Tap through defender, attackers, choice.</value></data>
+  <data name="NoConnectionTheTournamentSearchNeedsTheNetwork" xml:space="preserve"><value>No connection – the tournament search needs the network.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+</root>

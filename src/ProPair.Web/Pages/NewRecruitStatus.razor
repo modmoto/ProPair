@@ -5,14 +5,14 @@
 <div class="sync-status">
     @if (!ListsVisible)
     {
-        <span class="badge warn" title="The organiser hid the lists in New Recruit. We show the last known state.">No lists visible</span>
+        <span class="badge warn" title="@Texts.NewRecruitStatus.TheOrganiserHidTheListsInNewRecruit">@Texts.NewRecruitStatus.NoListsVisible</span>
     }
     @if (!IsDemo)
     {
-        <span class="muted">@(_waiting ? "Updating…" : LastSyncedAt is { } at ? $"As of {at.ToLocalTime():dd.MM. HH:mm}" : "Not synced yet")</span>
+        <span class="muted">@(_waiting ? Texts.NewRecruitStatus.Updating : LastSyncedAt is { } at ? string.Format(Texts.NewRecruitStatus.AsOfArg0, at.ToLocalTime().ToString("dd.MM. HH:mm")) : Texts.NewRecruitStatus.NotSyncedYet)</span>
         @if (_admin)
         {
-            <button class="link" disabled="@_waiting" @onclick="SyncAsync">↻ Update from New Recruit</button>
+            <button class="link" disabled="@_waiting" @onclick="SyncAsync">↻ @Texts.NewRecruitStatus.UpdateFromNewRecruit</button>
         }
     }
     @if (_message is not null)
@@ -54,10 +54,10 @@
                     return;
                 }
             }
-            _message = "Still running – reload later.";
+            _message = Texts.NewRecruitStatus.StillRunningReloadLater;
         }
         catch (ApiException e) { _message = e.Message; }
-        catch (HttpRequestException) { _message = "No connection."; }
+        catch (HttpRequestException) { _message = Texts.NewRecruitStatus.NoConnection; }
         finally { _waiting = false; }
     }
 }

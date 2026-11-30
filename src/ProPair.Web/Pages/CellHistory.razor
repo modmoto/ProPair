@@ -2,14 +2,14 @@
 
 @if (_history is null)
 {
-    <button class="link subtle" @onclick="LoadAsync">Show history</button>
+    <button class="link subtle" @onclick="LoadAsync">@Texts.CellHistory.ShowHistory</button>
 }
 else
 {
-    <h3>History</h3>
+    <h3>@Texts.CellHistory.History</h3>
     @if (_history.Count == 0)
     {
-        <p class="muted">No changes yet.</p>
+        <p class="muted">@Texts.CellHistory.NoChangesYet</p>
     }
     <ul class="history">
         @foreach (var h in _history)
@@ -51,8 +51,8 @@ else
         _error = null;
         try { _history = await Source.GetHistoryAsync(Own, Opponent); }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.CellHistory.NoConnection; }
     }
 
-    private string Label(string? key) => key is null ? "empty" : Scale.FirstOrDefault(l => l.Key == key)?.Label ?? key;
+    private string Label(string? key) => key is null ? Texts.CellHistory.Empty : Scale.FirstOrDefault(l => l.Key == key)?.Label ?? key;
 }

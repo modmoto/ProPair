@@ -18,7 +18,7 @@ else if (_error is not null)
 }
 else if (_prep is null)
 {
-    <p>Loading…</p>
+    <p>@Texts.Preparation.Loading</p>
 }
 else
 {
@@ -26,11 +26,11 @@ else
         @if (_prep.CanEdit && !_prep.IsShowcase)
         {
             @* the tournament page would lead straight back here *@
-            <a class="link" href="@Routes.Tournaments">← Tournaments</a>
+            <a class="link" href="@Routes.Tournaments">← @Texts.Preparation.Tournaments</a>
         }
         else
         {
-            <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← Tournament</a>
+            <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← @Texts.Preparation.Tournament</a>
         }
         @if (_prep.CanEdit)
         {
@@ -39,16 +39,16 @@ else
                     <circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" />
                     <path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
                 </svg>
-                Share
+                @Texts.Preparation.Share
             </button>
         }
     </div>
     <h1>@_prep.TournamentName</h1>
     <div class="teamline">
-        <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· read only")</p>
+        <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· " + Texts.Preparation.ReadOnly)</p>
         @if (!_prep.IsShowcase && !_leaving)
         {
-            <button class="textbutton" @onclick="() => _leaving = true">Leave team</button>
+            <button class="textbutton" @onclick="() => _leaving = true">@Texts.Preparation.LeaveTeam</button>
         }
     </div>
     @if (_leaving)
@@ -70,20 +70,20 @@ else
     @if (_prep.CanEdit)
     {
         <button class="accessrow" @onclick="() => _sharing = true">
-            <span>Access: <strong>@AccessSummary</strong></span>
-            <span class="manage">Manage</span>
+            <span>@Texts.Preparation.Access: <strong>@AccessSummary</strong></span>
+            <span class="manage">@Texts.Preparation.Manage</span>
         </button>
     }
 
-    <h2>Offline</h2>
+    <h2>@Texts.Preparation.Offline</h2>
     <PdfExport At="_at" Teams="_prep.Opponents.Select(o => o.Participant).Where(p => p.Players.Count > 0).ToList()" />
 
-    <h2>Opponents</h2>
+    <h2>@Texts.Preparation.Opponents</h2>
     @if (Locked)
     {
-        <p class="muted">Pick who you are above, then you can open the opponents.</p>
+        <p class="muted">@Texts.Preparation.PickWhoYouAreAboveThenYouCan</p>
     }
-    <input class="search" type="search" placeholder="Search opponent" aria-label="Search opponent"
+    <input class="search" type="search" placeholder="@Texts.Preparation.SearchOpponent" aria-label="@Texts.Preparation.SearchOpponent"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">
@@ -105,16 +105,16 @@ else
                 </span>
                 @if (hit.PlayerName is not null)
                 {
-                    <span class="muted hit">Player: @hit.PlayerName</span>
+                    <span class="muted hit">@Texts.Preparation.Player @hit.PlayerName</span>
                 }
                 @if (o.Team.Total == 0)
                 {
-                    <span class="muted">No lists known yet</span>
+                    <span class="muted">@Texts.Preparation.NoListsKnownYet</span>
                 }
                 else
                 {
                     <span class="progress"><span style="width:@(100 * o.Team.Rated / o.Team.Total)%"></span></span>
-                    <span class="muted">@o.Team.Rated / @o.Team.Total rated</span>
+                    <span class="muted">@string.Format(Texts.Preparation.Arg0Arg1Rated, o.Team.Rated, o.Team.Total)</span>
                 }
                 <RosterWarning Team="o.Participant" />
             </a>
@@ -122,7 +122,7 @@ else
     </div>
     @if (hits.Count == 0)
     {
-        <p class="muted">No opponent found.</p>
+        <p class="muted">@Texts.Preparation.NoOpponentFound</p>
     }
 }
 
@@ -146,7 +146,8 @@ else
     private bool _leaving;
 
     private string AccessSummary =>
-        $"{_prep!.MemberCount} {(_prep.MemberCount == 1 ? "person" : "people")} · {_prep.LinkCount} {(_prep.LinkCount == 1 ? "link" : "links")}";
+        (_prep!.MemberCount == 1 ? Texts.Preparation.T1Person : string.Format(Texts.Preparation.Arg0People, _prep.MemberCount)) + " · " +
+        (_prep.LinkCount == 1 ? Texts.Preparation.T1Link : string.Format(Texts.Preparation.Arg0Links, _prep.LinkCount));
 
     /// <summary>The counts changed – or our own way in did.</summary>
     private async Task CloseSharingAsync()
@@ -195,7 +196,7 @@ else
             (_prep, _noAccess) = (null, true);
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection – the overview needs the network."; }
+        catch (HttpRequestException) { _error = Texts.Preparation.NoConnectionTheOverviewNeedsTheNetwork; }
     }
 
     private async Task SelectMeAsync(PlayerDto player)
@@ -206,7 +207,7 @@ else
         {
             try { await Api.SetMyPlayerAsync(_at, player.Id); }
             catch (ApiException e) { _error = e.Message; }
-            catch (HttpRequestException) { _error = "No connection."; }
+            catch (HttpRequestException) { _error = Texts.Preparation.NoConnection; }
         }
         await LoadAsync();
     }

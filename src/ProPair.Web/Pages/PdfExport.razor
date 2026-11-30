@@ -3,34 +3,34 @@
 
 @* PDF for offline use: a flyout to pick the opponents, then the download (the server builds the file). *@
 
-<button class="btn pdf-trigger" disabled="@(Teams.Count == 0)" @onclick="Open">PDF export</button>
+<button class="btn pdf-trigger" disabled="@(Teams.Count == 0)" @onclick="Open">@Texts.PdfExport.PDFExport</button>
 @if (Teams.Count == 0)
 {
-    <p class="subtle">Possible as soon as opponent lists are known.</p>
+    <p class="subtle">@Texts.PdfExport.PossibleAsSoonAsOpponentListsAreKnown</p>
 }
 
 @if (_open)
 {
     <div class="sheet-backdrop" @onclick="() => _open = false"></div>
-    <section class="sheet" role="dialog" aria-label="PDF export">
+    <section class="sheet" role="dialog" aria-label="@Texts.PdfExport.PDFExport">
         <header>
-            <strong>PDF export</strong>
-            <button class="x" aria-label="Close" @onclick="() => _open = false">✕</button>
+            <strong>@Texts.PdfExport.PDFExport</strong>
+            <button class="x" aria-label="@Texts.PdfExport.Close" @onclick="() => _open = false">✕</button>
         </header>
         <p class="muted">
             @(_summaryOnly
-                ? "Per team the matrix with all lists, nothing else."
-                : "Cover, contents, then per team the matrix with all lists and one page per list with your notes.")
+                ? Texts.PdfExport.PerTeamTheMatrixWithAllListsNothing
+                : Texts.PdfExport.CoverContentsThenPerTeamTheMatrixWith)
         </p>
         <div class="pdf-teams">
             <label>
                 <input type="checkbox" @bind="_summaryOnly" />
-                <span>Only export summary</span>
+                <span>@Texts.PdfExport.OnlyExportSummary</span>
             </label>
         </div>
         <div class="pdf-head">
-            <span class="muted">@_selected.Count / @Teams.Count teams</span>
-            <button class="link" @onclick="ToggleAll">@(AllSelected ? "Select none" : "Select all")</button>
+            <span class="muted">@_selected.Count / @Teams.Count @Texts.PdfExport.Teams</span>
+            <button class="link" @onclick="ToggleAll">@(AllSelected ? Texts.PdfExport.SelectNone : Texts.PdfExport.SelectAll)</button>
         </div>
         <div class="pdf-teams">
             @foreach (var team in Teams)
@@ -44,17 +44,17 @@
         <div class="pdf-foot">
             @if (_selected.Count == 0)
             {
-                <button class="btn primary" disabled>Pick at least one team</button>
+                <button class="btn primary" disabled>@Texts.PdfExport.PickAtLeastOneTeam</button>
             }
             else if (At.Key is not null)
             {
                 @* "download" also keeps the Blazor router from treating the link as a page *@
-                <a class="btn primary" href="@Url" download>Download PDF</a>
+                <a class="btn primary" href="@Url" download>@Texts.PdfExport.DownloadPDF</a>
             }
             else
             {
                 @* a member without link token: only the app can send the sign-in along *@
-                <button class="btn primary" disabled="@_busy" @onclick="DownloadAsync">@(_busy ? "Creating…" : "Download PDF")</button>
+                <button class="btn primary" disabled="@_busy" @onclick="DownloadAsync">@(_busy ? Texts.PdfExport.Creating : Texts.PdfExport.DownloadPDF)</button>
             }
             @if (_error is not null)
             {
@@ -104,7 +104,7 @@
             await Js.InvokeVoidAsync("proPair.download", name, stream);
         }
         catch (ApiException e) { _error = e.Message; }
-        catch (HttpRequestException) { _error = "No connection."; }
+        catch (HttpRequestException) { _error = Texts.PdfExport.NoConnection; }
         finally { _busy = false; }
     }
 }

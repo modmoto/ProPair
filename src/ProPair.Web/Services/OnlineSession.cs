@@ -14,6 +14,9 @@ public sealed record OnlineCalls(
 /// </summary>
 public sealed class OnlineSession(OnlineCalls calls) : IDisposable
 {
+    /// <summary>Key of the text for a move that could not be sent (LockInBar translates it).</summary>
+    public const string NotSentKey = "No connection – not sent. Try again.";
+
     private const int PollMillis = 1500;
 
     private readonly CancellationTokenSource _stop = new();
@@ -163,7 +166,7 @@ public sealed class OnlineSession(OnlineCalls calls) : IDisposable
         catch (ApiException e) { Error = e.Message; }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            Error = "No connection – not sent. Try again.";
+            Error = NotSentKey; // the page shows it in the language of the user
         }
         finally
         {

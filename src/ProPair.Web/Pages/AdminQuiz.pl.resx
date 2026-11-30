@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CaptainQuiz" xml:space="preserve"><value>Quiz kapitanów</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Loading" xml:space="preserve"><value>Ładowanie…</value></data>
+  <data name="SignInWithAnAdminAccount" xml:space="preserve"><value>Zaloguj się na konto administratora.</value></data>
+  <data name="ThisPageIsForAdmins" xml:space="preserve"><value>Ta strona jest dla administratorów.</value></data>
+  <data name="HowWouldStrongCaptainsPairOneLinkPer" xml:space="preserve"><value>Jak mocni kapitanowie by parowali? Jeden link na osobę: odpowiada na stały zestaw sytuacji parowania, bez logowania. Odpowiedzi służą tylko analizie, nic z nich nie pojawia się w zwykłym parowaniu.</value></data>
+  <data name="Name" xml:space="preserve"><value>Imię</value></data>
+  <data name="EGThomas" xml:space="preserve"><value>np. Tomek</value></data>
+  <data name="CreateLink" xml:space="preserve"><value>Utwórz link</value></data>
+  <data name="Copied" xml:space="preserve"><value>Skopiowano ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Kopiuj link</value></data>
+  <data name="Arg0FinishedArg1StartedArg2NotStarted" xml:space="preserve"><value>{0} ukończonych, {1} rozpoczętych, {2} nierozpoczętych</value></data>
+  <data name="Finished" xml:space="preserve"><value>Ukończone</value></data>
+  <data name="Started" xml:space="preserve"><value>Rozpoczęte</value></data>
+  <data name="NothingYet" xml:space="preserve"><value>Jeszcze nic</value></data>
+  <data name="DeleteArg0SQuiz" xml:space="preserve"><value>Usuń quiz: {0}</value></data>
+  <data name="Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="DeleteArg0SQuizAndAllAnswersThis" xml:space="preserve"><value>Usunąć quiz: {0} i wszystkie odpowiedzi? Tego nie można cofnąć.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="ExportAnswersJSON" xml:space="preserve"><value>Eksportuj odpowiedzi (JSON)</value></data>
+  <data name="TheBrowserDidNotSaveTheFile" xml:space="preserve"><value>Przeglądarka nie zapisała pliku.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+</root>

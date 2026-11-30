@@ -1,22 +1,22 @@
 @* Bottom bar of an online pairing: what to pick now, the selection and the button that sends it for good. *@
 
 <div class="lockbar" aria-live="polite">
-    @if (Session.Error is not null) { <p class="error">@Session.Error</p> }
+    @if (Session.Error is not null) { <p class="error">@(Session.Error == OnlineSession.NotSentKey ? Texts.LockInBar.NoConnectionNotSentTryAgain : Session.Error)</p> }
     @if (LastRevealed is { } revealed) { <p class="muted">@RevealedAs(revealed.Step) @Names(revealed.Opponent).</p> }
 
     @if (Done)
     {
-        <strong>Pairing finished</strong>
+        <strong>@Texts.LockInBar.PairingFinished</strong>
     }
     else if (Session.State.Locked is { } locked)
     {
-        <strong>Confirmed: @Names(locked)</strong>
-        <span class="muted">Waiting for the opponent's pick…</span>
+        <strong>@Texts.LockInBar.Confirmed @Names(locked)</strong>
+        <span class="muted">@Texts.LockInBar.WaitingForTheOpponentSPick</span>
     }
     else
     {
-        <strong>Round @View.Round · @Instruction</strong>
-        @if (Session.State.OpponentLocked) { <span class="muted">The opponent has confirmed.</span> }
+        <strong>@string.Format(Texts.LockInBar.RoundArg0, View.Round) · @Instruction</strong>
+        @if (Session.State.OpponentLocked) { <span class="muted">@Texts.LockInBar.TheOpponentHasConfirmed</span> }
         <button class="btn primary lock" disabled="@(!Session.CanLockIn)" @onclick="Session.LockInAsync">
             @* Tabler "lock" (MIT) *@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -24,7 +24,7 @@
                 <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" />
                 <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />
             </svg>
-            <span>@(Session.Sending ? "Sending…" : "Confirm")</span>
+            <span>@(Session.Sending ? Texts.LockInBar.Sending : Texts.LockInBar.Confirm)</span>
         </button>
     }
 </div>
@@ -50,18 +50,18 @@
 
     private string Instruction => View.Step switch
     {
-        "defenders" => "Pick your defender",
-        "attackers" => $"Pick two attackers against {Player(View.OpponentDefender!.Value).Name}",
-        _ => $"Pick the attacker {Player(View.OwnDefender!.Value).Name} plays",
+        "defenders" => Texts.LockInBar.PickYourDefender,
+        "attackers" => string.Format(Texts.LockInBar.PickTwoAttackersAgainstArg0, Player(View.OpponentDefender!.Value).Name),
+        _ => string.Format(Texts.LockInBar.PickTheAttackerArg0Plays, Player(View.OwnDefender!.Value).Name),
     };
 
     /// <summary>What the step before turned out to be.</summary>
     private PairingMoveDto? LastRevealed => Done ? null : View.Moves.LastOrDefault();
 
-    private static string RevealedAs(string step) => step switch
+    private string RevealedAs(string step) => step switch
     {
-        "defenders" => "They defend with",
-        "attackers" => "They attack with",
-        _ => "They took",
+        "defenders" => Texts.LockInBar.TheyDefendWith,
+        "attackers" => Texts.LockInBar.TheyAttackWith,
+        _ => Texts.LockInBar.TheyTook,
     };
 }

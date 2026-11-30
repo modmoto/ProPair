@@ -9,27 +9,27 @@
    (unless replayed with hints); the result (you vs. perfect play) only at the end, then every decision can be
    stepped through. Stateless on the server: every tap sends all picks so far. *@
 
-<PageTitle>ProPair – @(_p?.Title ?? "Practice pairing")</PageTitle>
+<PageTitle>ProPair – @(_p?.Title ?? Texts.Practice.PracticePairing)</PageTitle>
 
-<p><a href="@Routes.Profile">‹ Profile</a></p>
+<p><a href="@Routes.Profile">‹ @Texts.Practice.Profile</a></p>
 
 @if (_signedOut)
 {
-    <h1>Practice pairing</h1>
-    <p>Sign in to practise pairing.</p>
+    <h1>@Texts.Practice.PracticePairing</h1>
+    <p>@Texts.Practice.SignInToPractisePairing</p>
     <SignInButton />
 }
 else if (_p is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.Practice.Loading</p> }
 }
 else
 {
     <h1>@_p.Title</h1>
     @* current score of the fixed matchups, like the pairing (while stepping through: as it was then) *@
     <div class="titlebar">
-        <span class="matchup muted">@_p.Own.Name vs @_p.Opponent.Name</span>
-        <span class="total @(Score > 0 ? "pos" : Score < 0 ? "neg" : "")" title="Sum of fixed matchups (@B.Games.Count/@_p.Own.Players.Count)">
+        <span class="matchup muted">@_p.Own.Name @Texts.Practice.Vs @_p.Opponent.Name</span>
+        <span class="total @(Score > 0 ? "pos" : Score < 0 ? "neg" : "")" title="@string.Format(Texts.Practice.SumOfFixedMatchupsArg0Arg1, B.Games.Count, _p.Own.Players.Count)">
             <strong>@Format.Score(Score)</strong>
             <small>@B.Games.Count/@_p.Own.Players.Count</small>
         </span>
@@ -39,24 +39,24 @@ else
         {
             var last = i == rr.Decisions.Count; // one more step than decisions: the games that follow by themselves
             <div class="review-nav">
-                <button class="btn" aria-label="Previous step" disabled="@(i == 0)" @onclick="() => _review = i - 1">‹</button>
-                <strong>@(last ? $"Step {i + 1} of {i + 1} · Last games" : $"Step {i + 1} of {rr.Decisions.Count + 1} · R{rr.Decisions[i].Round} {StepName(rr.Decisions[i].Step)}")</strong>
-                <button class="btn" aria-label="Next step" disabled="@last" @onclick="() => _review = i + 1">›</button>
-                <button class="btn" @onclick="() => _review = null">Close</button>
+                <button class="btn" aria-label="@Texts.Practice.PreviousStep" disabled="@(i == 0)" @onclick="() => _review = i - 1">‹</button>
+                <strong>@(last ? string.Format(Texts.Practice.StepArg0OfArg1LastGames, i + 1, i + 1) : string.Format(Texts.Practice.StepArg0OfArg1RoundArg2Arg3, i + 1, rr.Decisions.Count + 1, rr.Decisions[i].Round, StepName(rr.Decisions[i].Step)))</strong>
+                <button class="btn" aria-label="@Texts.Practice.NextStep" disabled="@last" @onclick="() => _review = i + 1">›</button>
+                <button class="btn" @onclick="() => _review = null">@Texts.Practice.Close</button>
             </div>
         }
         else if (_lastPending)
         {
-            <strong>Round @_p.Round · Last games</strong>
-            <span class="muted">@Revealed(LastStep!) The rest pairs itself – tap a marked cell.</span>
+            <strong>@string.Format(Texts.Practice.RoundArg0LastGames, _p.Round)</strong>
+            <span class="muted">@Revealed(LastStep!) @Texts.Practice.TheRestPairsItselfTapAMarkedCell</span>
         }
         else if (_busy)
         {
-            <strong>The opponent is deciding…</strong>
+            <strong>@Texts.Practice.TheOpponentIsDeciding</strong>
         }
         else if (!Done)
         {
-            <strong>Round @_p.Round · @Instruction</strong>
+            <strong>@string.Format(Texts.Practice.RoundArg0, _p.Round) · @Instruction</strong>
             @if (LastStep is { } last)
             {
                 <span class="muted">@Revealed(last)</span>
@@ -64,7 +64,7 @@ else
         }
         else
         {
-            <strong>Pairing finished</strong>
+            <strong>@Texts.Practice.PairingFinished</strong>
         }
     </div>
 
@@ -84,11 +84,11 @@ else
         var d = rv.Decisions[ri];
         var step = _p.Steps[ri];
         <div class="practice-hints settle" @key="ri">
-            <div class="hint"><span>You</span><strong>@Names(d.Ours)</strong></div>
-            <div class="hint"><span>They</span><strong>@Names(step.Theirs)</strong></div>
+            <div class="hint"><span>@Texts.Practice.You</span><strong>@Names(d.Ours)</strong></div>
+            <div class="hint"><span>@Texts.Practice.They</span><strong>@Names(step.Theirs)</strong></div>
             <div class="hint @(d.Loss < 0.05 ? "good" : "bad")">
-                <span>Perfect <small>(knowing him)</small></span>
-                <strong>@(d.Loss < 0.05 ? "yours ✓" : $"{Names(d.Best)} (+{Format.Factor(Math.Round(d.Loss, 1))})")</strong>
+                <span>@Texts.Practice.Perfect <small>@Texts.Practice.KnowingHim</small></span>
+                <strong>@(d.Loss < 0.05 ? Texts.Practice.Yours : $"{Names(d.Best)} (+{Format.Factor(Math.Round(d.Loss, 1))})")</strong>
             </div>
             @foreach (var h in HintsAt(ri))
             {
@@ -114,8 +114,8 @@ else
                 <th class="corner">
                     @* full matrix ↔ remaining players: expand / collapse arrows *@
                     <button class="flip @(ShowAll ? "on" : "")" @onclick="() => _showAll = !_showAll" disabled="@(Done && _review is null && !_lastPending)"
-                            title="@(ShowAll ? "Only remaining players" : "Show full matrix")"
-                            aria-label="@(ShowAll ? "Only remaining players" : "Show full matrix")">
+                            title="@(ShowAll ? Texts.Practice.OnlyRemainingPlayers : Texts.Practice.ShowFullMatrix)"
+                            aria-label="@(ShowAll ? Texts.Practice.OnlyRemainingPlayers : Texts.Practice.ShowFullMatrix)">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             @if (ShowAll)
@@ -176,32 +176,32 @@ else
     {
         <section class="practice-result settle">
             <div class="scores">
-                <div><span class="muted">You</span><strong>@Format.Score(r.Score)</strong></div>
-                <div><span class="muted">Perfect play</span><strong>@Format.Score(r.Perfect)</strong></div>
+                <div><span class="muted">@Texts.Practice.You</span><strong>@Format.Score(r.Score)</strong></div>
+                <div><span class="muted">@Texts.Practice.PerfectPlay</span><strong>@Format.Score(r.Perfect)</strong></div>
             </div>
             <p class="muted">
-                Rated with your matrix. Perfect play = the most this pairing could bring against this opponent, knowing how he answers.
+                @Texts.Practice.RatedWithYourMatrixPerfectPlayTheMost
             </p>
-            <p class="muted">Tap a decision to step through the pairing.</p>
+            <p class="muted">@Texts.Practice.TapADecisionToStepThroughThePairing</p>
             @foreach (var (d, index) in r.Decisions.Select((d, index) => (d, index)))
             {
                 <button class="decision @(_review == index ? "on" : "")" @onclick="() => Review(index)">
-                    <span>R@(d.Round) @StepName(d.Step): @Names(d.Ours)</span>
+                    <span>@string.Format(Texts.Practice.RoundArg0, d.Round) @StepName(d.Step): @Names(d.Ours)</span>
                     @if (d.Loss < 0.05)
                     {
-                        <span class="good">best</span>
+                        <span class="good">@Texts.Practice.Best</span>
                     }
                     else
                     {
-                        <span class="loss">−@Format.Factor(Math.Round(d.Loss, 1)) · better: @Names(d.Best)</span>
+                        <span class="loss">−@Format.Factor(Math.Round(d.Loss, 1)) · @Texts.Practice.Better @Names(d.Best)</span>
                     }
                 </button>
             }
             <div class="actions">
-                <button class="btn primary" @onclick="NewGameAsync">New game</button>
-                <button class="btn" @onclick="ReplayWithHintsAsync">Replay with hints</button>
+                <button class="btn primary" @onclick="NewGameAsync">@Texts.Practice.NewGame</button>
+                <button class="btn" @onclick="ReplayWithHintsAsync">@Texts.Practice.ReplayWithHints</button>
                 <button class="btn" aria-pressed="@_theirView" @onclick="() => _theirView = !_theirView">
-                    @(_theirView ? "Show your matrix" : $"Show their matrix ({Differences} differ)")
+                    @(_theirView ? Texts.Practice.ShowYourMatrix : string.Format(Texts.Practice.ShowTheirMatrixArg0Differ, Differences))
                 </button>
             </div>
         </section>
@@ -210,7 +210,7 @@ else
     @if (B.Games.Count > 0)
     {
         <section class="games">
-            <h2>Matchups</h2>
+            <h2>@Texts.Practice.Matchups</h2>
             @foreach (var g in B.Games)
             {
                 var own = Player(g.Own);
@@ -287,7 +287,7 @@ else
             if (_p is not { Step: "done" }) return [];
             var before = Before(_p.Steps.Count - 1).Games.Count;
             return Before(_p.Steps.Count).Games.Skip(before + 2)
-                .Select((g, k) => (g, k == 0 ? "Refused attackers" : "The last two")).ToList();
+                .Select((g, k) => (g, k == 0 ? Texts.Practice.RefusedAttackers : Texts.Practice.TheLastTwo)).ToList();
         }
     }
 
@@ -379,7 +379,7 @@ else
             _error = e.Message;
             if (_picks.Count > 0) _picks.RemoveAt(_picks.Count - 1); // the pick was refused: take it back
         }
-        catch (HttpRequestException) { _error = "No connection – practice needs the network."; }
+        catch (HttpRequestException) { _error = Texts.Practice.NoConnectionPracticeNeedsTheNetwork; }
         finally { _busy = false; }
     }
 
@@ -431,19 +431,19 @@ else
 
     private string Instruction => _p!.Step switch
     {
-        "defenders" => "Pick your defender",
-        "attackers" => $"Pick two attackers against {Player(_p.OpponentDefender!.Value).Name}" +
-                       (_attackers.Count == 1 ? " – one more" : ""),
-        _ => $"Pick the attacker {Player(_p.OwnDefender!.Value).Name} plays",
+        "defenders" => Texts.Practice.PickYourDefender,
+        "attackers" => string.Format(Texts.Practice.PickTwoAttackersAgainstArg0, Player(_p.OpponentDefender!.Value).Name) +
+                       (_attackers.Count == 1 ? " – " + Texts.Practice.OneMore : ""),
+        _ => string.Format(Texts.Practice.PickTheAttackerArg0Plays, Player(_p.OwnDefender!.Value).Name),
     };
 
     private PracticeStepDto? LastStep => _p?.Steps.LastOrDefault();
 
     private string Revealed(PracticeStepDto s) => s.Step switch
     {
-        "defenders" => $"They defend with {Names(s.Theirs)}.",
-        "attackers" => $"They attack with {Names(s.Theirs)}.",
-        _ => $"They took {Names(s.Theirs)}.",
+        "defenders" => string.Format(Texts.Practice.TheyDefendWithArg0, Names(s.Theirs)),
+        "attackers" => string.Format(Texts.Practice.TheyAttackWithArg0, Names(s.Theirs)),
+        _ => string.Format(Texts.Practice.TheyTookArg0, Names(s.Theirs)),
     };
 
     private int Differences => _p?.Result is { } r
@@ -499,11 +499,11 @@ else
     private IEnumerable<PracticeHintDto> HintsAt(int step) =>
         (_p?.Hints ?? []).Where(h => h.StepIndex == step);
 
-    private static string ModeName(string mode) => mode switch
+    private string ModeName(string mode) => mode switch
     {
-        "safe" => "Play safe",
-        "optimal" => "Best average",
-        _ => "Avoid minus",
+        "safe" => Texts.Practice.PlaySafe,
+        "optimal" => Texts.Practice.BestAverage,
+        _ => Texts.Practice.AvoidMinus,
     };
 
     private static bool SameSet(IReadOnlyList<Guid> a, IReadOnlyList<Guid> b) => a.Count == b.Count && a.All(b.Contains);
@@ -513,10 +513,10 @@ else
 
     private string Names(IReadOnlyList<Guid> ids) => string.Join(" + ", ids.Select(id => Player(id).Name));
 
-    private static string StepName(string step) => step switch
+    private string StepName(string step) => step switch
     {
-        "defenders" => "Defender",
-        "attackers" => "Attackers",
-        _ => "Choice",
+        "defenders" => Texts.Practice.Defender,
+        "attackers" => Texts.Practice.Attackers,
+        _ => Texts.Practice.Choice,
     };
 }

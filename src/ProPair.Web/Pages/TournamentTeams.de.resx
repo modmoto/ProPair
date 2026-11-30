@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tournament" xml:space="preserve"><value>Turnier</value></data>
+  <data name="Tournaments" xml:space="preserve"><value>Turniere</value></data>
+  <data name="Loading" xml:space="preserve"><value>Lädt…</value></data>
+  <data name="WhichIsYourTeam" xml:space="preserve"><value>Welches ist dein Team?</value></data>
+  <data name="TeamOrPlayerName" xml:space="preserve"><value>Team- oder Spielername</value></data>
+  <data name="SearchTeamOrPlayer" xml:space="preserve"><value>Team oder Spieler suchen</value></data>
+  <data name="NoPlayersListsKnownYet" xml:space="preserve"><value>Noch keine Spieler/Listen bekannt</value></data>
+  <data name="Player" xml:space="preserve"><value>Spieler:</value></data>
+  <data name="Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="ThatSUs" xml:space="preserve"><value>Das sind wir</value></data>
+  <data name="NoTeamOrPlayerFound" xml:space="preserve"><value>Kein Team oder Spieler gefunden.</value></data>
+  <data name="NoConnectionTheTournamentNeedsTheNetwork" xml:space="preserve"><value>Keine Verbindung – das Turnier braucht das Netz.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
+</root>

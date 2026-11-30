@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TeamPairingMatrix" xml:space="preserve"><value>Macierz parowania drużyn</value></data>
+  <data name="RecentlyOpened" xml:space="preserve"><value>Ostatnio otwarte</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>tylko do odczytu</value></data>
+  <data name="SignInToSeeYourToDosOn" xml:space="preserve"><value>Zaloguj się, aby zobaczyć swoje zadania na każdym urządzeniu.</value></data>
+  <data name="YourTeamSPairingMatrix" xml:space="preserve"><value>Macierz parowania twojej drużyny</value></data>
+  <data name="RateTheOpponentsTogetherThenPairAtThe" xml:space="preserve"><value>Oceniaj przeciwników razem z drużyną, potem paruj przy stole w telefonie – z podpowiedziami, także offline.</value></data>
+  <data name="FindYourTournament" xml:space="preserve"><value>Znajdź swój turniej</value></data>
+  <data name="Tournaments" xml:space="preserve"><value>Turnieje</value></data>
+  <data name="Loading" xml:space="preserve"><value>Ładowanie…</value></data>
+  <data name="SearchTournament" xml:space="preserve"><value>Szukaj turnieju</value></data>
+  <data name="PastTournaments" xml:space="preserve"><value>Minione turnieje</value></data>
+  <data name="NoTournamentFound" xml:space="preserve"><value>Nie znaleziono turnieju.</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>Jak to działa</value></data>
+  <data name="FindTheTournament" xml:space="preserve"><value>Znajdź turniej</value></data>
+  <data name="TeamsAndListsComeFromNewRecruit" xml:space="preserve"><value>Drużyny i listy pochodzą z New Recruit.</value></data>
+  <data name="RateTogether" xml:space="preserve"><value>Oceniaj razem</value></data>
+  <data name="EveryPlayerRatesTheMatchupsWithNotesAnd" xml:space="preserve"><value>Każdy ocenia pojedynki, z notatkami i oznaczeniami na listach.</value></data>
+  <data name="PairAtTheTable" xml:space="preserve"><value>Paruj przy stole</value></data>
+  <data name="TapThroughDefenderAttackersChoice" xml:space="preserve"><value>Przechodź kolejno: obrońca, atakujący, wybór.</value></data>
+  <data name="NoConnectionTheTournamentSearchNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – wyszukiwanie turniejów wymaga sieci.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+</root>

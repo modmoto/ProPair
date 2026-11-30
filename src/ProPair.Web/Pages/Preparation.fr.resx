@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="Tournaments" xml:space="preserve"><value>Tournois</value></data>
+  <data name="Tournament" xml:space="preserve"><value>Tournoi</value></data>
+  <data name="Share" xml:space="preserve"><value>Partager</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>lecture seule</value></data>
+  <data name="LeaveTeam" xml:space="preserve"><value>Quitter l'équipe</value></data>
+  <data name="Access" xml:space="preserve"><value>Accès</value></data>
+  <data name="Manage" xml:space="preserve"><value>Gérer</value></data>
+  <data name="Offline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="Opponents" xml:space="preserve"><value>Adversaires</value></data>
+  <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Choisis ci-dessus qui tu es, puis tu peux ouvrir les adversaires.</value></data>
+  <data name="SearchOpponent" xml:space="preserve"><value>Chercher un adversaire</value></data>
+  <data name="Player" xml:space="preserve"><value>Joueur :</value></data>
+  <data name="NoListsKnownYet" xml:space="preserve"><value>Aucune liste connue pour l'instant</value></data>
+  <data name="Arg0Arg1Rated" xml:space="preserve"><value>{0} / {1} évalués</value></data>
+  <data name="NoOpponentFound" xml:space="preserve"><value>Aucun adversaire trouvé.</value></data>
+  <data name="T1Person" xml:space="preserve"><value>1 personne</value></data>
+  <data name="Arg0People" xml:space="preserve"><value>{0} personnes</value></data>
+  <data name="T1Link" xml:space="preserve"><value>1 lien</value></data>
+  <data name="Arg0Links" xml:space="preserve"><value>{0} liens</value></data>
+  <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>Pas de connexion – l'aperçu a besoin du réseau.</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Pas de connexion.</value></data>
+</root>

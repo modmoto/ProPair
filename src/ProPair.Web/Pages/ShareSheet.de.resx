@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Share" xml:space="preserve"><value>Teilen</value></data>
+  <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="People" xml:space="preserve"><value>Personen</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Access" xml:space="preserve"><value>Zugriff</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Nur lesen</value></data>
+  <data name="LabelOptional" xml:space="preserve"><value>Bezeichnung (optional)</value></data>
+  <data name="EGTeamChatCoach" xml:space="preserve"><value>z. B. Teamchat, Trainer</value></data>
+  <data name="CreateLink" xml:space="preserve"><value>Link erstellen</value></data>
+  <data name="Copied" xml:space="preserve"><value>Kopiert ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="Share2" xml:space="preserve"><value>Teilen…</value></data>
+  <data name="SignInToAddPeopleWhoUseProPair" xml:space="preserve"><value>Melde dich an, um Personen hinzuzufügen, die ProPair nutzen. Ohne Konto können sie einen Link verwenden.</value></data>
+  <data name="SearchProPairUsersMinArg0Letters" xml:space="preserve"><value>ProPair-Nutzer suchen (mind. {0} Buchstaben)</value></data>
+  <data name="SearchUsers" xml:space="preserve"><value>Benutzer suchen</value></data>
+  <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="NoUserFoundEMailInvitesComeLater" xml:space="preserve"><value>Kein Nutzer gefunden. E-Mail-Einladungen kommen später.</value></data>
+  <data name="WhoHasAccess" xml:space="preserve"><value>Wer hat Zugriff</value></data>
+  <data name="You" xml:space="preserve"><value>du</value></data>
+  <data name="CreatedThePreparation" xml:space="preserve"><value>hat die Vorbereitung angelegt</value></data>
+  <data name="RemoveArg0" xml:space="preserve"><value>{0} entfernen</value></data>
+  <data name="RemoveYourselfYouNeedALinkToGet" xml:space="preserve"><value>Dich selbst entfernen? Du brauchst einen Link, um wieder hineinzukommen.</value></data>
+  <data name="RemoveArg02" xml:space="preserve"><value>{0} entfernen?</value></data>
+  <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="MadeWithoutSignIn" xml:space="preserve"><value>ohne Anmeldung erstellt</value></data>
+  <data name="ByArg0" xml:space="preserve"><value>von {0}</value></data>
+  <data name="YouAreUsingIt" xml:space="preserve"><value>du nutzt ihn</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Widerrufen</value></data>
+  <data name="RevokeThisLinkItStopsWorkingAtOnce" xml:space="preserve"><value>Diesen Link widerrufen? Er funktioniert sofort nicht mehr.</value></data>
+  <data name="SomeoneYouRemovedGetsInAgainWithA" xml:space="preserve"><value>Wer entfernt wurde, kommt mit einem noch funktionierenden Link wieder rein.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Lädt…</value></data>
+  <data name="CanEdit" xml:space="preserve"><value>Kann bearbeiten</value></data>
+  <data name="ProPairArg0" xml:space="preserve"><value>ProPair · {0}</value></data>
+  <data name="NoConnectionSharingNeedsTheNetwork" xml:space="preserve"><value>Keine Verbindung – Teilen braucht das Netz.</value></data>
+</root>

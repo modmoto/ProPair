@@ -11,13 +11,13 @@
     {
         <header>
             <strong>@Player.Name · <ArmyIcon Player="Player" /> @Player.ArmyName</strong>
-            <button class="btn" @onclick="OnClose">Close</button>
+            <button class="btn" @onclick="OnClose">@Texts.ListPanel.Close</button>
         </header>
     }
 
     @if (Player.IsDummy)
     {
-        <p class="muted">Placeholder: player or list is missing in New Recruit.</p>
+        <p class="muted">@Texts.ListPanel.PlaceholderPlayerOrListIsMissingInNew</p>
     }
 
     <div class="armylist">
@@ -39,28 +39,28 @@
                     <div class="swatches">
                         @foreach (var color in Colors)
                         {
-                            <button class="swatch mark-@color @(mark?.Color == color ? "on" : "")" title="@color"
+                            <button class="swatch mark-@color @(mark?.Color == color ? "on" : "")" title="@ColourName(color)"
                                     disabled="@(!HasAuthor || _saving)" @onclick="() => SaveAsync(index, line, color, close: false)"></button>
                         }
-                        <button class="swatch clear" title="Remove mark" disabled="@(mark is null || _saving)"
+                        <button class="swatch clear" title="@Texts.ListPanel.RemoveMark" disabled="@(mark is null || _saving)"
                                 @onclick="() => SaveAsync(index, line, null, close: true)">✕</button>
                     </div>
                     <div class="marknote-input">
-                        <input maxlength="200" placeholder="Note on this line, e.g. can take flamethrower" @bind="_noteInput" @bind:event="oninput" />
-                        <button class="btn" disabled="@(!HasAuthor || _saving)" @onclick="() => SaveAsync(index, line, mark?.Color ?? DefaultColor, close: true)">OK</button>
+                        <input maxlength="200" placeholder="@Texts.ListPanel.NoteOnThisLineEGCanTake" @bind="_noteInput" @bind:event="oninput" />
+                        <button class="btn" disabled="@(!HasAuthor || _saving)" @onclick="() => SaveAsync(index, line, mark?.Color ?? DefaultColor, close: true)">@Texts.ListPanel.OK</button>
                     </div>
                     @if (!HasAuthor)
                     {
-                        <p class="hint">Pick who you are above to mark lines.</p>
+                        <p class="hint">@Texts.ListPanel.PickWhoYouAreAboveToMarkLines</p>
                     }
                 </div>
             }
         }
     </div>
 
-    <h3>Notes</h3>
+    <h3>@Texts.ListPanel.Notes</h3>
     <NoteEditor Note="Note" CanEdit="CanEdit" HasAuthor="HasAuthor"
-                Placeholder="More notes on this list…" OnSave="OnSaveNote" />
+                Placeholder="@Texts.ListPanel.MoreNotesOnThisList" OnSave="OnSaveNote" />
     @Footer
 </section>
 
@@ -79,6 +79,17 @@
 
     private static readonly string[] Colors = ["red", "orange", "yellow", "green", "blue", "pink"];
     private const string DefaultColor = "red";
+
+    private static string ColourName(string colour) => colour switch
+    {
+        "red" => Texts.ListPanel.Red,
+        "orange" => Texts.ListPanel.Orange,
+        "yellow" => Texts.ListPanel.Yellow,
+        "green" => Texts.ListPanel.Green,
+        "blue" => Texts.ListPanel.Blue,
+        "pink" => Texts.ListPanel.Pink,
+        _ => colour,
+    };
 
     private int? _editLine;
     private string? _noteInput;

@@ -14,7 +14,7 @@
     only both teams' players. Either way: pick, then "Confirm".
 *@
 
-<PageTitle>ProPair – Online pairing</PageTitle>
+<PageTitle>ProPair – @Texts.Online.OnlinePairing</PageTitle>
 
 @if (_noAccess)
 {
@@ -25,13 +25,13 @@
 <header class="matchbar">
     @if (_back is not null)
     {
-        <a class="back" href="@_back" aria-label="Back">
+        <a class="back" href="@_back" aria-label="@Texts.Online.Back">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </a>
     }
     <h1 class="online-title">
-        Online pairing
+        @Texts.Online.OnlinePairing
         @if (_session is not null)
         {
             <small class="muted">@_session.Setup.Own.Name vs @_session.Setup.Opponent.Name</small>
@@ -41,16 +41,16 @@
 
 @if (_ownInvite is { } invite)
 {
-    <p>This is your own invite link – send it to <strong>@invite.GuestTeamName</strong>.</p>
-    <p><a class="btn primary" href="@_ownPage">Open your side</a></p>
+    <p>@Texts.Online.ThisIsYourOwnInviteLinkSendIt <strong>@invite.GuestTeamName</strong>.</p>
+    <p><a class="btn primary" href="@_ownPage">@Texts.Online.OpenYourSide</a></p>
 }
 else if (_session is null)
 {
-    @if (_error is null) { <p>Loading…</p> }
+    @if (_error is null) { <p>@Texts.Online.Loading</p> }
     else
     {
         <p class="error">@_error</p>
-        <p><button class="btn" @onclick="() => LoadAsync()">Try again</button></p>
+        <p><button class="btn" @onclick="() => LoadAsync()">@Texts.Online.TryAgain</button></p>
     }
 }
 else if (_session.Gone)
@@ -62,30 +62,30 @@ else
     <OpponentStatus Connection="@_session.State.Opponent" />
     @if (!_session.Reachable)
     {
-        <p class="sync pending">No connection – trying again…</p>
+        <p class="sync pending">@Texts.Online.NoConnectionTryingAgain</p>
     }
 
     @if (IsHost)
     {
         <details class="invite" open="@_inviteOpen">
-            <summary @onclick="() => _inviteOpen = !_inviteOpen" @onclick:preventDefault>Invite link for @_session.Setup.Opponent.Name</summary>
-            <input type="text" readonly value="@InviteUrl" aria-label="Invite link" />
+            <summary @onclick="() => _inviteOpen = !_inviteOpen" @onclick:preventDefault>@string.Format(Texts.Online.InviteLinkForArg0, _session.Setup.Opponent.Name)</summary>
+            <input type="text" readonly value="@InviteUrl" aria-label="@Texts.Online.InviteLink" />
             <div class="actions">
-                <button class="btn primary" @onclick="CopyAsync">@(_copied ? "Copied ✓" : "Copy link")</button>
+                <button class="btn primary" @onclick="CopyAsync">@(_copied ? Texts.Online.Copied : Texts.Online.CopyLink)</button>
                 @if (_canShare)
                 {
-                    <button class="btn" @onclick="ShareAsync">Share…</button>
+                    <button class="btn" @onclick="ShareAsync">@Texts.Online.Share</button>
                 }
             </div>
             <div class="actions">
                 <button class="btn @(_confirm == "restart" ? "danger" : "")" disabled="@_session.Sending" @onclick="RestartAsync">
-                    @(_confirm == "restart" ? "Really start over?" : "Start over")
+                    @(_confirm == "restart" ? Texts.Online.ReallyStartOver : Texts.Online.StartOver)
                 </button>
                 <button class="btn @(_confirm == "reset" ? "danger" : "")" disabled="@_session.Sending" @onclick="ResetSeatAsync">
-                    @(_confirm == "reset" ? "Really? The old link stops" : "New link")
+                    @(_confirm == "reset" ? Texts.Online.ReallyTheOldLinkStops : Texts.Online.NewLink)
                 </button>
             </div>
-            <p class="muted">Start over: the same link, all steps from the beginning. New link: removes whoever joined.</p>
+            <p class="muted">@Texts.Online.StartOverTheSameLinkAllStepsFrom</p>
         </details>
     }
 
@@ -96,7 +96,7 @@ else
     else
     {
         <OnlinePicks Session="_session" />
-        <p class="muted">Your team's matrix on ProPair? Open your team link on this device once, or sign in.</p>
+        <p class="muted">@Texts.Online.YourTeamSMatrixOnProPairOpenYour</p>
         <p><SignInButton Class="" /></p>
     }
 
@@ -153,7 +153,7 @@ else
         catch (ApiException e) { if (load == _load) _error = e.Message; }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            if (load == _load) _error = "No connection – online pairing needs the network.";
+            if (load == _load) _error = Texts.Online.NoConnectionOnlinePairingNeedsTheNetwork;
         }
     }
 
@@ -253,7 +253,7 @@ else
 
     private async Task ShareAsync()
     {
-        try { await Js.InvokeVoidAsync("proPair.share", "ProPair · Online pairing", InviteUrl); }
+        try { await Js.InvokeVoidAsync("proPair.share", Texts.Online.ProPairOnlinePairing, InviteUrl); }
         catch (JSException) { /* closed without sharing */ }
     }
 

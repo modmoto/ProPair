@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="People" xml:space="preserve"><value>People</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Access" xml:space="preserve"><value>Access</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="LabelOptional" xml:space="preserve"><value>Label (optional)</value></data>
+  <data name="EGTeamChatCoach" xml:space="preserve"><value>e.g. Team chat, Coach</value></data>
+  <data name="CreateLink" xml:space="preserve"><value>Create link</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied ✓</value></data>
+  <data name="CopyLink" xml:space="preserve"><value>Copy link</value></data>
+  <data name="Share2" xml:space="preserve"><value>Share…</value></data>
+  <data name="SignInToAddPeopleWhoUseProPair" xml:space="preserve"><value>Sign in to add people who use ProPair. Without an account they can use a link.</value></data>
+  <data name="SearchProPairUsersMinArg0Letters" xml:space="preserve"><value>Search ProPair users (min. {0} letters)</value></data>
+  <data name="SearchUsers" xml:space="preserve"><value>Search users</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="NoUserFoundEMailInvitesComeLater" xml:space="preserve"><value>No user found. E-mail invites come later.</value></data>
+  <data name="WhoHasAccess" xml:space="preserve"><value>Who has access</value></data>
+  <data name="You" xml:space="preserve"><value>you</value></data>
+  <data name="CreatedThePreparation" xml:space="preserve"><value>created the preparation</value></data>
+  <data name="RemoveArg0" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="RemoveYourselfYouNeedALinkToGet" xml:space="preserve"><value>Remove yourself? You need a link to get back in.</value></data>
+  <data name="RemoveArg02" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MadeWithoutSignIn" xml:space="preserve"><value>made without sign-in</value></data>
+  <data name="ByArg0" xml:space="preserve"><value>by {0}</value></data>
+  <data name="YouAreUsingIt" xml:space="preserve"><value>you are using it</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Revoke</value></data>
+  <data name="RevokeThisLinkItStopsWorkingAtOnce" xml:space="preserve"><value>Revoke this link? It stops working at once.</value></data>
+  <data name="SomeoneYouRemovedGetsInAgainWithA" xml:space="preserve"><value>Someone you removed gets in again with a link that still works.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="CanEdit" xml:space="preserve"><value>Can edit</value></data>
+  <data name="ProPairArg0" xml:space="preserve"><value>ProPair · {0}</value></data>
+  <data name="NoConnectionSharingNeedsTheNetwork" xml:space="preserve"><value>No connection – sharing needs the network.</value></data>
+</root>

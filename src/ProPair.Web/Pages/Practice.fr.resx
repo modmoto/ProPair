@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PracticePairing" xml:space="preserve"><value>Appariement d'entraînement</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SignInToPractisePairing" xml:space="preserve"><value>Connecte-toi pour t'entraîner à apparier.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="Vs" xml:space="preserve"><value>contre</value></data>
+  <data name="SumOfFixedMatchupsArg0Arg1" xml:space="preserve"><value>Somme des matchs fixes ({0}/{1})</value></data>
+  <data name="PreviousStep" xml:space="preserve"><value>Étape précédente</value></data>
+  <data name="StepArg0OfArg1LastGames" xml:space="preserve"><value>Étape {0} sur {1} · Derniers matchs</value></data>
+  <data name="StepArg0OfArg1RoundArg2Arg3" xml:space="preserve"><value>Étape {0} sur {1} · Tour {2} {3}</value></data>
+  <data name="NextStep" xml:space="preserve"><value>Étape suivante</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="RoundArg0LastGames" xml:space="preserve"><value>Tour {0} · Derniers matchs</value></data>
+  <data name="TheRestPairsItselfTapAMarkedCell" xml:space="preserve"><value>Le reste s'apparie tout seul – touche une case marquée.</value></data>
+  <data name="TheOpponentIsDeciding" xml:space="preserve"><value>L'adversaire décide…</value></data>
+  <data name="RoundArg0" xml:space="preserve"><value>Tour {0}</value></data>
+  <data name="PairingFinished" xml:space="preserve"><value>Appariement terminé</value></data>
+  <data name="You" xml:space="preserve"><value>Toi</value></data>
+  <data name="They" xml:space="preserve"><value>Eux</value></data>
+  <data name="Perfect" xml:space="preserve"><value>Parfait</value></data>
+  <data name="KnowingHim" xml:space="preserve"><value>(en le connaissant)</value></data>
+  <data name="Yours" xml:space="preserve"><value>le tien ✓</value></data>
+  <data name="OnlyRemainingPlayers" xml:space="preserve"><value>Seulement les joueurs restants</value></data>
+  <data name="ShowFullMatrix" xml:space="preserve"><value>Afficher la matrice complète</value></data>
+  <data name="PerfectPlay" xml:space="preserve"><value>Jeu parfait</value></data>
+  <data name="RatedWithYourMatrixPerfectPlayTheMost" xml:space="preserve"><value>Évalué avec ta matrice. Jeu parfait = le maximum que cet appariement pourrait apporter face à cet adversaire, en sachant comment il répond.</value></data>
+  <data name="TapADecisionToStepThroughThePairing" xml:space="preserve"><value>Touche une décision pour parcourir l'appariement pas à pas.</value></data>
+  <data name="Best" xml:space="preserve"><value>meilleur</value></data>
+  <data name="Better" xml:space="preserve"><value>meilleur :</value></data>
+  <data name="NewGame" xml:space="preserve"><value>Nouvelle partie</value></data>
+  <data name="ReplayWithHints" xml:space="preserve"><value>Rejouer avec indices</value></data>
+  <data name="ShowYourMatrix" xml:space="preserve"><value>Afficher ta matrice</value></data>
+  <data name="ShowTheirMatrixArg0Differ" xml:space="preserve"><value>Afficher sa matrice ({0} différences)</value></data>
+  <data name="Matchups" xml:space="preserve"><value>Matchs</value></data>
+  <data name="RefusedAttackers" xml:space="preserve"><value>Attaquants refusés</value></data>
+  <data name="TheLastTwo" xml:space="preserve"><value>Les deux derniers</value></data>
+  <data name="NoConnectionPracticeNeedsTheNetwork" xml:space="preserve"><value>Pas de connexion – l'entraînement a besoin du réseau.</value></data>
+  <data name="PickYourDefender" xml:space="preserve"><value>Choisis ton défenseur</value></data>
+  <data name="PickTwoAttackersAgainstArg0" xml:space="preserve"><value>Choisis deux attaquants contre {0}</value></data>
+  <data name="OneMore" xml:space="preserve"><value>encore un</value></data>
+  <data name="PickTheAttackerArg0Plays" xml:space="preserve"><value>Choisis l'attaquant que joue {0}</value></data>
+  <data name="TheyDefendWithArg0" xml:space="preserve"><value>Ils défendent avec {0}.</value></data>
+  <data name="TheyAttackWithArg0" xml:space="preserve"><value>Ils attaquent avec {0}.</value></data>
+  <data name="TheyTookArg0" xml:space="preserve"><value>Ils ont pris {0}.</value></data>
+  <data name="PlaySafe" xml:space="preserve"><value>Jouer sûr</value></data>
+  <data name="BestAverage" xml:space="preserve"><value>Meilleure moyenne</value></data>
+  <data name="AvoidMinus" xml:space="preserve"><value>Éviter le moins</value></data>
+  <data name="Defender" xml:space="preserve"><value>Défenseur</value></data>
+  <data name="Attackers" xml:space="preserve"><value>Attaquants</value></data>
+  <data name="Choice" xml:space="preserve"><value>Choix</value></data>
+</root>

@@ -8,12 +8,12 @@
         <header>
             <ArmyChip Player="Player" />
             <strong>@Player.Name</strong>
-            <span class="muted">@Player.ArmyName@(Taken ? " (picked)" : "")</span>
+            <span class="muted">@Player.ArmyName@(Taken ? " (" + Texts.ArmyList.Picked + ")" : "")</span>
             @if (OnToggleNotes.HasDelegate && HasNotes)
             {
                 <button class="notes-toggle @(ShowNotes ? "on" : "")" @onclick="OnToggleNotes"
-                        title="@(ShowNotes ? "Hide notes" : "Show notes")"
-                        aria-label="@(ShowNotes ? "Hide notes" : "Show notes")" aria-pressed="@ShowNotes">
+                        title="@(ShowNotes ? Texts.ArmyList.HideNotes : Texts.ArmyList.ShowNotes)"
+                        aria-label="@(ShowNotes ? Texts.ArmyList.HideNotes : Texts.ArmyList.ShowNotes)" aria-pressed="@ShowNotes">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
@@ -49,7 +49,7 @@
             }
             @foreach (var (against, note) in MatchupNotes)
             {
-                <p class="note-text matchup"><span class="muted">vs @against:</span> @note.Text</p>
+                <p class="note-text matchup"><span class="muted">@Texts.ArmyList.Vs @against:</span> @note.Text</p>
             }
         </div>
     }

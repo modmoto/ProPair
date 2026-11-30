@@ -4,36 +4,36 @@
 @inject NavigationManager Nav
 @using ProPair.Web.Services
 
-<PageTitle>ProPair – Admin</PageTitle>
+<PageTitle>ProPair – @Texts.Admin.AdminText</PageTitle>
 
-<h1>Admin</h1>
+<h1>@Texts.Admin.AdminText</h1>
 
 @if (!_loaded)
 {
-    <p>Loading…</p>
+    <p>@Texts.Admin.Loading</p>
 }
 else if (!_signedIn)
 {
-    <p>Sign in with an admin account.</p>
+    <p>@Texts.Admin.SignInWithAnAdminAccount</p>
     <SignInButton />
 }
 else if (!_admin)
 {
-    <p>This page is for admins.</p>
+    <p>@Texts.Admin.ThisPageIsForAdmins</p>
 }
 else
 {
     <h2>New Recruit</h2>
-    <p class="muted">The sync runs daily. This queues a run for all upcoming tournaments now.</p>
-    <button class="btn primary" disabled="@_busy" @onclick="SyncAsync">Sync upcoming tournaments</button>
+    <p class="muted">@Texts.Admin.TheSyncRunsDailyThisQueuesARun</p>
+    <button class="btn primary" disabled="@_busy" @onclick="SyncAsync">@Texts.Admin.SyncUpcomingTournaments</button>
 
-    <h2>Jobs</h2>
-    <p class="muted">The Hangfire dashboard, open for one hour.</p>
-    <button class="btn" disabled="@_busy" @onclick="DashboardAsync">Open job dashboard</button>
+    <h2>@Texts.Admin.Jobs</h2>
+    <p class="muted">@Texts.Admin.TheHangfireDashboardOpenForOneHour</p>
+    <button class="btn" disabled="@_busy" @onclick="DashboardAsync">@Texts.Admin.OpenJobDashboard</button>
 
-    <h2>Captain quiz</h2>
-    <p class="muted">Links for strong captains to answer pairing situations, and their answers.</p>
-    <a class="btn" href="@Routes.AdminQuiz">Open captain quiz</a>
+    <h2>@Texts.Admin.CaptainQuiz</h2>
+    <p class="muted">@Texts.Admin.LinksForStrongCaptainsToAnswerPairingSituations</p>
+    <a class="btn" href="@Routes.AdminQuiz">@Texts.Admin.OpenCaptainQuiz</a>
 }
 
 @if (_message is not null)
@@ -60,7 +60,7 @@ else
     private Task SyncAsync() => RunAsync(async () =>
     {
         await Api.RequestUpcomingSyncAsync();
-        _message = "Queued.";
+        _message = Texts.Admin.Queued;
     });
 
     private Task DashboardAsync() => RunAsync(async () =>
@@ -75,7 +75,7 @@ else
         _message = null;
         try { await action(); }
         catch (ApiException e) { _message = e.Message; }
-        catch (HttpRequestException) { _message = "No connection."; }
+        catch (HttpRequestException) { _message = Texts.Admin.NoConnection; }
         finally { _busy = false; }
     }
 }

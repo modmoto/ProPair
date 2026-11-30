@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NoAccessText" xml:space="preserve"><value>Brak dostępu</value></data>
+  <data name="YouNeedTheTeamSLinkOrA" xml:space="preserve"><value>Potrzebujesz linku drużyny albo logowania z dostępem.</value></data>
+  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>Jesteś zalogowany jako {0}, ale nie należysz do tego zestawienia. Otwórz raz link drużyny, a będziesz.</value></data>
+  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Poproś kolegę z drużyny, żeby wysłał ci link, na przykład na czacie drużyny.</value></data>
+  <data name="GoToTheTournament" xml:space="preserve"><value>Przejdź do turnieju</value></data>
+</root>

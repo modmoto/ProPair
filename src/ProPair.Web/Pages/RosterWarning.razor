@@ -2,7 +2,7 @@
 @if (Dummies > 0 || LeftOut.Count > 0)
 {
     <span class="roster-warning">
-        <span class="badge warn">Incomplete roster</span>
+        <span class="badge warn">@Texts.RosterWarning.IncompleteRoster</span>
         <span>
             @if (ShowName)
             {
@@ -10,11 +10,11 @@
             }
             @if (Dummies > 0)
             {
-                @($"{Dummies}× dummy – player or list missing. ")
+                @string.Format(Texts.RosterWarning.Arg0DummyPlayerOrListMissing, Dummies) 
             }
             @if (LeftOut.Count > 0)
             {
-                @($"Too many lists, left out: {string.Join(", ", LeftOut)}.")
+                @string.Format(Texts.RosterWarning.TooManyListsLeftOutArg0, string.Join(", ", LeftOut))
             }
         </span>
     </span>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PDFExport" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="PossibleAsSoonAsOpponentListsAreKnown" xml:space="preserve"><value>Possible dès que les listes des adversaires sont connues.</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="PerTeamTheMatrixWithAllListsNothing" xml:space="preserve"><value>Par équipe, la matrice avec toutes les listes, rien d'autre.</value></data>
+  <data name="CoverContentsThenPerTeamTheMatrixWith" xml:space="preserve"><value>Couverture, sommaire, puis par équipe la matrice avec toutes les listes et une page par liste avec tes notes.</value></data>
+  <data name="OnlyExportSummary" xml:space="preserve"><value>Exporter seulement le résumé</value></data>
+  <data name="Teams" xml:space="preserve"><value>équipes</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>Tout désélectionner</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="PickAtLeastOneTeam" xml:space="preserve"><value>Choisis au moins une équipe</value></data>
+  <data name="DownloadPDF" xml:space="preserve"><value>Télécharger le PDF</value></data>
+  <data name="Creating" xml:space="preserve"><value>Création…</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Pas de connexion.</value></data>
+</root>

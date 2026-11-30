@@ -7,15 +7,15 @@
         }
     </span>
     <span class="muted">
-        @Dates · @Tournament.TeamCount Teams@(Tournament.TeamSize is { } n ? $" · {n}v{n}" : "")
+        @Dates · @string.Format(Texts.TournamentCard.Arg0Teams, Tournament.TeamCount)@(Tournament.TeamSize is { } n ? $" · {n}v{n}" : "")
     </span>
     @if (!Tournament.ListsVisible)
     {
-        <span><span class="badge warn">No lists visible</span></span>
+        <span><span class="badge warn">@Texts.TournamentCard.NoListsVisible</span></span>
     }
     @if (Tournament.IncompleteTeams > 0)
     {
-        <span><span class="badge warn">@(Tournament.IncompleteTeams == 1 ? "1 incomplete roster" : $"{Tournament.IncompleteTeams} incomplete rosters")</span></span>
+        <span><span class="badge warn">@(Tournament.IncompleteTeams == 1 ? Texts.TournamentCard.T1IncompleteRoster : string.Format(Texts.TournamentCard.Arg0IncompleteRosters, Tournament.IncompleteTeams))</span></span>
     }
 </button>
 
@@ -29,6 +29,6 @@
     {
         ({ } s, { } e) when e > s => $"{s:dd.MM.}–{e:dd.MM.yyyy}",
         ({ } s, _) => $"{s:dd.MM.yyyy}",
-        _ => "no date",
+        _ => Texts.TournamentCard.NoDate,
     };
 }

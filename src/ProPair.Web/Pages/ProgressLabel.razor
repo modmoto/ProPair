@@ -2,15 +2,15 @@
 
 @if (Team.Total == 0)
 {
-    <span class="progresslabel muted">No lists yet</span>
+    <span class="progresslabel muted">@Texts.ProgressLabel.NoListsYet</span>
 }
 else if (Mine is null)
 {
-    <span class="progresslabel @(Team.Complete ? "done" : "muted")">@(Team.Complete ? "Done ✓" : $"{Team.Rated} / {Team.Total} rated")</span>
+    <span class="progresslabel @(Team.Complete ? "done" : "muted")">@(Team.Complete ? Texts.ProgressLabel.Done : string.Format(Texts.ProgressLabel.Arg0Arg1Rated, Team.Rated, Team.Total))</span>
 }
 else
 {
-    <span class="progresslabel @(Mine.Complete ? "done" : "")">@(Mine.Complete ? "Done ✓" : $"You {Mine.Rated}/{Mine.Total}")</span>
+    <span class="progresslabel @(Mine.Complete ? "done" : "")">@(Mine.Complete ? Texts.ProgressLabel.Done : string.Format(Texts.ProgressLabel.YouArg0Arg1, Mine.Rated, Mine.Total))</span>
 }
 
 @code {

@@ -6,18 +6,18 @@
 <section class="online-entry">
     @if (_joined is not null)
     {
-        <a class="btn primary" href="@Routes.Invite(_joined)">Open online pairing</a>
+        <a class="btn primary" href="@Routes.Invite(_joined)">@Texts.OnlineEntry.OpenOnlinePairing</a>
     }
-    <a class="btn" href="@Routes.Online(At, Opponent)">Create online pairing link</a>
-    <button class="link" aria-expanded="@_joining" @onclick="() => _joining = !_joining">Join with a link</button>
+    <a class="btn" href="@Routes.Online(At, Opponent)">@Texts.OnlineEntry.CreateOnlinePairingLink</a>
+    <button class="link" aria-expanded="@_joining" @onclick="() => _joining = !_joining">@Texts.OnlineEntry.JoinWithALink</button>
     @if (_joining)
     {
         <form class="join settle" @onsubmit="Join">
-            <input type="text" placeholder="Paste the invite link" aria-label="Invite link" autocomplete="off"
+            <input type="text" placeholder="@Texts.OnlineEntry.PasteTheInviteLink" aria-label="@Texts.OnlineEntry.InviteLink" autocomplete="off"
                    @bind="_text" @bind:event="oninput" />
-            <button type="submit" class="btn primary">Join</button>
+            <button type="submit" class="btn primary">@Texts.OnlineEntry.Join</button>
         </form>
-        @if (_invalid) { <p class="error">That is not an invite link.</p> }
+        @if (_invalid) { <p class="error">@Texts.OnlineEntry.ThatIsNotAnInviteLink</p> }
     }
 </section>
 

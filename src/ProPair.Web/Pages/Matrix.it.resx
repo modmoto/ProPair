@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Vs" xml:space="preserve"><value>contro</value></data>
+  <data name="FillDemoValues" xml:space="preserve"><value>Riempi valori demo</value></data>
+  <data name="Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="NewListFromNewRecruitRatingsAndNotes" xml:space="preserve"><value>Nuova lista da New Recruit – valutazioni e note per questo giocatore ricominciano da zero.</value></data>
+  <data name="ListNote" xml:space="preserve"><value>Lista e nota</value></data>
+  <data name="ListChangedOnArg0" xml:space="preserve"><value>Lista modificata il {0}</value></data>
+  <data name="Rate" xml:space="preserve"><value>Valuta</value></data>
+  <data name="Show" xml:space="preserve"><value>Mostra</value></data>
+  <data name="PreviousList" xml:space="preserve"><value>Lista precedente</value></data>
+  <data name="NextList" xml:space="preserve"><value>Lista successiva</value></data>
+  <data name="ClearRating" xml:space="preserve"><value>Cancella valutazione</value></data>
+  <data name="YourRatingArg0VsArg1" xml:space="preserve"><value>La tua valutazione: {0} contro {1}</value></data>
+  <data name="Matchup" xml:space="preserve"><value>Abbinamento</value></data>
+  <data name="Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="NoteOnThisMatchupEGScenarioTerrain" xml:space="preserve"><value>Nota su questo abbinamento, es. scenario, terreno …</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
+  <data name="NoConnectionTheMatrixNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – la matrice richiede la rete.</value></data>
+</root>
