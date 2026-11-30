@@ -59,6 +59,7 @@
     <h3>Notes</h3>
     <NoteEditor Note="Note" CanEdit="CanEdit" HasAuthor="HasAuthor"
                 Placeholder="More notes on this list…" OnSave="OnSaveNote" />
+    @Footer
 </section>
 
 @code {
@@ -68,6 +69,9 @@
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool HasAuthor { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>Shown below the notes.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public EventCallback<string> OnSaveNote { get; set; }
     [Parameter] public EventCallback<(int LineIndex, string LineText, string? Color, string? Note)> OnMark { get; set; }
 

@@ -15,6 +15,7 @@
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
     </h1>
+    @Actions
     <nav class="segmented" aria-label="View">
         <a class="@(View == MatchView.Matrix ? "on" : "")" aria-current="@(View == MatchView.Matrix ? "page" : null)"
            href="@Routes.Matrix(At, Opponent)">Matrix</a>
@@ -63,6 +64,9 @@
 
     /// <summary>Own team, to know who is asking ("who am I" is stored per team).</summary>
     [Parameter] public Guid? TeamId { get; set; }
+
+    /// <summary>Extra buttons of the page, left of the view switch.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     private IReadOnlyList<OpponentEntry>? Opponents { get; set; }
     private bool _open;

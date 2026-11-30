@@ -1,9 +1,7 @@
 @page "/tournaments/{Tour}/{Team}/{Opp}"
 @layout BareLayout
-@implements IDisposable
 @inject ProPairApi Api
 @inject WhoAmI Me
-@inject IJSRuntime Js
 @inject NavigationManager Nav
 @inject KnownPreparations Known
 
@@ -17,7 +15,23 @@
 @if (_at is not null)
 {
     <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp" View="MatchView.Matrix"
-                 OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id" />
+                 OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id">
+        <Actions>
+            @if (_matrix is { IsDemo: true, CanEdit: true } && _cells.Count < CellCount)
+            {
+                @* Tabler "wand" (MIT) *@
+                <button class="fill-demo" title="Fill demo values" aria-label="Fill demo values" @onclick="FillDemoAsync">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 21l15 -15l-3 -3l-15 15l3 3" /><path d="M15 6l3 3" />
+                        <path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
+                        <path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
+                    </svg>
+                    <span>Fill demo values</span>
+                </button>
+            }
+        </Actions>
+    </MatchHeader>
 }
 @if (_error is not null)
 {
@@ -29,31 +43,20 @@
 }
 else
 {
-    @if (_matrix.IsShowcase)
-    {
-        <DemoBanner />
-    }
-    <p class="matchline muted">
-        <span>@_matrix.TournamentName · @_matrix.Own.Name vs @_matrix.Opponent.Name</span>
-        <span>@_cells.Count / @CellCount rated</span>
-    </p>
     <RosterWarning Team="_matrix.Own" ShowName="true" />
     <RosterWarning Team="_matrix.Opponent" ShowName="true" />
-    @if (_matrix.CanEdit)
+    @* normally picked on the team overview; only needed here after opening a matrix link directly *@
+    @if (_matrix.CanEdit && !HasAuthor)
     {
-        <MePicker Players="_matrix.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_matrix.CallerName is null" />
-    }
-    @if (_matrix.IsDemo && _matrix.CanEdit && _cells.Count < CellCount)
-    {
-        <button class="btn" @onclick="FillDemoAsync">Fill demo values</button>
+        <MePicker Players="_matrix.Own.Players" OnSelect="SelectMeAsync" />
     }
     @if (_matrix.Own.Players.Concat(_matrix.Opponent.Players).Any(ListReset))
     {
         <p class="list-changed-hint muted"><i class="list-changed">i</i> New list from New Recruit – ratings and notes for this player start over.</p>
     }
 
-    <div class="matrix-wrap settle" @key="_matrix.Opponent.Id" @ref="_grid">
-        <table class="matrix">
+    <div class="matrix-wrap settle" @key="_matrix.Opponent.Id">
+        <table class="matrix" style="--cols:@_matrix.Opponent.Players.Count">
             <thead>
             <tr>
                 <th class="corner"></th>
@@ -92,19 +95,12 @@ else
                     @foreach (var opp in _matrix.Opponent.Players)
                     {
                         var level = LevelAt(own.Id, opp.Id);
-                        var open = _sheet == (own.Id, opp.Id) || _quick == (own.Id, opp.Id);
+                        var open = _sheet == (own.Id, opp.Id);
                         var current = isMe && _shown is null && CurrentOpp == opp;
-                        <td style="background:@(level?.Color ?? "transparent")" data-own="@own.Id" data-opp="@opp.Id"
+                        <td style="background:@(level?.Color ?? "transparent")"
                             class="@(_cellNotes.ContainsKey((own.Id, opp.Id)) ? "has-note" : "") @(open ? "sheet-open" : "") @(current ? "current" : "")">
-                            @if (CanEditNow)
-                            {
-                                <button class="cellbtn" aria-label="Rate @own.Name vs @opp.Name"
-                                        @onclick="() => _quick = (own.Id, opp.Id)">@level?.Label</button>
-                            }
-                            else
-                            {
-                                <span>@level?.Label</span>
-                            }
+                            <button class="cellbtn" aria-label="@(CanEditNow ? "Rate" : "Show") @own.Name vs @opp.Name"
+                                    @onclick="() => _sheet = (own.Id, opp.Id)">@level?.Label</button>
                         </td>
                     }
                 </tr>
@@ -112,14 +108,6 @@ else
             </tbody>
         </table>
     </div>
-
-    <div class="legend">
-        @foreach (var l in _matrix.Scale)
-        {
-            <span style="background:@l.Color">@l.Label</span>
-        }
-    </div>
-    <p class="subtle">Long-press or right-click a cell: note &amp; history.</p>
 
     @if (_shown is not null)
     {
@@ -174,32 +162,16 @@ else
                 <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
                            CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
                            OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
-                           OnMark="m => SaveListMarkAsync(opp.Id, m)" />
+                           OnMark="m => SaveListMarkAsync(opp.Id, m)">
+                    <Footer>
+                        @if (_me is not null)
+                        {
+                            <CellHistory @key="(_me.Id, opp.Id)" Source="_source" Own="_me.Id" Opponent="opp.Id"
+                                         Scale="_matrix.Scale" Version="_saved" />
+                        }
+                    </Footer>
+                </ListPanel>
             </div>
-        </section>
-    }
-
-    @if (_quick is var (quickOwn, quickOpp))
-    {
-        var qOwn = Player(quickOwn);
-        var qOpp = Player(quickOpp);
-        var qLevel = LevelAt(quickOwn, quickOpp);
-        <div class="sheet-backdrop" @onclick="() => _quick = null"></div>
-        <section class="sheet quick" role="dialog" aria-label="Rate">
-            <header>
-                <strong><ArmyChip Player="qOwn" /> @qOwn.Name <span class="muted">vs</span> <ArmyChip Player="qOpp" /> @qOpp.Name</strong>
-                <button class="x" aria-label="Close" @onclick="() => _quick = null">✕</button>
-            </header>
-            <div class="sheet-levels">
-                @foreach (var l in _matrix.Scale)
-                {
-                    <button class="lvl @(qLevel?.Key == l.Key ? "on" : "")" style="background:@l.Color"
-                            @onclick="() => QuickSetAsync(quickOwn, quickOpp, l.Key)">@l.Label</button>
-                }
-                <button class="lvl clear" disabled="@(qLevel is null)" title="Clear rating" aria-label="Clear rating"
-                        @onclick="() => QuickSetAsync(quickOwn, quickOpp, null)"><TrashIcon /></button>
-            </div>
-            <button class="link subtle" @onclick="() => OpenSheet(quickOwn, quickOpp)">Note &amp; history</button>
         </section>
     }
 
@@ -219,38 +191,18 @@ else
                 @foreach (var l in _matrix.Scale)
                 {
                     <button class="lvl @(current?.Key == l.Key ? "on" : "")" style="background:@l.Color"
-                            disabled="@(!CanEditNow)" @onclick="() => SetAsync(sheetOwn, sheetOpp, l.Key)">@l.Label</button>
+                            disabled="@(!CanEditNow)" @onclick="() => RateAsync(sheetOwn, sheetOpp, l.Key)">@l.Label</button>
                 }
                 <button class="lvl clear" disabled="@(!CanEditNow || current is null)" title="Clear rating"
-                        aria-label="Clear rating" @onclick="() => SetAsync(sheetOwn, sheetOpp, null)"><TrashIcon /></button>
+                        aria-label="Clear rating" @onclick="() => RateAsync(sheetOwn, sheetOpp, null)"><TrashIcon /></button>
             </div>
 
             <h3>Note</h3>
             <NoteEditor Note="CellNote(sheetOwn, sheetOpp)" CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
                         Placeholder="Note on this matchup, e.g. scenario, terrain …" OnSave="text => SaveCellNoteAsync(sheetOwn, sheetOpp, text)" />
 
-            @if (_history is null)
-            {
-                <button class="link subtle" @onclick="LoadHistoryAsync">Show history</button>
-            }
-            else
-            {
-                <h3>History</h3>
-                @if (_history.Count == 0)
-                {
-                    <p class="muted">No changes yet.</p>
-                }
-                <ul class="history">
-                    @foreach (var h in _history)
-                    {
-                        <li>
-                            <span class="muted">@Format.When(h.At)</span>
-                            <span>@h.Author</span>
-                            <span class="change">@Label(h.OldLevelKey) → @Label(h.NewLevelKey)</span>
-                        </li>
-                    }
-                </ul>
-            }
+            <CellHistory @key="(sheetOwn, sheetOpp)" Source="_source" Own="sheetOwn" Opponent="sheetOpp"
+                         Scale="_matrix.Scale" Version="_saved" />
         </section>
     }
 }
@@ -276,14 +228,9 @@ else
     private PlayerDto? _shown;               // a teammate's list, opened from the row header
     private int _listIndex;                  // opponent list shown in the carousel
     private double? _touchX;
-    private (Guid Own, Guid Opp)? _quick;    // rating flyout of a tapped cell
-    private (Guid Own, Guid Opp)? _sheet;    // notes & history of a long-pressed cell
-    private IReadOnlyList<RatingChangeDto>? _history;
+    private (Guid Own, Guid Opp)? _sheet;    // flyout of a tapped cell: rating, note, history
+    private int _saved;                      // saved rating changes, refreshes an open history
     private readonly SemaphoreSlim _writeQueue = new(1, 1); // keep edits in order, one request at a time
-
-    private ElementReference _grid;
-    private DotNetObjectReference<Matrix>? _self;
-    private bool _longPressReady;
 
     /// <summary>Signed in, your name; otherwise the chosen player of the own team is the author of every change.</summary>
     private string? Author => _matrix?.CallerName ?? _me?.Name;
@@ -319,46 +266,15 @@ else
         _me = null;
         _shown = null;
         _listIndex = 0;
-        _quick = null;
         CloseSheet();
-        _self?.Dispose();
-        _self = null;
-        _longPressReady = false; // the new grid needs the long-press handler again
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (_matrix is null || _longPressReady) return;
-        _longPressReady = true;
-        _self = DotNetObjectReference.Create(this);
-        try { await Js.InvokeVoidAsync("proPair.longPress", _grid, _self); }
-        catch (JSException) { /* script missing: the matrix still works, only the sheet is unreachable */ }
-    }
+    private void CloseSheet() => _sheet = null;
 
-    [JSInvokable]
-    public async Task OnCellLongPress(string own, string opp)
+    /// <summary>Rating is the usual reason for the flyout, so it closes right away.</summary>
+    private async Task RateAsync(Guid own, Guid opp, string? key)
     {
-        OpenSheet(Guid.Parse(own), Guid.Parse(opp));
-        StateHasChanged();
-        await Task.CompletedTask;
-    }
-
-    private void OpenSheet(Guid own, Guid opp)
-    {
-        _quick = null;
-        _sheet = (own, opp);
-        _history = null;
-    }
-
-    private void CloseSheet()
-    {
-        _sheet = null;
-        _history = null;
-    }
-
-    private async Task QuickSetAsync(Guid own, Guid opp, string? key)
-    {
-        _quick = null;
+        CloseSheet();
         await SetAsync(own, opp, key);
     }
 
@@ -399,13 +315,6 @@ else
         catch (HttpRequestException) { _error = "No connection."; }
     }
 
-    private async Task LoadHistoryAsync()
-    {
-        if (_sheet is not var (own, opp)) return;
-        try { _history = await _source.GetHistoryAsync(own, opp); }
-        catch (ApiException e) { _error = e.Message; }
-    }
-
     private async Task LoadAsync()
     {
         var source = _source;
@@ -443,8 +352,6 @@ else
     private RatingLevelDto? LevelAt(Guid own, Guid opp) =>
         _cells.TryGetValue((own, opp), out var key) ? _matrix!.Scale.FirstOrDefault(l => l.Key == key) : null;
 
-    private string Label(string? key) => key is null ? "empty" : _matrix!.Scale.FirstOrDefault(l => l.Key == key)?.Label ?? key;
-
     private NoteDto? CellNote(Guid own, Guid opp) => _cellNotes.GetValueOrDefault((own, opp));
     private NoteDto? PlayerNote(Guid id) => _playerNotes.GetValueOrDefault(id);
     private bool HasPlayerNote(Guid id) => _playerNotes.ContainsKey(id) || _matrix!.ListMarks.Any(m => m.PlayerId == id);
@@ -460,7 +367,7 @@ else
         var source = _source;
         var request = new SetRatingRequest(own, opp, key, Author!);
         await WriteAsync(() => source.SetRatingAsync(request));
-        if (_history is not null) await LoadHistoryAsync();
+        _saved++;
     }
 
     private async Task SaveCellNoteAsync(Guid own, Guid opp, string text)
@@ -512,6 +419,4 @@ else
         }
         catch (ApiException e) { _error = e.Message; }
     }
-
-    public void Dispose() => _self?.Dispose();
 }

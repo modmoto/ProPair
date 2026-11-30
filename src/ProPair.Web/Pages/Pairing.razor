@@ -128,7 +128,7 @@ else
     {
     @* rebuilt (settle-in) only on flip; step changes transition cell by cell so you see what drops out *@
     <div class="matrix-wrap settle" @key="ShowAll">
-        <table class="matrix pairing @(_enemyView ? "enemy-view" : "")">
+        <table class="matrix pairing @(_enemyView ? "enemy-view" : "")" style="--cols:@_p.Opponent.Players.Count">
             <thead>
             <tr>
                 <th class="corner">

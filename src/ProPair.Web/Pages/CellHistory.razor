@@ -1,0 +1,58 @@
+@* Who changed the rating of one matchup, loaded on demand. Use @key per matchup. *@
+
+@if (_history is null)
+{
+    <button class="link subtle" @onclick="LoadAsync">Show history</button>
+}
+else
+{
+    <h3>History</h3>
+    @if (_history.Count == 0)
+    {
+        <p class="muted">No changes yet.</p>
+    }
+    <ul class="history">
+        @foreach (var h in _history)
+        {
+            <li>
+                <span class="muted">@Format.When(h.At)</span>
+                <span>@h.Author</span>
+                <span class="change">@Label(h.OldLevelKey) → @Label(h.NewLevelKey)</span>
+            </li>
+        }
+    </ul>
+}
+@if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public MatrixSource Source { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Own { get; set; }
+    [Parameter, EditorRequired] public Guid Opponent { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<RatingLevelDto> Scale { get; set; } = [];
+
+    /// <summary>Counts the saved rating changes: an open history is loaded again.</summary>
+    [Parameter] public int Version { get; set; }
+
+    private IReadOnlyList<RatingChangeDto>? _history;
+    private string? _error;
+    private int _loadedVersion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_history is not null && _loadedVersion != Version) await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loadedVersion = Version;
+        _error = null;
+        try { _history = await Source.GetHistoryAsync(Own, Opponent); }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = "No connection."; }
+    }
+
+    private string Label(string? key) => key is null ? "empty" : Scale.FirstOrDefault(l => l.Key == key)?.Label ?? key;
+}

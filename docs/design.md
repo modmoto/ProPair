@@ -25,9 +25,9 @@ Pairing tool for tabletop team tournaments. Start: The 9th Age (T9A).
 ## UI principles
 
 - **Mobile first.** The base CSS is the phone (≥ 360px), larger screens via `min-width` media queries.
-- The 8×8 matrix fits a 360px phone without scrolling; own players as the fixed first column, opponents as the fixed header row.
+- The 8×8 matrix fits a 360px phone without scrolling and the cells grow until it fills the width; own players as the fixed first column, opponents as the fixed header row, the army chip above the name.
 - Touch targets ≥ 44px, inputs ≥ 16px (no iOS zoom), native dropdowns.
-- No hover-only features: list via tap on the player, history via long-press.
+- No hover-only features: list via tap on the player, note and history via tap on the cell.
 - **One** subtle motion everywhere (220 ms, fade in with a 4 px offset, fade out the reverse): matrix build-up, flip, every pairing step, new matchups, sheets. `prefers-reduced-motion` turns it off.
 
 ## Rating scale
@@ -89,7 +89,7 @@ View:
 - **Opponent view** (⇄ in the title bar): ratings mirrored (+ ↔ -, 0/+ ↔ 0/-), every cell outlined in red. Display only, not saved.
 - Toggle in the empty top-left corner of the table (icon: four arrows pointing outward = full matrix, inward = remaining only). Taken players light grey, matchups outlined. Automatic after the pairing.
 - Recommendations via the eye icon (default off): % marks next to names, ★ = best option, green rings, top 3 + most likely path.
-- Demo tournaments: button "Fill demo values" on the matrix page (only for fake tournaments).
+- Demo tournaments: button "Fill demo values" in the header of the matrix page, an icon on phones (only for fake tournaments).
 
 Solver (`PairingSolver`, domain service):
 - Full game tree, memoised over bitmasks of the remaining players. 8v8 ≈ 0.2 s.
@@ -235,7 +235,7 @@ Tactical DDD after Evans/Vernon:
 
 - One shared rating per cell, last change wins. Every change as `RatingChanged` (who, when, old → new).
 - Author: the name is asked for on the first edit and stored in the browser.
-- **Cell:** tap = dropdown (quick rating). Long-press (phone) / right-click (desktop) = bottom sheet with the rating, a note on the matchup and "Show history" (loads on demand). No history icon.
+- **Cell:** tap = bottom sheet with the rating (closes it), the note on the matchup (always open) and "Show history" (loads on demand). "Show history" is also below the list notes under the matrix (your own matchup). No history icon.
 - **List:** tap on a player's name = panel: **list on top, notes below**.
 - **Marks in the list:** tap a single line → 6 colours (red, orange, yellow, green, blue, pink; colour applies immediately, the field stays open until OK) + a short note shown on the same line ("Careful, can take flamethrower"). Colours have no fixed meaning – the team decides. Remove mark = ✕.
 - A dot at the top right marks cells/players with a note.
@@ -323,6 +323,7 @@ Tactical DDD after Evans/Vernon:
 | 66 | Opponent status | At the top of the online pairing, two people plugged into each other. **Waiting** (grey, "Waiting for opponent…"): own person and a disconnected cable, the second person is gone but its space stays. **Joined** (green, "Opponent joined the pairing"): cable connected, the second person fades in. **Lost** (red, "Opponent connection lost", 8 s without a sign of life): like waiting. Tabler icons `user`, `plug-connected`, `plug-connected-x`. Who was there when is kept in memory (`IOnlinePresence`), not in the aggregate. |
 | 67 | Army icons | Every army type can carry an icon (`Army.Icon`, `{game system}/{file}`), shown with the short name in the app and the PDF; without one only the short name. Files: `src/ProPair.Web/wwwroot/img/armies/{game system}/`, black symbols on transparent ground (inverted on dark backgrounds); the PDF embeds the same files. Another system (40k …): declare its armies with an icon and add the files, a test checks that they exist. The 9th Age: the 16 icons New Recruit shows (50×50 PNG, copied, so they work offline) – 9th Age artwork, see their [legal notice](https://the-ninth-age.com/footer-annex/article/legal-notice) (CC BY-ND 4.0). Armies are still looked up in The 9th Age only (`DtoMapping`, PDF `Book`). To be decided: where the icons stay. |
 | 68 | Staying signed in | The app asks for `offline_access`. The refresh token is reused (as at Fading Flame), valid 400 days from the last use and at most 10 years, one new one per sign-in; the identity provider keeps it in its database. The device keeps it in `localStorage` (`wwwroot/js/auth.js` completes the settings of the Blazor login library, which only knows `sessionStorage`). It is dropped only when the provider rejects it (`invalid_grant`) or on sign out, which revokes it; no network keeps the sign-in. The library's session monitor is off. Changes 46. |
+| 69 | Matrix page, slimmed | Only what is needed to rate: no demo banner, no "who am I" picker (picked on the team overview; it only appears when a matrix link is opened without a choice), no title line with the count, no legend or hint. One flyout per cell instead of quick rating plus long-press sheet. Changes 12, 25. |
 
 ## Open questions
 
