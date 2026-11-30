@@ -1,0 +1,20 @@
+@* Names on a rules card; those with a text of their own open it. *@
+@inject RuleFlyoutState Flyout
+
+<div class="rulechips">
+    @foreach (var rule in Refs)
+    {
+        @if (Flyout.Has(rule.Card))
+        {
+            <button class="rulechip" @onclick="() => Flyout.Follow(rule.Card!)">@rule.Name</button>
+        }
+        else
+        {
+            <span class="rulechip plain">@rule.Name</span>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RuleRefDto> Refs { get; set; } = [];
+}

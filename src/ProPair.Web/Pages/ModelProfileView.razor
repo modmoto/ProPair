@@ -1,0 +1,38 @@
+@* Characteristics and special rules of one model. *@
+
+<div class="rule-model">
+    @if (ShowName)
+    {
+        <h3>@Model.Name</h3>
+    }
+    @foreach (var line in Model.Lines.Where(l => l.Kind != "Size" && l.Stats.Count > 0))
+    {
+        @* a unit can have several attacking parts, e.g. rider and mount *@
+        @if (line.Kind == "Offensive" && Model.Lines.Count(l => l.Kind == "Offensive") > 1)
+        {
+            <p class="partname">@line.Name</p>
+        }
+        <dl class="rule-stats">
+            @foreach (var stat in line.Stats)
+            {
+                <div>
+                    <dt>@stat.Label</dt>
+                    <dd>@stat.Value</dd>
+                </div>
+            }
+        </dl>
+    }
+    @foreach (var size in Model.Lines.Where(l => l.Kind == "Size"))
+    {
+        <p class="size muted">@string.Join(" · ", size.Stats.Select(s => s.Label is "Height" or "Base" ? $"{s.Label} {s.Value}" : s.Value))</p>
+    }
+    @if (Model.Rules.Count > 0)
+    {
+        <RuleChips Refs="Model.Rules" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ModelProfileDto Model { get; set; } = default!;
+    [Parameter] public bool ShowName { get; set; }
+}

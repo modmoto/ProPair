@@ -29,6 +29,8 @@ var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new
 builder.Services
     .AddApplication()
     .AddNewRecruit(builder.Configuration.GetSection("NewRecruit").Get<NewRecruitOptions>() ?? new NewRecruitOptions())
+    .AddRulesSync()
+    .AddRulesSource(builder.Configuration.GetSection("Rules").Get<RulesOptions>() ?? new RulesOptions())
     .AddMongo(mongo)
     .AddMongoSyncQueue(mongo); // job storage shared with the API
 
@@ -42,11 +44,21 @@ await app.Services.EnsureMongoIndexesAsync();
 // daily: everything from today until 12 months ahead (04:00 UTC)
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<TournamentSyncJob>("sync-upcoming", j => j.SyncUpcomingAsync(), Cron.Daily(4));
+// the army rules at the same time, downloaded only when they changed
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<RulesSyncJob>("sync-rules", j => j.SyncAsync(), Cron.Daily(4));
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<RulesSyncJob>("sync-rule-names", j => j.SyncForeignNamesAsync(), Cron.Daily(4));
 
 // and once right after a deployment, so a new or wiped database has data at once
 // (not while developing: New Recruit logs every call)
 if (!app.Environment.IsDevelopment())
+{
+    // rules first: quick, and there is only one worker
+    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<RulesSyncJob>(j => j.SyncAsync());
+    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync());
     app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync());
+}
 
 // Dashboard: local requests only (Hangfire default) – an admin UI with login comes later.
 app.MapHangfireDashboard("/hangfire");
@@ -56,11 +68,18 @@ app.MapGet("/", () => Results.Text("""
     POST /sync/upcoming                        – sync now (today … +12 months)
     POST /sync/tournaments/{newRecruitId}      – one tournament
     POST /sync/backfill?from=yyyy-MM-dd&to=…   – also finished tournaments (testing)
+    POST /sync/rules                           – army rules and French names
     GET  /hangfire                             – jobs
     """));
 
 app.MapPost("/sync/upcoming", (IBackgroundJobClient jobs) =>
     Results.Accepted(value: jobs.Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync())));
+
+app.MapPost("/sync/rules", (IBackgroundJobClient jobs) => Results.Accepted(value: new[]
+{
+    jobs.Enqueue<RulesSyncJob>(j => j.SyncAsync()),
+    jobs.Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync()),
+}));
 
 app.MapPost("/sync/tournaments/{externalId}", (string externalId, IBackgroundJobClient jobs) =>
     Results.Accepted(value: jobs.Enqueue<TournamentSyncJob>(j => j.SyncOneAsync(externalId))));

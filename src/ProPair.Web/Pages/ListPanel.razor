@@ -2,7 +2,9 @@
     Army list of one player: list on top (lines can be marked with a colour + short note), free notes below.
     Tap a line to mark it; the note of a mark is shown in the same line.
     With OnClose it is a panel of its own (name + close button), without it is embedded (e.g. in the list carousel).
+    Units and upgrades open their rules; a tap beside them marks the line.
 *@
+@inject ListRulesStore RulesStore
 
 <section class="listpanel @(OnClose.HasDelegate ? "settle" : "embedded")">
     @if (OnClose.HasDelegate)
@@ -25,7 +27,7 @@
             var editing = _editLine == index;
             <div class="listline @(mark is null ? "" : $"mark-{mark.Color}") @(editing ? "editing" : "") @(CanEdit && IsUnit(line) ? "tappable" : "")"
                  @onclick="() => StartEdit(index, line)">
-                <span class="text">@line</span>
+                <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>
                 @if (!string.IsNullOrEmpty(mark?.Note))
                 {
                     <span class="marknote">@mark.Note</span>
@@ -90,11 +92,28 @@
 
     private ListMarkDto? MarkAt(int index) => Marks.FirstOrDefault(m => m.LineIndex == index);
 
-    protected override void OnParametersSet()
+    private ListRulesDto? _rules;
+    private (string, string) _rulesFor;
+
+    protected override async Task OnParametersSetAsync()
     {
-        if (_playerId == Player.Id) return;
-        _playerId = Player.Id;
-        _editLine = null;
+        if (_playerId != Player.Id)
+        {
+            _playerId = Player.Id;
+            _editLine = null;
+        }
+
+        var list = (Player.ArmyId, Player.ListText);
+        if (_rulesFor == list) return;
+        _rulesFor = list;
+        _rules = null;
+        // what the device has first, then today's version
+        var stored = await RulesStore.StoredAsync(Player);
+        if (_rulesFor != list) return;
+        _rules = stored;
+        StateHasChanged();
+        var current = await RulesStore.GetAsync(Player);
+        if (_rulesFor == list) _rules = current ?? _rules;
     }
 
     private void StartEdit(int index, string line)

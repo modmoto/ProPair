@@ -13,6 +13,10 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<TournamentDto> GetTournamentAsync(string slugOrId) =>
         await ReadAsync<TournamentDto>(await http.GetAsync($"api/tournaments/{slugOrId}"));
 
+    /// <summary>What can be opened in these army lists, in the same order.</summary>
+    public async Task<IReadOnlyList<ListRulesDto>> GetListRulesAsync(IReadOnlyList<ListToReadDto> lists) =>
+        await ReadAsync<List<ListRulesDto>>(await http.PostAsJsonAsync("api/rules/lists", new ListRulesRequest(lists)));
+
     public async Task<MeDto> GetMeAsync() => await ReadAsync<MeDto>(await http.GetAsync("api/me"));
 
     public async Task<IReadOnlyList<PracticeMatrixDto>> GetPracticeMatricesAsync() =>

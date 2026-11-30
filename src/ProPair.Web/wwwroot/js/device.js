@@ -28,3 +28,15 @@ window.proPair.download = async (name, content, type) => {
 // the share sheet of the phone, where there is one
 window.proPair.canShare = () => typeof navigator.share === 'function';
 window.proPair.share = (title, url) => navigator.share({ title, url });
+
+// the rules of army lists, kept for offline use (Cache API: much roomier than localStorage; needs https or localhost)
+window.proPair.rules = {
+    get: async key => {
+        if (!('caches' in window)) return null;
+        const hit = await (await caches.open('propair-rules')).match(`/_rules/${key}`);
+        return hit ? hit.text() : null;
+    },
+    set: async (key, text) => {
+        if ('caches' in window) await (await caches.open('propair-rules')).put(`/_rules/${key}`, new Response(text));
+    },
+};

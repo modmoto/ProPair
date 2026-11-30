@@ -17,6 +17,8 @@ builder.Services.AddScoped<WhoAmI>();
 builder.Services.AddScoped<Preferences>();
 builder.Services.AddScoped<Overviews>();
 builder.Services.AddScoped<KnownPreparations>();
+builder.Services.AddScoped<ListRulesStore>();
+builder.Services.AddScoped<RuleFlyoutState>();
 
 // the settings come from the server (loaded below); the library reads them on first use
 AuthConfigDto? auth = null;

@@ -6,6 +6,7 @@
 @inject Preferences Prefs
 @inject NavigationManager Nav
 @inject KnownPreparations Known
+@inject ListRulesStore RulesStore
 
 @*
     Live pairing, everything happens in the matrix:
@@ -515,6 +516,7 @@ else
         _local.Changed += OnLocalChanged;
         _p = _local.View;
         if (_listView) ShowLists();
+        PrefetchRules();
 
         var current = at with { Tournament = _p.TournamentSlug.Length > 0 ? _p.TournamentSlug : Tour };
         if (!_p.IsShowcase) await Known.RememberAsync(current, _p.CanEdit, _p.TournamentName, _p.Own.Name);
@@ -531,6 +533,9 @@ else
         if (_p.UnratedCells == 0) _ = PrecomputeAsync();
         else _ = RecomputeAdviceAsync();
     }
+
+    /// <summary>All lists of this matchup at once, so their rules are there without network later.</summary>
+    private void PrefetchRules() => _ = RulesStore.LoadAsync(_p!.Own.Players.Concat(_p.Opponent.Players));
 
     private async Task ReadSettingsAsync()
     {
@@ -556,6 +561,7 @@ else
         _p = local.View;
         _followedStep = StepKey(online);
         online.Changed += OnOnlineChanged;
+        PrefetchRules();
         SyncOnlinePicks();
         if (_p.UnratedCells == 0) _ = PrecomputeAsync();
         else _ = RecomputeAdviceAsync();

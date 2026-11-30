@@ -20,6 +20,8 @@ public static class DependencyInjection
         services.AddScoped<IPairingRecordRepository, PairingRecordRepository>();
         services.AddScoped<IQuizInviteRepository, QuizInviteRepository>();
         services.AddScoped<IOnlinePairingRepository, OnlinePairingRepository>();
+        services.AddSingleton<RulesCache>();
+        services.AddScoped<IRulesRepository, RulesRepository>();
         return services;
     }
 

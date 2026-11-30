@@ -14,6 +14,21 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>The army books New Recruit builds lists from (the sync process).</summary>
+    public static IServiceCollection AddRulesSource(this IServiceCollection services, RulesOptions options)
+    {
+        services.AddSingleton(options);
+        services.AddHttpClient<IRulesSource, RulesRepositoryClient>(Configure);
+        services.AddHttpClient<IForeignNamesSource, TranslationClient>(Configure);
+        return services;
+
+        static void Configure(HttpClient client)
+        {
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("rules-sync/1.0"); // GitHub asks for one
+        }
+    }
+
     /// <summary>The real New Recruit API (the sync process).</summary>
     public static IServiceCollection AddNewRecruit(this IServiceCollection services, NewRecruitOptions options)
     {

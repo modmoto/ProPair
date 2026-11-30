@@ -1,0 +1,43 @@
+@* The text of one list line; recognised units, upgrades and rules open the rules flyout. *@
+@inject RuleFlyoutState Flyout
+
+@foreach (var (text, card) in Parts())
+{
+    @if (card is null)
+    {
+        <text>@text</text>
+    }
+    else
+    {
+        @* a span, not a button: long names have to wrap with the line. Does not mark the line. *@
+        <span class="term" role="button" tabindex="0" @onclick="() => Open(card)" @onclick:stopPropagation="true"
+              @onkeydown="e => KeyDown(e, card)">@text</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string Line { get; set; } = "";
+    [Parameter, EditorRequired] public int Index { get; set; }
+    [Parameter] public ListRulesDto? Rules { get; set; }
+
+    private IEnumerable<(string Text, string? Card)> Parts()
+    {
+        var at = 0;
+        foreach (var term in Rules?.Lines.FirstOrDefault(l => l.Index == Index)?.Terms ?? [])
+        {
+            if (term.Start < at || term.Start + term.Length > Line.Length) continue;
+            if (term.Start > at) yield return (Line[at..term.Start], null);
+            yield return (Line.Substring(term.Start, term.Length), term.Card);
+            at = term.Start + term.Length;
+        }
+
+        if (at < Line.Length) yield return (Line[at..], null);
+    }
+
+    private void Open(string card) => Flyout.Open(Rules!, card);
+
+    private void KeyDown(KeyboardEventArgs e, string card)
+    {
+        if (e.Key is "Enter" or " ") Open(card);
+    }
+}

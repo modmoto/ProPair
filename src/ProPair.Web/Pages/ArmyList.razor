@@ -1,4 +1,6 @@
-@* Read-only army list for the pairing: line marks, and – switchable – all notes (line notes, list note, matchup notes). *@
+@* Read-only army list for the pairing: line marks, and – switchable – all notes (line notes, list note, matchup notes).
+   Units and upgrades open their rules. *@
+@inject ListRulesStore RulesStore
 
 <div class="armylist-ro">
     @if (ShowHeader)
@@ -30,7 +32,7 @@
             var mark = Marks.FirstOrDefault(m => m.LineIndex == index);
             @* hiding notes also hides the mark colours: a plain list *@
             <div class="listline @(mark is null || !ShowNotes ? "" : $"mark-{mark.Color}")">
-                <span class="text">@line</span>
+                <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>
                 @if (ShowNotes && !string.IsNullOrEmpty(mark?.Note))
                 {
                     <span class="marknote">@mark.Note</span>
@@ -69,4 +71,22 @@
     [Parameter] public bool Taken { get; set; }
 
     private bool HasNotes => Note is not null || MatchupNotes.Count > 0 || Marks.Count > 0;
+
+    private ListRulesDto? _rules;
+    private (string, string) _rulesFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var list = (Player.ArmyId, Player.ListText);
+        if (_rulesFor == list) return;
+        _rulesFor = list;
+        _rules = null;
+        // what the device has first, then today's version
+        var stored = await RulesStore.StoredAsync(Player);
+        if (_rulesFor != list) return;
+        _rules = stored;
+        StateHasChanged();
+        var current = await RulesStore.GetAsync(Player);
+        if (_rulesFor == list) _rules = current ?? _rules;
+    }
 }

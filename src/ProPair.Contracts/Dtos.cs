@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ProPair.Contracts;
 
 /// <summary>Demo tournament offered for import.</summary>
@@ -318,3 +320,42 @@ public sealed record QuizExportInviteDto(string Name, DateTimeOffset CreatedAt, 
 /// <param name="Scale">The rating levels the matrices use (label and points).</param>
 public sealed record QuizExportDto(DateTimeOffset ExportedAt, string About, IReadOnlyList<RatingLevelDto> Scale,
     IReadOnlyList<QuizExportSituationDto> Situations, IReadOnlyList<QuizExportInviteDto> Invites);
+
+// ---------- rules of army lists ----------
+
+public sealed record ListToReadDto(string ArmyId, string ListText);
+
+public sealed record ListRulesRequest(IReadOnlyList<ListToReadDto> Lists);
+
+/// <summary>What can be opened in one army list.</summary>
+/// <param name="Lines">Lines with something to tap.</param>
+/// <param name="Cards">Everything the terms open, and everything those cards name.</param>
+public sealed record ListRulesDto(IReadOnlyList<RuleLineDto> Lines, IReadOnlyDictionary<string, RuleCardDto> Cards);
+
+public sealed record RuleLineDto(int Index, IReadOnlyList<RuleTermDto> Terms);
+
+public sealed record RuleTermDto(int Start, int Length, string Card);
+
+/// <param name="Upgrades">Only on a unit: what its line gives it.</param>
+public sealed record RuleCardDto(string Name, IReadOnlyList<RuleSectionDto> Sections,
+    IReadOnlyList<ModelProfileDto> Models, IReadOnlyList<RuleRefDto> Upgrades);
+
+public sealed record RuleSectionDto(string Title, string Kind, IReadOnlyList<RuleFieldDto> Fields);
+
+public sealed record RuleFieldDto(string Label, IReadOnlyList<TextRunDto> Text);
+
+/// <summary>"\n" alone is a line break.</summary>
+public sealed record TextRunDto(
+    string Text,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Bold = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Italic = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] string? Card = null);
+
+public sealed record ModelProfileDto(string Name, IReadOnlyList<StatLineDto> Lines, IReadOnlyList<RuleRefDto> Rules);
+
+/// <param name="Kind">"Global", "Defensive", "Offensive" or "Size".</param>
+public sealed record StatLineDto(string Kind, string Name, IReadOnlyList<StatDto> Stats);
+
+public sealed record StatDto(string Label, string Value);
+
+public sealed record RuleRefDto(string Name, string? Card);

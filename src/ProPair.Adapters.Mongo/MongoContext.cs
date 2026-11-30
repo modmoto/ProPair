@@ -32,6 +32,8 @@ internal sealed class MongoContext
         PairingRecords = db.GetCollection<PairingRecordDoc>("pairingRecords");
         OnlinePairings = db.GetCollection<OnlinePairingDoc>("onlinePairings");
         QuizInvites = db.GetCollection<QuizInviteDoc>("quizInvites");
+        Rules = db.GetCollection<RulesDoc>("rules");
+        ForeignNames = db.GetCollection<ForeignNamesDoc>("foreignNames");
     }
 
     public IMongoCollection<TeamDoc> Teams { get; }
@@ -43,6 +45,8 @@ internal sealed class MongoContext
     public IMongoCollection<PairingRecordDoc> PairingRecords { get; }
     public IMongoCollection<OnlinePairingDoc> OnlinePairings { get; }
     public IMongoCollection<QuizInviteDoc> QuizInvites { get; }
+    public IMongoCollection<RulesDoc> Rules { get; }
+    public IMongoCollection<ForeignNamesDoc> ForeignNames { get; }
 
     public async Task EnsureIndexesAsync()
     {

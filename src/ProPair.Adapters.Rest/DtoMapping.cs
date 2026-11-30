@@ -4,6 +4,7 @@ using ProPair.Domain.GameSystems;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
+using ProPair.Domain.Rules;
 using ProPair.Domain.Tournaments;
 using ProPair.Domain.Users;
 
@@ -28,6 +29,21 @@ internal static class DtoMapping
         return new(p.Id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, p.ListText, p.ListChangedAt, p.IsDummy,
             army?.Icon, p.FormerIds?.Select(i => i.Value).ToList());
     }
+
+    public static ListRulesDto ToDto(this AnnotatedList list) => new(
+        list.Lines.Select(l => new RuleLineDto(l.Index,
+            l.Terms.Select(t => new RuleTermDto(t.Start, t.Length, t.Card)).ToList())).ToList(),
+        list.Cards.ToDictionary(c => c.Key, c => new RuleCardDto(c.Value.Name,
+            c.Value.Sections.Select(s => new RuleSectionDto(s.Title, s.Kind,
+                s.Fields.Select(f => new RuleFieldDto(f.Label,
+                    f.Text.Select(r => new TextRunDto(r.Text, r.Bold, r.Italic, r.Card)).ToList())).ToList())).ToList(),
+            c.Value.Models.Select(m => new ModelProfileDto(m.Name,
+                m.Lines.Select(l => new StatLineDto(l.Kind, l.Name,
+                    l.Stats.Select(s => new StatDto(s.Label, s.Value)).ToList())).ToList(),
+                m.Rules.Select(ToDto).ToList())).ToList(),
+            c.Value.Upgrades.Select(ToDto).ToList())));
+
+    private static RuleRefDto ToDto(this RuleRef r) => new(r.Name, r.Card);
 
     public static IReadOnlyList<RatingLevelDto> ToDto(this RatingScale s) =>
         s.Levels.Select(l => new RatingLevelDto(l.Key, l.Label, l.Color, l.Score)).ToList();

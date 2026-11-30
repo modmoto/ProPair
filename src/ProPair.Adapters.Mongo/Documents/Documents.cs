@@ -274,3 +274,16 @@ public sealed class QuizInviteDoc : IVersionedDocument
     public DateTime CreatedAt { get; set; }
     public List<QuizAnswerDoc> Answers { get; set; } = [];
 }
+
+public sealed class RulesDoc
+{
+    [BsonId] public string Id { get; set; } = "";
+    public string Revision { get; set; } = "";
+    public string Json { get; set; } = "";
+}
+
+public sealed class ForeignNamesDoc
+{
+    [BsonId] public string Language { get; set; } = "";
+    public string Json { get; set; } = "";
+}

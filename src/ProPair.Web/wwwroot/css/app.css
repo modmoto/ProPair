@@ -387,7 +387,7 @@ button, input, select { font: inherit; }
     --mark-blue: #2b5fd9;   --mark-blue-bg: #dfe7fb;
     --mark-pink: #e46fc0;   --mark-pink-bg: #fbe1f3;
 }
-.armylist { margin-top: .6rem; font-size: .85rem; line-height: 1.35; }
+.armylist { margin-top: .6rem; font-size: .85rem; line-height: 1.6; }
 .listline {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem;
     padding: .3rem .5rem; margin: 1px -.5rem; border-left: 4px solid transparent; border-radius: 4px;
@@ -917,3 +917,55 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .quizrow .quizwho strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quizrow .quizwho .progress { grid-column: 1 / -1; }
 .quizrow .buttons { display: flex; gap: .4rem; }
+
+/* ---- rules: tappable words in lists and texts, and their flyout ---- */
+.term {
+    padding: .2rem 0; /* a taller touch target without moving the line */
+    text-decoration: underline dotted #8a93a6; text-decoration-thickness: 1.5px; text-underline-offset: .22em;
+    cursor: pointer; -webkit-tap-highlight-color: rgba(43, 95, 217, .2);
+}
+.term:hover, .term:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+/* above sheets (a list can be open in one), below the update banner */
+.rule-backdrop { position: fixed; inset: 0; z-index: 25; background: rgba(29, 35, 48, .2); animation: fade-in var(--motion) both; }
+.rule-flyout {
+    position: fixed; z-index: 26; left: .5rem; right: .5rem; bottom: max(.5rem, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; max-height: 70vh;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+    animation: settle-in var(--motion) both; font-size: .85rem; line-height: 1.45;
+}
+.rule-flyout header { display: flex; align-items: center; gap: .25rem; padding: .35rem .4rem .35rem .8rem; border-bottom: 1px solid var(--line); }
+.rule-flyout header strong { flex: 1; min-width: 0; font-size: .95rem; }
+.rule-flyout .x {
+    flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap);
+    border: none; border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer;
+}
+.rule-flyout .back { margin-left: -.6rem; font-size: 1.6rem; }
+.rule-body { overflow-y: auto; overscroll-behavior: contain; padding: .4rem .8rem .8rem; }
+.rule-body h3 { font-size: .8rem; color: var(--muted); margin: .7rem 0 .25rem; font-weight: 600; }
+.rule-body > :first-child > h3:first-child, .rule-body > h3:first-child { margin-top: .2rem; }
+.rule-section .kind { font-size: .72rem; margin: .1rem 0; }
+.rule-section p { margin: .25rem 0; overflow-wrap: anywhere; }
+.rule-body .b { font-weight: 700; }
+.rule-body .i { font-style: italic; }
+.rule-model + .rule-model { margin-top: .6rem; padding-top: .2rem; border-top: 1px solid var(--line); }
+.rule-model .partname { font-size: .75rem; color: var(--muted); margin: .35rem 0 0; }
+.rule-model .size { font-size: .75rem; margin: .35rem 0 0; }
+/* one row per kind of characteristic, the same column width in all of them */
+.rule-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: .3rem 0 0; text-align: center; }
+.rule-stats > div { background: #f1f3f6; border-radius: 5px; padding: .1rem 0 .2rem; min-width: 0; }
+.rule-stats dt { font-size: .65rem; color: var(--muted); }
+.rule-stats dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.rulechips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+.rulechip {
+    min-height: 2.25rem; display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 8px;
+    border: 1px solid #c3c8d0; background: #fff; color: inherit; font-size: .8rem; text-align: left; cursor: pointer;
+}
+.rulechip:hover { border-color: var(--accent); color: var(--accent); }
+.rulechip.plain { border-style: dashed; color: var(--muted); cursor: default; }
+.rulechip.plain:hover { border-color: #c3c8d0; color: var(--muted); }
+@media (min-width: 640px) {
+    .rule-flyout { bottom: auto; top: 12vh; width: 440px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rule-backdrop, .rule-flyout { animation: none; }
+}

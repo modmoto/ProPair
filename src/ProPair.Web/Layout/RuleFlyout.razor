@@ -1,0 +1,95 @@
+@* The flyout of a tapped unit, upgrade or rule. Once per layout, so it lies above sheets and animated panels. *@
+@implements IDisposable
+@inject RuleFlyoutState Flyout
+@inject NavigationManager Nav
+@using ProPair.Web.Pages
+@using ProPair.Domain.Rules
+
+@if (Flyout.Card is { } card)
+{
+    <div class="rule-backdrop" @onclick="Flyout.Close"></div>
+    <section class="rule-flyout" role="dialog" aria-label="@card.Name" tabindex="-1" @onkeydown="KeyDown">
+        <header>
+            @if (Flyout.CanGoBack)
+            {
+                <button class="x back" aria-label="Back" @onclick="Flyout.Back">‹</button>
+            }
+            <strong>@card.Name</strong>
+            <button class="x" aria-label="Close" @onclick="Flyout.Close">✕</button>
+        </header>
+        @* keyed: a followed card starts at its top *@
+        <div class="rule-body" @key="(card, Flyout.Depth)">
+            @foreach (var model in card.Models)
+            {
+                <ModelProfileView Model="model" ShowName="@(card.Models.Count > 1 || model.Name != card.Name)" />
+            }
+            @if (card.Upgrades.Count > 0)
+            {
+                <h3>Upgrades</h3>
+                <RuleChips Refs="card.Upgrades" />
+            }
+            @foreach (var section in card.Sections)
+            {
+                <div class="rule-section">
+                    @* books and lists write apostrophes differently *@
+                    @if (card.Sections.Count > 1 || RuleName.Of(section.Title) != RuleName.Of(card.Name))
+                    {
+                        <h3>@section.Title</h3>
+                    }
+                    @if (section.Kind != "Rule")
+                    {
+                        <p class="kind muted">@section.Kind</p>
+                    }
+                    @foreach (var field in section.Fields)
+                    {
+                        <p>
+                            @if (field.Label.Length > 0)
+                            {
+                                <span class="label muted">@field.Label: </span>
+                            }
+                            @foreach (var run in field.Text)
+                            {
+                                @if (run.Text == "\n")
+                                {
+                                    <br />
+                                }
+                                else if (Flyout.Has(run.Card))
+                                {
+                                    <span class="@Css(run) term" role="button" tabindex="0"
+                                          @onclick="() => Flyout.Follow(run.Card!)">@run.Text</span>
+                                }
+                                else
+                                {
+                                    <span class="@Css(run)">@run.Text</span>
+                                }
+                            }
+                        </p>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Flyout.Changed += StateHasChanged;
+        Nav.LocationChanged += Close;
+    }
+
+    public void Dispose()
+    {
+        Flyout.Changed -= StateHasChanged;
+        Nav.LocationChanged -= Close;
+    }
+
+    private void Close(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Flyout.Close();
+
+    private void KeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Flyout.Close();
+    }
+
+    private static string Css(TextRunDto run) => $"{(run.Bold ? "b" : "")} {(run.Italic ? "i" : "")}";
+}

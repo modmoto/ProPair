@@ -49,6 +49,11 @@ internal static class Endpoints
             (await uc.ExecuteAsync(req.ExternalId, ct: ct) ?? throw new NotFoundException("Team tournament")).ToDto());
         if (!development) import.RequireAuthorization(Auth.Admin);
 
+        // what can be opened in army lists; the lists travel along, so it fits every view that shows one
+        api.MapPost("/rules/lists", async (ListRulesRequest req, AnnotateLists uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(req.Lists.Select(l => new ListRequest(l.ArmyId, l.ListText)).ToList(), ct))
+            .Select(l => l.ToDto()));
+
         api.MapGet("/tournaments", async (ListTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => t.ToSummaryDto()));
 

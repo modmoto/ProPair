@@ -16,6 +16,8 @@ builder.Services
     .AddPdfExport()
     .AddMongo(mongo)
     .AddMongoSyncQueue(mongo);
+// the rules of army lists are large and repetitive text; static files bring their own compression
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
 // dashboard only – jobs run in the sync process (no AddHangfireServer here)
 builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
 builder.Services.AddProPairAuth(builder.Configuration.GetSection("Auth").Get<AuthOptions>() ?? new AuthOptions(),
@@ -25,6 +27,7 @@ var app = builder.Build();
 
 await app.Services.EnsureMongoIndexesAsync();
 
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/api/rules"), rules => rules.UseResponseCompression());
 app.UseDomainErrors();
 app.UseAuthentication();
 app.UseAuthorization();

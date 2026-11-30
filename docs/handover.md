@@ -21,7 +21,7 @@ Pairing matrix for T9A team tournaments (3–8 players per team). Rate the matri
 - On the user's Mac: `/usr/local/share/dotnet` must come first in the PATH (the x64 dotnet in `/usr/local/bin` has no .NET 11).
 - App: `dotnet run --project src/ProPair.Adapters.Rest --launch-profile http` → http://localhost:5054
 - Sync: `dotnet run --project src/ProPair.Adapters.Sync --launch-profile http` → http://localhost:5090
-- Tests: `dotnet test` (199 domain + 81 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
+- Tests: `dotnet test` (214 domain + 97 application, all green). If `dotnet` picks the x64 8.0 SDK: `~/.dotnet/dotnet`.
 - Sign-in: settings `Auth:*` (see README); in Development the test identity provider.
 - UI checks without touching your own data: run the API with `Mongo__Database=propair_uitest`.
 
@@ -108,6 +108,8 @@ src/
 - Lists arrive cleaned (ACL `Adapters.NewRecruit/Acl/ArmyListTranslator`): units only, placeholder = no list.
 - Army from the raw text: names + translations, otherwise typical units; empty → "unknown" ("?").
 - Force update in the tournament (public, admin UI later). Backfill `POST /sync/backfill?from&to` for testing only.
+- Army rules (design #72): `RulesSyncJob` in the same sync process, source github.com/vflam/t9a, matching in
+  `ProPair.Domain/Rules/ListRules`. Locally the rules are only there after `POST /sync/rules`.
 
 ## Recommendations and practice (state 30.11.2026)
 
@@ -177,9 +179,9 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 - Practice matrices, later: check with real matrices whether teams rate their own side positive in sum, and how both
   teams' views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent
   (today he sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
-- Later, larger: rules lookup in the lists – import units and special rules from New Recruit, tap one in a list to read
-  it while rating (e.g. "what does Fury do?"). First clarify the source: the API calls we use deliver lists as text,
-  no rules texts; also check the licence of the texts.
+- Rules in the lists, later: calculate upgrades into the profile values (the data's modifiers are not evaluated);
+  clarify the licence of the rules texts (the repository has no licence file); ask the repository owner (`vflam`) to
+  publish the French translation there instead of reading it from the website (design #73).
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
 - Pro captains' decisions: option B (quiz) is built, send the links and analyse the export (see "Captain quiz"); option A (analysis of saved practice pairings) is still open.

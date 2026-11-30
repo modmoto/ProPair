@@ -4,6 +4,7 @@
 @inject WhoAmI Me
 @inject NavigationManager Nav
 @inject KnownPreparations Known
+@inject ListRulesStore RulesStore
 
 <PageTitle>ProPair – @_matrix?.Own.Name vs @_matrix?.Opponent.Name</PageTitle>
 
@@ -247,6 +248,8 @@ else
         var source = _source = new MatrixSource(Api, at, Opp);
         await LoadAsync();
         if (_matrix is null || source != _source) return;
+        // all lists of this matchup at once, so their rules are there without network later
+        _ = RulesStore.LoadAsync(_matrix.Own.Players.Concat(_matrix.Opponent.Players));
         var meId = await Me.GetOrPickForDemoAsync(_matrix.Own, _matrix.IsShowcase);
         _me = _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
         var current = at with { Tournament = _matrix.TournamentSlug };

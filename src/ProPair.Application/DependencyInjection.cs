@@ -64,6 +64,16 @@ public static class DependencyInjection
         services.AddScoped<ExportQuiz>();
         services.AddScoped<GetQuiz>();
         services.AddScoped<AnswerQuiz>();
+        services.AddScoped<AnnotateLists>();
+        return services;
+    }
+
+    /// <summary>Only for the sync process, which has the sources.</summary>
+    public static IServiceCollection AddRulesSync(this IServiceCollection services)
+    {
+        services.AddScoped<SyncRules>();
+        services.AddScoped<SyncForeignNames>();
+        services.AddScoped<RulesSyncJob>();
         return services;
     }
 }
