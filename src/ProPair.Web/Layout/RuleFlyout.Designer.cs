@@ -76,14 +76,5 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("Close", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Upgrades.
-        /// </summary>
-        internal static string Upgrades {
-            get {
-                return ResourceManager.GetString("Upgrades", resourceCulture);
-            }
-        }
     }
 }

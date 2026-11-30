@@ -93,7 +93,7 @@ docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST
 - Units, upgrades and special rules in a list can be tapped (design #72).
 - Source: the public repository [vflam/t9a](https://github.com/vflam/t9a) New Recruit builds its lists from (no login; settings `Rules:Repository`, `Rules:Branch`).
 - The sync process copies them into Mongo (collection `rules`): daily 04:00 UTC and once when it starts outside Development, downloaded only when the repository changed. Local or manual: `POST http://localhost:5090/sync/rules`.
-- After changing the translation (`RulesTranslator`) raise its `Version`, otherwise the stored rules stay.
+- After changing the translation (`RulesTranslator`) raise its `Version`, otherwise the stored rules stay. After changing the shape of `ArmyRules` also raise `ArmyRules.CurrentFormat`, and `ListRulesStore.Shape` when the answer to the app changes.
 - French lists (design #73): French names come from the New Recruit website without login (`Rules:FrenchBookId`, collection `foreignNames`), same job times. An internal interface: if it breaks, the last copy stays and English lists are not affected.
 
 ## Sign-in (optional)

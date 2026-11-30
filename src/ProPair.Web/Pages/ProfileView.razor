@@ -1,0 +1,114 @@
+@* A unit's profile in the blocks army builders use: global, defensive, offensive. A value in brackets is what it
+   becomes with equipment, upgrades and mount. *@
+@inject RuleFlyoutState Flyout
+
+<div class="profileview">
+    @foreach (var section in Sections)
+    {
+        <section class="profile-section">
+            @if (section.Kind == "Offensive")
+            {
+                <table class="profile-table attacks">
+                    <thead>
+                    <tr>
+                        <th class="name">@section.Kind</th>
+                        @foreach (var column in Columns(section))
+                        {
+                            <th>@column</th>
+                        }
+                    </tr>
+                    </thead>
+                    @* one body per owner: the rider's parts, then each mount under its name *@
+                    @foreach (var group in section.Rows.GroupBy(r => r.Mount?.Name))
+                    {
+                        <tbody>
+                        @if (group.First().Mount is { } mount)
+                        {
+                            <tr class="mount @(mount.Upgrade ? "upgrade" : "")">
+                                <th colspan="@(Columns(section).Count + 1)">
+                                    @Texts.ProfileView.Mount@(" ")
+                                    @if (Flyout.Has(mount.Card))
+                                    {
+                                        <span class="rulelink" role="button" tabindex="0"
+                                              @onclick="() => Flyout.Follow(mount.Card!)">@mount.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@mount.Name</span>
+                                    }
+                                </th>
+                            </tr>
+                        }
+                        @foreach (var row in group)
+                        {
+                            <tr class="values">
+                                <th class="name" scope="row">@row.Name</th>
+                                @foreach (var column in Columns(section))
+                                {
+                                    <td><ProfileValue Cell="row.Cells.FirstOrDefault(c => c.Label == column)" /></td>
+                                }
+                            </tr>
+                            @if (row.Rules.Count > 0 || row.Tags.Length > 0)
+                            {
+                                <tr class="rowrules">
+                                    <td colspan="@(Columns(section).Count + 1)">
+                                        <RuleLinks Refs="row.Rules" Tags="@row.Tags" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        </tbody>
+                    }
+                </table>
+            }
+            else
+            {
+                <table class="profile-table">
+                    <thead>
+                    <tr>
+                        <th class="name">@section.Kind</th>
+                        @foreach (var column in Columns(section))
+                        {
+                            <th>@column</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in section.Rows)
+                    {
+                        <tr class="values">
+                            <th class="name" scope="row">@row.Name</th>
+                            @foreach (var column in Columns(section))
+                            {
+                                <td><ProfileValue Cell="row.Cells.FirstOrDefault(c => c.Label == column)" /></td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            @if (section.Rules.Count > 0)
+            {
+                <p class="sectionrules"><RuleLinks Refs="section.Rules" /></p>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ProfileSectionDto> Sections { get; set; } = [];
+
+    /// <summary>All characteristics any row has, in their usual order.</summary>
+    private static IReadOnlyList<string> Columns(ProfileSectionDto section)
+    {
+        var order = section.Kind switch
+        {
+            "Global" => new[] { "Cha", "Mob", "Dis", "Rsr", "Hgt" },
+            "Defensive" => ["HP", "Def", "Res", "Arm", "Aeg"],
+            _ => ["Att", "Off", "Str", "AP", "Agi"],
+        };
+        // attacks keep all columns: a mount's part with only strength stays aligned
+        if (section.Kind == "Offensive") return order;
+        return order.Where(c => section.Rows.Any(r => r.Cells.Any(x => x.Label == c))).ToList();
+    }
+}

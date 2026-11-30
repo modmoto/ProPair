@@ -14,13 +14,16 @@ namespace ProPair.Adapters.NewRecruit.Acl;
 /// <item>A unit's own profiles are those of its models (and of a mount it must have); chosen mounts come with
 ///   their option.</item>
 /// <item>Groups of options are only structure of the army builder and are dissolved.</item>
-/// <item>Conditions and modifiers are not evaluated: values and rules are the basic ones.</item>
+/// <item>Changes of characteristics ("modifiers" with "affects") are kept per upgrade and per model. Left out:
+///   those with conditions on the rest of the army, changes of rule names, and bonuses that do not always apply –
+///   marked "&lt;conditional&gt;" by the army books (charge, duel …), or items used once or activated. The shield is
+///   marked too (not with a two-handed weapon in close combat) but counts, as it applies nearly always.</item>
 /// </list>
 /// </summary>
 public static partial class RulesTranslator
 {
     /// <summary>Raise it when the translation changes: stored rules are then built again.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     private const int MaxDepth = 8;
 
@@ -57,16 +60,21 @@ public static partial class RulesTranslator
         private readonly Dictionary<string, RuleCard> _cards = [];
         private readonly Dictionary<string, string> _keys = [];   // content of a card → its key
         private readonly Dictionary<string, string> _names = [];
+        private readonly Dictionary<string, string> _characteristics = []; // type id → name, e.g. "Str"
 
         public ArmyRules Translate(string armyId, JsonElement catalogue, IReadOnlyList<JsonElement> shared)
         {
+            foreach (var type in shared.SelectMany(r => Items(r, "profileTypes")))
+                foreach (var characteristic in Items(type, "characteristicTypes"))
+                    _characteristics[Text(characteristic, "id")] = Text(characteristic, "name");
+
             // all texts by name, the army's own first
             AddTexts(catalogue);
             foreach (var root in shared) AddTexts(root);
 
             var units = UnitEntries(catalogue).Select(Unit).ToList();
             LinkNamedRules();
-            return new ArmyRules(armyId, units, _cards, _names);
+            return new ArmyRules(armyId, units, _cards, _names, ArmyRules.CurrentFormat);
         }
 
         private void AddTexts(JsonElement node)
@@ -100,7 +108,7 @@ public static partial class RulesTranslator
 
         private UnitRules Unit(JsonElement entry)
         {
-            var models = Models(entry, []);
+            var models = Models(entry, [], null);
             return new UnitRules(Text(entry, "name"), models, Options(entry, []));
         }
 
@@ -132,17 +140,20 @@ public static partial class RulesTranslator
                 var id = Text(Resolve(child), "id");
                 if (!path.Add(id)) return;
                 var name = Name(child);
-                var models = Models(child, []);
+                var models = Models(child, [], Text(Resolve(child), "type") == "mount" ? name : null);
                 // what a mount's profile already lists as its rules is not repeated as text
-                var listed = models.SelectMany(m => m.Rules).Select(r => RuleName.Of(RuleName.Base(r.Name))).ToHashSet();
+                var listed = models.SelectMany(m => m.AllRules()).Select(r => RuleName.Of(RuleName.Base(r.Name))).ToHashSet();
                 var sections = Sections(child).Where(s => !listed.Contains(RuleName.Of(s.Title))).ToList();
                 var card = sections.Count + models.Count == 0 ? null : Card(new RuleCard(name, sections, models));
-                options.Add(new UnitOption(name, card, models, Options(child, path)));
+                // a mount's changes sit on its profiles already
+                var changes = models.Count == 0 ? Changes(child) : Changes(child).Where(c => c.ToRider).ToList();
+                options.Add(new UnitOption(name, card, models, Options(child, path), changes.Count == 0 ? null : changes));
                 path.Remove(id);
             }
         }
 
-        private List<ModelProfile> Models(JsonElement entry, HashSet<string> seen)
+        /// <param name="mount">The mount the entry belongs to; null for a rider.</param>
+        private List<ModelProfile> Models(JsonElement entry, HashSet<string> seen, string? mount)
         {
             var result = new List<ModelProfile>();
             if (!seen.Add(Text(Resolve(entry), "id"))) return result;
@@ -152,56 +163,170 @@ public static partial class RulesTranslator
             var stats = profiles.Where(p => StatKinds.Contains(Text(p, "typeName"))).ToList();
             if (stats.Count > 0)
             {
-                var lines = stats.OrderBy(p => Array.IndexOf(StatKinds, Text(p, "typeName"))).Select(Line).ToList();
-                result.Add(new ModelProfile(Name(entry), lines, Refs(entry, stats)));
+                var changes = Changes(entry);
+                result.Add(new ModelProfile(Name(entry), Lines(entry, stats), mount,
+                    changes.Count == 0 ? null : changes));
             }
 
             foreach (var node in WithTarget(entry))
                 foreach (var child in Items(node, "selectionEntries").Concat(Items(node, "entryLinks")))
                 {
                     var type = Text(Resolve(child), "type");
-                    if (type == "model" || type == "mount" && Required(child)) result.AddRange(Models(child, seen));
+                    if (type != "model" && !(type == "mount" && Required(child))) continue;
+                    // a part of a mount belongs to that mount, e.g. the chassis of a platform
+                    result.AddRange(Models(child, seen, mount ?? (type == "mount" ? Name(child) : null)));
                 }
 
             return result;
         }
 
-        private static StatLine Line(JsonElement profile) => new(Text(profile, "typeName"), Text(profile, "name"),
-            Items(profile, "characteristics")
-                .Where(c => Text(c, "name") is not ("Rules" or "Tags"))
-                .Select(c => new Stat(Text(c, "name"), Value(Text(c, "$text"))))
-                .Where(s => s.Value.Length > 0)
-                .ToList());
+        /// <summary>The blocks of characteristics, each with the rules, weapons and equipment that belong to it.</summary>
+        private List<StatLine> Lines(JsonElement entry, List<JsonElement> stats)
+        {
+            var ordered = stats.OrderBy(p => Array.IndexOf(StatKinds, Text(p, "typeName"))).ToList();
+            var linked = WithTarget(entry).SelectMany(n => Items(n, "infoLinks")).Where(Shown)
+                .Select(l => (Name: LinkName(l), Section: Section(Resolve(l))))
+                .Where(l => l.Section is not null)
+                .Select(l => (l.Name, l.Section!.Kind, Card: Card(new RuleCard(l.Section.Title, [l.Section], []))))
+                .ToList();
+
+            var refs = ordered.Select(_ => new List<RuleRef>()).ToList();
+            var listed = new HashSet<string>();
+            for (var i = 0; i < ordered.Count; i++)
+                foreach (var name in SplitRules(Characteristic(ordered[i], "Rules")))
+                {
+                    var key = RuleName.Of(RuleName.Base(name));
+                    var card = linked.FirstOrDefault(l => RuleName.Of(RuleName.Base(l.Name)) == key).Card
+                               ?? _names.GetValueOrDefault(key);
+                    listed.Add(key);
+                    refs[i].Add(new RuleRef(name, card));
+                }
+
+            // linked but not written in a block: weapons to the attacks, armour to the defence, the rest to the model
+            foreach (var (name, kind, card) in linked)
+            {
+                if (!listed.Add(RuleName.Of(RuleName.Base(name)))) continue;
+                var block = kind is "Melee Weapon" or "Ranged Weapon" or "Attack Attribute" ? "Offensive"
+                    : kind is "Armour" ? "Defensive"
+                    : "Global";
+                var at = Math.Max(0, ordered.FindIndex(p => Text(p, "typeName") == block));
+                refs[at].Add(new RuleRef(name, card));
+            }
+
+            return ordered.Select((p, i) => new StatLine(Text(p, "typeName"),
+                    MountSuffix().Replace(Text(p, "name"), ""),
+                    Items(p, "characteristics")
+                        .Where(c => Text(c, "name") is not ("Rules" or "Tags"))
+                        .Select(c => new Stat(Text(c, "name"), Value(Text(c, "$text"))))
+                        .Where(s => s.Value.Length > 0)
+                        .ToList(),
+                    refs[i],
+                    string.Join(", ", SplitRules(Characteristic(p, "Tags")))))
+                .ToList();
+        }
+
+        /// <summary>A link may rename what it points at, e.g. "Aegis" to "Aegis (5+)".</summary>
+        private string LinkName(JsonElement link) => Items(link, "modifiers")
+            .Where(m => Text(m, "field") == "name" && Text(m, "type") == "set" && !Conditional(m))
+            .Select(m => Text(m, "value"))
+            .LastOrDefault() ?? Name(link);
+
+        private static string Characteristic(JsonElement profile, string name) => Items(profile, "characteristics")
+            .Where(c => Text(c, "name") == name).Select(c => Text(c, "$text")).FirstOrDefault() ?? "";
+
+        private static bool Conditional(JsonElement modifier) =>
+            Items(modifier, "conditions").Any() || Items(modifier, "conditionGroups").Any();
+
+        /// <summary>
+        /// What an entry does to characteristics: its own changes and those of the weapons and items linked to it.
+        /// </summary>
+        private List<StatChange> Changes(JsonElement entry)
+        {
+            var changes = new List<StatChange>();
+            var source = RuleName.Of(Name(entry));
+            foreach (var node in WithTarget(entry))
+            {
+                Add(node, source, false);
+                foreach (var profile in Items(node, "profiles"))
+                {
+                    var weapon = Text(profile, "typeName") == "Melee Weapon";
+                    if (weapon || !Temporary(profile)) Add(profile, RuleName.Of(Text(profile, "name")), weapon);
+                }
+                foreach (var link in Items(node, "infoLinks").Where(Shown))
+                {
+                    var target = Resolve(link);
+                    var name = RuleName.Of(Name(link));
+                    var weapon = Text(target, "typeName") == "Melee Weapon";
+                    if (!weapon && Temporary(target)) continue;
+                    Add(link, name, weapon);
+                    Add(target, name, weapon);
+                }
+            }
+
+            return changes.Distinct().ToList();
+
+            void Add(JsonElement node, string from, bool weapon)
+            {
+                var modifiers = Items(node, "modifiers")
+                    .Concat(Items(node, "modifierGroups").Where(g => !Conditional(g)).SelectMany(g => Items(g, "modifiers")));
+                foreach (var modifier in modifiers)
+                    if (Change(modifier, from, weapon) is { } change)
+                        changes.Add(change);
+            }
+        }
+
+        private static bool Temporary(JsonElement profile) =>
+            Items(profile, "characteristics").Any(c => ShortLived().IsMatch(Plain(Text(c, "$text"))));
+
+        private StatChange? Change(JsonElement modifier, string source, bool weapon)
+        {
+            if (source != "shield"
+                && Text(modifier, "comment").StartsWith("<conditional>", StringComparison.OrdinalIgnoreCase))
+                return null;
+            // "self.profiles.Offensive"; the "entries.recursive" twins repeat it for upgrades of whole units
+            const string Own = "self.profiles.";
+            var affects = Text(modifier, "affects");
+            if (!affects.StartsWith(Own, StringComparison.Ordinal)) return null;
+            if (!_characteristics.TryGetValue(Text(modifier, "field"), out var stat) || stat is "Rules" or "Tags") return null;
+
+            var kind = Text(modifier, "type") switch
+            {
+                "set" => ChangeKind.Set,
+                "increment" or "decrement" => ChangeKind.Add,
+                "ceil" => ChangeKind.AtMost,
+                "floor" => ChangeKind.AtLeast,
+                _ => (ChangeKind?)null,
+            };
+            if (kind is null) return null;
+            var value = Text(modifier, "value");
+            if (Text(modifier, "type") == "decrement") value = "-" + value;
+            // a few army books still set mobility as the old march distance, twice as far as their text says
+            if (stat == "Mar" && kind == ChangeKind.Set && int.TryParse(value, out var march) && march > 10)
+                value = $"{march / 2}";
+
+            // the only condition we know: "the model has this item at least n times" (runes add up)
+            var needs = 1;
+            if (Items(modifier, "conditionGroups").Any() || Items(modifier, "repeats").Any()) return null;
+            foreach (var condition in Items(modifier, "conditions"))
+            {
+                if (Text(condition, "type") != "atLeast" || Text(condition, "scope") != "non-upgrade-entry-self"
+                    || !byId.TryGetValue(Text(condition, "childId"), out var child)
+                    || RuleName.Of(Text(child, "name")) != source
+                    || !int.TryParse(Text(condition, "value"), out needs))
+                    return null;
+                // each step is a change of its own
+                value = Text(modifier, "value");
+            }
+
+            return new StatChange(source, affects[Own.Length..], stat, kind.Value, value, weapon,
+                Text(modifier, "scope") == "parent", needs);
+        }
 
         private static string Value(string text)
         {
             var value = Plain(text);
             if (value.Contains("undefined", StringComparison.Ordinal)) return "";
             return value == "seeMount" ? "Mount" : value;
-        }
-
-        /// <summary>Special rules and equipment of a model: those in its characteristics and those linked to it.</summary>
-        private List<RuleRef> Refs(JsonElement entry, List<JsonElement> stats)
-        {
-            var linked = WithTarget(entry).SelectMany(n => Items(n, "infoLinks")).Where(Shown)
-                .Select(l => (Name: Name(l), Section: Section(Resolve(l))))
-                .Where(l => l.Section is not null)
-                .Select(l => (l.Name, Card: Card(new RuleCard(l.Section!.Title, [l.Section], []))))
-                .ToList();
-            var written = stats.SelectMany(p => Items(p, "characteristics"))
-                .Where(c => Text(c, "name") == "Rules")
-                .SelectMany(c => SplitRules(Text(c, "$text")));
-
-            var refs = new Dictionary<string, RuleRef>();
-            foreach (var name in written)
-            {
-                var key = RuleName.Of(RuleName.Base(name));
-                var card = linked.FirstOrDefault(l => RuleName.Of(l.Name) == key).Card ?? _names.GetValueOrDefault(key);
-                refs.TryAdd(key, new RuleRef(name, card));
-            }
-
-            foreach (var (name, card) in linked) refs.TryAdd(RuleName.Of(RuleName.Base(name)), new RuleRef(name, card));
-            return refs.Values.ToList();
         }
 
         /// <summary>The texts of an option: its own and those linked to it.</summary>
@@ -332,6 +457,14 @@ public static partial class RulesTranslator
     /// <summary>"Fearless, Devastating Charge (1 St, 1 AP)" → two rules.</summary>
     private static IEnumerable<string> SplitRules(string text) =>
         Comma().Split(Plain(text.Replace("<br>", ","))).Select(r => r.Trim()).Where(r => r.Length > 0);
+
+    /// <summary>Items whose bonus lasts only a while; the army books do not mark all of them.</summary>
+    [GeneratedRegex(@"one use only|\b(can|may) be activated|can choose to|while another friendly", RegexOptions.IgnoreCase)]
+    private static partial Regex ShortLived();
+
+    /// <summary>The attacks of a mount are often named "Horse (mount)".</summary>
+    [GeneratedRegex(@"\s*\(mount\)\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex MountSuffix();
 
     /// <summary>A comma outside brackets.</summary>
     [GeneratedRegex(@",(?![^()]*\))")]

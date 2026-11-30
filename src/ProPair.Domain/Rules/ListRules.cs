@@ -15,9 +15,8 @@ public sealed record AnnotatedLine(int Index, IReadOnlyList<ListTerm> Terms);
 /// <summary>A part of a line that opens a card.</summary>
 public sealed record ListTerm(int Start, int Length, string Card);
 
-/// <param name="Upgrades">Only on a unit: what the line gives it, as written.</param>
-public sealed record ListCard(string Name, IReadOnlyList<RuleSection> Sections, IReadOnlyList<ModelProfile> Models,
-    IReadOnlyList<RuleRef> Upgrades);
+/// <param name="Profile">Of a unit or mount: its characteristics, rules and upgrades.</param>
+public sealed record ListCard(string Name, IReadOnlyList<RuleSection> Sections, IReadOnlyList<ProfileSection> Profile);
 
 /// <summary>
 /// Finds units and upgrades of a list in the rules of its army. Lines read "480 - 10 Unit, Option, Option (Sub, Sub)".
@@ -112,8 +111,8 @@ public static partial class ListRules
     private sealed class Line(ArmyRules rules, ForeignNames translation)
     {
         private readonly List<ListTerm> _terms = [];
-        private readonly List<RuleRef> _upgrades = [];
-        private readonly List<ModelProfile> _mounts = [];
+        private readonly List<Taken> _taken = [];
+        private readonly List<Mounted> _mounts = [];
         private UnitRules? _unit;
 
         public List<ListTerm> Read(string line, int index, List<Segment> parts, Dictionary<string, UnitRules> units,
@@ -130,30 +129,39 @@ public static partial class ListRules
             var first = parts[0];
             var unitName = nameParts == 1 ? (first.NameStart, first.NameEnd) : (first.NameStart, parts[nameParts - 1].End);
             // "Unit (Option, Option)": what is in brackets behind the unit belongs to it
-            if (nameParts == 1) Options(line, first.Children, null);
-            Options(line, parts.Skip(nameParts), null);
+            if (nameParts == 1) Options(line, first.Children, null, null);
+            Options(line, parts.Skip(nameParts), null, null);
 
             if (_unit is null) return _terms.OrderBy(t => t.Start).ToList();
 
             var key = $"@{index}";
-            var models = _unit.Models.Concat(_mounts).DistinctBy(m => m.Name).ToList();
-            used[key] = new ListCard(_unit.Name, [], models, _upgrades);
+            var riders = _unit.Models.Where(m => m.Mount is null).ToList();
+            // mounts the unit always has, then the chosen ones
+            var mounts = _unit.Models.Where(m => m.Mount is not null).GroupBy(m => m.Mount!)
+                .Select(g => new Mounted(new MountRef(g.Key, InArmy([RuleName.Of(g.Key)]), false), g.ToList()))
+                .Concat(_mounts)
+                .DistinctBy(m => m.Ref.Name)
+                .ToList();
+            used[key] = new ListCard(_unit.Name, [], UnitProfile.Build(riders, mounts, _taken));
             _terms.Add(new ListTerm(unitName.Item1, unitName.Item2 - unitName.Item1, key));
             return _terms.OrderBy(t => t.Start).ToList();
         }
 
-        private void Options(string line, IEnumerable<Segment> segments, UnitOption? parent)
+        /// <param name="mount">The mount these options are taken for, if one.</param>
+        private void Options(string line, IEnumerable<Segment> segments, UnitOption? parent, string? mount)
         {
             foreach (var segment in segments)
             {
                 if (segment.NameEnd <= segment.NameStart) continue;
-                var option = Term(line, segment.NameStart, segment.NameEnd, parent, segment.Start);
-                Options(line, segment.Children, option ?? parent);
+                var option = Term(line, segment, segment.NameStart, segment.NameEnd, parent, mount, segment.Start);
+                var below = option is { Models.Count: > 0 } ? option.Name : mount;
+                Options(line, segment.Children, option ?? parent, below);
             }
         }
 
         /// <param name="written">Where the upgrade starts as written, with its count ("2x Rune of Might").</param>
-        private UnitOption? Term(string line, int start, int end, UnitOption? parent, int written)
+        private UnitOption? Term(string line, Segment segment, int start, int end, UnitOption? parent, string? mount,
+            int written)
         {
             var name = line[start..end];
             var found = Find(name, parent);
@@ -166,18 +174,32 @@ public static partial class ListRules
                     var right = (Start: start + at + joint.Length, End: end);
                     if (Find(line[left.Start..left.End], parent) is null && Find(line[right.Start..right.End], parent) is null)
                         continue;
-                    var first = Term(line, left.Start, left.End, parent, written);
-                    var second = Term(line, right.Start, right.End, parent, right.Start);
+                    var first = Term(line, segment, left.Start, left.End, parent, mount, written);
+                    var second = Term(line, segment, right.Start, right.End, parent, mount, right.Start);
                     return first ?? second;
                 }
 
             var card = found?.Card;
-            _upgrades.Add(new RuleRef(line[written..end], card));
             if (card is not null) _terms.Add(new ListTerm(start, end - start, card));
+            // an option below a mount in the army book belongs to it, however the list writes it
+            var owner = found?.Option is { } o ? _mounts.FirstOrDefault(m => Holds(m.Ref.Name, o))?.Ref.Name ?? mount : mount;
+            var count = Count().Match(line[segment.Start..end]) is { Success: true } c
+                ? int.Parse(c.Value.TrimEnd().TrimEnd('x'))
+                : 1;
+            var kind = card is not null && rules.Cards.TryGetValue(card, out var text)
+                ? text.Sections.FirstOrDefault()?.Kind
+                : null;
+            _taken.Add(new Taken(new RuleRef(line[written..end], card), found?.Option, kind, owner, count));
             if (found?.Option is not { } option) return null;
-            _mounts.AddRange(option.Models);
+            if (option.Models.Count > 0) _mounts.Add(new Mounted(new MountRef(option.Name, card, true), option.Models));
             return option;
         }
+
+        private bool Holds(string mount, UnitOption option) => Search(_unit?.Options, [RuleName.Of(mount)]) is { } owner
+            && Descendants(owner).Any(d => ReferenceEquals(d, option));
+
+        private static IEnumerable<UnitOption> Descendants(UnitOption option) =>
+            option.Options.SelectMany(o => Descendants(o).Prepend(o));
 
         /// <summary>Closest first: below the parent option, in the unit, in its special rules, in the army.</summary>
         private Found? Find(string name, UnitOption? parent)
@@ -186,7 +208,7 @@ public static partial class ListRules
             var option = Search(parent?.Options, forms) ?? Search(_unit?.Options, forms);
             if (option is not null) return new Found(option, option.Card ?? InArmy(forms));
 
-            var own = _unit?.Models.Concat(_mounts).SelectMany(m => m.Rules)
+            var own = _unit?.Models.Concat(_mounts.SelectMany(m => m.Models)).SelectMany(m => m.AllRules())
                 .FirstOrDefault(r => r.Card is not null && forms.Contains(RuleName.Of(RuleName.Base(r.Name))));
             var card = own?.Card ?? InArmy(forms);
             return card is null ? null : new Found(null, card);
@@ -230,7 +252,10 @@ public static partial class ListRules
         void Add(string key)
         {
             if (cards.ContainsKey(key) || !rules.Cards.TryGetValue(key, out var card)) return;
-            var listCard = new ListCard(card.Name, card.Sections, card.Models, []);
+            var profile = card.Models.Count == 0
+                ? []
+                : UnitProfile.Build([], [new Mounted(new MountRef(card.Name, null, false), card.Models)], []);
+            var listCard = new ListCard(card.Name, card.Sections, profile);
             cards[key] = listCard;
             foreach (var next in Named(listCard)) open.Enqueue(next);
         }
@@ -240,7 +265,8 @@ public static partial class ListRules
     }
 
     private static IEnumerable<string> Named(ListCard card) =>
-        card.Models.SelectMany(m => m.Rules).Concat(card.Upgrades).Select(r => r.Card)
+        card.Profile.SelectMany(s => s.Rules.Concat(s.Rows.SelectMany(r => r.Rules))).Select(r => r.Card)
+            .Concat(card.Profile.SelectMany(s => s.Rows).Select(r => r.Mount?.Card))
             .Concat(card.Sections.SelectMany(s => s.Fields).SelectMany(f => f.Text).Select(t => t.Card))
             .OfType<string>();
 

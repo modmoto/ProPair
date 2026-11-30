@@ -9,7 +9,8 @@ public class ListRulesTests
 
     private static UnitOption Option(string name, string? card, params UnitOption[] options) => new(name, card, [], options);
 
-    private static ModelProfile Model(string name, params RuleRef[] rules) => new(name, [], rules);
+    private static ModelProfile Model(string name, params RuleRef[] rules) =>
+        new(name, [new StatLine("Global", name, [], rules)]);
 
     private static readonly ArmyRules Army = new("daemon-legions",
         [
@@ -21,7 +22,8 @@ public class ListRulesTests
             ]),
             new UnitRules("Knight", [Model("Knight")],
             [
-                new UnitOption("Horse", "horse", [Model("Horse", new RuleRef("Swiftstride", "swiftstride"))], []),
+                new UnitOption("Horse", "horse",
+                    [Model("Horse", new RuleRef("Swiftstride", "swiftstride")) with { Mount = "Horse" }], []),
                 Option("Paired Weapons", "paired weapons", Option("Rune of Might", "rune of might")),
                 Option("General", "general"),
                 Option("Totem Bearer", "totem bearer#2"),
@@ -64,15 +66,19 @@ public class ListRulesTests
             ["Myrmidons→@0", "Spear→spear", "Standard Bearer→standard bearer", "Banner of Unity→banner of unity"],
             Terms("295 - 15 Myrmidons, Spear, Standard Bearer (Banner of Unity)"));
 
+    /// <summary>All rules of a unit card, block by block.</summary>
+    private static IEnumerable<RuleRef> Rules(ListCard card) =>
+        card.Profile.SelectMany(s => s.Rows.SelectMany(r => r.Rules).Concat(s.Rules));
+
     [Fact]
-    public void Unit_card_shows_profile_and_lists_the_upgrades_of_the_line_again()
+    public void Unit_card_has_its_own_rules_and_the_upgrades_of_the_line_marked_as_such()
     {
         var list = ListRules.Annotate(Army, "295 - 15 Myrmidons, Spear, Flag of Nowhere, Standard Bearer");
 
-        var unit = list.Cards["@0"];
-        Assert.Equal("Fury", Assert.Single(Assert.Single(unit.Models).Rules).Name);
-        Assert.Equal([new RuleRef("Spear", "spear"), new RuleRef("Flag of Nowhere", null),
-            new RuleRef("Standard Bearer", "standard bearer")], unit.Upgrades);
+        // the spear is a weapon: it stands with the attacks, of which this unit has none here
+        Assert.Equal([new RuleRef("Spear", "spear", true), new RuleRef("Fury", "fury"),
+                new RuleRef("Flag of Nowhere", null, true), new RuleRef("Standard Bearer", "standard bearer", true)],
+            Rules(list.Cards["@0"]).OrderByDescending(r => r.Name == "Spear"));
     }
 
     [Fact]
@@ -89,7 +95,7 @@ public class ListRulesTests
     {
         var list = ListRules.Annotate(Army, "170 - Knight, Horse");
 
-        Assert.Equal(["Knight", "Horse"], list.Cards["@0"].Models.Select(m => m.Name));
+        Assert.Contains(new RuleRef("Swiftstride", "swiftstride", true), Rules(list.Cards["@0"]));
         Assert.True(list.Cards.ContainsKey("swiftstride"));
     }
 
@@ -98,8 +104,8 @@ public class ListRulesTests
     {
         Assert.Equal(["Knight→@0", "Paired Weapons→paired weapons", "Rune of Might→rune of might"],
             Terms("380 - Knight, Paired Weapons (2x Rune of Might)"));
-        Assert.Contains(new RuleRef("2x Rune of Might", "rune of might"),
-            ListRules.Annotate(Army, "380 - Knight, Paired Weapons (2x Rune of Might)").Cards["@0"].Upgrades);
+        Assert.Contains(new RuleRef("2x Rune of Might", "rune of might", true),
+            Rules(ListRules.Annotate(Army, "380 - Knight, Paired Weapons (2x Rune of Might)").Cards["@0"]));
     }
 
     [Fact]
@@ -163,8 +169,8 @@ public class ListRulesTests
     {
         var list = ListRules.Annotate(Army, "295 - Myrmidons, Lance, Porte-étendard", French);
 
-        Assert.Equal([new RuleRef("Lance", "spear"), new RuleRef("Porte-étendard", "standard bearer")],
-            list.Cards["@0"].Upgrades);
+        Assert.Equal([new RuleRef("Lance", "spear", true), new RuleRef("Porte-étendard", "standard bearer", true)],
+            Rules(list.Cards["@0"]).Where(r => r.Upgrade).OrderBy(r => r.Name, StringComparer.Ordinal));
         Assert.Equal("Spear", list.Cards["spear"].Name);
     }
 

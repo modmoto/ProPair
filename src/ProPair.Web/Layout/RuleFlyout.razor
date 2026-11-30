@@ -19,14 +19,9 @@
         </header>
         @* keyed: a followed card starts at its top *@
         <div class="rule-body" @key="(card, Flyout.Depth)">
-            @foreach (var model in card.Models)
+            @if (card.Profile.Count > 0)
             {
-                <ModelProfileView Model="model" ShowName="@(card.Models.Count > 1 || model.Name != card.Name)" />
-            }
-            @if (card.Upgrades.Count > 0)
-            {
-                <h3>@Texts.RuleFlyout.Upgrades</h3>
-                <RuleChips Refs="card.Upgrades" />
+                <ProfileView Sections="card.Profile" />
             }
             @foreach (var section in card.Sections)
             {

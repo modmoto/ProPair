@@ -665,6 +665,26 @@
     <EmbeddedResource Update="Pages\ProgressLabel.pl.resx">
       <DependentUpon>ProgressLabel.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProfileView.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.de.resx">
+      <DependentUpon>ProfileView.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.fr.resx">
+      <DependentUpon>ProfileView.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.it.resx">
+      <DependentUpon>ProfileView.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.es.resx">
+      <DependentUpon>ProfileView.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ProfileView.pl.resx">
+      <DependentUpon>ProfileView.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Quiz.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Quiz.Designer.cs</LastGenOutput>

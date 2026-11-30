@@ -37,13 +37,16 @@ internal static class DtoMapping
             c.Value.Sections.Select(s => new RuleSectionDto(s.Title, s.Kind,
                 s.Fields.Select(f => new RuleFieldDto(f.Label,
                     f.Text.Select(r => new TextRunDto(r.Text, r.Bold, r.Italic, r.Card)).ToList())).ToList())).ToList(),
-            c.Value.Models.Select(m => new ModelProfileDto(m.Name,
-                m.Lines.Select(l => new StatLineDto(l.Kind, l.Name,
-                    l.Stats.Select(s => new StatDto(s.Label, s.Value)).ToList())).ToList(),
-                m.Rules.Select(ToDto).ToList())).ToList(),
-            c.Value.Upgrades.Select(ToDto).ToList())));
+            c.Value.Profile.Select(ToDto).ToList())));
 
-    private static RuleRefDto ToDto(this RuleRef r) => new(r.Name, r.Card);
+    private static ProfileSectionDto ToDto(this ProfileSection s) => new(s.Kind,
+        s.Rows.Select(r => new ProfileRowDto(r.Name,
+            r.Mount is { } m ? new MountRefDto(m.Name, m.Card, m.Upgrade) : null,
+            r.Cells.Select(c => new ProfileCellDto(c.Label, c.Value, c.Now)).ToList(),
+            r.Rules.Select(ToDto).ToList(), r.Tags)).ToList(),
+        s.Rules.Select(ToDto).ToList());
+
+    private static RuleRefDto ToDto(this RuleRef r) => new(r.Name, r.Card, r.Upgrade);
 
     public static IReadOnlyList<RatingLevelDto> ToDto(this RatingScale s) =>
         s.Levels.Select(l => new RatingLevelDto(l.Key, l.Label, l.Color, l.Score)).ToList();

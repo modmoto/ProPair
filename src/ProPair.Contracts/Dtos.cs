@@ -336,9 +336,9 @@ public sealed record RuleLineDto(int Index, IReadOnlyList<RuleTermDto> Terms);
 
 public sealed record RuleTermDto(int Start, int Length, string Card);
 
-/// <param name="Upgrades">Only on a unit: what its line gives it.</param>
+/// <param name="Profile">Of a unit or mount: its characteristics, rules and upgrades.</param>
 public sealed record RuleCardDto(string Name, IReadOnlyList<RuleSectionDto> Sections,
-    IReadOnlyList<ModelProfileDto> Models, IReadOnlyList<RuleRefDto> Upgrades);
+    IReadOnlyList<ProfileSectionDto> Profile);
 
 public sealed record RuleSectionDto(string Title, string Kind, IReadOnlyList<RuleFieldDto> Fields);
 
@@ -351,11 +351,18 @@ public sealed record TextRunDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Italic = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] string? Card = null);
 
-public sealed record ModelProfileDto(string Name, IReadOnlyList<StatLineDto> Lines, IReadOnlyList<RuleRefDto> Rules);
+/// <param name="Kind">"Global", "Defensive" or "Offensive".</param>
+/// <param name="Rules">Rules of the whole block; offensive ones sit at their row.</param>
+public sealed record ProfileSectionDto(string Kind, IReadOnlyList<ProfileRowDto> Rows, IReadOnlyList<RuleRefDto> Rules);
 
-/// <param name="Kind">"Global", "Defensive", "Offensive" or "Size".</param>
-public sealed record StatLineDto(string Kind, string Name, IReadOnlyList<StatDto> Stats);
+public sealed record ProfileRowDto(string Name, MountRefDto? Mount, IReadOnlyList<ProfileCellDto> Cells,
+    IReadOnlyList<RuleRefDto> Rules, string Tags);
 
-public sealed record StatDto(string Label, string Value);
+/// <param name="Upgrade">The mount was chosen; otherwise the unit always has it.</param>
+public sealed record MountRefDto(string Name, string? Card, bool Upgrade);
 
-public sealed record RuleRefDto(string Name, string? Card);
+/// <param name="Now">The value with equipment, upgrades and mount, where it differs from the printed one.</param>
+public sealed record ProfileCellDto(string Label, string Value, string? Now);
+
+/// <param name="Upgrade">The unit only has it because of its upgrades.</param>
+public sealed record RuleRefDto(string Name, string? Card, bool Upgrade);

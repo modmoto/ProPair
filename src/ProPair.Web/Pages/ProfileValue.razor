@@ -1,0 +1,14 @@
+@* One characteristic: the printed value, below it in brackets what it becomes. *@
+
+@if (Cell is not null)
+{
+    <span>@Cell.Value</span>
+    @if (Cell.Now is not null)
+    {
+        <span class="now">(@Cell.Now)</span>
+    }
+}
+
+@code {
+    [Parameter] public ProfileCellDto? Cell { get; set; }
+}

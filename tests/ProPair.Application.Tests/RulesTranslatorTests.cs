@@ -8,7 +8,9 @@ public class RulesTranslatorTests
 {
     // the shape of the army books, cut down: a shared file with texts, an army with one unit, an upgrade and a mount
     private const string GameSystem = """
-        { "gameSystem": { "id": "gs", "sharedProfiles": [
+        { "gameSystem": { "id": "gs",
+          "profileTypes": [ { "name": "Offensive", "characteristicTypes": [ { "id": "t-ap", "name": "AP" }, { "id": "t-mar", "name": "Mar" } ] } ],
+          "sharedProfiles": [
             { "id": "r-fury", "name": "Fury", "typeName": "Attack Attribute",
               "characteristics": [ { "name": "Attack Attribute", "$text": "One more hit on a <b>6</b>." } ] },
             { "id": "r-reach", "name": "Fight in Extra Rank", "typeName": "Rule",
@@ -30,14 +32,26 @@ public class RulesTranslatorTests
                       { "name": "Att", "$text": "1" }, { "name": "Rules", "$text": "Fury" } ] } ],
                 "selectionEntryGroups": [ { "id": "g", "name": "Weapons", "selectionEntries": [
                   { "id": "o-spear", "name": "Spear", "type": "upgrade",
-                    "infoLinks": [ { "id": "i1", "name": "Spear", "targetId": "w-spear" } ] } ] } ],
+                    "infoLinks": [ { "id": "i1", "name": "Spear", "targetId": "w-spear" } ] },
+                  { "id": "o-banner", "name": "Banner", "type": "upgrade",
+                    "infoLinks": [ { "id": "i2", "name": "Banner", "targetId": "banner" } ] } ] } ],
                 "entryLinks": [ { "id": "l2", "name": "Steed", "type": "selectionEntry", "targetId": "steed" } ]
               } ] },
             { "id": "steed", "name": "Steed", "type": "mount", "profiles": [
                 { "id": "p3", "name": "Steed", "typeName": "Offensive", "characteristics": [ { "name": "Att", "$text": "2" } ] } ] }
           ],
           "sharedProfiles": [ { "id": "w-spear", "name": "Spear", "typeName": "Melee Weapon", "characteristics": [
-              { "name": "Melee Weapon", "$text": "+1 AP. <b>Fight in Extra Rank</b>." } ] } ]
+              { "name": "Melee Weapon", "$text": "+1 AP. <b>Fight in Extra Rank</b>." } ],
+            "modifiers": [
+              { "field": "t-ap", "type": "increment", "value": 1, "affects": "self.profiles.Offensive" },
+              { "field": "t-ap", "type": "increment", "value": 1, "affects": "entries.recursive.profiles.Offensive" },
+              { "field": "t-ap", "type": "increment", "value": 2, "affects": "self.profiles.Offensive",
+                "comment": "<conditional> Charging" },
+              { "field": "t-ap", "type": "increment", "value": 5, "affects": "self.profiles.Offensive",
+                "conditions": [ { "type": "atLeast", "childId": "unit", "scope": "roster", "value": 1 } ] } ] },
+            { "id": "banner", "name": "Banner", "typeName": "Banner Enchant", "characteristics": [
+              { "name": "Banner Enchant", "$text": "<b>One use only.</b> +1 AP." } ],
+            "modifiers": [ { "field": "t-ap", "type": "increment", "value": 1, "affects": "self.profiles.Offensive" } ] } ]
         } }
         """;
 
@@ -54,9 +68,22 @@ public class RulesTranslatorTests
         var unit = Assert.Single(Army.Units, u => u.Name == "Myrmidons");
         var model = Assert.Single(unit.Models);
         Assert.Equal([new Stat("Adv", "5")], model.Lines[0].Stats);
-        Assert.Equal(["Stomp Attack (1)", "Swift", "Fury"], model.Rules.Select(r => r.Name));
-        Assert.Equal("Fury", Army.Cards[model.Rules[2].Card!].Name);
-        Assert.Null(model.Rules[1].Card);
+        // rules stay with the characteristics they are written under
+        Assert.Equal(["Stomp Attack (1)", "Swift"], model.Lines[0].Rules.Select(r => r.Name));
+        var fury = Assert.Single(model.Lines[1].Rules);
+        Assert.Equal("Fury", Army.Cards[fury.Card!].Name);
+        Assert.Null(model.Lines[0].Rules[1].Card);
+    }
+
+    [Fact]
+    public void An_upgrade_keeps_what_it_changes_unless_that_depends_on_something()
+    {
+        var model = Army.Units.Single(u => u.Name == "Myrmidons").Options.Single(o => o.Name == "Myrmidon");
+
+        var change = Assert.Single(model.Options.Single(o => o.Name == "Spear").Changes!);
+        Assert.Equal(new StatChange("spear", "Offensive", "AP", ChangeKind.Add, "1", Weapon: true), change);
+        // once per game: not part of the profile
+        Assert.Null(model.Options.Single(o => o.Name == "Banner").Changes);
     }
 
     [Fact]
@@ -76,8 +103,43 @@ public class RulesTranslatorTests
         var steed = unit.Options.Single(o => o.Name == "Myrmidon").Options.Single(o => o.Name == "Steed");
 
         Assert.DoesNotContain(unit.Models, m => m.Name == "Steed");
-        Assert.Equal("Steed", Assert.Single(steed.Models).Name);
+        Assert.Equal("Steed", Assert.Single(steed.Models).Mount);
         Assert.Equal("Steed", Assert.Single(Army.Cards[steed.Card!].Models).Name);
+    }
+
+    [Fact]
+    public void The_shield_counts_although_it_is_marked_as_conditional()
+    {
+        const string army = """
+            { "catalogue": { "id": "cat", "sharedSelectionEntries": [ { "id": "unit", "name": "Guard", "type": "unit",
+              "selectionEntries": [ { "id": "o", "name": "Shield", "type": "upgrade", "modifiers": [
+                { "field": "t-ap", "type": "increment", "value": 1, "affects": "self.profiles.Defensive",
+                  "comment": "<conditional> see rule" } ] } ] } ] } }
+            """;
+
+        var rules = Assert.Single(RulesTranslator.Translate(new Dictionary<string, string>
+        {
+            ["_t9a.gamesystem.json"] = GameSystem, ["daemon_legions.cat.json"] = army,
+        }));
+
+        Assert.Single(Assert.Single(Assert.Single(rules.Units).Options).Changes!);
+    }
+
+    [Fact]
+    public void Mobility_set_as_the_old_march_distance_is_halved()
+    {
+        const string army = """
+            { "catalogue": { "id": "cat", "sharedSelectionEntries": [ { "id": "unit", "name": "Guard", "type": "unit",
+              "selectionEntries": [ { "id": "o", "name": "Wings", "type": "upgrade", "modifiers": [
+                { "field": "t-mar", "type": "set", "value": 16, "affects": "self.profiles.Global" } ] } ] } ] } }
+            """;
+
+        var rules = Assert.Single(RulesTranslator.Translate(new Dictionary<string, string>
+        {
+            ["_t9a.gamesystem.json"] = GameSystem, ["daemon_legions.cat.json"] = army,
+        }));
+
+        Assert.Equal("8", Assert.Single(Assert.Single(Assert.Single(rules.Units).Options).Changes!).Value);
     }
 
     [Theory]

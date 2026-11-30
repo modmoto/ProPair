@@ -1,0 +1,40 @@
+@* Rules of a profile as a line of links, as army builders write them: dark what the unit always has, blue what its
+   upgrades bring. Names without a text are plain. *@
+@inject RuleFlyoutState Flyout
+
+<span class="rulelinks">
+    @foreach (var (rule, i) in Refs.Select((r, i) => (r, i)))
+    {
+        var css = rule.Upgrade ? "upgrade" : "";
+        var last = i == Refs.Count - 1 && Tags.Length == 0;
+        @if (Flyout.Has(rule.Card))
+        {
+            <span class="rulelink @css" role="button" tabindex="0" @onclick="() => Flyout.Follow(rule.Card!)"
+                  @onkeydown="e => KeyDown(e, rule.Card!)">@rule.Name</span>
+        }
+        else
+        {
+            <span class="rulename @css">@rule.Name</span>
+        }
+        @if (!last)
+        {
+            <text>, </text>
+        }
+    }
+    @if (Tags.Length > 0)
+    {
+        <span class="tags">@Tags</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RuleRefDto> Refs { get; set; } = [];
+
+    /// <summary>Words without a rule, behind the rules.</summary>
+    [Parameter] public string Tags { get; set; } = "";
+
+    private void KeyDown(KeyboardEventArgs e, string card)
+    {
+        if (e.Key is "Enter" or " ") Flyout.Follow(card);
+    }
+}

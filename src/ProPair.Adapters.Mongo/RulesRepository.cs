@@ -35,6 +35,8 @@ internal sealed class RulesRepository(MongoContext db, RulesCache cache) : IRule
 
         if (await db.Rules.Find(d => d.Id == armyId).FirstOrDefaultAsync(ct) is not { } d) return null;
         var rules = JsonSerializer.Deserialize<ArmyRules>(d.Json, Json)!;
+        // stored by an earlier version of the app: nothing until the next sync has built them again
+        if (rules.Format != ArmyRules.CurrentFormat) return null;
         cache.Armies[armyId] = (d.Revision, rules);
         return rules;
     }
