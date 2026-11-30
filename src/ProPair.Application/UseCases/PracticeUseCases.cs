@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
@@ -41,8 +42,10 @@ public sealed class ListPracticeMatrices(
 /// <summary>A practice pairing as far as it is played, and its result once finished.</summary>
 /// <param name="Ours">Our matrix as level indices (0 = best level of <paramref name="Scale"/>).</param>
 /// <param name="Theirs">The opponent's view of the same games, as level indices from our side.</param>
+/// <param name="Hints">What the app's strategies recommend: for the next step (if asked), and for every step once finished.</param>
 public sealed record PracticeView(string Title, int Seed, Participant Own, Participant Opponent, RatingScale Scale,
-    int[,] Ours, int[,] Theirs, PairingState State, IReadOnlyList<PracticeStep> Steps, PracticeResult? Result);
+    int[,] Ours, int[,] Theirs, PairingState State, IReadOnlyList<PracticeStep> Steps, PracticeResult? Result,
+    IReadOnlyList<PracticeHint> Hints);
 
 /// <summary>
 /// Plays a practice pairing: our picks so far are replayed against the computer opponent (stateless – the client
@@ -50,17 +53,24 @@ public sealed record PracticeView(string Title, int Seed, Participant Own, Parti
 /// </summary>
 public sealed class PlayPractice(GetMatrix getMatrix)
 {
-    public PracticeView Random(int seed, IReadOnlyList<IReadOnlyList<PlayerId>> picks)
+    /// <summary>
+    /// Games built for a seed and matrix, so the next tap does not solve the opponent's (and the hints') trees again.
+    /// Small and shared by all requests; a game is used by one request at a time.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, PracticeGame> Games = new();
+    private const int MaxGames = 64;
+
+    public PracticeView Random(int seed, IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false)
     {
         var (own, opponent) = PracticeTeams.Create(seed);
         var scale = PracticeTeams.Scale;
         var rnd = new Random(seed);
         var ours = PracticeMatrix.Random(own.Roster.Count, scale.Levels.Count, rnd);
-        return Play("Random practice", seed, own, opponent, scale, ours, rnd, picks);
+        return Play("Random practice", seed, own, opponent, scale, ours, rnd, picks, hints);
     }
 
     public async Task<PracticeView> FromMatrixAsync(PreparationRef at, string opponentSlug, int seed,
-        IReadOnlyList<IReadOnlyList<PlayerId>> picks, CancellationToken ct = default)
+        IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false, CancellationToken ct = default)
     {
         var view = await getMatrix.ExecuteAsync(at, opponentSlug, ct);
         if (view.Own.Roster.Count != view.Opponent.Roster.Count || view.Own.Roster.Count < 3)
@@ -75,22 +85,31 @@ public sealed class PlayPractice(GetMatrix getMatrix)
             var index = key is null ? -1 : scale.Levels.ToList().FindIndex(l => l.Key == key);
             ours[i, j] = index < 0 ? neutral : index;
         }
-        return Play($"Practice vs {view.Opponent.Name}", seed, view.Own, view.Opponent, scale, ours, new Random(seed), picks);
+        return Play($"Practice vs {view.Opponent.Name}", seed, view.Own, view.Opponent, scale, ours, new Random(seed), picks, hints);
     }
 
     private static PracticeView Play(string title, int seed, Participant own, Participant opponent, RatingScale scale,
-        int[,] ours, Random rnd, IReadOnlyList<IReadOnlyList<PlayerId>> picks)
+        int[,] ours, Random rnd, IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints)
     {
         var theirs = PracticeMatrix.AsSeenByOpponent(ours, scale.Levels.Count, PracticeMatrix.DefaultNoise, rnd);
         var ownIds = own.Roster.Select(p => p.Id).ToList();
         var oppIds = opponent.Roster.Select(p => p.Id).ToList();
         double Score(int level) => (double)scale.Levels[level].Score;
-        var game = new PracticeGame(ownIds, oppIds,
-            (o, p) => Score(ours[ownIds.IndexOf(o), oppIds.IndexOf(p)]),
-            (p, o) => -Score(theirs[ownIds.IndexOf(o), oppIds.IndexOf(p)]));
 
-        var (state, steps) = game.Replay(picks);
-        var result = state.Step == PairingStep.Done ? game.Evaluate(picks) : null;
-        return new PracticeView(title, seed, own, opponent, scale, ours, theirs, state, steps, result);
+        var key = $"{seed}|{string.Join(",", ownIds)}|{string.Join(",", oppIds)}|{string.Join(",", ours.Cast<int>())}|" +
+                  string.Join(",", scale.Levels.Select(l => l.Score));
+        if (Games.Count > MaxGames) Games.Clear();
+        var game = Games.GetOrAdd(key, _ => new PracticeGame(ownIds, oppIds,
+            (o, p) => Score(ours[ownIds.IndexOf(o), oppIds.IndexOf(p)]),
+            (p, o) => -Score(theirs[ownIds.IndexOf(o), oppIds.IndexOf(p)])));
+
+        lock (game)
+        {
+            var (state, steps) = game.Replay(picks);
+            var done = state.Step == PairingStep.Done;
+            var result = done ? game.Evaluate(picks) : null;
+            var advice = done || hints ? game.Hints(picks, everyStep: done) : [];
+            return new PracticeView(title, seed, own, opponent, scale, ours, theirs, state, steps, result, advice);
+        }
     }
 }

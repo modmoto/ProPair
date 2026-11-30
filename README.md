@@ -159,7 +159,9 @@ Profile → "Practice pairing": a random 8v8 matrix or any fully rated matrix of
 opponent (`PracticeGame`, domain) who rates the matrix a little differently (`PracticeMatrix.AsSeenByOpponent`: middle
 levels misjudged by one with 30 %) and plays *Best average* on his view. At the end: your result vs **perfect play** – the
 best result possible against exactly this opponent, found by searching all our moves while his answers follow his
-strategy (memoised; about 1 s for 8v8) – and the loss of every decision. The server plays it: the client sends the seed
+strategy (memoised; about 1 s for 8v8) – and the loss of every decision. Afterwards every decision can be stepped through, next to what the app's three
+strategies recommend there (they only know our matrix, perfect play knows the opponent's), and the same pairing can be
+replayed with those hints. The server plays it: the client sends the seed
 and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{tour}/{team}/matrices/{opp}/practice`).
 
 ## Offline: local-first pairing

@@ -130,7 +130,7 @@ internal static class Endpoints
             (await uc.ExecuteAsync(caller.Required, ct)).Select(e => e.ToDto()).ToList());
 
         // practice on a random matrix: the client keeps the picks and sends them all every time
-        me.MapPost("/practice/random", (PracticeRequest req, PlayPractice uc) => uc.Random(req.Seed, Picks(req)).ToDto());
+        me.MapPost("/practice/random", (PracticeRequest req, PlayPractice uc) => uc.Random(req.Seed, Picks(req), req.Hints).ToDto());
 
         me.MapPut("/pinned", async (PinTournamentRequest req, Caller caller, PinTournament uc, CancellationToken ct) =>
         {
@@ -176,7 +176,7 @@ internal static class Endpoints
         // practice pairing on this matrix (stateless: all picks so far in every call)
         prep.MapPost("/matrices/{opp}/practice",
             async ([AsParameters] Address at, string opp, PracticeRequest req, PlayPractice uc, CancellationToken ct) =>
-                (await uc.FromMatrixAsync(at.Ref, opp, req.Seed, Picks(req), ct)).ToDto());
+                (await uc.FromMatrixAsync(at.Ref, opp, req.Seed, Picks(req), req.Hints, ct)).ToDto());
 
         // takes "That's us" back: deletes the preparation
         prep.MapDelete("", async ([AsParameters] Address at, TakeBackPreparation uc, CancellationToken ct) =>

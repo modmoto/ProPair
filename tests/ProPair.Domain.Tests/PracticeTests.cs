@@ -86,6 +86,23 @@ public class PracticeTests
     }
 
     [Fact]
+    public void Hints_give_every_strategy_a_legal_move_for_the_next_or_every_step()
+    {
+        var (game, _, _, _) = Setup(6);
+        var picks = PlaySimply(game);
+
+        var next = game.Hints(picks.Take(4).ToList(), everyStep: false);
+        Assert.Equal(PracticeGame.HintModes.Length, next.Count);
+        Assert.All(next, h => Assert.Equal(4, h.StepIndex));
+        var state = game.Replay(picks.Take(4).ToList()).State;            // step 5 = round 2, attackers
+        Assert.All(next, h => Assert.Equal(2, h.Players.Count));
+        Assert.All(next, h => Assert.All(h.Players, p => Assert.Contains(p, state.RemainingOwn)));
+
+        var all = game.Hints(picks, everyStep: true);
+        Assert.Equal(9 * PracticeGame.HintModes.Length, all.Count);      // finished: no hint for "done"
+    }
+
+    [Fact]
     public void Replay_is_deterministic_and_checks_the_picks()
     {
         var (game, own, _, _) = Setup(5);

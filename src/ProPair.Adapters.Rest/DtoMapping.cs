@@ -181,6 +181,7 @@ public static class PracticeMapping
                 ? new PracticeResultDto(r.Score, r.Perfect,
                     r.Decisions.Select(d => new PracticeDecisionDto(d.Round, Step(d.Step), Ids(d.Ours), Ids(d.Best), d.Loss)).ToList(),
                     Cells(v.Theirs))
-                : null);
+                : null,
+            v.Hints.Select(h => new PracticeHintDto(h.StepIndex, h.Mode.ToString().ToLowerInvariant(), Ids(h.Players))).ToList());
     }
 }

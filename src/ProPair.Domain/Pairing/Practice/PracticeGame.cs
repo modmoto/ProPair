@@ -15,6 +15,10 @@ public sealed record PracticeStep(int Round, PairingStep Step, IReadOnlyList<Pla
 public sealed record PracticeDecision(int Round, PairingStep Step, IReadOnlyList<PlayerId> Ours, IReadOnlyList<PlayerId> Best,
     double Loss);
 
+/// <summary>What one of the app's strategies recommends at a step (on our matrix, not knowing the opponent's).</summary>
+/// <param name="StepIndex">0 = the first decision.</param>
+public sealed record PracticeHint(int StepIndex, AdviceMode Mode, IReadOnlyList<PlayerId> Players);
+
 /// <param name="Score">What our games bring, rated with our matrix.</param>
 /// <param name="Perfect">The most the pairing could have brought against this opponent (knowing how he answers).</param>
 public sealed record PracticeResult(double Score, double Perfect, IReadOnlyList<PracticeDecision> Decisions);
@@ -31,6 +35,10 @@ public sealed class PracticeGame
     private readonly Func<PlayerId, PlayerId, double> _ours;
     private readonly IPairingAdviceSession _opponent;
     private readonly Dictionary<string, IReadOnlyList<PlayerId>> _theirMoves = [];
+    private readonly Dictionary<AdviceMode, IPairingAdviceSession> _hintSessions = [];
+
+    /// <summary>The strategies shown as hints, in the order of the app's switch.</summary>
+    public static readonly AdviceMode[] HintModes = [AdviceMode.Safe, AdviceMode.Optimal, AdviceMode.AvoidMinus];
 
     /// <param name="ours">Our rating of a game (own, opponent) – the truth.</param>
     /// <param name="theirs">The opponent's rating of a game, from his side (opponent, own).</param>
@@ -59,6 +67,39 @@ public sealed class PracticeGame
             (state, mirror) = Apply(state, mirror, pick, theirs);
         }
         return (state, steps);
+    }
+
+    /// <summary>
+    /// What the app's strategies recommend – for the step to play next, or (<paramref name="everyStep"/>) for every
+    /// step so far as well. They only know our matrix: the opponent is assumed to rate every game the other way round.
+    /// </summary>
+    public IReadOnlyList<PracticeHint> Hints(IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool everyStep)
+    {
+        var states = new List<PairingState>();
+        var state = PairingState.Start(_own, _opp);
+        var mirror = PairingState.Start(_opp, _own);
+        states.Add(state);
+        foreach (var pick in picks)
+        {
+            (state, mirror) = Apply(state, mirror, pick, Theirs(mirror));
+            states.Add(state);
+        }
+
+        var hints = new List<PracticeHint>();
+        for (var i = everyStep ? 0 : picks.Count; i < states.Count; i++)
+        {
+            if (states[i].Step == PairingStep.Done) continue;
+            foreach (var mode in HintModes)
+                hints.Add(new PracticeHint(i, mode, HintSession(mode).Advise(states[i], topPicks: 0).Own[0].Players));
+        }
+        return hints;
+    }
+
+    private IPairingAdviceSession HintSession(AdviceMode mode)
+    {
+        if (!_hintSessions.TryGetValue(mode, out var session))
+            _hintSessions[mode] = session = AdviceModes.Create(mode).Start(_own, _opp, _ours);
+        return session;
     }
 
     /// <summary>Judges a finished pairing: the best possible result and the loss of every decision.</summary>

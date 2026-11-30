@@ -777,8 +777,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .practice-result .scores { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .4rem 0 .8rem; }
 .practice-result .scores div { background: #f3f4f6; border-radius: 8px; padding: .5rem .7rem; }
 .practice-result .scores strong { display: block; font-size: 1.6rem; }
-.practice-result .decision { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.practice-result .decision {
+    display: flex; justify-content: space-between; gap: .5rem; width: 100%; padding: .45rem .2rem; border: none;
+    border-top: 1px solid var(--line); background: transparent; font: inherit; font-size: .9rem; text-align: left; color: inherit; cursor: pointer;
+}
+.practice-result .decision.on { background: #eef3fd; }
 .practice-result .decision .good { color: #2e9e44; font-weight: 600; white-space: nowrap; }
 .practice-result .decision .loss { color: #c0392b; font-weight: 600; text-align: right; }
 .practice-result .actions { display: flex; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
 .matrix.pairing td.differs { box-shadow: inset 0 0 0 3px var(--fg); }
+.review-nav { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .4rem; }
+.review-nav strong { text-align: center; font-size: .9rem; }
+.practice-hints { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; margin: 0 0 .7rem; padding: .6rem .7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }
+.practice-hints .hint { display: flex; flex-direction: column; min-width: 0; }
+.practice-hints .hint span { color: var(--muted); font-size: .75rem; }
+.practice-hints .hint strong { overflow: hidden; text-overflow: ellipsis; }
+.practice-hints .hint.good strong { color: #2e9e44; }
+.practice-hints .hint.bad strong { color: #c0392b; }

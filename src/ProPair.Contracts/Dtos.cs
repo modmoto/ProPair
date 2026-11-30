@@ -196,7 +196,11 @@ public sealed record PracticeMatrixDto(string TournamentSlug, string TournamentN
     string OpponentSlug, string OpponentName);
 
 /// <summary>Our picks so far, one per step (defender: 1, attackers: 2, choice: the opponent attacker we take).</summary>
-public sealed record PracticeRequest(int Seed, IReadOnlyList<IReadOnlyList<Guid>> Picks);
+/// <param name="Hints">Also return what the app's strategies recommend for the next step.</param>
+public sealed record PracticeRequest(int Seed, IReadOnlyList<IReadOnlyList<Guid>> Picks, bool Hints = false);
+
+/// <summary>What one strategy (safe | optimal | avoidminus) recommends at a step (0 = first decision).</summary>
+public sealed record PracticeHintDto(int StepIndex, string Mode, IReadOnlyList<Guid> Players);
 
 public sealed record PracticeStepDto(int Round, string Step, IReadOnlyList<Guid> Ours, IReadOnlyList<Guid> Theirs);
 
@@ -213,4 +217,5 @@ public sealed record PracticeDto(
     string Title, int Seed, ParticipantDto Own, ParticipantDto Opponent, IReadOnlyList<RatingLevelDto> Scale,
     IReadOnlyList<CellDto> Cells, string Step, int Round, IReadOnlyList<Guid> RemainingOwn, IReadOnlyList<Guid> RemainingOpponent,
     Guid? OwnDefender, Guid? OpponentDefender, IReadOnlyList<Guid> OwnAttackers, IReadOnlyList<Guid> OpponentAttackers,
-    IReadOnlyList<GameDto> Games, IReadOnlyList<PracticeStepDto> Steps, PracticeResultDto? Result);
+    IReadOnlyList<GameDto> Games, IReadOnlyList<PracticeStepDto> Steps, PracticeResultDto? Result,
+    IReadOnlyList<PracticeHintDto>? Hints = null);
