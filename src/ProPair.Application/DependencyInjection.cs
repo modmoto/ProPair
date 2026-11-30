@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<ListPracticeMatrices>();
         services.AddScoped<PairingRecorder>();
         services.AddSingleton<IOnlinePresence, InMemoryPresence>();
+        services.AddScoped<OnlineResults>();
         services.AddScoped<OnlinePairings>();
         services.AddScoped<HostOnlinePairing>();
         services.AddScoped<GuestOnlinePairing>();

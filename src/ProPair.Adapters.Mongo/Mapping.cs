@@ -151,6 +151,7 @@ internal static class Mapping
         GuestPick = p.PickOf(PairingSide.Guest)?.Select(i => i.Value).ToList(),
         SeatKey = p.SeatKey, HostUser = p.HostUser?.Value, GuestUser = p.GuestUser?.Value,
         GuestPreparationId = p.GuestPreparationId?.Value, HostSawHints = p.HostSawHints, GuestSawHints = p.GuestSawHints,
+        ResultAtHost = p.ResultAtHost, ResultAtGuest = p.ResultAtGuest,
     };
 
     public static OnlinePairing ToDomain(OnlinePairingDoc d) => WithVersion(new OnlinePairing(
@@ -160,7 +161,8 @@ internal static class Mapping
         new ShareToken(d.Code), d.RunId, d.Moves.Select(ToDomain),
         d.HostPick?.Select(i => new PlayerId(i)).ToList(), d.GuestPick?.Select(i => new PlayerId(i)).ToList(),
         d.SeatKey, d.HostUser is { } h ? new UserId(h) : null, d.GuestUser is { } g ? new UserId(g) : null,
-        d.GuestPreparationId is { } gp ? new PreparationId(gp) : null, d.HostSawHints, d.GuestSawHints), d.Version);
+        d.GuestPreparationId is { } gp ? new PreparationId(gp) : null, d.HostSawHints, d.GuestSawHints, d.ResultAtHost,
+        d.ResultAtGuest), d.Version);
 
     public static PairingRecordDoc ToDoc(PairingRecord r) => new()
     {

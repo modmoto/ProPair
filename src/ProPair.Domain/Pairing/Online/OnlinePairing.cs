@@ -52,6 +52,10 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
     public bool HostSawHints { get; private set; }
     public bool GuestSawHints { get; private set; }
 
+    /// <summary>The finished pairing has arrived in the host's, resp. the guest's, own pairing.</summary>
+    public bool ResultAtHost { get; private set; }
+    public bool ResultAtGuest { get; private set; }
+
     /// <summary>Changes when the pairing starts over, so a pick meant for the old one is refused.</summary>
     public Guid RunId { get; private set; }
 
@@ -66,8 +70,11 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         IReadOnlyList<PlayerId> guestPlayerIds, ShareToken inviteCode, Guid runId, IEnumerable<PairingMove> moves,
         IReadOnlyList<PlayerId>? hostPick = null, IReadOnlyList<PlayerId>? guestPick = null, string? seatKey = null,
         UserId? hostUser = null, UserId? guestUser = null, PreparationId? guestPreparationId = null,
-        bool hostSawHints = false, bool guestSawHints = false) : base(id)
+        bool hostSawHints = false, bool guestSawHints = false, bool resultAtHost = false, bool resultAtGuest = false)
+        : base(id)
     {
+        ResultAtHost = resultAtHost;
+        ResultAtGuest = resultAtGuest;
         TournamentId = tournamentId;
         HostPreparationId = hostPreparationId;
         HostParticipantId = hostParticipantId;
@@ -119,6 +126,7 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
     public void AttachGuestPreparation(PreparationId preparation)
     {
         if (preparation == HostPreparationId) throw new DomainException("A team cannot pair against itself.");
+        if (GuestPreparationId != preparation) ResultAtGuest = false;
         GuestPreparationId = preparation;
     }
 
@@ -129,6 +137,7 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         SeatKey = null;
         GuestUser = null;
         GuestPreparationId = null;
+        ResultAtGuest = false;
         _guestPick = null;
     }
 
@@ -141,7 +150,21 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         _moves.Clear();
         _hostPick = _guestPick = null;
         HostSawHints = GuestSawHints = false;
+        ResultAtHost = ResultAtGuest = false;
         RunId = Guid.CreateVersion7();
+    }
+
+    // ---------- the result ----------
+
+    /// <summary>The pairing is finished and a team with a preparation does not have it yet.</summary>
+    public bool HasUndeliveredResult =>
+        State.Step == PairingStep.Done && (!ResultAtHost || GuestPreparationId is not null && !ResultAtGuest);
+
+    public void ResultDelivered(PairingSide side)
+    {
+        if (State.Step != PairingStep.Done) throw new DomainException("The pairing is not finished yet.");
+        if (side == PairingSide.Host) ResultAtHost = true;
+        else ResultAtGuest = true;
     }
 
     // ---------- picking ----------

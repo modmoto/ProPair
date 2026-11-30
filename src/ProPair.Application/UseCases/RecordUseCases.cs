@@ -34,11 +34,13 @@ public sealed class PairingRecorder(IPairingRecordRepository records, IClock clo
     internal static RecordedSide Side(Participant team, MatrixView matrix)
     {
         var scale = matrix.Preparation.RatingScale;
-        return new RecordedSide(team.Name, Players(team), scale.Levels.ToList(),
-            matrix.Matrix.Cells.Select(c => new RecordedRating(c.Key.OwnPlayerId, c.Key.OpponentPlayerId, c.Value,
-                scale.Find(c.Value)?.Score ?? 0)).ToList(),
+        return new RecordedSide(team.Name, Players(team), scale.Levels.ToList(), Ratings(matrix.Matrix, scale),
             Preparation: matrix.Preparation.Id);
     }
+
+    internal static IReadOnlyList<RecordedRating> Ratings(Matrix matrix, RatingScale scale) =>
+        matrix.Cells.Select(c => new RecordedRating(c.Key.OwnPlayerId, c.Key.OpponentPlayerId, c.Value,
+            scale.Find(c.Value)?.Score ?? 0)).ToList();
 
     internal static IReadOnlyList<RecordedPlayer> Players(Participant team) =>
         team.Roster.Select(p => new RecordedPlayer(p.Id, p.Name, p.ArmyId)).ToList();

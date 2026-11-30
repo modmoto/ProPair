@@ -4,6 +4,7 @@ using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Online;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.Tests;
@@ -18,7 +19,8 @@ public class OnlinePairingFlowTests
     public OnlinePairingFlowTests()
     {
         _presence = new InMemoryPresence(_clock);
-        _online = new OnlinePairings(_store, _store, _presence, _clock);
+        _online = new OnlinePairings(_store, _store, _presence, _clock,
+            new OnlineResults(_store, _store, _store, _store, _clock));
     }
 
     private sealed class MovingClock : IClock
@@ -117,6 +119,51 @@ public class OnlinePairingFlowTests
 
         var full = await Guest.JoinAsync(code, simple.SeatKey, theirs.Edit.Key, null);
         Assert.Equal(theirs.Preparation.Id, full.View.Pairing.GuestPreparationId);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_finished_pairing_reaches_both_teams_and_is_recorded_once(bool guestHasPreparation)
+    {
+        var (tournament, prep, opp) = await SetUpAsync();
+        var theirs = guestHasPreparation
+            ? await TestPreparation.StartAsync(_store, tournament, tournament.Participants[1].Id)
+            : null;
+        var host = await Host.CreateAsync(prep.Edit, opp);
+        var code = host.Pairing.InviteCode.Value;
+        var joined = await Guest.JoinAsync(code, null, theirs?.Edit.Key, null);
+
+        var pairing = host.Pairing;
+        while (pairing.State.Step != PairingStep.Done)
+        {
+            Assert.Empty(_store.Records);
+            var step = pairing.Moves.Count;
+            var mine = pairing.OptionsFor(PairingSide.Host);
+            await Host.LockInAsync(prep.Edit, opp, pairing.RunId, step, mine.Players.Take(mine.Count).ToList());
+            var his = pairing.OptionsFor(PairingSide.Guest);
+            await Guest.LockInAsync(code, joined.SeatKey, pairing.RunId, step, his.Players.Take(his.Count).ToList());
+        }
+        await Host.GetAsync(prep.Edit, opp); // polled again: still one record
+
+        var record = Assert.Single(_store.Records);
+        Assert.False(record.IsPractice);
+        Assert.Equal(PairingKind.Online, record.Kind);
+        Assert.Equal(pairing.Moves, record.Moves);
+        Assert.Equal(guestHasPreparation ? theirs!.Preparation.Id : null, record.Opponent.Preparation);
+
+        IPairingSessionRepository sessions = _store;
+        var ours = await sessions.FindAsync(prep.Preparation.Id, tournament.Participants[1].Id);
+        Assert.Equal(pairing.Moves, ours!.Moves);
+        if (theirs is null) return;
+        var mirrored = await sessions.FindAsync(theirs.Preparation.Id, tournament.Participants[0].Id);
+        Assert.Equal(pairing.MovesFor(PairingSide.Guest), mirrored!.Moves);
+
+        // opening their own pairing afterwards does not record it a second time
+        var getPairing = new GetPairing(GetMatrix, _store, new DefaultPairingAdvisorProvider());
+        await new SyncPairingMoves(getPairing, _store, _store.Recorder)
+            .ExecuteAsync(theirs.Edit, tournament.Participants[0].Slug, mirrored.Moves.ToList());
+        Assert.Single(_store.Records);
     }
 
     [Fact]

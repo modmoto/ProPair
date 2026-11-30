@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using ProPair.Application.Ports;
 using ProPair.Domain.Common;
+using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Online;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Tournaments;
 
@@ -46,7 +48,8 @@ public sealed class InMemoryPresence(IClock clock) : IOnlinePresence
 
 /// <summary>Shared by the use cases of both sides: loading, saving with retry, presence.</summary>
 public sealed class OnlinePairings(
-    IOnlinePairingRepository pairings, ITournamentRepository tournaments, IOnlinePresence presence, IClock clock)
+    IOnlinePairingRepository pairings, ITournamentRepository tournaments, IOnlinePresence presence, IClock clock,
+    OnlineResults results)
 {
     private const int MaxAttempts = 5;
 
@@ -93,6 +96,16 @@ public sealed class OnlinePairings(
             await pairings.SaveAsync(pairing, ct);
         }
 
+        if (pairing.HasUndeliveredResult)
+        {
+            try
+            {
+                await results.DeliverAsync(pairing, tournament, ct);
+                await pairings.SaveAsync(pairing, ct);
+            }
+            catch (ConcurrencyException) { /* the other side was at it: the next look finishes what is left */ }
+        }
+
         var other = side == PairingSide.Host ? PairingSide.Guest : PairingSide.Host;
         var seen = other == PairingSide.Guest && !pairing.IsSeatTaken ? null : presence.LastSeen(pairing.Id, other);
         var connection = seen is not { } at ? OpponentConnection.Waiting
@@ -100,6 +113,72 @@ public sealed class OnlinePairings(
             : OpponentConnection.Lost;
         var (own, opponent) = side == PairingSide.Host ? (host, guest) : (guest, host);
         return new OnlineView(pairing, side, tournament, own, opponent, connection);
+    }
+}
+
+/// <summary>
+/// A finished online pairing reaches both teams: it becomes the pairing of the host's preparation and – if connected
+/// – of the invited team's, and it is recorded once with both matrices. Safe to repeat.
+/// </summary>
+public sealed class OnlineResults(
+    IPreparationRepository preparations, IMatrixRepository matrices, IPairingSessionRepository sessions,
+    IPairingRecordRepository records, IClock clock)
+{
+    internal async Task DeliverAsync(OnlinePairing pairing, Tournament tournament, CancellationToken ct)
+    {
+        var host = await SideAsync(pairing, tournament, PairingSide.Host, ct);
+        var guest = await SideAsync(pairing, tournament, PairingSide.Guest, ct);
+
+        if (!tournament.IsShowcase)
+            await records.SaveAsync(new PairingRecord(pairing.RunId, PairingKind.Online, tournament.Id, host, guest,
+                pairing.Moves.ToList(), clock.Now), ct);
+
+        if (!pairing.ResultAtHost)
+        {
+            await TakeOverAsync(pairing, PairingSide.Host, pairing.HostPreparationId, pairing.GuestParticipantId, ct);
+            pairing.ResultDelivered(PairingSide.Host);
+        }
+        if (pairing.GuestPreparationId is { } theirs && !pairing.ResultAtGuest)
+        {
+            await TakeOverAsync(pairing, PairingSide.Guest, theirs, pairing.HostParticipantId, ct);
+            pairing.ResultDelivered(PairingSide.Guest);
+        }
+    }
+
+    private async Task TakeOverAsync(OnlinePairing pairing, PairingSide side, PreparationId preparation,
+        ParticipantId opponent, CancellationToken ct)
+    {
+        var host = side == PairingSide.Host;
+        var own = host ? pairing.HostPlayerIds : pairing.GuestPlayerIds;
+        var theirs = host ? pairing.GuestPlayerIds : pairing.HostPlayerIds;
+
+        var session = await sessions.FindAsync(preparation, opponent, ct)
+                      ?? PairingSession.Start(preparation, opponent, own, theirs);
+        if (!session.OwnPlayerIds.SequenceEqual(own) || !session.OpponentPlayerIds.SequenceEqual(theirs))
+            session.Restart(own, theirs);
+        session.TakeOverOnline(pairing.MovesFor(side), pairing.RunId);
+        await sessions.SaveAsync(session, ct);
+    }
+
+    /// <summary>A team of the pairing with its matrix, if it has a preparation here.</summary>
+    private async Task<RecordedSide> SideAsync(OnlinePairing pairing, Tournament tournament, PairingSide side,
+        CancellationToken ct)
+    {
+        var host = side == PairingSide.Host;
+        var team = tournament.GetParticipant(host ? pairing.HostParticipantId : pairing.GuestParticipantId);
+        var opponent = host ? pairing.GuestParticipantId : pairing.HostParticipantId;
+        var preparationId = host ? pairing.HostPreparationId : pairing.GuestPreparationId;
+        var preparation = preparationId is { } id ? await preparations.GetAsync(id, ct) : null;
+        var matrix = preparation is null ? null : await matrices.FindAsync(preparation.Id, opponent, ct);
+
+        var bare = new RecordedSide(team.Name, PairingRecorder.Players(team), [], [],
+            host ? pairing.HostSawHints : pairing.GuestSawHints, host ? pairing.HostUser : pairing.GuestUser,
+            preparation?.Id);
+        return preparation is null || matrix is null ? bare : bare with
+        {
+            Scale = preparation.RatingScale.Levels.ToList(),
+            Ratings = PairingRecorder.Ratings(matrix, preparation.RatingScale),
+        };
     }
 }
 

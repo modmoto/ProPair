@@ -213,6 +213,8 @@ public sealed class OnlinePairingDoc : IVersionedDocument
     public Guid? GuestPreparationId { get; set; }
     public bool HostSawHints { get; set; }
     public bool GuestSawHints { get; set; }
+    public bool ResultAtHost { get; set; }
+    public bool ResultAtGuest { get; set; }
 }
 
 public sealed class RecordedPlayerDoc
