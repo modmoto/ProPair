@@ -4,6 +4,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Advice;
+using ProPair.Domain.Pairing.Records;
 
 namespace ProPair.Application.Tests;
 
@@ -31,7 +32,7 @@ public class PairingFlowTests
     public async Task Pairing_runs_to_the_end_with_recommendations()
     {
         var (edit, _, oppId, view) = await SetUpAsync();
-        var play = new PlayPairingMove(GetPairing, _store);
+        var play = new PlayPairingMove(GetPairing, _store, _store.Recorder);
         var own = view.Own.Roster.Select(p => p.Id).ToList();
         var opp = view.Opponent.Roster.Select(p => p.Id).ToList();
 
@@ -63,6 +64,44 @@ public class PairingFlowTests
     }
 
     [Fact]
+    public async Task Only_finished_real_pairings_are_recorded_once_per_run()
+    {
+        var (edit, _, oppId, view) = await SetUpAsync();
+        var sync = new SyncPairingMoves(GetPairing, _store, _store.Recorder);
+        var own = view.Own.Roster.Select(p => p.Id).ToList();
+        var opp = view.Opponent.Roster.Select(p => p.Id).ToList();
+        PairingMove[] moves =
+        [
+            new DefendersMove(own[0], opp[0]),
+            new AttackersMove(own[1], own[2], opp[1], opp[2]),
+            new ChoicesMove(opp[1], own[1]),
+        ];
+
+        await sync.ExecuteAsync(edit, oppId, moves.Take(2).ToList(), hintsShown: true);
+        Assert.Empty(_store.Records); // half played
+
+        await sync.ExecuteAsync(edit, oppId, moves);
+        var record = Assert.Single(_store.Records);
+        Assert.False(record.IsPractice);
+        Assert.Equal(PairingKind.Live, record.Kind);
+        Assert.Equal(moves, record.Moves);
+        Assert.True(record.Own.HintsShown);
+        Assert.Equal(3, record.Own.Ratings.Count);
+        Assert.Empty(record.Opponent.Ratings);
+
+        // a corrected last step is the same pairing
+        await sync.ExecuteAsync(edit, oppId, [moves[0], moves[1], new ChoicesMove(opp[2], own[2])]);
+        record = Assert.Single(_store.Records);
+        Assert.Equal(new ChoicesMove(opp[2], own[2]), record.Moves[2]);
+
+        // everything taken back and entered again: another pairing
+        await sync.ExecuteAsync(edit, oppId, []);
+        await sync.ExecuteAsync(edit, oppId, moves);
+        Assert.Equal(2, _store.Records.Count);
+        Assert.False(_store.Records[1].Own.HintsShown);
+    }
+
+    [Fact]
     public async Task Read_link_can_watch_but_not_play()
     {
         var (_, read, oppId, view) = await SetUpAsync();
@@ -70,7 +109,7 @@ public class PairingFlowTests
         var watched = await GetPairing.ExecuteAsync(read, oppId);
         Assert.Equal(PairingStep.Defenders, watched.Session.State.Step);
 
-        await Assert.ThrowsAsync<ForbiddenException>(() => new PlayPairingMove(GetPairing, _store).ExecuteAsync(read, oppId,
+        await Assert.ThrowsAsync<ForbiddenException>(() => new PlayPairingMove(GetPairing, _store, _store.Recorder).ExecuteAsync(read, oppId,
             new DefendersMove(view.Own.Roster[0].Id, view.Opponent.Roster[0].Id)));
     }
 }

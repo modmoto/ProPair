@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IMatrixRepository, MatrixRepository>();
         services.AddScoped<IPairingSessionRepository, PairingSessionRepository>();
+        services.AddScoped<IPairingRecordRepository, PairingRecordRepository>();
         return services;
     }
 

@@ -1,7 +1,9 @@
 using ProPair.Application.Ports;
+using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
@@ -9,7 +11,7 @@ using ProPair.Domain.Users;
 
 namespace ProPair.Application.Tests;
 
-internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository
+internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IPreparationRepository, IMatrixRepository, IPairingSessionRepository, IUserRepository, IPairingRecordRepository
 {
     private readonly List<PairingSession> _sessions = [];
     private readonly List<Tournament> _tournaments = [];
@@ -77,6 +79,18 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
     public Task SaveAsync(PairingSession session, CancellationToken ct = default) => Upsert(_sessions, session);
     public Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default) =>
         Task.FromResult(_sessions.RemoveAll(s => s.PreparationId == preparationId));
+
+    /// <summary>Every recorded pairing, as the database would hold them.</summary>
+    public List<PairingRecord> Records { get; } = [];
+
+    public Task SaveAsync(PairingRecord record, CancellationToken ct = default)
+    {
+        Records.RemoveAll(r => r.Id == record.Id);
+        Records.Add(record);
+        return Task.CompletedTask;
+    }
+
+    public PairingRecorder Recorder => new(this, new FixedClock());
 
     private static Task Upsert<T>(List<T> list, T item) where T : class
     {

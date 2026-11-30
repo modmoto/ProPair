@@ -22,10 +22,25 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
     public IReadOnlyList<PairingMove> Moves => _moves;
     public PairingState State { get; private set; }
 
+    /// <summary>
+    /// Identifies one pairing from its first move on, also while it is corrected with undo. A new run begins when
+    /// everything is taken back, the first step changes or the pairing starts over.
+    /// </summary>
+    public Guid RunId { get; private set; }
+
+    /// <summary>Recommendations were on screen at some point of this run.</summary>
+    public bool HintsShown { get; private set; }
+
+    /// <summary>The moves of this run were taken over from an online pairing (which records them itself).</summary>
+    public bool FromOnline { get; private set; }
+
     public PairingSession(PairingSessionId id, PreparationId preparationId, ParticipantId opponentParticipantId,
-        IReadOnlyList<PlayerId> ownPlayerIds, IReadOnlyList<PlayerId> opponentPlayerIds, IEnumerable<PairingMove> moves)
-        : base(id)
+        IReadOnlyList<PlayerId> ownPlayerIds, IReadOnlyList<PlayerId> opponentPlayerIds, IEnumerable<PairingMove> moves,
+        Guid? runId = null, bool hintsShown = false, bool fromOnline = false) : base(id)
     {
+        RunId = runId ?? Guid.CreateVersion7();
+        HintsShown = hintsShown;
+        FromOnline = fromOnline;
         PreparationId = preparationId;
         OpponentParticipantId = opponentParticipantId;
         OwnPlayerIds = ownPlayerIds;
@@ -44,11 +59,14 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         _moves.Add(move);
     }
 
+    public void NoteHintsShown() => HintsShown = true;
+
     public void Undo()
     {
         if (_moves.Count == 0) return;
         _moves.RemoveAt(_moves.Count - 1);
         State = Replay(OwnPlayerIds, OpponentPlayerIds, _moves);
+        if (_moves.Count == 0) NewRun();
     }
 
     /// <summary>
@@ -58,8 +76,19 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
     public void ReplaceMoves(IReadOnlyList<PairingMove> moves)
     {
         State = Replay(OwnPlayerIds, OpponentPlayerIds, moves);
+        if (_moves.Count > 0 && (moves.Count == 0 || !moves[0].Equals(_moves[0]))) NewRun();
         _moves.Clear();
         _moves.AddRange(moves);
+    }
+
+    /// <summary>The result of an online pairing between the two teams replaces whatever was entered here.</summary>
+    public void TakeOverOnline(IReadOnlyList<PairingMove> moves, Guid runId)
+    {
+        State = Replay(OwnPlayerIds, OpponentPlayerIds, moves);
+        _moves.Clear();
+        _moves.AddRange(moves);
+        RunId = runId;
+        FromOnline = true;
     }
 
     /// <summary>Starts over, e.g. after a roster change.</summary>
@@ -69,6 +98,14 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         OpponentPlayerIds = opponent;
         _moves.Clear();
         State = PairingState.Start(own, opponent);
+        NewRun();
+    }
+
+    private void NewRun()
+    {
+        RunId = Guid.CreateVersion7();
+        HintsShown = false;
+        FromOnline = false;
     }
 
     private static PairingState Replay(IReadOnlyList<PlayerId> own, IReadOnlyList<PlayerId> opp, IEnumerable<PairingMove> moves) =>

@@ -2,6 +2,7 @@ using ProPair.Adapters.Mongo.Documents;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Teams;
@@ -134,6 +135,24 @@ internal static class Mapping
         OwnPlayerIds = s.OwnPlayerIds.Select(i => i.Value).ToList(),
         OpponentPlayerIds = s.OpponentPlayerIds.Select(i => i.Value).ToList(),
         Moves = s.Moves.Select(ToDoc).ToList(),
+        RunId = s.RunId, HintsShown = s.HintsShown, FromOnline = s.FromOnline,
+    };
+
+    public static PairingRecordDoc ToDoc(PairingRecord r) => new()
+    {
+        Id = r.Id, IsPractice = r.IsPractice, Kind = r.Kind.ToString(), TournamentId = r.TournamentId?.Value,
+        Own = ToDoc(r.Own), Opponent = ToDoc(r.Opponent), Moves = r.Moves.Select(ToDoc).ToList(),
+        RecordedAt = r.RecordedAt.UtcDateTime,
+    };
+
+    private static RecordedSideDoc ToDoc(RecordedSide s) => new()
+    {
+        TeamName = s.TeamName,
+        Players = s.Players.Select(p => new RecordedPlayerDoc { Id = p.Id.Value, Name = p.Name, ArmyId = p.ArmyId }).ToList(),
+        Scale = s.Scale.Select(l => new RatingLevelDoc { Key = l.Key, Label = l.Label, Color = l.Color, Score = l.Score }).ToList(),
+        Ratings = s.Ratings.Select(c => new RecordedRatingDoc
+            { Own = c.Own.Value, Opponent = c.Opponent.Value, Level = c.LevelKey, Score = c.Score }).ToList(),
+        HintsShown = s.HintsShown, UserId = s.User?.Value, PreparationId = s.Preparation?.Value,
     };
 
     private static PairingMoveDoc ToDoc(PairingMove m) => m switch
@@ -148,7 +167,7 @@ internal static class Mapping
         new PairingSessionId(d.Id), new PreparationId(d.PreparationId), new ParticipantId(d.OpponentParticipantId),
         d.OwnPlayerIds.Select(i => new PlayerId(i)).ToList(),
         d.OpponentPlayerIds.Select(i => new PlayerId(i)).ToList(),
-        d.Moves.Select(ToDomain)), d.Version);
+        d.Moves.Select(ToDomain), d.RunId, d.HintsShown, d.FromOnline), d.Version);
 
     private static PairingMove ToDomain(PairingMoveDoc m) => m.Step switch
     {

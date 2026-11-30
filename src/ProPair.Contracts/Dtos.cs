@@ -107,7 +107,8 @@ public sealed record PairingAdviceDto(string Mode, IReadOnlyList<MinusFactorDto>
 public sealed record PairingMoveDto(string Step, IReadOnlyList<Guid> Own, IReadOnlyList<Guid> Opponent);
 
 /// <summary>Full move list from a device; replaces the stored one (one captain, last write wins).</summary>
-public sealed record SyncMovesRequest(IReadOnlyList<PairingMoveDto> Moves);
+/// <param name="HintsShown">Recommendations were on screen while the moves were entered.</param>
+public sealed record SyncMovesRequest(IReadOnlyList<PairingMoveDto> Moves, bool HintsShown = false);
 
 /// <summary>Precomputed round-start values for offline advice. Keys/Values are parallel arrays.</summary>
 public sealed record RoundValuesDto(string Mode, IReadOnlyList<Guid> OwnOrder, IReadOnlyList<Guid> OpponentOrder,

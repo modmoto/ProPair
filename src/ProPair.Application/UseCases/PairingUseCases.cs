@@ -77,14 +77,16 @@ public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository se
     }
 }
 
-public sealed class PlayPairingMove(GetPairing getPairing, IPairingSessionRepository sessions)
+public sealed class PlayPairingMove(GetPairing getPairing, IPairingSessionRepository sessions, PairingRecorder recorder)
 {
     public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, PairingMove move,
         AdviceMode? advice = null, CancellationToken ct = default)
     {
         var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.Apply(move);
+        if (advice is not null) session.NoteHintsShown();
         await sessions.SaveAsync(session, ct);
+        await recorder.LiveAsync(matrix, session, at.Caller?.Id, ct);
         return getPairing.Analyze(matrix, session, advice);
     }
 }
@@ -113,14 +115,17 @@ public sealed class RestartPairing(GetPairing getPairing, IPairingSessionReposit
 }
 
 /// <summary>The device sends its whole move list (entered offline or online); replaces the stored one.</summary>
-public sealed class SyncPairingMoves(GetPairing getPairing, IPairingSessionRepository sessions)
+public sealed class SyncPairingMoves(GetPairing getPairing, IPairingSessionRepository sessions, PairingRecorder recorder)
 {
+    /// <param name="hintsShown">The device showed recommendations while these moves were entered.</param>
     public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, IReadOnlyList<PairingMove> moves,
-        CancellationToken ct = default)
+        bool hintsShown = false, CancellationToken ct = default)
     {
         var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
         session.ReplaceMoves(moves);
+        if (hintsShown && moves.Count > 0) session.NoteHintsShown();
         await sessions.SaveAsync(session, ct);
+        await recorder.LiveAsync(matrix, session, at.Caller?.Id, ct);
         return getPairing.Analyze(matrix, session, null);
     }
 }

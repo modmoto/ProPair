@@ -135,8 +135,10 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<PairingDto> UndoPairingAsync(PrepAddress at, string opponent, string? advice) =>
         await ReadAsync<PairingDto>(await http.PostAsync(PairingUrl(at, opponent, "/undo", advice), null));
 
-    public async Task<PairingDto> SyncMovesAsync(PrepAddress at, string opponent, IReadOnlyList<PairingMoveDto> moves) =>
-        await ReadAsync<PairingDto>(await http.PutAsJsonAsync(PairingUrl(at, opponent, "/moves"), new SyncMovesRequest(moves)));
+    public async Task<PairingDto> SyncMovesAsync(PrepAddress at, string opponent, IReadOnlyList<PairingMoveDto> moves,
+        bool hintsShown) =>
+        await ReadAsync<PairingDto>(await http.PutAsJsonAsync(PairingUrl(at, opponent, "/moves"),
+            new SyncMovesRequest(moves, hintsShown)));
 
     public async Task<RoundValuesDto> GetRoundValuesAsync(PrepAddress at, string opponent, string mode) =>
         await ReadAsync<RoundValuesDto>(await http.GetAsync(

@@ -3,6 +3,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Practice;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Tournaments;
 using ProPair.Domain.Users;
@@ -51,7 +52,7 @@ public sealed record PracticeView(string Title, int Seed, Participant Own, Parti
 /// Plays a practice pairing: our picks so far are replayed against the computer opponent (stateless – the client
 /// keeps the picks). The seed decides how the opponent misjudges the matrix (and, for random practice, the matrix).
 /// </summary>
-public sealed class PlayPractice(GetMatrix getMatrix)
+public sealed class PlayPractice(GetMatrix getMatrix, PairingRecorder recorder)
 {
     /// <summary>
     /// Games built for a seed and matrix, so the next tap does not solve the opponent's (and the hints') trees again.
@@ -60,13 +61,16 @@ public sealed class PlayPractice(GetMatrix getMatrix)
     private static readonly ConcurrentDictionary<string, PracticeGame> Games = new();
     private const int MaxGames = 64;
 
-    public PracticeView Random(int seed, IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false)
+    /// <param name="user">Who is practising, for the record of the finished pairing.</param>
+    public async Task<PracticeView> RandomAsync(int seed, IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false,
+        UserId? user = null, CancellationToken ct = default)
     {
         var (own, opponent) = PracticeTeams.Create(seed);
         var scale = PracticeTeams.Scale;
         var rnd = new Random(seed);
         var ours = PracticeMatrix.Random(own.Roster.Count, scale.Levels.Count, rnd);
-        return Play("Random practice", seed, own, opponent, scale, ours, rnd, picks, hints);
+        var played = Play("Random practice", seed, own, opponent, scale, ours, rnd, picks, hints);
+        return await RecordedAsync(played, PairingKind.PracticeRandom, null, hints, user, ct);
     }
 
     public async Task<PracticeView> FromMatrixAsync(PreparationRef at, string opponentSlug, int seed,
@@ -85,7 +89,19 @@ public sealed class PlayPractice(GetMatrix getMatrix)
             var index = key is null ? -1 : scale.Levels.ToList().FindIndex(l => l.Key == key);
             ours[i, j] = index < 0 ? neutral : index;
         }
-        return Play($"Practice vs {view.Opponent.Name}", seed, view.Own, view.Opponent, scale, ours, new Random(seed), picks, hints);
+        var played = Play($"Practice vs {view.Opponent.Name}", seed, view.Own, view.Opponent, scale, ours, new Random(seed),
+            picks, hints);
+        return await RecordedAsync(played, PairingKind.PracticeMatrix, view, hints, at.Caller?.Id, ct);
+    }
+
+    /// <summary>Only finished practice pairings are kept; half played ones tell nothing.</summary>
+    private async Task<PracticeView> RecordedAsync(PracticeView played, PairingKind kind, MatrixView? matrix, bool hints,
+        UserId? user, CancellationToken ct)
+    {
+        if (played.State.Step == PairingStep.Done)
+            await recorder.PracticeAsync(kind, played.Seed, matrix, played.Own, played.Opponent, played.Scale, played.Ours,
+                played.Theirs, played.Steps.Select(s => s.ToMove()).ToList(), hints, user, ct);
+        return played;
     }
 
     private static PracticeView Play(string title, int seed, Participant own, Participant opponent, RatingScale scale,

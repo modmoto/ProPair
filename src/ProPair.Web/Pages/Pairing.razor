@@ -767,6 +767,7 @@ else
             _adviceLoading = false;
         }
         StateHasChanged();
+        if (_advice is not null) await _local.NoteHintsShownAsync();
 
         // other modes for the same state, while the captain looks at the matrix
         await Task.Delay(400);

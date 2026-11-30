@@ -1,6 +1,7 @@
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
@@ -62,6 +63,13 @@ public interface IPairingSessionRepository
     Task<PairingSession?> FindAsync(PreparationId preparationId, ParticipantId opponentId, CancellationToken ct = default);
     Task SaveAsync(PairingSession session, CancellationToken ct = default);
     Task DeleteSessionsAsync(PreparationId preparationId, CancellationToken ct = default);
+}
+
+/// <summary>Finished pairings, kept for good (they outlive the preparation they came from).</summary>
+public interface IPairingRecordRepository
+{
+    /// <summary>Adds the record, or replaces the one with the same id.</summary>
+    Task SaveAsync(PairingRecord record, CancellationToken ct = default);
 }
 
 /// <summary>Thrown by repositories when the aggregate was changed by someone else since it was loaded.</summary>

@@ -7,7 +7,16 @@ using ProPair.Domain.Tournaments;
 namespace ProPair.Domain.Pairing.Practice;
 
 /// <summary>One step as both teams revealed it.</summary>
-public sealed record PracticeStep(int Round, PairingStep Step, IReadOnlyList<PlayerId> Ours, IReadOnlyList<PlayerId> Theirs);
+public sealed record PracticeStep(int Round, PairingStep Step, IReadOnlyList<PlayerId> Ours, IReadOnlyList<PlayerId> Theirs)
+{
+    /// <summary>The step as a pairing move, seen from us (in the choice step each pick is the attacker that team takes).</summary>
+    public PairingMove ToMove() => Step switch
+    {
+        PairingStep.Defenders => new DefendersMove(Ours[0], Theirs[0]),
+        PairingStep.Attackers => new AttackersMove(Ours[0], Ours[1], Theirs[0], Theirs[1]),
+        _ => new ChoicesMove(Ours[0], Theirs[0]),
+    };
+}
 
 /// <summary>One of our decisions, judged afterwards.</summary>
 /// <param name="Best">The best move at that point (ours if nothing was better).</param>

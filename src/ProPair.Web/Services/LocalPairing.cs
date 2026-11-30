@@ -27,6 +27,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     private readonly Dictionary<string, (string Key, IPairingAdviceSession Session)> _sessions = [];   // per mode
     private readonly Dictionary<string, PairingAdviceDto?> _adviceCache = [];                         // per mode + state
     private Timer? _retry;
+    private bool _hintsShown;   // recommendations were on screen during this pairing – saved with the moves
 
     public PairingDto View { get; private set; } = default!;
     public SyncStatus Status { get; private set; } = SyncStatus.Saved;
@@ -41,6 +42,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     public async Task<bool> LoadAsync()
     {
         var outbox = await ReadAsync<List<PairingMoveDto>>(Key("outbox"));
+        _hintsShown = await store.GetStringAsync(Key("hints")) is not null;
         try
         {
             _base = await api.GetPairingAsync(at, opponent, null);
@@ -97,8 +99,20 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
         await QueueAsync();
     }
 
+    public async Task NoteHintsShownAsync()
+    {
+        if (_hintsShown) return;
+        _hintsShown = true;
+        await store.SetStringAsync(Key("hints"), "1");
+    }
+
     private async Task QueueAsync()
     {
+        if (_moves.Count == 0) // everything taken back: the next pairing starts fresh
+        {
+            _hintsShown = false;
+            await store.RemoveAsync(Key("hints"));
+        }
         Status = SyncStatus.Pending;
         await WriteAsync(Key("outbox"), _moves);
         _ = SyncAsync();
@@ -111,7 +125,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
         var sending = _moves.ToList();
         try
         {
-            var saved = await api.SyncMovesAsync(at, opponent, sending);
+            var saved = await api.SyncMovesAsync(at, opponent, sending, _hintsShown);
             _base = saved with { Moves = sending };
             await WriteAsync(Key("base"), _base);
             if (_moves.SequenceEqual(sending))

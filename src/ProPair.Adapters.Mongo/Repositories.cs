@@ -6,6 +6,7 @@ using ProPair.Application.Ports;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Records;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Teams;
 using ProPair.Domain.Tournaments;
@@ -146,6 +147,13 @@ internal sealed class MatrixRepository(MongoContext db) : IMatrixRepository
 
     public Task DeleteMatricesAsync(PreparationId preparationId, CancellationToken ct = default) =>
         db.Matrices.DeleteManyAsync(d => d.PreparationId == preparationId.Value, ct);
+}
+
+internal sealed class PairingRecordRepository(MongoContext db) : IPairingRecordRepository
+{
+    public Task SaveAsync(PairingRecord record, CancellationToken ct = default) =>
+        db.PairingRecords.ReplaceOneAsync(d => d.Id == record.Id, Mapping.ToDoc(record),
+            new ReplaceOptions { IsUpsert = true }, ct);
 }
 
 internal sealed class PairingSessionRepository(MongoContext db) : IPairingSessionRepository

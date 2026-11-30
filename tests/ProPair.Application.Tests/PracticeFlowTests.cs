@@ -3,6 +3,7 @@ using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
+using ProPair.Domain.Pairing.Records;
 
 namespace ProPair.Application.Tests;
 
@@ -33,7 +34,7 @@ public class PracticeFlowTests
         var ready = Assert.Single(await list.ExecuteAsync(user));
         Assert.Equal(opp.Slug, ready.Opponent.Slug);
 
-        var play = new PlayPractice(getMatrix);
+        var play = new PlayPractice(getMatrix, _store.Recorder);
         var picks = new List<IReadOnlyList<PlayerId>>();
         var view = await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks);
         while (view.State.Step != PairingStep.Done)
@@ -47,7 +48,21 @@ public class PracticeFlowTests
             });
             view = await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks);
             Assert.Equal(picks.Count, view.Steps.Count);
+            if (view.State.Step != PairingStep.Done) Assert.Empty(_store.Records); // half played runs are not kept
         }
+        await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks); // asked again: still one record
+
+        var record = Assert.Single(_store.Records);
+        Assert.True(record.IsPractice);
+        Assert.Equal(PairingKind.PracticeMatrix, record.Kind);
+        Assert.Equal(user.Id, record.Own.User);
+        Assert.False(record.Own.HintsShown);
+        Assert.Equal(9, record.Own.Ratings.Count);
+        Assert.Equal(9, record.Opponent.Ratings.Count);
+        Assert.Equal(picks.Count, record.Moves.Count);
+
+        await play.FromMatrixAsync(at, opp.Slug, seed: 4, picks, hints: true); // replayed with hints
+        Assert.Equal(2, _store.Records.Count);
 
         var result = Assert.IsType<Domain.Pairing.Practice.PracticeResult>(view.Result);
         Assert.True(result.Perfect >= result.Score);
@@ -55,11 +70,11 @@ public class PracticeFlowTests
     }
 
     [Fact]
-    public void Random_practice_gives_the_same_matrix_for_the_same_seed()
+    public async Task Random_practice_gives_the_same_matrix_for_the_same_seed()
     {
-        var play = new PlayPractice(new GetMatrix(_store, _store, _store, new FixedClock()));
-        var a = play.Random(11, []);
-        var b = play.Random(11, []);
+        var play = new PlayPractice(new GetMatrix(_store, _store, _store, new FixedClock()), _store.Recorder);
+        var a = await play.RandomAsync(11, []);
+        var b = await play.RandomAsync(11, []);
 
         Assert.Equal(a.Ours.Cast<int>(), b.Ours.Cast<int>());
         Assert.Equal(a.Theirs.Cast<int>(), b.Theirs.Cast<int>());

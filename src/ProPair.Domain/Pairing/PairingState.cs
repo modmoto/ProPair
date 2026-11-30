@@ -7,18 +7,31 @@ public enum PairingStep { Defenders, Attackers, Choices, Done }
 public sealed record Game(PlayerId Own, PlayerId Opponent);
 
 /// <summary>A step both teams reveal at the same time. Entered by the captain after the reveal.</summary>
-public abstract record PairingMove;
+public abstract record PairingMove
+{
+    /// <summary>The same step seen from the other team.</summary>
+    public abstract PairingMove Mirrored();
+}
 
-public sealed record DefendersMove(PlayerId Own, PlayerId Opponent) : PairingMove;
+public sealed record DefendersMove(PlayerId Own, PlayerId Opponent) : PairingMove
+{
+    public override PairingMove Mirrored() => new DefendersMove(Opponent, Own);
+}
 
 /// <summary>Own attackers go against the opponent defender, opponent attackers against ours.</summary>
-public sealed record AttackersMove(PlayerId OwnA, PlayerId OwnB, PlayerId OpponentA, PlayerId OpponentB) : PairingMove;
+public sealed record AttackersMove(PlayerId OwnA, PlayerId OwnB, PlayerId OpponentA, PlayerId OpponentB) : PairingMove
+{
+    public override PairingMove Mirrored() => new AttackersMove(OpponentA, OpponentB, OwnA, OwnB);
+}
 
 /// <summary>
 /// OwnAccepts: the opponent attacker we take against our defender.
 /// OpponentAccepts: our attacker they take against their defender.
 /// </summary>
-public sealed record ChoicesMove(PlayerId OwnAccepts, PlayerId OpponentAccepts) : PairingMove;
+public sealed record ChoicesMove(PlayerId OwnAccepts, PlayerId OpponentAccepts) : PairingMove
+{
+    public override PairingMove Mirrored() => new ChoicesMove(OpponentAccepts, OwnAccepts);
+}
 
 /// <summary>
 /// Immutable state of a team pairing (ETC/WTC style).

@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<SyncPairingMoves>();
         services.AddScoped<GetRoundValues>();
         services.AddScoped<ListPracticeMatrices>();
+        services.AddScoped<PairingRecorder>();
         services.AddScoped<PlayPractice>();
         return services;
     }

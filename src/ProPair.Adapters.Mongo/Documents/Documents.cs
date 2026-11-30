@@ -187,4 +187,46 @@ public sealed class PairingSessionDoc : IVersionedDocument
     public List<Guid> OwnPlayerIds { get; set; } = [];
     public List<Guid> OpponentPlayerIds { get; set; } = [];
     public List<PairingMoveDoc> Moves { get; set; } = [];
+    public Guid? RunId { get; set; }
+    public bool HintsShown { get; set; }
+    public bool FromOnline { get; set; }
+}
+
+public sealed class RecordedPlayerDoc
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = "";
+    public string ArmyId { get; set; } = "";
+}
+
+public sealed class RecordedRatingDoc
+{
+    public Guid Own { get; set; }
+    public Guid Opponent { get; set; }
+    public string Level { get; set; } = "";
+    public decimal Score { get; set; }
+}
+
+public sealed class RecordedSideDoc
+{
+    public string TeamName { get; set; } = "";
+    public List<RecordedPlayerDoc> Players { get; set; } = [];
+    public List<RatingLevelDoc> Scale { get; set; } = [];
+    public List<RecordedRatingDoc> Ratings { get; set; } = [];
+    public bool? HintsShown { get; set; }
+    public Guid? UserId { get; set; }
+    public Guid? PreparationId { get; set; }
+}
+
+/// <summary>A finished pairing, collection "pairingRecords". Filter on IsPractice to tell practice from real ones.</summary>
+public sealed class PairingRecordDoc
+{
+    [BsonId] public Guid Id { get; set; }
+    public bool IsPractice { get; set; }
+    public string Kind { get; set; } = "";
+    public Guid? TournamentId { get; set; }
+    public RecordedSideDoc Own { get; set; } = new();
+    public RecordedSideDoc Opponent { get; set; } = new();
+    public List<PairingMoveDoc> Moves { get; set; } = [];
+    public DateTime RecordedAt { get; set; }
 }

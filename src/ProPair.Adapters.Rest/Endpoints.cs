@@ -130,7 +130,8 @@ internal static class Endpoints
             (await uc.ExecuteAsync(caller.Required, ct)).Select(e => e.ToDto()).ToList());
 
         // practice on a random matrix: the client keeps the picks and sends them all every time
-        me.MapPost("/practice/random", (PracticeRequest req, PlayPractice uc) => uc.Random(req.Seed, Picks(req), req.Hints).ToDto());
+        me.MapPost("/practice/random", async (PracticeRequest req, Caller caller, PlayPractice uc, CancellationToken ct) =>
+            (await uc.RandomAsync(req.Seed, Picks(req), req.Hints, caller.Required.Id, ct)).ToDto());
 
         me.MapPut("/pinned", async (PinTournamentRequest req, Caller caller, PinTournament uc, CancellationToken ct) =>
         {
@@ -270,7 +271,7 @@ internal static class Endpoints
 
         // local-first clients: send the whole move list whenever the network is there
         pairing.MapPut("/moves", async ([AsParameters] Address at, string opp, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(at.Ref, opp, req.Moves.Select(m => m.ToDomain()).ToList(), ct)).ToDto());
+            (await uc.ExecuteAsync(at.Ref, opp, req.Moves.Select(m => m.ToDomain()).ToList(), req.HintsShown, ct)).ToDto());
 
         // precomputed round values so the device can recommend offline (?mode=safe|optimal|avoidminus)
         pairing.MapGet("/values", async ([AsParameters] Address at, string opp, string? mode, GetRoundValues uc, CancellationToken ct) =>
