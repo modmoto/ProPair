@@ -807,3 +807,57 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .practice-hints .hint strong { overflow: hidden; text-overflow: ellipsis; }
 .practice-hints .hint.good strong { color: #2e9e44; }
 .practice-hints .hint.bad strong { color: #c0392b; }
+
+/* ---- online pairing ---- */
+.matchbar h1.online-title { display: grid; padding: .2rem 0; }
+.matchbar h1.online-title:first-child { padding-left: var(--pad); }
+.online-title small { font-size: .75rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.opp-status { display: flex; align-items: center; gap: .6rem; margin: .4rem 0 .6rem; padding: .55rem .75rem; border-radius: 10px; font-weight: 600; font-size: .9rem; transition: background-color var(--motion), color var(--motion); }
+.opp-status.waiting { background: #eceef1; color: var(--muted); }
+.opp-status.joined { background: #e3f3e7; color: #1c6e30; }
+.opp-status.lost { background: #fbe3e1; color: #9b231c; }
+.opp-icon { display: flex; align-items: center; flex: none; }
+.opp-icon .second { transition: opacity var(--motion), transform var(--motion); }
+.opp-icon .second.gone { opacity: 0; transform: translateX(4px); }
+
+.invite { margin-bottom: .6rem; padding: 0 .75rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.invite summary { display: flex; align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
+.invite input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; }
+.invite .actions { display: flex; gap: .5rem; margin-top: .5rem; }
+.invite .actions .btn { flex: 1; min-height: var(--tap); }
+.invite p { font-size: .75rem; }
+
+.online-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .8rem; }
+.online-entry .btn { min-height: var(--tap); font-weight: 600; }
+.online-entry .link { min-height: var(--tap); }
+.online-entry .join { display: flex; gap: .5rem; width: 100%; max-width: 480px; }
+.online-entry .join input { flex: 1; min-width: 0; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; }
+
+.viewtabs button { min-height: 2.2rem; min-width: 5.5rem; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.viewtabs button.on { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.matrix.pairing th.sel button { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.lockbar { position: sticky; bottom: 0; z-index: 10; display: grid; gap: .3rem; margin: 1rem calc(-1 * var(--pad)) 0; padding: .6rem var(--pad) calc(.6rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(29, 35, 48, .08); }
+.lockbar p { margin: 0; font-size: .85rem; }
+.lockbar .muted { font-size: .8rem; }
+.lockbar .lock { width: 100%; max-width: 480px; min-height: var(--tap); font-weight: 700; }
+
+.picksides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; max-width: 720px; }
+.picksides h2 { display: grid; margin: 0 0 .4rem; }
+.picksides h2 small { font-size: .75rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picksides ul { list-style: none; margin: 0; padding: 0; }
+.picksides li { display: flex; margin-bottom: .35rem; background: #fff; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; transition: background-color var(--motion), border-color var(--motion), opacity var(--motion); }
+.picksides li.choosable { border-color: var(--accent); }
+.picksides li.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.picksides li.taken { opacity: .35; }
+.picksides button { border: 0; background: transparent; color: inherit; font: inherit; }
+.picksides .player-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: .35rem; min-height: var(--tap); padding: .2rem .3rem; text-align: left; cursor: pointer; }
+.picksides .player-pick:disabled { cursor: default; color: inherit; }
+.picksides .army { flex: none; min-width: 2.1rem; font-size: .75rem; font-weight: 800; text-align: center; }
+.picksides li.selected .army { background: rgba(255, 255, 255, .25); color: #fff; }
+.picksides .player-text { display: grid; min-width: 0; line-height: 1.25; }
+.picksides .name { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picksides small { font-size: .65rem; opacity: .75; }
+.picksides .list-open { flex: none; display: grid; place-items: center; width: 2.2rem; cursor: pointer; border-left: 1px solid var(--line); }
+.gamerow .vs { text-align: center; font-size: .75rem; }

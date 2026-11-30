@@ -144,6 +144,57 @@ public sealed class ProPairApi(HttpClient http)
         await ReadAsync<RoundValuesDto>(await http.GetAsync(
             Url(at, $"/matrices/{opponent}/pairing/values", ("mode", mode))));
 
+    // ---------- online pairing: the inviting team ----------
+
+    private static string OnlineUrl(PrepAddress at, string opponent, string path = "") =>
+        Url(at, $"/matrices/{opponent}/online{path}");
+
+    /// <summary>"Create online pairing link"; asked again it returns the same pairing.</summary>
+    public async Task<OnlineDto> CreateOnlineAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<OnlineDto>(await http.PostAsync(OnlineUrl(at, opponent), null));
+
+    public async Task<OnlineStateDto> GetOnlineAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<OnlineStateDto>(await http.GetAsync(OnlineUrl(at, opponent)));
+
+    public async Task<OnlineStateDto> LockInOnlineAsync(PrepAddress at, string opponent, LockInRequest request) =>
+        await ReadAsync<OnlineStateDto>(await http.PostAsJsonAsync(OnlineUrl(at, opponent, "/lock"), request));
+
+    public async Task<OnlineStateDto> RestartOnlineAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<OnlineStateDto>(await http.PostAsync(OnlineUrl(at, opponent, "/restart"), null));
+
+    public async Task<OnlineStateDto> ResetOnlineSeatAsync(PrepAddress at, string opponent) =>
+        await ReadAsync<OnlineStateDto>(await http.PostAsync(OnlineUrl(at, opponent, "/reset-seat"), null));
+
+    // ---------- online pairing: the invited team ----------
+
+    public async Task<OnlineInviteDto> GetInviteAsync(string code) =>
+        await ReadAsync<OnlineInviteDto>(await http.GetAsync($"api/online/{Uri.EscapeDataString(code)}"));
+
+    /// <param name="preparationKey">Link token of the invited team's own preparation, if the device has one.</param>
+    public async Task<OnlineDto> JoinOnlineAsync(string code, string? seatKey, string? preparationKey) =>
+        await ReadAsync<OnlineDto>(await http.PostAsJsonAsync(
+            $"api/online/{Uri.EscapeDataString(code)}/join" +
+            (preparationKey is null ? "" : $"?k={Uri.EscapeDataString(preparationKey)}"),
+            new JoinOnlineRequest(seatKey)));
+
+    public async Task<OnlineStateDto> GetSeatAsync(string code, string seatKey) =>
+        await ReadAsync<OnlineStateDto>(await http.SendAsync(
+            Seated(HttpMethod.Get, $"api/online/{Uri.EscapeDataString(code)}/state", seatKey)));
+
+    public async Task<OnlineStateDto> LockInSeatAsync(string code, string seatKey, LockInRequest request)
+    {
+        var message = Seated(HttpMethod.Post, $"api/online/{Uri.EscapeDataString(code)}/lock", seatKey);
+        message.Content = JsonContent.Create(request);
+        return await ReadAsync<OnlineStateDto>(await http.SendAsync(message));
+    }
+
+    private static HttpRequestMessage Seated(HttpMethod method, string url, string seatKey)
+    {
+        var message = new HttpRequestMessage(method, url);
+        message.Headers.Add("X-Seat", seatKey);
+        return message;
+    }
+
     private static async Task<T> ReadAsync<T>(HttpResponseMessage response)
     {
         await EnsureAsync(response);

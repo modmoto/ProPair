@@ -20,6 +20,21 @@ public static class Routes
     public static string Pairing(PrepAddress at, string opponent) => Page(at, $"/{opponent}/pairing");
     public static string PairingLists(PrepAddress at, string opponent) => Page(at, $"/{opponent}/pairing/lists");
 
+    /// <summary>The inviting team's side of an online pairing.</summary>
+    public static string Online(PrepAddress at, string opponent) => Page(at, $"/{opponent}/online");
+
+    /// <summary>The invited team's side: the link the other team gets.</summary>
+    public static string Invite(string code) => $"online/{code}";
+
+    /// <summary>The code in a pasted invite link (or the code itself); null if there is none.</summary>
+    public static string? InviteCode(string text)
+    {
+        var path = text.Trim().Split('?', '#')[0].TrimEnd('/');
+        var at = path.LastIndexOf("online/", StringComparison.OrdinalIgnoreCase);
+        var code = at >= 0 ? path[(at + "online/".Length)..] : path;
+        return code.Length >= 8 && code.All(char.IsAsciiLetterOrDigit) ? code.ToLowerInvariant() : null;
+    }
+
     /// <summary>Not a page: the file download from the API. No opponents = all of them.</summary>
     public static string PdfExport(PrepAddress at, IEnumerable<Guid> opponents) =>
         ProPairApi.Url(at, "/export.pdf", opponents.Select(id => ("opponent", (string?)id.ToString())).ToArray());

@@ -80,6 +80,26 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
         }
     }
 
+    // ---------- following a pairing decided elsewhere ----------
+
+    /// <summary>
+    /// For an online pairing: the moves come from the server, this device only shows them and recommends – nothing is
+    /// stored or sent from here.
+    /// </summary>
+    /// <param name="data">Rosters, ratings, notes and the moves so far.</param>
+    public void Follow(PairingDto data)
+    {
+        _base = data;
+        _moves = data.Moves.ToList();
+        Rebuild();
+    }
+
+    public void Show(IReadOnlyList<PairingMoveDto> moves)
+    {
+        _moves = moves.ToList();
+        Rebuild();
+    }
+
     // ---------- moves (instant, offline) ----------
 
     /// <summary>Applies a move with the domain rules; throws <see cref="DomainException"/> if it is not allowed.</summary>
@@ -225,40 +245,9 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
 
     // ---------- view ----------
 
-    /// <summary>Replays the moves with the domain rules and projects the state onto the DTO the page renders.</summary>
-    private void Rebuild()
-    {
-        var own = _base.Own.Players.Select(p => new PlayerId(p.Id)).ToList();
-        var opp = _base.Opponent.Players.Select(p => new PlayerId(p.Id)).ToList();
-        _state = _moves.Aggregate(PairingState.Start(own, opp), (s, m) => s.Apply(ToDomain(m)));
+    private void Rebuild() => (View, _state) = PairingProjection.Apply(_base, _moves);
 
-        var games = _state.Games.Select(g => new GameDto(g.Own.Value, g.Opponent.Value,
-            AdviceMapping.Score(_base, g.Own.Value, g.Opponent.Value))).ToList();
-        View = _base with
-        {
-            Step = _state.Step.ToString().ToLowerInvariant(),
-            Round = _state.Round,
-            RemainingOwn = _state.RemainingOwn.Select(p => p.Value).ToList(),
-            RemainingOpponent = _state.RemainingOpponent.Select(p => p.Value).ToList(),
-            OwnDefender = _state.OwnDefender?.Value,
-            OpponentDefender = _state.OpponentDefender?.Value,
-            OwnAttackers = _state.OwnAttackers.Select(p => p.Value).ToList(),
-            OpponentAttackers = _state.OpponentAttackers.Select(p => p.Value).ToList(),
-            Games = games,
-            FixedScore = games.Sum(g => g.Score),
-            Advice = null,
-            MoveCount = _moves.Count,
-            Moves = _moves.ToList(),
-        };
-    }
-
-    private static PairingMove ToDomain(PairingMoveDto m) => m.Step switch
-    {
-        "defenders" => new DefendersMove(new PlayerId(m.Own[0]), new PlayerId(m.Opponent[0])),
-        "attackers" => new AttackersMove(new PlayerId(m.Own[0]), new PlayerId(m.Own[1]),
-            new PlayerId(m.Opponent[0]), new PlayerId(m.Opponent[1])),
-        _ => new ChoicesMove(new PlayerId(m.Own[0]), new PlayerId(m.Opponent[0])),
-    };
+    private static PairingMove ToDomain(PairingMoveDto m) => PairingProjection.ToDomain(m);
 
     // ---------- browser storage ----------
 

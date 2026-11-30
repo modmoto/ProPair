@@ -22,7 +22,7 @@
     <NoAccess Tournament="@Tour" />
     return;
 }
-@if (_at is not null)
+@if (_at is not null && !IsOnline)
 {
     <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp"
                  View="@(_listView ? MatchView.PairingLists : MatchView.Pairing)"
@@ -63,7 +63,7 @@ else
             <strong>@Format.Score(_p.FixedScore)</strong>
             <small>@_p.Games.Count/@_p.Own.Players.Count</small>
         </span>
-        @if (_p.CanEdit)
+        @if (_p.CanEdit && !IsOnline)
         {
             <button class="undo" disabled="@(_busy || _p.MoveCount == 0 && !HasLocalPick)" @onclick="UndoAsync"
                     title="Undo" aria-label="Undo">
@@ -76,14 +76,22 @@ else
         }
     </div>
 
-    @if (_local is not null && _p.CanEdit)
+    @if (_local is not null && _p.CanEdit && !IsOnline)
     {
         <p class="sync @_local.Status.ToString().ToLowerInvariant()">@SyncText</p>
     }
 
     <nav class="viewtabs" aria-label="View">
-        <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(_at!, Opp)">Board</a>
-        <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(_at!, Opp)">Lists</a>
+        @if (IsOnline)
+        {
+            <button class="@(_listView ? "" : "on")" aria-pressed="@(!_listView)" @onclick="() => ShowView(false)">Board</button>
+            <button class="@(_listView ? "on" : "")" aria-pressed="@_listView" @onclick="() => ShowView(true)">Lists</button>
+        }
+        else
+        {
+            <a class="@(_listView ? "" : "on")" aria-current="@(_listView ? null : "page")" href="@Routes.Pairing(_at!, Opp)">Board</a>
+            <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(_at!, Opp)">Lists</a>
+        }
     </nav>
 
     @if (_listView)
@@ -213,6 +221,11 @@ else
     }
 
     @if (_error is not null) { <p class="error">@_error</p> }
+
+    @if (!IsOnline && _p.CanEdit && _at is not null)
+    {
+        <OnlineEntry At="_at" Opponent="@Opp" />
+    }
 
     @if (_showAdvice && !Done)
     {
@@ -368,6 +381,21 @@ else
     [Parameter] public string Opp { get; set; } = "";
     [SupplyParameterFromQuery(Name = "k")] public string? Key { get; set; }
 
+    /// <summary>
+    /// Set on the online pairing page: the steps come from both teams over the network, this side only picks for
+    /// itself and locks in (with the bar of that page). No undo.
+    /// </summary>
+    [Parameter] public OnlineSession? Online { get; set; }
+
+    /// <summary>Online: the own team's matrix data, where it is, and against whom.</summary>
+    [Parameter] public PairingDto? OnlineData { get; set; }
+    [Parameter] public PrepAddress? OnlineAt { get; set; }
+    [Parameter] public string OnlineOpponent { get; set; } = "";
+
+    private bool IsOnline => Online is not null;
+    private OnlineSession? _followed;
+    private string _followedStep = "";   // run and number of steps shown
+
     private PrepAddress? _at;
     private bool _noAccess;
 
@@ -438,13 +466,25 @@ else
 
     private void ReadView()
     {
+        if (IsOnline) return; // switched with buttons: the address stays the online page
         var lists = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/').EndsWith("/pairing/lists");
         if (lists && !_listView && _p is not null) ShowLists();
         _listView = lists;
     }
 
+    private void ShowView(bool lists)
+    {
+        if (lists && !_listView) ShowLists();
+        _listView = lists;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
+        if (Online is not null)
+        {
+            await FollowAsync(Online);
+            return;
+        }
         ReadView();
         if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
         var at = new PrepAddress(Tour, Team, Key);
@@ -454,10 +494,7 @@ else
         Reset(); // switching the opponent keeps this component
         _at = at;
 
-        _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
-        _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
-        var stored = await Prefs.GetStringAsync(ModeKey);
-        _mode = Modes.Any(m => m.Key == stored) ? stored! : "avoidminus";
+        await ReadSettingsAsync();
 
         var local = new LocalPairing(Api, Prefs, at, Opp);
         try { await local.LoadAsync(); }
@@ -493,6 +530,75 @@ else
         // the recommendations for this state in every mode (also with the eye off) – afterwards no network is needed.
         if (_p.UnratedCells == 0) _ = PrecomputeAsync();
         else _ = RecomputeAdviceAsync();
+    }
+
+    private async Task ReadSettingsAsync()
+    {
+        _showAdvice = await Prefs.GetAsync(AdviceKey, fallback: true);
+        _showNotes = await Prefs.GetAsync(NotesKey, fallback: true);
+        var stored = await Prefs.GetStringAsync(ModeKey);
+        _mode = Modes.Any(m => m.Key == stored) ? stored! : "avoidminus";
+    }
+
+    // ---------- online ----------
+
+    private async Task FollowAsync(OnlineSession online)
+    {
+        if (_followed == online) return;
+        Reset();
+        _followed = online;
+        await ReadSettingsAsync();
+        if (_followed != online) return;
+
+        var local = new LocalPairing(Api, Prefs, OnlineAt!, OnlineOpponent);
+        local.Follow(OnlineData! with { CanEdit = true, Moves = online.State.Moves });
+        _local = local;
+        _p = local.View;
+        _followedStep = StepKey(online);
+        online.Changed += OnOnlineChanged;
+        SyncOnlinePicks();
+        if (_p.UnratedCells == 0) _ = PrecomputeAsync();
+        else _ = RecomputeAdviceAsync();
+    }
+
+    private static string StepKey(OnlineSession online) => $"{online.State.Run}:{online.State.Moves.Count}";
+
+    private void OnOnlineChanged() => _ = InvokeAsync(async () =>
+    {
+        if (_followed is not { } online || _local is not { } local) return;
+        if (StepKey(online) != _followedStep) // a step was revealed, or it started over
+        {
+            _followedStep = StepKey(online);
+            await ChangeAsync(() =>
+            {
+                local.Show(online.State.Moves);
+                return Task.CompletedTask;
+            });
+            if (_followed != online) return;
+        }
+        SyncOnlinePicks();
+        StateHasChanged();
+    });
+
+    /// <summary>Shows our tapped or locked picks in the matrix.</summary>
+    private void SyncOnlinePicks()
+    {
+        ResetPicks();
+        if (_followed is not { Picks.Count: > 0 } online) return;
+        switch (_p!.Step)
+        {
+            case "defenders": _ownDefender = online.Picks[0]; break;
+            case "attackers": _ownAttackers = online.Picks.ToList(); break;
+            case "choices": _ownAccepts = online.Picks[0]; break;
+        }
+    }
+
+    private void PickOnline(Guid id)
+    {
+        if (_busy) return;
+        _followed!.Toggle(id);
+        SyncOnlinePicks();
+        SyncPickFromMatrix();
     }
 
     /// <summary>Forgets everything about the matchup shown before.</summary>
@@ -535,6 +641,8 @@ else
     {
         _poll?.Dispose();
         if (_local is not null) _local.Changed -= OnLocalChanged;
+        if (_followed is not null) _followed.Changed -= OnOnlineChanged;
+        _followed = null;
     }
 
     private string SyncText => _local!.Status switch
@@ -547,12 +655,19 @@ else
     // ---------- interaction ----------
 
     private bool CanPickDefender(Guid id, bool own) =>
-        _p!.CanEdit && !_busy && Remaining(id, own) &&
-        (_p.Step == "defenders" || _p.Step == "attackers" && (own ? _p.OwnDefender : _p.OpponentDefender) == id);
+        // online the names are the picks of every step, and only our own side's
+        IsOnline ? !_busy && Online!.CanSelect(id)
+        : _p!.CanEdit && !_busy && Remaining(id, own) &&
+          (_p.Step == "defenders" || _p.Step == "attackers" && (own ? _p.OwnDefender : _p.OpponentDefender) == id);
 
     private async Task PickDefenderAsync(Guid id, bool own)
     {
         if (!CanPickDefender(id, own)) return;
+        if (IsOnline)
+        {
+            PickOnline(id);
+            return;
+        }
 
         if (_p!.Step == "attackers")
         {
@@ -579,6 +694,12 @@ else
         var d = _p.OwnDefender;
         var e = _p.OpponentDefender;
         if (own == d && opp == e) return; // the two defenders never meet
+        if (IsOnline)
+        {
+            if (_p.Step == "attackers" && opp == e) PickOnline(own);
+            else if (_p.Step == "choices" && own == d) PickOnline(opp);
+            return;
+        }
 
         switch (_p.Step)
         {
@@ -674,6 +795,12 @@ else
         _pick = index;
         if (!_p!.CanEdit || _busy || Advice?.TopPicks.ElementAtOrDefault(index) is not { } pick) return;
         var players = pick.Option.Players;
+        if (IsOnline)
+        {
+            _followed!.Select(players);
+            SyncOnlinePicks();
+            return;
+        }
         switch (_p.Step)
         {
             case "defenders":
@@ -767,7 +894,11 @@ else
             _adviceLoading = false;
         }
         StateHasChanged();
-        if (_advice is not null) await _local.NoteHintsShownAsync();
+        if (_advice is not null)
+        {
+            if (Online is not null) Online.HintsShown = true;
+            else await _local.NoteHintsShownAsync();
+        }
 
         // other modes for the same state, while the captain looks at the matrix
         await Task.Delay(400);
@@ -903,6 +1034,7 @@ else
         if (_leaving.Contains(id)) return "leaving";
         if (!Remaining(id, own)) return "taken";
         if ((own ? OwnDef : OppDef) == id) return "def";
+        if (IsOnline && !own && _ownAccepts == id) return "att sel";
         var attackers = own ? (_p!.OwnAttackers.Count > 0 ? _p.OwnAttackers : _ownAttackers)
                             : (_p!.OpponentAttackers.Count > 0 ? _p.OpponentAttackers : _oppAttackers);
         return attackers.Contains(id) ? "att" : "";
@@ -916,6 +1048,7 @@ else
 
         var d = OwnDef;
         var e = OppDef;
+        if (IsOnline && _p!.Step is "attackers" or "choices") return OnlineCellClass(own, opp, d, e);
         switch (_p!.Step)
         {
             case "defenders":
@@ -933,6 +1066,20 @@ else
             default:
                 return "";
         }
+    }
+
+    /// <summary>Online only our side can be tapped; the other team's options stay readable.</summary>
+    private string OnlineCellClass(Guid own, Guid opp, Guid? d, Guid? e)
+    {
+        if (own == d && opp == e) return "cross";
+        if (_p!.Step == "attackers")
+        {
+            if (opp == e) return _ownAttackers.Contains(own) ? "pick tap" : Online!.CanSelect(own) ? "tap" : "";
+            return own == d ? "" : "dim";
+        }
+        if (own == d && _p.OpponentAttackers.Contains(opp))
+            return _ownAccepts == opp ? "pick tap" : Online!.CanSelect(opp) ? "tap" : "";
+        return opp == e && _p.OwnAttackers.Contains(own) ? "" : "dim";
     }
 
     private bool IsGame(Guid own, Guid opp) => _p!.Games.Any(g => g.OwnPlayerId == own && g.OpponentPlayerId == opp);

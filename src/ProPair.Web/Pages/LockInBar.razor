@@ -1,0 +1,53 @@
+@* Bottom bar of an online pairing: what to pick now, the selection and the button that sends it for good. *@
+
+<div class="lockbar" aria-live="polite">
+    @if (Session.Error is not null) { <p class="error">@Session.Error</p> }
+    @if (LastRevealed is { } revealed) { <p class="muted">@revealed</p> }
+
+    @if (Done)
+    {
+        <strong>Pairing finished</strong>
+    }
+    else if (Session.State.Locked is { } locked)
+    {
+        <strong>Locked in: @Names(locked)</strong>
+        <span class="muted">Waiting for the opponent's pick…</span>
+    }
+    else
+    {
+        <strong>Round @View.Round · @Instruction</strong>
+        @if (Session.State.OpponentLocked) { <span class="muted">The opponent has locked in.</span> }
+        <button class="btn primary lock" disabled="@(!Session.CanLockIn)" @onclick="Session.LockInAsync">
+            @(Session.Sending ? "Sending…" : Session.Picks.Count > 0 ? $"Lock in {Names(Session.Picks)}" : "Lock in")
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public OnlineSession Session { get; set; } = default!;
+
+    private PairingDto View => Session.View;
+    private bool Done => View.Step == "done";
+
+    private PlayerDto Player(Guid id) => View.Own.Players.Concat(View.Opponent.Players).First(p => p.Id == id);
+
+    private string Names(IReadOnlyList<Guid> ids) =>
+        string.Join(" + ", ids.Select(id => $"{Player(id).Name} ({Player(id).ArmyShort})"));
+
+    private string Instruction => View.Step switch
+    {
+        "defenders" => "Pick your defender",
+        "attackers" => $"Pick two attackers against {Player(View.OpponentDefender!.Value).Name}",
+        _ => $"Pick the attacker {Player(View.OwnDefender!.Value).Name} plays",
+    };
+
+    /// <summary>What the step before turned out to be.</summary>
+    private string? LastRevealed => View.Moves.LastOrDefault() is not { } m || Done
+        ? null
+        : m.Step switch
+        {
+            "defenders" => $"They defend with {Names(m.Opponent)}.",
+            "attackers" => $"They attack with {Names(m.Opponent)}.",
+            _ => $"They took {Names(m.Opponent)}.",
+        };
+}

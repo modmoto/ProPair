@@ -1,0 +1,89 @@
+@* The online pairing without a matrix: both teams' players, tap to pick, list via the icon at the name. *@
+
+<div class="picksides">
+    @foreach (var own in new[] { true, false })
+    {
+        var team = own ? View.Own : View.Opponent;
+        <section aria-label="@team.Name">
+            <h2>@(own ? "Your team" : "Opponent")<small class="muted">@team.Name</small></h2>
+            <ul>
+                @foreach (var p in team.Players)
+                {
+                    <li class="@Css(p.Id, own)">
+                        <button class="player-pick" disabled="@(!Session.CanSelect(p.Id))" aria-pressed="@Session.Picks.Contains(p.Id)"
+                                @onclick="() => Session.Toggle(p.Id)">
+                            <span class="army">@p.ArmyShort</span>
+                            <span class="player-text">
+                                <span class="name">@p.Name</span>
+                                @if (Role(p.Id, own) is { } role) { <small>@role</small> }
+                            </span>
+                        </button>
+                        <button class="list-open" aria-label="List of @p.Name" title="List of @p.Name" @onclick="() => _list = p">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 6h11" /><path d="M9 12h11" /><path d="M9 18h11" />
+                                <path d="M5 6v.01" /><path d="M5 12v.01" /><path d="M5 18v.01" />
+                            </svg>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@if (View.Games.Count > 0)
+{
+    <section class="games">
+        <h2>Matchups</h2>
+        @foreach (var g in View.Games)
+        {
+            var a = Player(g.OwnPlayerId);
+            var b = Player(g.OpponentPlayerId);
+            <div class="gamerow">
+                <span class="name own">@a.Name</span>
+                <span class="army">@a.ArmyShort</span>
+                <span class="vs muted">vs</span>
+                <span class="army">@b.ArmyShort</span>
+                <span class="name opp">@b.Name</span>
+            </div>
+        }
+    </section>
+}
+
+@if (_list is not null)
+{
+    <div class="sheet-backdrop" @onclick="() => _list = null"></div>
+    <section class="sheet share" role="dialog" aria-label="List of @_list.Name">
+        <header>
+            <strong>@_list.Name · @_list.ArmyName</strong>
+            <button class="x" aria-label="Close" @onclick="() => _list = null">✕</button>
+        </header>
+        <ArmyList Player="_list" ShowHeader="false" />
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OnlineSession Session { get; set; } = default!;
+
+    private PlayerDto? _list;
+
+    private PairingDto View => Session.View;
+    private PlayerDto Player(Guid id) => View.Own.Players.Concat(View.Opponent.Players).First(p => p.Id == id);
+
+    private bool Remaining(Guid id, bool own) => (own ? View.RemainingOwn : View.RemainingOpponent).Contains(id);
+
+    private string Css(Guid id, bool own)
+    {
+        if (!Remaining(id, own)) return "taken";
+        if (Session.Picks.Contains(id)) return "selected";
+        return Session.State.Choosable.Contains(id) ? "choosable" : "";
+    }
+
+    private string? Role(Guid id, bool own)
+    {
+        if (!Remaining(id, own)) return "paired";
+        if ((own ? View.OwnDefender : View.OpponentDefender) == id) return "Defender";
+        return (own ? View.OwnAttackers : View.OpponentAttackers).Contains(id) ? "Attacker" : null;
+    }
+}
