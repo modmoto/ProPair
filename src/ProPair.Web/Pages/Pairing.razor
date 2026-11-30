@@ -174,7 +174,7 @@ else
                             <span class="player">@own.Name</span>
                             @if (Tip(own.Id, own: true) is { } tip)
                             {
-                                <span class="tip @(IsBest(own.Id) ? "best" : "")">@tip</span>
+                                <span class="tip best">@tip</span>
                             }
                         </button>
                     </th>
@@ -249,11 +249,15 @@ else
                         @ModeHint
                     }
                 </p>
+                @if (EqualPicks > 1)
+                {
+                    <p class="modehint">Picks marked 1 are equally good (less than 0.1 apart). The first one leaves us fewer minus matchups.</p>
+                }
                 <div class="picks">
                     @foreach (var (path, i) in a.TopPicks.Select((p, i) => (p, i)))
                     {
                         <button class="pick @(i == _pick ? "on" : "")" @onclick="() => SelectPickAsync(i)">
-                            <span class="rank">@(i + 1)</span>
+                            <span class="rank">@(path.Option.Top ? 1 : i + 1)</span>
                             <span class="who">
                                 @foreach (var id in path.Option.Players)
                                 {
@@ -778,17 +782,21 @@ else
     private PairingAdviceDto? Advice => _showAdvice ? _advice : null;
     private PredictedPathDto? Preview => Advice?.TopPicks.ElementAtOrDefault(_pick);
 
-    /// <summary>How likely a player is used in the current step (sum over options containing him).</summary>
+    /// <summary>
+    /// Ours: ★ at every option as good as the best one (no percentages – a "100 %" looked like a clear winner where
+    /// options were equal). Theirs: how likely the opponent uses the player in this step (not in play safe).
+    /// </summary>
     private string? Tip(Guid id, bool own)
     {
         if (Advice is not { } a) return null;
-        var p = (own ? a.Own : a.Opponent).Where(o => o.Players.Contains(id)).Sum(o => o.Probability);
-        if (p < 0.005) return null;
-        if (Safe) return own && IsBest(id) ? "★" : null; // no guessing in play safe – only the best option
-        return (own && IsBest(id) ? "★ " : "") + Format.Percent(p);
+        if (own) return a.Own.Any(o => o.Top && o.Players.Contains(id)) ? "★" : null;
+        if (Safe) return null;
+        var p = a.Opponent.Where(o => o.Players.Contains(id)).Sum(o => o.Probability);
+        return p < 0.005 ? null : Format.Percent(p);
     }
 
-    private bool IsBest(Guid id) => Advice?.Own.FirstOrDefault()?.Players.Contains(id) == true;
+    /// <summary>How many of the shown picks are as good as the best one.</summary>
+    private int EqualPicks => Advice?.TopPicks.Count(p => p.Option.Top) ?? 0;
 
     /// <summary>Attackers/choices: ring the cells of our best option.</summary>
     private string AdviceCellClass(Guid own, Guid opp)
@@ -817,7 +825,7 @@ else
         "safe" => "Like experienced captains: give the opponent as few chances as possible to force a bad matchup. " +
                   "No plus makes up for a minus. Numbers show the worst case, Ø the average.",
         "avoidminus" => "Avoid bad matchups: minus matchups weigh more in the decision.",
-        _ => "Best average: plus and minus count equally, the opponent also plays optimally. % = how often a perfect player picks it.",
+        _ => "Best average: plus and minus count equally, the opponent also plays optimally. % = how likely the opponent picks a player.",
     };
 
     /// <summary>Minus matchups still to come on a play-safe path (= what the opponent can force at most), worst level first.</summary>

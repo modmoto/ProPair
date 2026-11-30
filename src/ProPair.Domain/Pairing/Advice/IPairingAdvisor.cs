@@ -39,8 +39,9 @@ public sealed record RoundValues(IReadOnlyDictionary<int, double> Values);
 /// <param name="Probability">How often a perfect player picks this option (0–1).</param>
 /// <param name="Average">Only with a tie-break: the option's value under the tie-break model in real points
 /// (play safe: the best-average value, used to order equally safe options).</param>
+/// <param name="Top">Our options: as good as the best one (less than <see cref="GameTreeAdvisor.EqualWithin"/> apart).</param>
 public sealed record MoveOption(IReadOnlyList<PlayerId> Players, double Expected, double Worst, double Probability,
-    double? Average = null);
+    double? Average = null, bool Top = false);
 
 /// <summary>One predicted step of the pairing: what both sides most likely do.</summary>
 public sealed record PredictedStep(int Round, PairingStep Step, IReadOnlyList<PlayerId> Own, IReadOnlyList<PlayerId> Opponent,

@@ -106,9 +106,11 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
                 Probability: solution.Cols[c]))
             .ToList();
 
-        // Rank by what an option is worth against a perfect opponent, then by how safe it is.
-        // Probability only breaks ties: equilibria are often not unique, so a 0 % option can be just as good.
-        var rankedOwn = Rank(own);
+        // Rank by what an option is worth against a perfect opponent, then by how safe it is, then by what it
+        // leaves us. Probability only breaks ties: equilibria are often not unique, so a 0 % option can be just as good.
+        var rankedOwn = Rank(own, Leftovers(state, step.Own, score));
+        var best = own.Max(o => o.Expected);
+        own = own.Select(o => o with { Top = Tier(best, o.Expected) == 0 }).ToList();
 
         var picks = rankedOwn.Take(topPicks).Select(r =>
         {
@@ -128,15 +130,58 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
             picks);
     }
 
-    private static List<int> Rank(IReadOnlyList<MoveOption> options) =>
-        Enumerable.Range(0, options.Count)
-            // one decimal = what the UI shows; smaller differences in expected value are noise, safety matters more
-            .OrderByDescending(r => Math.Round(options[r].Expected, 1))
+    /// <summary>Options less than this apart in value count as equally good (one decimal = what the UI shows).</summary>
+    public const double EqualWithin = 0.1;
+
+    /// <summary>0 = within <see cref="EqualWithin"/> of the best, 1 = the next band, …</summary>
+    private static int Tier(double best, double value) => (int)Math.Floor((best - value) / EqualWithin + 1e-9);
+
+    private static List<int> Rank(IReadOnlyList<MoveOption> options, double[] leftovers)
+    {
+        var best = options.Max(o => o.Expected);
+        return Enumerable.Range(0, options.Count)
+            // smaller differences in value are noise: then safety, then what the option leaves us
+            .OrderBy(r => Tier(best, options[r].Expected))
             .ThenByDescending(r => Math.Round(options[r].Worst, 1))
+            .ThenBy(r => leftovers[r])
             .ThenByDescending(r => options[r].Average ?? 0)
             .ThenByDescending(r => options[r].Expected)
             .ThenByDescending(r => options[r].Probability)
             .ToList();
+    }
+
+    /// <summary>
+    /// How many minus matchups our remaining players still have against theirs after each of our options – the
+    /// captain's tie-break: of equally good options, take the one that gets rid of the worse minus (e.g. defend with
+    /// the player who has a "-" rather than one with a "0/-"). Counted lexicographically: one "-" weighs more than any
+    /// number of "0/-". Where it is open who leaves (attackers: they take one of two; choices: they take one of ours),
+    /// the average.
+    /// </summary>
+    private static double[] Leftovers(PairingState s, IReadOnlyList<IReadOnlyList<PlayerId>> options,
+        Func<PlayerId, PlayerId, double> score)
+    {
+        var levels = s.RemainingOwn.SelectMany(o => s.RemainingOpponent.Select(p => score(o, p)))
+            .Where(v => v < 0).Distinct().OrderByDescending(v => v).ToList(); // mildest first
+        var cells = s.RemainingOwn.Count * s.RemainingOpponent.Count + 1;
+
+        double Burden(IEnumerable<PlayerId> own, IReadOnlyCollection<PlayerId> opp)
+        {
+            var sum = 0.0;
+            foreach (var o in own)
+            foreach (var p in opp)
+                if (score(o, p) is var v and < 0) sum += Math.Pow(cells, levels.IndexOf(v));
+            return sum;
+        }
+
+        var ownLeft = s.RemainingOwn.Where(p => p != s.OwnDefender).ToList();
+        var oppLeft = s.RemainingOpponent.Where(p => p != s.OpponentDefender).ToList();
+        return options.Select(players => s.Step switch
+        {
+            PairingStep.Defenders => Burden(s.RemainingOwn.Except(players), s.RemainingOpponent),
+            PairingStep.Attackers => players.Average(gone => Burden(ownLeft.Where(p => p != gone), oppLeft)),
+            _ => s.OwnAttackers.Average(gone => Burden(ownLeft.Where(p => p != gone), oppLeft.Where(p => p != players[0]).ToList())),
+        }).ToArray();
+    }
 
     /// <summary>Games are added two per round, the final round adds the rest.</summary>
     private static int RoundOf(PairingState start, PairingState final, int newGameIndex)
@@ -306,11 +351,11 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
             while (s.Step != PairingStep.Done)
             {
                 var (game, solution) = Solved(s);
-                // our move: same ranking as the recommendations (value, then safety, then probability)
+                // our move: same ranking as the recommendations (value, safety, what is left, probability)
                 var r = forcedOwnRow ?? Rank(Enumerable.Range(0, game.Own.Count).Select(i => new MoveOption(game.Own[i],
                     solution.RowValues[i],
                     Enumerable.Range(0, game.Opponent.Count).Min(c => game.Payoff[i, c]),
-                    solution.Rows[i])).ToList())[0];
+                    solution.Rows[i])).ToList(), Leftovers(s, game.Own, _scoreOf))[0];
                 forcedOwnRow = null;
                 // their most likely move; ties → the one that hurts us most against our chosen move
                 var c = ArgMax(solution.Cols, j => -game.Payoff[r, j]);

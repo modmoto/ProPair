@@ -305,7 +305,7 @@ public class AdviceModeTests
     [Theory]
     [InlineData(3)]
     [InlineData(11)]
-    public void Play_safe_orders_equally_safe_options_by_their_average(int seed)
+    public void Play_safe_orders_by_safety_and_reports_the_average(int seed)
     {
         var rnd = new Random(seed);
         var own = Enumerable.Range(0, 8).Select(_ => PlayerId.New()).ToList();
@@ -316,14 +316,48 @@ public class AdviceModeTests
         var safe = AdviceModes.Create(AdviceMode.Safe).Advise(PairingState.Start(own, opp), Score);
         var average = AdviceModes.Create(AdviceMode.Optimal).Advise(PairingState.Start(own, opp), Score);
 
+        // safest first; equally safe options are ordered by what they leave us, then by their average
         foreach (var (a, b) in safe.Own.Zip(safe.Own.Skip(1)))
-        {
-            Assert.True(Math.Round(a.Expected, 1) >= Math.Round(b.Expected, 1));          // safest first
-            if (Math.Round(a.Expected, 1) == Math.Round(b.Expected, 1)) Assert.True(a.Average >= b.Average - 1e-9);
-        }
+            Assert.True(a.Expected >= b.Expected - GameTreeAdvisor.EqualWithin);
+        Assert.All(safe.Own, o => Assert.Equal(o.Expected >= safe.Own.Max(x => x.Expected) - 1e-9, o.Top));
         // the average is the best-average value of the same option
         foreach (var o in safe.Own)
             Assert.Equal(average.Own.Single(x => x.Players.SequenceEqual(o.Players)).Expected, o.Average!.Value, 6);
+    }
+
+    /// <summary>
+    /// Real example (Austria vs Germany): Julian and Giulio have the same row, except vs Oskar – Julian "0/-",
+    /// Giulio "-". Both are equally good defenders (they send Oskar plus a "0", we take the "0"), but defending
+    /// Giulio leaves us the milder minus. Before, avoid minus showed Julian as the clear best (★ 100 %).
+    /// </summary>
+    [Theory]
+    [InlineData(AdviceMode.AvoidMinus)]
+    [InlineData(AdviceMode.Optimal)]
+    [InlineData(AdviceMode.Safe)]
+    public void Of_equally_good_options_the_one_that_gets_rid_of_the_worse_minus_comes_first(AdviceMode mode)
+    {
+        int[,] m =
+        {
+            { 1, 1, 0, 0, 0, -1, 0, 1 },     // Julian
+            { 0, 1, 1, -2, -1, 0, -1, 1 },
+            { 0, 0, -1, 1, 1, -1, 2, 0 },
+            { 2, 2, -2, 1, 2, -1, -2, 0 },
+            { 0, 0, 1, -1, -1, 0, 0, 0 },
+            { 1, 1, 0, 0, 0, -2, 0, 1 },     // Giulio
+            { 2, 0, 0, 1, 0, -1, 0, 2 },
+            { 0, 0, -1, 1, 1, 0, 0, 0 },
+        };
+        var own = Enumerable.Range(0, 8).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, 8).Select(_ => PlayerId.New()).ToList();
+        double Score(PlayerId o, PlayerId p) => m[own.IndexOf(o), opp.IndexOf(p)];
+
+        var advice = AdviceModes.Create(mode).Advise(PairingState.Start(own, opp), Score, topPicks: 1);
+
+        Assert.Equal(own[5], advice.Own[0].Players[0]);
+        Assert.True(advice.Own.Single(o => o.Players[0] == own[0]).Top);  // Julian: just as good
+        Assert.True(advice.Own[0].Top);
+        Assert.False(advice.Own.Single(o => o.Players[0] == own[3]).Top); // Theo is clearly worse
+        Assert.Equal(own[5], advice.TopPicks[0].Option.Players[0]);
     }
 
     [Fact]
