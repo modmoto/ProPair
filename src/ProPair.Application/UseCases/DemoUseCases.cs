@@ -12,8 +12,8 @@ namespace ProPair.Application.UseCases;
 public sealed record DemoPreparation(Tournament Tournament, Participant Own, string Key);
 
 /// <summary>
-/// The way in behind /demo: a dummy tournament with a preparation that is already partly rated and annotated, so
-/// everything can be tried, the PDF export included. Created on the first call; there is one, shared by all visitors.
+/// The way in behind /demo: ETC 2026 with a preparation that is already partly rated and annotated (ratings and
+/// notes are invented), so everything can be tried, the PDF export included. Created on the first call; there is one, shared by all visitors.
 /// </summary>
 public sealed class OpenDemo(
     ITournamentSource source, ITournamentRepository tournaments, ITeamRepository teams,
@@ -23,7 +23,7 @@ public sealed class OpenDemo(
     private const string ExternalId = Tournament.ShowcaseExternalId;
 
     private const string SourceId = Tournament.DemoPrefix + "etc-2026";
-    private const string Name = "Demo Tournament";
+    private const string Name = "ETC 2026 (Demo)";
     private const string Author = "Demo";
     private const int MaxAttempts = 3;
 
@@ -80,7 +80,7 @@ public sealed class OpenDemo(
         var preparation = Preparation.Start(team, tournament, own.Id, clock.Now);
         // something to see in the lists and in the PDF
         var enemy = tournament.Participants[1].Roster[0];
-        preparation.SetPlayerNote(enemy.Id, "Likes to start aggressively on the left flank.", Author, clock.Now);
+        preparation.SetPlayerNote(enemy.Id, "Demo note: watch the charges on the flanks.", Author, clock.Now);
         var firstLine = enemy.ListText.Split('\n')[0];
         preparation.MarkListLine(enemy.Id, enemy.ListText, 0, firstLine, MarkColor.Red, "Main threat", Author, clock.Now);
         await preparations.SaveAsync(preparation, ct);

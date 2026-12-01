@@ -54,16 +54,16 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     private readonly List<Participant> _participants;
     private readonly List<string> _previousSlugs;
 
-    /// <summary>External ids of invented tournaments start like this; they are never synced.</summary>
+    /// <summary>External ids of demo tournaments start like this; they are never synced.</summary>
     public const string DemoPrefix = "demo-";
 
     public string ExternalId { get; }
 
-    /// <summary>Invented teams and lists, for trying the app.</summary>
+    /// <summary>For trying the app: ratings in it mean nothing.</summary>
     public bool IsDemo => ExternalId.StartsWith(DemoPrefix);
 
     /// <summary>The one demo tournament behind /demo.</summary>
-    public const string ShowcaseExternalId = DemoPrefix + "showcase";
+    public const string ShowcaseExternalId = DemoPrefix + "showcase-etc-2026-nicknames";
 
     /// <summary>
     /// Open to everybody who comes through /demo: its preparation joins nobody's teams and no device lists it.

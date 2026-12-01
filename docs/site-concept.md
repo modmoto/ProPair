@@ -170,7 +170,7 @@ Content as today. Header:
 
 ### Demo `/demo`
 
-- Opens the preparation of a dummy tournament (matrix, pairing, PDF export), shared by all visitors. Banner: "Demo – search your tournament to start".
+- Opens a preparation at the demo tournament ETC 2026 (matrix, pairing, PDF export), shared by all visitors. Banner: "Demo – search your tournament to start".
 - Not linked from any page; only reachable if you know the link.
 
 ## Flows

@@ -60,11 +60,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Demo with invented teams – everyone who tries it sees your changes..
+        ///   Looks up a localized string similar to Demo with the ETC 2026 lists, ratings invented – everyone who tries it sees your changes..
         /// </summary>
-        internal static string DemoWithInventedTeamsEveryoneWhoTriesIt {
+        internal static string DemoWithInventedRatingsEveryoneWhoTriesIt {
             get {
-                return ResourceManager.GetString("DemoWithInventedTeamsEveryoneWhoTriesIt", resourceCulture);
+                return ResourceManager.GetString("DemoWithInventedRatingsEveryoneWhoTriesIt", resourceCulture);
             }
         }
         

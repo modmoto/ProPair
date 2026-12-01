@@ -1,5 +1,6 @@
 using ProPair.Adapters.NewRecruit.Fake;
 using ProPair.Application.UseCases;
+using ProPair.Domain.GameSystems;
 using ProPair.Domain.Preparations;
 
 namespace ProPair.Application.Tests;
@@ -30,6 +31,26 @@ public class DemoTests
         Assert.False(view.Opponents[0].Mine!.Value.IsComplete); // something left to rate
         Assert.NotEmpty(view.Preparation.PlayerNotes);
         Assert.NotEmpty(view.Preparation.ListMarks);
+    }
+
+    [Fact]
+    public async Task Shows_Germany_against_all_nations_of_ETC_2026()
+    {
+        var demo = await Open.ExecuteAsync();
+
+        Assert.Equal("Germany", demo.Own.Name);
+        Assert.Equal(26, demo.Tournament.Participants.Count);
+        Assert.All(demo.Tournament.Participants, p =>
+        {
+            Assert.Equal(8, p.Roster.Count);
+            Assert.False(p.IsIncomplete);
+            Assert.All(p.Roster, player =>
+            {
+                Assert.Contains(GameSystem.NinthAge.Armies, a => a.Id == player.ArmyId);
+                Assert.NotEmpty(player.ListText);
+                Assert.DoesNotContain('@', player.Name);
+            });
+        });
     }
 
     [Fact]

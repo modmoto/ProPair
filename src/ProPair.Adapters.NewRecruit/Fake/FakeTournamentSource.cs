@@ -1,11 +1,13 @@
+using System.Text.Json;
 using ProPair.Adapters.NewRecruit.Acl;
 using ProPair.Application.Ports;
 
 namespace ProPair.Adapters.NewRecruit.Fake;
 
 /// <summary>
-/// Demo tournaments for trying the app without New Recruit. Teams and players are fictional;
-/// army spread follows ETC 2026.
+/// Demo tournaments for trying the app without New Recruit: ETC 2026 with the national teams and the lists they
+/// played (<c>etc-2026.json</c>, taken from New Recruit and cleaned like a synced tournament; nicknames only, no
+/// real names), plus smaller ones with invented teams and players.
 /// </summary>
 public sealed class FakeTournamentSource : ITournamentSource
 {
@@ -39,15 +41,7 @@ public sealed class FakeTournamentSource : ITournamentSource
     // declared after the lookup tables: static fields initialize in textual order
     private static readonly IReadOnlyList<SourceTournament> Tournaments =
     [
-        Build("demo-etc-2026", "ETC 2026 (Demo)", new DateOnly(2026, 7, 23), 8,
-        [
-            ("Germany", ["EoS", "OK", "WDG", "VC", "UD", "DE", "HbE", "DH"]),
-            ("Austria", ["OK", "EoS", "VC", "DL", "ID", "KoE", "SE", "WDG"]),
-            ("Poland", ["WDG", "OK", "EoS", "UD", "DE", "O&G", "VS", "DL"]),
-            ("Italy", ["HbE", "EoS", "OK", "VC", "DH", "BH", "WDG", "KoE"]),
-            ("Spain", ["SA", "OK", "UD", "EoS", "ID", "DE", "SE", "VC"]),
-            ("England", ["KoE", "WDG", "EoS", "O&G", "HbE", "DL", "VS", "UD"]),
-        ]),
+        Etc2026(),
         Build("demo-dtm-2026", "German Team Championship 2026 (Demo)", new DateOnly(2026, 10, 10), 5,
         [
             ("Dice Wolves Würzburg", ["EoS", "VC", "OK", "DE", "SE"]),
@@ -74,6 +68,22 @@ public sealed class FakeTournamentSource : ITournamentSource
             ("Salzburg Sentinels", ["BH", "O&G", "WDG"]),
         ]),
     ];
+
+    private static SourceTournament Etc2026()
+    {
+        using var stream = typeof(FakeTournamentSource).Assembly.GetManifestResourceStream("etc-2026.json")
+                           ?? throw new InvalidOperationException("etc-2026.json is not embedded.");
+        var teams = JsonSerializer.Deserialize<List<RecordedTeam>>(stream, JsonSerializerOptions.Web)!;
+        return new SourceTournament("demo-etc-2026", "ETC 2026 (Demo)", new DateOnly(2026, 8, 7), new DateOnly(2026, 8, 9),
+            IsTeamTournament: true, ListsVisible: true, teams
+                .Select(t => new SourceTeam(t.Name,
+                    t.Players.Select(p => new SourcePlayer(p.Name, p.Army, p.List)).ToList()))
+                .ToList());
+    }
+
+    private sealed record RecordedTeam(string Name, List<RecordedPlayer> Players);
+
+    private sealed record RecordedPlayer(string Name, string Army, string List);
 
     private static SourceTournament Build(string id, string name, DateOnly start, int size,
         (string Team, string[] Armies)[] teams)

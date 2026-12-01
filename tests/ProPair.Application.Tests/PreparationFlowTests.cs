@@ -60,7 +60,7 @@ public class PreparationFlowTests
             setRating.ExecuteAsync(prep.Read, opp.Slug, cell, "minus", "Eve"));
 
         var overview = await new GetPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(prep.Edit);
-        Assert.Equal(5, overview.Opponents.Count);
+        Assert.Equal(25, overview.Opponents.Count);
         Assert.Equal(1, overview.Opponents.Single(o => o.Participant.Id == opp.Id).Team.Rated);
     }
 

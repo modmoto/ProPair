@@ -115,7 +115,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 ## Status (POC)
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
-- `/demo`: preparation of a dummy tournament, shared by all visitors, with matrix, pairing and PDF export (not linked anywhere).
+- `/demo`: preparation of Germany at ETC 2026 (real teams and lists, players by nickname, invented ratings), shared by all visitors, with matrix, pairing and PDF export (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - One team per tournament: the tournament then opens it directly. "Leave team" gets out again; while nobody else is a member the preparation can be deleted, which frees the team.
 - Start page: tournament search; recently opened preparations, or signed in the next tournament with progress and the to-dos over all teams.
