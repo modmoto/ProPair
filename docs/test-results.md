@@ -22,7 +22,7 @@ All reproduced on the test stage. "What happens" describes the state before the 
 | B2 | High | P8 | **Live pairing loses moves on a slow network.** First save delayed, second one faster: the server keeps the older list, the device says "Saved", after a reload the step is gone. | `LocalPairing.SyncAsync` sends saves in parallel | – | `cf2ca1e` | by hand: slow save simulated, also across a page change |
 | B3 | High | I3 | **Rating disappears from the matrix.** Type a note in the cell flyout, then tap a rating: the cell stays empty although the server has the rating. | `Matrix.razor` `SaveCellNoteAsync` reloads before the queued rating is saved | [09](test-results/ux/09-rating-missing-after-note.jpg) | `6234ad9` | by hand: note, list note and mark followed at once by a rating |
 | B4 | Medium | M4 | A removed member with unsent moves sees "Not saved yet – sent as soon as the network is back" for ever (403 every 10 s). Only a reload shows "No access". | `LocalPairing.SyncAsync` retries every `ApiException` | [13](test-results/ux/13-removed-member-not-saved-forever.jpg) | `cf2ca1e` | by hand: 403 simulated in the demo, one request, no retry |
-| B5 | Medium | M2 | An admin can add somebody who already prepares another team there: two teams in one tournament. Decide: refuse or switch. | `SetMemberAccess` has no one-team check | – | `0b0443e` | test |
+| B5 | Medium | M2 | An admin can add somebody who already prepares another team there: two teams in one tournament. Decide: refuse or switch. | `SetMemberAccess` has no one-team check | – | `0b0443e`, `d4610f7` (also a second copy of the same team) | test |
 | B6 | Medium | C7 | Four parallel "That's us" calls of one account created up to four copies (4 of 5 rounds gave several). Needs two devices or retries; the button guards a double tap. | `StartPreparation` checks, then saves | – | `0b0443e` | test (fails with 4 copies without the lock) |
 | B7 | Medium | O9 | A member of the inviting team opening the own online link is offered "Join as {opponent}"; the tap ends in an error with a useless "Try again" and no way to the own side. | `Online.razor` only knows guest links, not memberships | [11](test-results/ux/11-own-team-offered-join-as-opponent.jpg) [12](test-results/ux/12-own-link-dead-end.jpg) | `f8387fe` | test (server); page by hand with a simulated member answer |
 | B8 | Medium | C5 | "Already being prepared" names the creator who has left the copy: B was told "Ask Simon Test for the invite link" – B's own name. | `ListTeamClaims` uses `CreatedBy` | [18](test-results/ux/18-claim-hint-names-user-who-left.jpg) | `0b0443e` | test |
@@ -90,12 +90,12 @@ All reproduced on the test stage. "What happens" describes the state before the 
 | `A_team_in_another_tournament_does_not_stand_in_the_way` | C6 |
 | `Full_pairing_pairs_everyone_once` (now 3–8 players), `Session_undo_goes_back_step_by_step_from_the_end_to_the_start` | P1, P4 |
 
-With the fixes 384 tests pass. Added for the bugs:
+With the fixes 385 tests pass. Added for the bugs:
 
 | Test | Bug |
 |------|-----|
 | `Play_safe_path_ends_at_the_worst_case_of_its_option`, `Play_safe_paths_of_random_matrices_end_at_the_worst_case` | B1 |
-| `Somebody_who_prepares_another_team_of_the_tournament_is_not_added`, `Whoever_is_in_already_can_be_made_admin_also_with_a_second_team` | B5 |
+| `Somebody_who_already_prepares_in_the_tournament_is_not_added`, `Whoever_is_in_already_can_be_made_admin_also_with_a_second_team` | B5 |
 | `The_same_thats_us_sent_several_times_at_once_makes_one_copy` | B6 |
 | `The_invite_tells_a_member_of_the_inviting_team_that_it_is_their_own` | B7 |
 | `Claims_name_somebody_who_is_still_in_the_copy` | B8 |
