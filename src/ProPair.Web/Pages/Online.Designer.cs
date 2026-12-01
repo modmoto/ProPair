@@ -193,5 +193,86 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnectionOnlinePairingNeedsTheNetwork", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invites {1} to an online pairing.
+        /// </summary>
+        internal static string Arg0InvitesArg1 {
+            get {
+                return ResourceManager.GetString("Arg0InvitesArg1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join as {0}.
+        /// </summary>
+        internal static string JoinAsArg0 {
+            get {
+                return ResourceManager.GetString("JoinAsArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Joining claims the link for this browser. Open it where you want to play – or sign in first to be able to switch devices..
+        /// </summary>
+        internal static string JoiningClaimsTheLinkForThisBrowser {
+            get {
+                return ResourceManager.GetString("JoiningClaimsTheLinkForThisBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Joining claims the link for your account. Nobody else can use it then..
+        /// </summary>
+        internal static string JoiningClaimsTheLinkForYou {
+            get {
+                return ResourceManager.GetString("JoiningClaimsTheLinkForYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This link is already claimed. Ask {0} for a new one..
+        /// </summary>
+        internal static string ThisLinkIsAlreadyClaimedAskArg0 {
+            get {
+                return ResourceManager.GetString("ThisLinkIsAlreadyClaimedAskArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Claimed it yourself on another device, signed in? Sign in here too..
+        /// </summary>
+        internal static string ClaimedItYourselfElsewhereSignIn {
+            get {
+                return ResourceManager.GetString("ClaimedItYourselfElsewhereSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Link claimed (not signed in).
+        /// </summary>
+        internal static string LinkClaimed {
+            get {
+                return ResourceManager.GetString("LinkClaimed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Link claimed by {0}.
+        /// </summary>
+        internal static string LinkClaimedByArg0 {
+            get {
+                return ResourceManager.GetString("LinkClaimedByArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody else can join with it..
+        /// </summary>
+        internal static string NobodyElseCanJoinWithIt {
+            get {
+                return ResourceManager.GetString("NobodyElseCanJoinWithIt", resourceCulture);
+            }
+        }
     }
 }

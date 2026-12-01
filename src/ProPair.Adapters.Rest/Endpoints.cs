@@ -400,8 +400,8 @@ internal static class Endpoints
     /// <summary>Online pairing, the invited team's side: the invite code, then the key of its seat (header X-Seat).</summary>
     private static void MapOnlineGuest(RouteGroupBuilder online)
     {
-        online.MapGet("", async (string code, GuestOnlinePairing uc, CancellationToken ct) =>
-            (await uc.InviteAsync(code, ct)).ToDto());
+        online.MapGet("", async (string code, Caller caller, GuestOnlinePairing uc, CancellationToken ct) =>
+            (await uc.InviteAsync(code, caller.User, ct)).ToDto());
 
         // ?k={token of the invited team's own preparation}, if the device has one
         online.MapPost("/join",

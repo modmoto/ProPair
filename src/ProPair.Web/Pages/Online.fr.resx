@@ -19,4 +19,13 @@
   <data name="RecreateLink" xml:space="preserve"><value>Recréer le lien</value></data>
   <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>La matrice de ton équipe sur ProPair ? Ouvre une fois le lien de ton équipe sur cet appareil, ou connecte-toi.</value></data>
   <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>Pas de connexion – l'appariement en ligne a besoin du réseau.</value></data>
+  <data name="Arg0InvitesArg1" xml:space="preserve"><value>{0} invite {1} à un pairing en ligne</value></data>
+  <data name="JoinAsArg0" xml:space="preserve"><value>Rejoindre en tant que {0}</value></data>
+  <data name="JoiningClaimsTheLinkForThisBrowser" xml:space="preserve"><value>En rejoignant, le lien est réservé à ce navigateur. Ouvre-le là où tu veux jouer, ou connecte-toi d’abord pour pouvoir changer d’appareil.</value></data>
+  <data name="JoiningClaimsTheLinkForYou" xml:space="preserve"><value>En rejoignant, le lien est réservé à ton compte. Personne d’autre ne pourra l’utiliser.</value></data>
+  <data name="ThisLinkIsAlreadyClaimedAskArg0" xml:space="preserve"><value>Ce lien est déjà pris. Demande-en un nouveau à {0}.</value></data>
+  <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Tu as rejoint sur un autre appareil en étant connecté ? Connecte-toi ici aussi.</value></data>
+  <data name="LinkClaimed" xml:space="preserve"><value>Lien pris (sans connexion)</value></data>
+  <data name="LinkClaimedByArg0" xml:space="preserve"><value>Lien pris par {0}</value></data>
+  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Personne d’autre ne peut rejoindre avec.</value></data>
 </root>

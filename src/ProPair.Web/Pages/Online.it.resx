@@ -19,4 +19,13 @@
   <data name="RecreateLink" xml:space="preserve"><value>Ricrea il link</value></data>
   <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>La matrice della tua squadra su ProPair? Apri una volta il link della squadra su questo dispositivo, oppure accedi.</value></data>
   <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – l'abbinamento online richiede la rete.</value></data>
+  <data name="Arg0InvitesArg1" xml:space="preserve"><value>{0} invita {1} a un pairing online</value></data>
+  <data name="JoinAsArg0" xml:space="preserve"><value>Partecipa come {0}</value></data>
+  <data name="JoiningClaimsTheLinkForThisBrowser" xml:space="preserve"><value>Partecipando, il link resta legato a questo browser. Aprilo dove vuoi giocare, oppure accedi prima per poter cambiare dispositivo.</value></data>
+  <data name="JoiningClaimsTheLinkForYou" xml:space="preserve"><value>Partecipando, il link resta legato al tuo account. Nessun altro potrà usarlo.</value></data>
+  <data name="ThisLinkIsAlreadyClaimedAskArg0" xml:space="preserve"><value>Questo link è già occupato. Chiedine uno nuovo a {0}.</value></data>
+  <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Hai partecipato da un altro dispositivo dopo l’accesso? Accedi anche qui.</value></data>
+  <data name="LinkClaimed" xml:space="preserve"><value>Link occupato (senza accesso)</value></data>
+  <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link occupato da {0}</value></data>
+  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Nessun altro può usarlo.</value></data>
 </root>

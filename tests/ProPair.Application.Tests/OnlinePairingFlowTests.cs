@@ -20,7 +20,7 @@ public class OnlinePairingFlowTests
     {
         _presence = new InMemoryPresence(_clock);
         _online = new OnlinePairings(_store, _store, _presence, _clock,
-            new OnlineResults(_store, _store, _store, _store, _clock));
+            new OnlineResults(_store, _store, _store, _store, _clock), _store);
     }
 
     private sealed class MovingClock : IClock
@@ -91,6 +91,28 @@ public class OnlinePairingFlowTests
         var reset = await Host.ResetSeatAsync(prep.Edit, opp);
         await Assert.ThrowsAsync<ForbiddenException>(() => Guest.GetAsync(code, joined.SeatKey)); // old link is dead
         await Guest.JoinAsync(reset.Pairing.InviteCode.Value, null, null, null);
+    }
+
+    [Fact]
+    public async Task The_host_sees_who_claimed_the_link()
+    {
+        var (_, prep, opp) = await SetUpAsync();
+        var host = await Host.CreateAsync(prep.Edit, opp);
+        var code = host.Pairing.InviteCode.Value;
+        var user = await new SignInUser(_store).ExecuteAsync("sub-2", "Franz");
+        Assert.Null(host.Claim);
+        Assert.False((await Guest.InviteAsync(code)).SeatTaken);
+
+        var joined = await Guest.JoinAsync(code, null, null, null);
+        Assert.Null(joined.View.Claim); // the host's business only
+        Assert.Equal(new SeatClaim(null), (await Host.GetAsync(prep.Edit, opp)).Claim);
+
+        await Guest.JoinAsync(code, joined.SeatKey, null, user); // signed in afterwards
+        Assert.Equal(new SeatClaim("Franz"), (await Host.GetAsync(prep.Edit, opp)).Claim);
+        Assert.True((await Guest.InviteAsync(code, user)).YourSeat);
+        Assert.False((await Guest.InviteAsync(code)).YourSeat);
+
+        Assert.Null((await Host.ResetSeatAsync(prep.Edit, opp)).Claim);
     }
 
     [Fact]

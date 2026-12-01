@@ -19,4 +19,13 @@
   <data name="RecreateLink" xml:space="preserve"><value>Link neu erstellen</value></data>
   <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>Die Matrix deines Teams auf ProPair? Öffne den Teamlink einmal auf diesem Gerät oder melde dich an.</value></data>
   <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>Keine Verbindung – Online-Paarung braucht das Netz.</value></data>
+  <data name="Arg0InvitesArg1" xml:space="preserve"><value>{0} lädt {1} zum Online-Pairing ein</value></data>
+  <data name="JoinAsArg0" xml:space="preserve"><value>Als {0} beitreten</value></data>
+  <data name="JoiningClaimsTheLinkForThisBrowser" xml:space="preserve"><value>Mit dem Beitritt gehört der Link diesem Browser. Öffne ihn dort, wo du spielen willst – oder melde dich vorher an, um das Gerät wechseln zu können.</value></data>
+  <data name="JoiningClaimsTheLinkForYou" xml:space="preserve"><value>Mit dem Beitritt gehört der Link deinem Konto. Danach kann ihn niemand sonst nutzen.</value></data>
+  <data name="ThisLinkIsAlreadyClaimedAskArg0" xml:space="preserve"><value>Dieser Link ist bereits vergeben. Bitte {0} um einen neuen.</value></data>
+  <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Selbst angemeldet auf einem anderen Gerät beigetreten? Dann melde dich auch hier an.</value></data>
+  <data name="LinkClaimed" xml:space="preserve"><value>Link vergeben (ohne Anmeldung)</value></data>
+  <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link vergeben an {0}</value></data>
+  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Niemand sonst kann damit beitreten.</value></data>
 </root>

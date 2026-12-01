@@ -19,4 +19,13 @@
   <data name="RecreateLink" xml:space="preserve"><value>Recreate link</value></data>
   <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>Your team's matrix on ProPair? Open your team link on this device once, or sign in.</value></data>
   <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>No connection – online pairing needs the network.</value></data>
+  <data name="Arg0InvitesArg1" xml:space="preserve"><value>{0} invites {1} to an online pairing</value></data>
+  <data name="JoinAsArg0" xml:space="preserve"><value>Join as {0}</value></data>
+  <data name="JoiningClaimsTheLinkForThisBrowser" xml:space="preserve"><value>Joining claims the link for this browser. Open it where you want to play – or sign in first to be able to switch devices.</value></data>
+  <data name="JoiningClaimsTheLinkForYou" xml:space="preserve"><value>Joining claims the link for your account. Nobody else can use it then.</value></data>
+  <data name="ThisLinkIsAlreadyClaimedAskArg0" xml:space="preserve"><value>This link is already claimed. Ask {0} for a new one.</value></data>
+  <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Claimed it yourself on another device, signed in? Sign in here too.</value></data>
+  <data name="LinkClaimed" xml:space="preserve"><value>Link claimed (not signed in)</value></data>
+  <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link claimed by {0}</value></data>
+  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Nobody else can join with it.</value></data>
 </root>

@@ -243,6 +243,10 @@ public sealed record PinTournamentRequest(Guid? TournamentId);
 /// <summary>What does not change while an online pairing runs. Own = the team looking.</summary>
 public sealed record OnlineSetupDto(string TournamentName, string TournamentSlug, ParticipantDto Own, ParticipantDto Opponent);
 
+/// <summary>An invite link that has been claimed.</summary>
+/// <param name="Name">Who claimed it; null without a sign-in.</param>
+public sealed record SeatClaimDto(string? Name);
+
 /// <summary>The state of an online pairing as one side may see it – never the other side's unrevealed pick.</summary>
 /// <param name="Run">Changes when the pairing starts over.</param>
 /// <param name="Moves">Revealed steps, own team first.</param>
@@ -250,17 +254,19 @@ public sealed record OnlineSetupDto(string TournamentName, string TournamentSlug
 /// <param name="Locked">This side's locked pick of the current step.</param>
 /// <param name="Opponent">waiting | joined | lost</param>
 /// <param name="Code">The invite code – only for the inviting team.</param>
+/// <param name="Claim">Set once that code has been claimed – only for the inviting team.</param>
 public sealed record OnlineStateDto(
     Guid Run, IReadOnlyList<PairingMoveDto> Moves, IReadOnlyList<Guid> Choosable, int ChooseCount,
-    IReadOnlyList<Guid>? Locked, bool OpponentLocked, string Opponent, string? Code = null);
+    IReadOnlyList<Guid>? Locked, bool OpponentLocked, string Opponent, string? Code = null, SeatClaimDto? Claim = null);
 
 /// <param name="SeatKey">The guest's secret for every further call; null for the inviting team.</param>
 public sealed record OnlineDto(OnlineSetupDto Setup, OnlineStateDto State, string? SeatKey = null);
 
 /// <summary>Where an invite link leads.</summary>
+/// <param name="YourSeat">The signed-in caller claimed it before.</param>
 public sealed record OnlineInviteDto(
     string TournamentName, string TournamentSlug, string HostTeamName, string HostTeamSlug,
-    string GuestTeamName, string GuestTeamSlug, bool SeatTaken);
+    string GuestTeamName, string GuestTeamSlug, bool SeatTaken, bool YourSeat = false);
 
 /// <param name="SeatKey">The key from an earlier join of this device.</param>
 public sealed record JoinOnlineRequest(string? SeatKey);

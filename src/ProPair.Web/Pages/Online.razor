@@ -51,6 +51,32 @@ else
     <p>@Texts.Online.ThisIsYourOwnInviteLinkSendIt <strong>@invite.GuestTeamName</strong>.</p>
     <p><a class="btn primary" href="@_ownPage">@Texts.Online.OpenYourSide</a></p>
 }
+else if (_join is { } join)
+{
+    @* nobody takes the seat by merely opening the link *@
+    <section class="join">
+        <p><strong>@string.Format(Texts.Online.Arg0InvitesArg1, join.HostTeamName, join.GuestTeamName)</strong></p>
+        <p class="muted">@join.TournamentName</p>
+        @if (join.SeatTaken)
+        {
+            <p class="error" role="alert">@string.Format(Texts.Online.ThisLinkIsAlreadyClaimedAskArg0, join.HostTeamName)</p>
+            @if (!_signedIn)
+            {
+                <p class="muted">@Texts.Online.ClaimedItYourselfElsewhereSignIn</p>
+                <SignInButton />
+            }
+        }
+        else
+        {
+            <button class="btn primary wide" @onclick="JoinAsync">@string.Format(Texts.Online.JoinAsArg0, join.GuestTeamName)</button>
+            <p class="muted">@(_signedIn ? Texts.Online.JoiningClaimsTheLinkForYou : Texts.Online.JoiningClaimsTheLinkForThisBrowser)</p>
+            @if (!_signedIn)
+            {
+                <SignInButton />
+            }
+        }
+    </section>
+}
 else if (_session is null)
 {
     @if (_error is null) { <p>@Texts.Online.Loading</p> }
@@ -93,11 +119,26 @@ else
                 <strong>@string.Format(Texts.Online.InviteLinkForArg0, _session.Setup.Opponent.Name)</strong>
                 <button class="x" aria-label="@Texts.Online.Close" @onclick="CloseInvite">✕</button>
             </header>
-            <input type="text" readonly value="@InviteUrl" aria-label="@Texts.Online.InviteLink" />
+            @{
+                var claim = _session.State.Claim;
+                var asks = _confirmRecreate && claim is null;
+            }
+            @if (claim is null)
+            {
+                <input type="text" readonly value="@InviteUrl" aria-label="@Texts.Online.InviteLink" />
+            }
+            else
+            {
+                <p class="claim" role="status">✓ <strong>@(claim.Name is null ? Texts.Online.LinkClaimed : string.Format(Texts.Online.LinkClaimedByArg0, claim.Name))</strong></p>
+                <p class="muted">@Texts.Online.NobodyElseCanJoinWithIt</p>
+            }
             <div class="actions">
-                <button class="btn primary" @onclick="CopyAsync">@(_copied ? Texts.Online.Copied : Texts.Online.CopyLink)</button>
-                <button class="btn @(_confirmRecreate ? "danger" : "")" disabled="@_session.Sending" @onclick="RecreateLinkAsync">
-                    @(_confirmRecreate ? Texts.Online.ReallyTheOldLinkStops : Texts.Online.RecreateLink)
+                @if (claim is null)
+                {
+                    <button class="btn primary" @onclick="CopyAsync">@(_copied ? Texts.Online.Copied : Texts.Online.CopyLink)</button>
+                }
+                <button class="btn @(asks ? "danger" : "")" disabled="@_session.Sending" @onclick="RecreateLinkAsync">
+                    @(asks ? Texts.Online.ReallyTheOldLinkStops : Texts.Online.RecreateLink)
                 </button>
             </div>
         </section>
@@ -133,6 +174,8 @@ else
     private PrepAddress? _boardAt;
     private string _boardOpponent = "";
     private OnlineInviteDto? _ownInvite;
+    private OnlineInviteDto? _join;      // the invited team has yet to claim the link on this device
+    private bool _joining;               // "Join as …" was tapped
     private string? _ownPage;
     private string? _error;
     private bool _noAccess;
@@ -155,6 +198,7 @@ else
         var page = $"{Code}|{Tour}|{Team}|{Opp}|{Key}";
         if (_loaded == page) return;
         _loaded = page;
+        _joining = false;
         await LoadAsync();
     }
 
@@ -232,6 +276,12 @@ else
         var known = await Known.FindAsync(invite.TournamentSlug, invite.GuestTeamSlug);
         var seatStore = $"online.{code}.seat";
         var seat = await Prefs.GetStringAsync(seatStore);
+        if (seat is null && !invite.YourSeat && (invite.SeatTaken || !_joining))
+        {
+            var signedIn = await SignIn.UserAsync() is not null;
+            if (load == _load) (_join, _signedIn) = (invite, signedIn);
+            return;
+        }
         var session = new OnlineSession(new OnlineCalls(
             async () =>
             {
@@ -260,6 +310,12 @@ else
         Start(session);
     }
 
+    private Task JoinAsync()
+    {
+        _joining = true;
+        return LoadAsync();
+    }
+
     private void Start(OnlineSession session)
     {
         _session = session;
@@ -281,9 +337,10 @@ else
         catch (JSException) { /* clipboard blocked: the address is there to copy by hand */ }
     }
 
+    /// <summary>Asks first while the link may still be on its way; a claimed one has done its job.</summary>
     private async Task RecreateLinkAsync()
     {
-        if (!_confirmRecreate) { _confirmRecreate = true; return; }
+        if (!_confirmRecreate && _session!.State.Claim is null) { _confirmRecreate = true; return; }
         _confirmRecreate = false;
         _copied = false;
         await _session!.SendAsync(() => Api.ResetOnlineSeatAsync(_boardAt!, _boardOpponent));
@@ -301,6 +358,7 @@ else
         _boardAt = null;
         _boardOpponent = "";
         _ownInvite = null;
+        _join = null;
         _error = null;
         _noAccess = false;
         _membersOnly = false;

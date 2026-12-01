@@ -169,11 +169,13 @@ internal static class DtoMapping
             v.Pairing.PickOf(v.Side) is { } locked ? Ids(locked) : null,
             v.Pairing.PickOf(v.Other) is not null, // that it is locked, never what
             v.Connection.ToString().ToLowerInvariant(),
-            v.Side == Domain.Pairing.Online.PairingSide.Host ? v.Pairing.InviteCode.Value : null);
+            v.Side == Domain.Pairing.Online.PairingSide.Host ? v.Pairing.InviteCode.Value : null, v.Claim?.ToDto());
     }
 
+    private static SeatClaimDto ToDto(this SeatClaim claim) => new(claim.Name);
+
     public static OnlineInviteDto ToDto(this OnlineInvite i) => new(i.Tournament.Name, i.Tournament.Slug,
-        i.Host.Name, i.Host.Slug, i.Guest.Name, i.Guest.Slug, i.SeatTaken);
+        i.Host.Name, i.Host.Slug, i.Guest.Name, i.Guest.Slug, i.SeatTaken, i.YourSeat);
 
     private static MoveOptionDto ToDto(this Domain.Pairing.Advice.MoveOption o) =>
         new(Ids(o.Players), o.Expected, o.Worst, o.Probability, o.Average, o.Top);

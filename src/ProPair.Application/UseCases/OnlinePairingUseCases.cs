@@ -12,16 +12,28 @@ namespace ProPair.Application.UseCases;
 /// <summary>Whether the other team is there: never seen, seen just now, or gone quiet.</summary>
 public enum OpponentConnection { Waiting, Joined, Lost }
 
+/// <summary>The invite link has been claimed: the guest seat is taken.</summary>
+/// <param name="Name">Who took it; null without a sign-in.</param>
+public sealed record SeatClaim(string? Name)
+{
+    internal static async Task<SeatClaim?> OfAsync(OnlinePairing pairing, IUserRepository users, CancellationToken ct) =>
+        !pairing.IsSeatTaken ? null
+        : new SeatClaim(pairing.GuestUser is { } id ? (await users.GetAsync(id, ct))?.DisplayName : null);
+}
+
 /// <summary>An online pairing as one side may see it.</summary>
+/// <param name="Claim">Only for the inviting team, once its link is claimed.</param>
 public sealed record OnlineView(
     OnlinePairing Pairing, PairingSide Side, Tournament Tournament, Participant Own, Participant Opponent,
-    OpponentConnection Connection)
+    OpponentConnection Connection, SeatClaim? Claim = null)
 {
     public PairingSide Other => Side == PairingSide.Host ? PairingSide.Guest : PairingSide.Host;
 }
 
 /// <summary>What the invite link leads to, before joining.</summary>
-public sealed record OnlineInvite(Tournament Tournament, Participant Host, Participant Guest, bool SeatTaken);
+/// <param name="YourSeat">The signed-in caller took the seat before, perhaps on another device.</param>
+public sealed record OnlineInvite(
+    Tournament Tournament, Participant Host, Participant Guest, bool SeatTaken, bool YourSeat);
 
 /// <summary>
 /// Port: when each side of an online pairing was last heard of. Short lived and written every second or two, so it
@@ -49,7 +61,7 @@ public sealed class InMemoryPresence(IClock clock) : IOnlinePresence
 /// <summary>Shared by the use cases of both sides: loading, saving with retry, presence.</summary>
 public sealed class OnlinePairings(
     IOnlinePairingRepository pairings, ITournamentRepository tournaments, IOnlinePresence presence, IClock clock,
-    OnlineResults results)
+    OnlineResults results, IUserRepository users)
 {
     private const int MaxAttempts = 5;
 
@@ -112,7 +124,8 @@ public sealed class OnlinePairings(
             : clock.Now - at <= LostAfter ? OpponentConnection.Joined
             : OpponentConnection.Lost;
         var (own, opponent) = side == PairingSide.Host ? (host, guest) : (guest, host);
-        return new OnlineView(pairing, side, tournament, own, opponent, connection);
+        var claim = side == PairingSide.Host ? await SeatClaim.OfAsync(pairing, users, ct) : null;
+        return new OnlineView(pairing, side, tournament, own, opponent, connection, claim);
     }
 }
 
@@ -255,12 +268,14 @@ public sealed class GuestOnlinePairing(
         return pairing.HoldsSeat(seatKey) ? pairing : throw OnlinePairings.SeatGone();
     }
 
-    public async Task<OnlineInvite> InviteAsync(string code, CancellationToken ct = default)
+    public async Task<OnlineInvite> InviteAsync(string code, Domain.Users.User? caller = null,
+        CancellationToken ct = default)
     {
         var pairing = await FindAsync(code, ct);
         var tournament = await tournaments.GetAsync(pairing.TournamentId, ct) ?? throw new NotFoundException("Tournament");
         return new OnlineInvite(tournament, tournament.GetParticipant(pairing.HostParticipantId),
-            tournament.GetParticipant(pairing.GuestParticipantId), pairing.IsSeatTaken);
+            tournament.GetParticipant(pairing.GuestParticipantId), pairing.IsSeatTaken,
+            caller is not null && pairing.IsSeatTaken && caller.Id == pairing.GuestUser);
     }
 
     /// <summary>

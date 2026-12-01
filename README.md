@@ -201,8 +201,9 @@ would pick in each situation. Links and answers live in the collection `quizInvi
 ## Online pairing
 
 Two teams pair over the network, each side picks for itself. The view "Online" of a matchup (next to Matrix and
-Pairing, `…/{opponent}/online`) gives the link `/online/{code}` for the other team. Pick, then "Confirm"; a step is
-revealed once both have confirmed. With its own matrix at hand (team link or login on the device) a team gets the usual
+Pairing, `…/{opponent}/online`) gives the link `/online/{code}` for the other team. They claim it with "Join as …";
+from then on it only works on that browser or account, and the inviting team sees who claimed it. Pick, then
+"Confirm"; a step is revealed once both have confirmed. With its own matrix at hand (team link or login on the device) a team gets the usual
 board with lists and recommendations, otherwise only both teams' players and their lists, and the offer to sign in. The
 rules live in the aggregate `OnlinePairing`; the app polls every 1.5 s, so it needs the network.
 
