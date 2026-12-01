@@ -907,7 +907,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .lockbar { position: sticky; bottom: 0; z-index: 10; display: grid; gap: .3rem; margin: 1rem calc(-1 * var(--pad)) 0; padding: .6rem var(--pad) calc(.6rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(29, 35, 48, .08); }
 .lockbar p { margin: 0; font-size: .85rem; }
 .lockbar .muted { font-size: .8rem; }
-.lockbar .lock { display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%; max-width: 480px; min-height: var(--tap); font-weight: 700; }
+.lockbar .lock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .45rem; width: 100%; max-width: 480px; min-height: var(--tap); padding-block: .25rem; font-weight: 700; }
+/* the selection named in the button: two long names go onto a second line */
+.lockbar .pickname { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; max-width: 100%; }
+.lockbar .pickname > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lockbar .pickname .army-icon { filter: invert(1); }
 
 .picksides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; max-width: 720px; }
 .picksides h2 { display: grid; margin: 0 0 .4rem; }

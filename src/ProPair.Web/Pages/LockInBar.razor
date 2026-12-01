@@ -25,6 +25,18 @@
                 <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />
             </svg>
             <span>@(Session.Sending ? Texts.LockInBar.Sending : Texts.LockInBar.Confirm)</span>
+            @* what goes for good, once the selection is complete *@
+            @if (!Session.Sending && Session.CanLockIn)
+            {
+                @foreach (var id in Session.Picks)
+                {
+                    var player = Player(id);
+                    <span class="pickname">
+                        @if (player.ArmyIcon is null) { <ArmyChip Player="player" /> } else { <ArmyIcon Player="player" /> }
+                        <span>@player.Name</span>
+                    </span>
+                }
+            }
         </button>
     }
 </div>
