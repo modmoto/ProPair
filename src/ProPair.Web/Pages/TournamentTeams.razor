@@ -26,12 +26,11 @@ else
     }
     <NewRecruitStatus TournamentId="_tournament.Id" ListsVisible="_tournament.ListsVisible" IsDemo="_tournament.IsDemo"
                 LastSyncedAt="_tournament.LastSyncedAt" OnSynced="LoadAsync" />
-    <p>@Texts.TournamentTeams.WhichIsYourTeam</p>
     @if (!_signedIn && !_tournament.IsShowcase)
     {
         <p class="muted">@Texts.TournamentTeams.StartingATeamNeedsAnAccount</p>
     }
-    <input class="search" type="search" placeholder="@Texts.TournamentTeams.TeamOrPlayerName" aria-label="@Texts.TournamentTeams.SearchTeamOrPlayer"
+    <input class="search" type="search" placeholder="@Texts.TournamentTeams.SearchTeamOrPlayer" aria-label="@Texts.TournamentTeams.SearchTeamOrPlayer"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">

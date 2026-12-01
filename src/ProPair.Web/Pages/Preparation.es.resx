@@ -25,7 +25,6 @@
   <data name="Guest" xml:space="preserve"><value>invitado</value></data>
   <data name="YouAreHereAsAGuest" xml:space="preserve"><value>Estás aquí como invitado. Con una cuenta puedes emparejar y encontrar este equipo en todos tus dispositivos.</value></data>
   <data name="AcceptInvite" xml:space="preserve"><value>Aceptar la invitación</value></data>
-  <data name="Menu" xml:space="preserve"><value>Menú</value></data>
   <data name="WhoAmI" xml:space="preserve"><value>Quién soy</value></data>
   <data name="You" xml:space="preserve"><value>Tú</value></data>
   <data name="Team" xml:space="preserve"><value>Equipo</value></data>

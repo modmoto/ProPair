@@ -25,7 +25,6 @@
   <data name="Guest" xml:space="preserve"><value>guest</value></data>
   <data name="YouAreHereAsAGuest" xml:space="preserve"><value>You are here as a guest. With an account you can pair and find this team on every device.</value></data>
   <data name="AcceptInvite" xml:space="preserve"><value>Accept invite</value></data>
-  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
   <data name="WhoAmI" xml:space="preserve"><value>Who am I</value></data>
   <data name="You" xml:space="preserve"><value>You</value></data>
   <data name="Team" xml:space="preserve"><value>Team</value></data>

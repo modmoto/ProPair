@@ -248,14 +248,6 @@ namespace ProPair.Web.Texts {
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Menu.
-        /// </summary>
-        internal static string Menu {
-            get {
-                return ResourceManager.GetString("Menu", resourceCulture);
-            }
-        }
 
         /// <summary>
         ///   Looks up a localized string similar to Who am I.

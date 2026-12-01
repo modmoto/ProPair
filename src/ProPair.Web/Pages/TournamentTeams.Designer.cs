@@ -87,24 +87,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Which is your team?.
-        /// </summary>
-        internal static string WhichIsYourTeam {
-            get {
-                return ResourceManager.GetString("WhichIsYourTeam", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Team or player name.
-        /// </summary>
-        internal static string TeamOrPlayerName {
-            get {
-                return ResourceManager.GetString("TeamOrPlayerName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Search team or player.
         /// </summary>
         internal static string SearchTeamOrPlayer {

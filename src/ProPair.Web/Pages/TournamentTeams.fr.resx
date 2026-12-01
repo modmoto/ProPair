@@ -7,8 +7,6 @@
   <data name="Tournament" xml:space="preserve"><value>Tournoi</value></data>
   <data name="Tournaments" xml:space="preserve"><value>Tournois</value></data>
   <data name="Loading" xml:space="preserve"><value>Chargement…</value></data>
-  <data name="WhichIsYourTeam" xml:space="preserve"><value>Quelle est ton équipe ?</value></data>
-  <data name="TeamOrPlayerName" xml:space="preserve"><value>Nom d'équipe ou de joueur</value></data>
   <data name="SearchTeamOrPlayer" xml:space="preserve"><value>Chercher une équipe ou un joueur</value></data>
   <data name="NoPlayersListsKnownYet" xml:space="preserve"><value>Aucun joueur ni liste connu pour l'instant</value></data>
   <data name="Player" xml:space="preserve"><value>Joueur :</value></data>
