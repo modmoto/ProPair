@@ -139,5 +139,14 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("TheOpponentListNeedsTheNetworkOnce", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Online.
+        /// </summary>
+        internal static string Online {
+            get {
+                return ResourceManager.GetString("Online", resourceCulture);
+            }
+        }
     }
 }

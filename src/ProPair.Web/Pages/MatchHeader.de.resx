@@ -13,4 +13,5 @@
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Loading" xml:space="preserve"><value>Lädt…</value></data>
   <data name="TheOpponentListNeedsTheNetworkOnce" xml:space="preserve"><value>Die Gegnerliste braucht einmal das Netz.</value></data>
+  <data name="Online" xml:space="preserve"><value>Online</value></data>
 </root>

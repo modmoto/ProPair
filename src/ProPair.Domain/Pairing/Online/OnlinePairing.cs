@@ -118,7 +118,7 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         if (SeatKey is null)
             SeatKey = RandomNumberGenerator.GetString(ShareToken.Alphabet, 20);
         else if (!HoldsSeat(seatKey) && !sameUser)
-            throw new DomainException("Someone has already joined with this link. Ask the other team to reset the seat.");
+            throw new DomainException("Someone has already joined with this link. Ask the other team for a new link.");
         GuestUser ??= user;
         return SeatKey;
     }
@@ -141,7 +141,7 @@ public sealed class OnlinePairing : AggregateRoot<OnlinePairingId>
         _guestPick = null;
     }
 
-    /// <summary>Starts over with the same link and the same guest, e.g. after a mis-tap or a changed roster.</summary>
+    /// <summary>Starts over with the same link and the same guest, after a changed roster.</summary>
     public void Restart(IReadOnlyList<PlayerId> hostPlayers, IReadOnlyList<PlayerId> guestPlayers)
     {
         State = PairingState.Start(hostPlayers, guestPlayers);

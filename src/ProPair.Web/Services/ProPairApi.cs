@@ -196,9 +196,6 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<OnlineStateDto> LockInOnlineAsync(PrepAddress at, string opponent, LockInRequest request) =>
         await ReadAsync<OnlineStateDto>(await http.PostAsJsonAsync(OnlineUrl(at, opponent, "/lock"), request));
 
-    public async Task<OnlineStateDto> RestartOnlineAsync(PrepAddress at, string opponent) =>
-        await ReadAsync<OnlineStateDto>(await http.PostAsync(OnlineUrl(at, opponent, "/restart"), null));
-
     public async Task<OnlineStateDto> ResetOnlineSeatAsync(PrepAddress at, string opponent) =>
         await ReadAsync<OnlineStateDto>(await http.PostAsync(OnlineUrl(at, opponent, "/reset-seat"), null));
 

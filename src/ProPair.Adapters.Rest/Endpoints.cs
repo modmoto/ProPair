@@ -370,9 +370,6 @@ internal static class Endpoints
             async ([AsParameters] Address at, string opp, LockInRequest req, HostOnlinePairing uc, CancellationToken ct) =>
                 (await uc.LockInAsync(at.Ref, opp, req.Run, req.Step, Players(req), req.HintsShown, ct)).ToStateDto());
 
-        online.MapPost("/restart", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
-            (await uc.RestartAsync(at.Ref, opp, ct)).ToStateDto());
-
         online.MapPost("/reset-seat", async ([AsParameters] Address at, string opp, HostOnlinePairing uc, CancellationToken ct) =>
             (await uc.ResetSeatAsync(at.Ref, opp, ct)).ToStateDto());
     }

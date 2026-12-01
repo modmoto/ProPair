@@ -69,15 +69,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Back.
-        /// </summary>
-        internal static string Back {
-            get {
-                return ResourceManager.GetString("Back", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to This is your own invite link – send it to.
         /// </summary>
         internal static string ThisIsYourOwnInviteLinkSendIt {
@@ -159,33 +150,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Share….
-        /// </summary>
-        internal static string Share {
-            get {
-                return ResourceManager.GetString("Share", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Really start over?.
-        /// </summary>
-        internal static string ReallyStartOver {
-            get {
-                return ResourceManager.GetString("ReallyStartOver", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Start over.
-        /// </summary>
-        internal static string StartOver {
-            get {
-                return ResourceManager.GetString("StartOver", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Really? The old link stops.
         /// </summary>
         internal static string ReallyTheOldLinkStops {
@@ -195,20 +159,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New link.
+        ///   Looks up a localized string similar to Recreate link.
         /// </summary>
-        internal static string NewLink {
+        internal static string RecreateLink {
             get {
-                return ResourceManager.GetString("NewLink", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Start over: the same link, all steps from the beginning. New link: removes whoever joined..
-        /// </summary>
-        internal static string StartOverTheSameLinkAllStepsFrom {
-            get {
-                return ResourceManager.GetString("StartOverTheSameLinkAllStepsFrom", resourceCulture);
+                return ResourceManager.GetString("RecreateLink", resourceCulture);
             }
         }
         
@@ -227,15 +182,6 @@ namespace ProPair.Web.Texts {
         internal static string NoConnectionOnlinePairingNeedsTheNetwork {
             get {
                 return ResourceManager.GetString("NoConnectionOnlinePairingNeedsTheNetwork", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ProPair · Online pairing.
-        /// </summary>
-        internal static string ProPairOnlinePairing {
-            get {
-                return ResourceManager.GetString("ProPairOnlinePairing", resourceCulture);
             }
         }
     }

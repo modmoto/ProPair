@@ -352,13 +352,15 @@ button { color: inherit; }
 /* fixed matchups under the matrix */
 .games { margin-top: 1rem; }
 .games h2 { margin: 0 0 .3rem; }
-/* "Name UD [rating] VC Name": rating in the middle, right next to both sides */
+/* "Name UD [rating] VC Name": rating in the middle, right next to both sides. Armies are equally wide, so every row
+   has its columns in the same place. */
 .gamerow {
-    display: grid; grid-template-columns: 1fr auto 2.6rem auto 1fr; align-items: center; gap: .35rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 3.8rem 2.6rem 3.8rem minmax(0, 1fr); align-items: center; gap: .35rem;
     padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .85rem;
 }
 .gamerow .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gamerow .name.own { text-align: right; }
+.gamerow .army { justify-self: stretch; justify-content: center; }
 .gamerow .rating { display: grid; place-items: center; height: 1.8rem; border-radius: 6px; font-weight: 800; }
 
 @media (min-width: 640px) {
@@ -665,6 +667,12 @@ button { color: inherit; }
     color: var(--muted); font-size: .875rem; font-weight: 600; text-decoration: none;
 }
 .segmented a.on { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+/* phones: three views next to the opponent leave no room for the name – they get a line of their own */
+@media (max-width: 559px) {
+    .matchbar { flex-wrap: wrap; }
+    .matchbar .segmented { flex: 1 0 calc(100% - var(--pad) + .25rem); margin: 0 0 .5rem calc(var(--pad) - .25rem); }
+    .matchbar .segmented a { flex: 1; }
+}
 .opp-options { display: flex; flex-direction: column; gap: .35rem; margin-top: .7rem; }
 .opp-options a {
     display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 3rem; padding: .4rem .75rem;
@@ -849,13 +857,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .invite input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; }
 .invite .actions { display: flex; gap: .5rem; margin-top: .5rem; }
 .invite .actions .btn { flex: 1; min-height: var(--tap); }
-.invite p { font-size: .75rem; }
-
-.online-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .8rem; }
-.online-entry .btn { min-height: var(--tap); font-weight: 600; }
-.online-entry .link { min-height: var(--tap); }
-.online-entry .join { display: flex; gap: .5rem; width: 100%; max-width: 480px; }
-.online-entry .join input { flex: 1; min-width: 0; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; }
+.signin-offer { margin-bottom: .8rem; }
+.signin-offer p { margin: 0 0 .5rem; font-size: .85rem; }
+.signin-offer .btn { min-height: var(--tap); }
 
 .viewtabs button { min-height: 2.2rem; min-width: 5.5rem; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
 .viewtabs button.on { background: #fff; color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }

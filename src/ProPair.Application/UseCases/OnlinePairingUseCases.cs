@@ -221,9 +221,6 @@ public sealed class HostOnlinePairing(
         IReadOnlyList<PlayerId> players, bool hintsShown = false, CancellationToken ct = default) =>
         ChangeAsync(at, opponent, p => p.LockIn(PairingSide.Host, run, step, players, hintsShown, at.Caller?.Id), ct);
 
-    public Task<OnlineView> RestartAsync(PreparationRef at, string opponent, CancellationToken ct = default) =>
-        ChangeAsync(at, opponent, p => p.Restart(p.HostPlayerIds, p.GuestPlayerIds), ct);
-
     public async Task<OnlineView> ResetSeatAsync(PreparationRef at, string opponent, CancellationToken ct = default)
     {
         var view = await ChangeAsync(at, opponent, p => p.ResetSeat(), ct);

@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="OnlinePairing" xml:space="preserve"><value>Appariement en ligne</value></data>
-  <data name="Back" xml:space="preserve"><value>Retour</value></data>
   <data name="ThisIsYourOwnInviteLinkSendIt" xml:space="preserve"><value>C'est ton propre lien d'invitation – envoie-le à</value></data>
   <data name="OpenYourSide" xml:space="preserve"><value>Ouvrir ton côté</value></data>
   <data name="Loading" xml:space="preserve"><value>Chargement…</value></data>
@@ -15,13 +14,8 @@
   <data name="InviteLink" xml:space="preserve"><value>Lien d'invitation</value></data>
   <data name="Copied" xml:space="preserve"><value>Copié ✓</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Copier le lien</value></data>
-  <data name="Share" xml:space="preserve"><value>Partager…</value></data>
-  <data name="ReallyStartOver" xml:space="preserve"><value>Vraiment recommencer ?</value></data>
-  <data name="StartOver" xml:space="preserve"><value>Recommencer</value></data>
   <data name="ReallyTheOldLinkStops" xml:space="preserve"><value>Vraiment ? L'ancien lien ne marche plus</value></data>
-  <data name="NewLink" xml:space="preserve"><value>Nouveau lien</value></data>
-  <data name="StartOverTheSameLinkAllStepsFrom" xml:space="preserve"><value>Recommencer : le même lien, toutes les étapes depuis le début. Nouveau lien : retire celui ou celle qui a rejoint.</value></data>
+  <data name="RecreateLink" xml:space="preserve"><value>Recréer le lien</value></data>
   <data name="YourTeamSMatrixOnProPairOpenYour" xml:space="preserve"><value>La matrice de ton équipe sur ProPair ? Ouvre une fois le lien de ton équipe sur cet appareil, ou connecte-toi.</value></data>
   <data name="NoConnectionOnlinePairingNeedsTheNetwork" xml:space="preserve"><value>Pas de connexion – l'appariement en ligne a besoin du réseau.</value></data>
-  <data name="ProPairOnlinePairing" xml:space="preserve"><value>ProPair · Appariement en ligne</value></data>
 </root>

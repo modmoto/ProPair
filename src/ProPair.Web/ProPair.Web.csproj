@@ -505,26 +505,6 @@
     <EmbeddedResource Update="Pages\Online.pl.resx">
       <DependentUpon>Online.resx</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>OnlineEntry.Designer.cs</LastGenOutput>
-      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.de.resx">
-      <DependentUpon>OnlineEntry.resx</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.fr.resx">
-      <DependentUpon>OnlineEntry.resx</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.it.resx">
-      <DependentUpon>OnlineEntry.resx</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.es.resx">
-      <DependentUpon>OnlineEntry.resx</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Pages\OnlineEntry.pl.resx">
-      <DependentUpon>OnlineEntry.resx</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Update="Pages\OnlinePicks.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>OnlinePicks.Designer.cs</LastGenOutput>

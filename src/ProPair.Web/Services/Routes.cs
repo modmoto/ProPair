@@ -33,14 +33,9 @@ public static class Routes
     /// <summary>The invited team's side: the link the other team gets.</summary>
     public static string Invite(string code) => $"online/{code}";
 
-    /// <summary>The code in a pasted invite link (or the code itself); null if there is none.</summary>
-    public static string? InviteCode(string text)
-    {
-        var path = text.Trim().Split('?', '#')[0].TrimEnd('/');
-        var at = path.LastIndexOf("online/", StringComparison.OrdinalIgnoreCase);
-        var code = at >= 0 ? path[(at + "online/".Length)..] : path;
-        return code.Length >= 8 && code.All(char.IsAsciiLetterOrDigit) ? code.ToLowerInvariant() : null;
-    }
+    /// <summary>Where the device keeps the code it joined a matchup with, as the invited team.</summary>
+    public static string JoinedKey(string tournament, string team, string opponent) =>
+        $"online.at.{tournament}.{team}.{opponent}";
 
     /// <summary>Not a page: the file download from the API. No opponents = all of them.</summary>
     public static string PdfExport(PrepAddress at, IEnumerable<Guid> opponents, bool summaryOnly = false) =>

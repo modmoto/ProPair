@@ -227,11 +227,6 @@ else
 
     @if (_error is not null) { <p class="error">@_error</p> }
 
-    @if (!IsOnline && _at is not null)
-    {
-        <OnlineEntry At="_at" Opponent="@Opp" />
-    }
-
     @if (_showAdvice && !Done)
     {
         <section class="advice settle">

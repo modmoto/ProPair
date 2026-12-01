@@ -1,7 +1,7 @@
 @inject Overviews Overviews
 @inject WhoAmI Me
 
-@* Header of matrix and pairing: back to the overview, switch the opponent, switch between matrix and pairing. *@
+@* Header of a matchup: back to the overview, switch the opponent, switch between matrix, pairing and online pairing. *@
 
 <header class="matchbar">
     <a class="back" href="@Routes.Preparation(At)" aria-label="@Texts.MatchHeader.BackToOverview">
@@ -19,8 +19,10 @@
     <nav class="segmented" aria-label="@Texts.MatchHeader.View">
         <a class="@(View == MatchView.Matrix ? "on" : "")" aria-current="@(View == MatchView.Matrix ? "page" : null)"
            href="@Routes.Matrix(At, Opponent)">@Texts.MatchHeader.Matrix</a>
-        <a class="@(View != MatchView.Matrix ? "on" : "")" aria-current="@(View != MatchView.Matrix ? "page" : null)"
+        <a class="@(IsPairing ? "on" : "")" aria-current="@(IsPairing ? "page" : null)"
            href="@Routes.Pairing(At, Opponent)">@Texts.MatchHeader.Pairing</a>
+        <a class="@(View == MatchView.Online ? "on" : "")" aria-current="@(View == MatchView.Online ? "page" : null)"
+           href="@Routes.Online(At, Opponent)">@Texts.MatchHeader.Online</a>
     </nav>
 </header>
 
@@ -71,6 +73,7 @@
     private IReadOnlyList<OpponentEntry>? Opponents { get; set; }
     private bool _open;
     private bool _loading;
+    private bool IsPairing => View is MatchView.Pairing or MatchView.PairingLists;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -93,6 +96,7 @@
     {
         MatchView.Pairing => Routes.Pairing(At, opponent),
         MatchView.PairingLists => Routes.PairingLists(At, opponent),
+        MatchView.Online => Routes.Online(At, opponent),
         _ => Routes.Matrix(At, opponent),
     };
 }
