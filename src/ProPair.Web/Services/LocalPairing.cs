@@ -95,7 +95,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     public async Task<bool> LoadAsync()
     {
         var kept = await ReadAsync<OutboxState<PairingMoveDto>>(Key("outbox"));
-        var shared = Adopt(kept);
+        var shared = Join(kept);
         _hintsShown = await store.GetStringAsync(Key("hints")) is not null;
         try
         {
@@ -105,7 +105,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
             if (cached is not null && cached.PreparationId != stored.PreparationId)
             {
                 await ForgetAsync(store, at, opponent);
-                (shared, _hintsShown) = (Adopt(null), false);
+                (shared, _hintsShown) = (Join(null), false);
             }
             // a save of this device came through while the answer was under way, which is therefore already old
             else if (!shared.Outbox.HasUnsent && shared.Outbox.Revision > stored.Revision)
@@ -127,15 +127,15 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
         var unsent = shared.Outbox.Unsent;
         _moves = unsent is not null && Replayed(_base, unsent) is not null ? unsent.ToList() : _base.Moves.ToList();
         Rebuild();
+        shared.Latest = this; // loaded: this page is the one to tell from now on
         if (shared.Outbox.HasUnsent) _ = SyncAsync();
         return true;
     }
 
-    /// <summary>This page is the one to tell from now on; the first visit brings the outbox kept in the browser.</summary>
-    private Matchup Adopt(OutboxState<PairingMoveDto>? kept)
+    /// <summary>What this page shares with the visits before; the first one brings the outbox kept in the browser.</summary>
+    private Matchup Join(OutboxState<PairingMoveDto>? kept)
     {
         var shared = Shared;
-        shared.Latest = this;
         if (!shared.Restored) (shared.Outbox, shared.Restored) = (new(kept), true);
         return shared;
     }
