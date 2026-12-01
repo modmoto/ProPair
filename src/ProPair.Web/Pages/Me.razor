@@ -36,7 +36,10 @@ else
         @foreach (var m in _practice.Take(_allPractice ? int.MaxValue : 3))
         {
             <a class="practice-row" href="@Routes.Practice(m.TournamentSlug, m.TeamSlug, m.OpponentSlug)">
-                <span>@Texts.Me.Vs <strong>@m.OpponentName</strong><small class="muted">@m.TeamName · @m.TournamentName</small></span>
+                <span>
+                    <span>@Texts.Me.Vs <strong>@m.OpponentName</strong></span>
+                    <small class="muted">@m.TeamName · @m.TournamentName</small>
+                </span>
                 <span class="chev" aria-hidden="true">›</span>
             </a>
         }
