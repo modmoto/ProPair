@@ -35,35 +35,6 @@ else
         }
         @* icons: Tabler (MIT) *@
         <span class="headactions">
-            @if (!UnknownMe)
-            {
-                <button class="btn whoami" aria-haspopup="dialog" title="@Texts.Preparation.WhoAmI" @onclick="() => _picker?.Open()">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
-                    </svg>
-                    <span class="name">@(_me?.Name ?? WhoAmI.NotPlayingName)</span>
-                    @if (_me is not null)
-                    {
-                        <ArmyChip Player="_me" Title="@_me.ArmyName" />
-                    }
-                </button>
-            }
-            @if (_prep.IsAdmin)
-            {
-                <button class="btn iconbutton" title="@Texts.Preparation.Share" aria-label="@Texts.Preparation.Share"
-                        @onclick="() => _sharing = true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
-                    </svg>
-                </button>
-            }
-            <button class="btn iconbutton" aria-label="@Texts.PdfExport.PDFExport" disabled="@(ExportTeams().Count == 0)"
-                    title="@(ExportTeams().Count == 0 ? Texts.PdfExport.PossibleAsSoonAsOpponentListsAreKnown : Texts.PdfExport.PDFExport)"
-                    @onclick="() => _exporting = true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 17v-6" /><path d="M9.5 14.5l2.5 2.5l2.5 -2.5" />
-                </svg>
-            </button>
             @if (_prep.IsShowcase)
             {
                 <button class="btn iconbutton" title="@Texts.Preparation.ResetDemo" aria-label="@Texts.Preparation.ResetDemo"
@@ -86,6 +57,35 @@ else
                         {
                             <path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" />
                         }
+                    </svg>
+                </button>
+            }
+            @if (!UnknownMe)
+            {
+                <button class="btn whoami" aria-haspopup="dialog" title="@Texts.Preparation.WhoAmI" @onclick="() => _picker?.Open()">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+                    </svg>
+                    <span class="name">@(_me?.Name ?? WhoAmI.NotPlayingName)</span>
+                    @if (_me is not null)
+                    {
+                        <ArmyChip Player="_me" Title="@_me.ArmyName" />
+                    }
+                </button>
+            }
+            <button class="btn iconbutton" aria-label="@Texts.PdfExport.PDFExport" disabled="@(ExportTeams().Count == 0)"
+                    title="@(ExportTeams().Count == 0 ? Texts.PdfExport.PossibleAsSoonAsOpponentListsAreKnown : Texts.PdfExport.PDFExport)"
+                    @onclick="() => _exporting = true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 17v-6" /><path d="M9.5 14.5l2.5 2.5l2.5 -2.5" />
+                </svg>
+            </button>
+            @if (_prep.IsAdmin)
+            {
+                <button class="btn iconbutton" title="@Texts.Preparation.Share" aria-label="@Texts.Preparation.Share"
+                        @onclick="() => _sharing = true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
                     </svg>
                 </button>
             }
