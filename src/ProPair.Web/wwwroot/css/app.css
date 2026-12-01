@@ -629,8 +629,6 @@ button { color: inherit; }
     flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: -.4rem -.4rem -.4rem 0;
     border: none; border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer;
 }
-.card.locked { opacity: .5; cursor: not-allowed; }
-.card.locked:hover, .card.locked:active { border-color: var(--line); }
 @media (min-width: 640px) { .me-trigger { width: auto; min-width: 280px; } }
 /* own row in the matrix */
 .matrix tr.me th.row button { background: var(--fg); color: #fff; }

@@ -46,11 +46,6 @@ else
 {
     <RosterWarning Team="_matrix.Own" ShowName="true" />
     <RosterWarning Team="_matrix.Opponent" ShowName="true" />
-    @* normally picked on the team overview; only needed here after opening a matrix link directly *@
-    @if (!HasAuthor)
-    {
-        <MePicker Players="_matrix.Own.Players" OnSelect="SelectMeAsync" OnNotPlaying="SelectNotPlayingAsync" />
-    }
     @* only opponents: a new list in the own team changes nothing here *@
     @if (_matrix.Opponent.Players.Any(ListReset))
     {
@@ -106,6 +101,13 @@ else
             </tbody>
         </table>
     </div>
+
+    @* as long as nobody is chosen it asks here too, next to the opponent lists one swipes through *@
+    @if (_meKnown)
+    {
+        <MePicker Players="_matrix.Own.Players" Selected="_me" NotPlaying="_notPlaying" Required="_matrix.CallerName is null"
+                  OnSelect="SelectMeAsync" OnNotPlaying="SelectNotPlayingAsync" />
+    }
 
     @if (_shown is not null)
     {
@@ -236,6 +238,7 @@ else
     private string? Author => _matrix?.CallerName ?? _me?.Name ?? (_notPlaying ? WhoAmI.NotPlayingName : null);
     private bool HasAuthor => Author is not null;
     private bool _notPlaying;
+    private bool _meKnown;                   // the stored choice was looked up: only then ask for one
 
     private PlayerDto? CurrentOpp => _matrix!.Opponent.Players.ElementAtOrDefault(_listIndex);
 
@@ -255,6 +258,7 @@ else
         var meId = await Me.GetFollowingAsync(_matrix.Own);
         _notPlaying = _matrix.NotPlaying || (_matrix.MyPlayerId is null && meId == WhoAmI.NotPlaying);
         _me = _notPlaying ? null : _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
+        _meKnown = true;
         var current = at with { Tournament = _matrix.TournamentSlug };
         if (!_matrix.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
             await Known.TrackAsync(current, _matrix.IsGuest, _matrix.TournamentName, _matrix.Own.Name, _matrix.PreparationId);
@@ -268,6 +272,7 @@ else
         _noAccess = false;
         _me = null;
         _notPlaying = false;
+        _meKnown = false;
         _shown = null;
         _listIndex = 0;
         CloseSheet();

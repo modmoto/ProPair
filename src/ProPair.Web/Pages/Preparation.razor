@@ -118,7 +118,7 @@ else
     {
         <DemoBanner />
     }
-    @* as long as nobody is chosen it asks here; afterwards the button in the bar above opens it *@
+    @* as long as nobody is chosen it asks here (and below the matrix); afterwards the button in the bar above opens it *@
     <MePicker @ref="_picker" Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
               NotPlaying="_notPlaying" OnNotPlaying="SelectNotPlayingAsync" />
 
@@ -134,17 +134,13 @@ else
     }
 
     <h2>@Texts.Preparation.Opponents</h2>
-    @if (Locked)
-    {
-        <p class="muted">@Texts.Preparation.PickWhoYouAreAboveThenYouCan</p>
-    }
     <input class="search" type="search" placeholder="@Texts.Preparation.SearchOpponent" aria-label="@Texts.Preparation.SearchOpponent"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">
         @foreach (var (o, hit) in hits)
         {
-            <a class="card @(Locked ? "locked" : "")" href="@(Locked ? null : Routes.Matrix(_at, o.Participant.Slug))" aria-disabled="@Locked">
+            <a class="card" href="@Routes.Matrix(_at, o.Participant.Slug)">
                 <span class="cardhead">
                     <strong>@o.Participant.Name</strong>
                     @if (o.Mine is not null && o.Team.Total > 0)
@@ -250,12 +246,6 @@ else
         _sharing = false;
         await LoadAsync();
     }
-
-    /// <summary>
-    /// Without a sign-in, editing needs to know who you are before you can open an opponent; signed in, your name
-    /// is the author anyway.
-    /// </summary>
-    private bool Locked => UnknownMe && _prep!.CallerName is null;
 
     private bool UnknownMe => _me is null && !_notPlaying;
 

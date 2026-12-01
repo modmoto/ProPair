@@ -114,15 +114,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pick who you are above, then you can open the opponents..
-        /// </summary>
-        internal static string PickWhoYouAreAboveThenYouCan {
-            get {
-                return ResourceManager.GetString("PickWhoYouAreAboveThenYouCan", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Search opponent.
         /// </summary>
         internal static string SearchOpponent {

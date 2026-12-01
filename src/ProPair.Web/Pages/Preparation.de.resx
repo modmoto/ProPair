@@ -10,7 +10,6 @@
   <data name="Share" xml:space="preserve"><value>Teilen</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Team verlassen</value></data>
   <data name="Opponents" xml:space="preserve"><value>Gegner</value></data>
-  <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Wähle oben, wer du bist, dann kannst du die Gegner öffnen.</value></data>
   <data name="SearchOpponent" xml:space="preserve"><value>Gegner suchen</value></data>
   <data name="Player" xml:space="preserve"><value>Spieler:</value></data>
   <data name="NoListsKnownYet" xml:space="preserve"><value>Noch keine Listen bekannt</value></data>

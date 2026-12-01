@@ -10,7 +10,6 @@
   <data name="Share" xml:space="preserve"><value>Share</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Leave team</value></data>
   <data name="Opponents" xml:space="preserve"><value>Opponents</value></data>
-  <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Pick who you are above, then you can open the opponents.</value></data>
   <data name="SearchOpponent" xml:space="preserve"><value>Search opponent</value></data>
   <data name="Player" xml:space="preserve"><value>Player:</value></data>
   <data name="NoListsKnownYet" xml:space="preserve"><value>No lists known yet</value></data>
