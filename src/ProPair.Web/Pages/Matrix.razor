@@ -6,7 +6,7 @@
 @inject KnownPreparations Known
 @inject ListRulesStore RulesStore
 
-<PageTitle>ProPair – @_matrix?.Own.Name @Texts.Matrix.Vs @_matrix?.Opponent.Name</PageTitle>
+<PageTitle>@(_matrix is null ? "ProPair" : $"ProPair – {_matrix.Own.Name} {Texts.Matrix.Vs} {_matrix.Opponent.Name}")</PageTitle>
 
 @if (_noAccess)
 {

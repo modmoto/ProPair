@@ -7,7 +7,7 @@
 @inject TeamSwitch Switch
 @using ProPair.Domain.Tournaments
 
-<PageTitle>ProPair – @_prep?.TournamentName</PageTitle>
+<PageTitle>@(_prep is null ? "ProPair" : $"ProPair – {_prep.TournamentName}")</PageTitle>
 
 @if (_noAccess)
 {

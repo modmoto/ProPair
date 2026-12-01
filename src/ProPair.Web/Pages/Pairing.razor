@@ -16,7 +16,7 @@
     Paired players fade out and the matrix shrinks. Undo sits in the title bar: the one spot that never moves.
 *@
 
-<PageTitle>@Texts.Pairing.PairingText – @_p?.Own.Name @Texts.Pairing.Vs @_p?.Opponent.Name</PageTitle>
+<PageTitle>@(_p is null || _noAccess ? "ProPair" : $"{Texts.Pairing.PairingText} – {_p.Own.Name} {Texts.Pairing.Vs} {_p.Opponent.Name}")</PageTitle>
 
 @if (_noAccess)
 {

@@ -384,6 +384,7 @@ Tactical DDD after Evans/Vernon:
 | 98 | Dead online link | A link that was reset, deleted or never existed shows a button besides the message: **Back to overview** when this device has had the own team's side of that pairing, otherwise **To the start page**. No "Try again" there, it would not help. |
 | 99 | Join page buttons | Not signed in, **Sign in first** is the primary button over the full width and **Join as {team}** the secondary one below; after signing in one is back on the page and taps **Join as**. Signed in there is only **Join as** (primary). Changes 87. |
 | 100 | Leaving icon | **Change team** and **Leave team** share the Tabler icon `door-exit`; the swap arrows looked like the opponent view of the pairing. |
+| 101 | Small wording and layout fixes | Share sheet: "**Whoever** opens it joins the team" (the other languages said that already). Profile: "vs {team}" of a practice matrix stays on one line. Practice: the back link looks like the other back links. Browser tab: matrix, pairing and overview are just "ProPair" while nothing is loaded or without access. |
 
 ## Open points
 
