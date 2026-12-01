@@ -34,7 +34,17 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     public event Action? Changed;
 
     /// <summary>By page, not by token: another link to the same preparation finds the same copy.</summary>
-    private string Key(string what) => $"pairing.{at.Tournament}.{at.Team}.{opponent}.{what}";
+    private string Key(string what) => Key(at, opponent, what);
+
+    private static string Key(PrepAddress at, string opponent, string what) =>
+        $"pairing.{at.Tournament}.{at.Team}.{opponent}.{what}";
+
+    /// <summary>Drops the device's copy of one matchup, unsent moves included.</summary>
+    public static async Task ForgetAsync(Preferences store, PrepAddress at, string opponent)
+    {
+        foreach (var what in new[] { "base", "outbox", "hints" })
+            await store.RemoveAsync(Key(at, opponent, what));
+    }
 
     // ---------- loading ----------
 

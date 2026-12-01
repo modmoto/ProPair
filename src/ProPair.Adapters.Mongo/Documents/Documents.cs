@@ -107,6 +107,7 @@ public sealed class PreparationDoc : IVersionedDocument
     public List<ListMarkDoc> ListMarks { get; set; } = [];
     public List<MemberDoc> Members { get; set; } = [];
     public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 public sealed class ShareLinkDoc

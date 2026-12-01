@@ -30,6 +30,9 @@ public sealed record TournamentDto(
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
+/// <summary>Somebody who already prepares a team. Name null: unknown.</summary>
+public sealed record TeamClaimDto(string? Name, DateTimeOffset LastActiveAt);
+
 public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string? EditToken);
 
 /// <summary>The way into the demo preparation.</summary>
@@ -50,7 +53,8 @@ public sealed record PreparationDto(
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
     int MemberCount = 0, int LinkCount = 0, bool IsShowcase = false,
-    Guid PreparationId = default, bool CanTakeBack = false, bool CanLeave = false);
+    Guid PreparationId = default, bool CanTakeBack = false, bool CanLeave = false, bool HasWork = false,
+    bool IsCreator = false);
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 

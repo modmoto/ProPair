@@ -4,6 +4,7 @@
 @inject WhoAmI Me
 @inject NavigationManager Nav
 @inject KnownPreparations Known
+@inject TeamSwitch Switch
 @inject ListRulesStore RulesStore
 
 <PageTitle>ProPair – @_matrix?.Own.Name @Texts.Matrix.Vs @_matrix?.Opponent.Name</PageTitle>
@@ -242,6 +243,11 @@ else
         if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
         var at = new PrepAddress(Tour, Team, Key);
         if (_loaded == (at, Opp)) return;
+        if (await Switch.MustAskFirstAsync(at))
+        {
+            Nav.NavigateTo(Routes.Preparation(at), replace: true);
+            return;
+        }
         _loaded = (at, Opp);
         Reset(); // switching the opponent keeps this component
         _at = at;

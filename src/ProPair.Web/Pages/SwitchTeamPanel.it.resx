@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="YouAlreadyPrepareArg0" xml:space="preserve"><value>Qui stai già preparando {0}.</value></data>
+  <data name="SwitchToArg0" xml:space="preserve"><value>Passare a {0}?</value></data>
+  <data name="SwitchToThisOtherPreparationOfArg0" xml:space="preserve"><value>Passare a quest'altra preparazione di {0}?</value></data>
+  <data name="YoursIsDeletedWithItsRatings" xml:space="preserve"><value>La tua viene eliminata, con valutazioni e note.</value></data>
+  <data name="YouLeaveYoursItStays" xml:space="preserve"><value>Lasci la tua; resta per gli altri.</value></data>
+  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Solo tu puoi modificarla. Aggiungi prima qualcuno con diritti di modifica in Condividi.</value></data>
+  <data name="Switch" xml:space="preserve"><value>Cambia</value></data>
+  <data name="KeepMine" xml:space="preserve"><value>Tieni la mia</value></data>
+</root>

@@ -85,14 +85,11 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
         (await db.Preparations.Find(Builders<PreparationDoc>.Filter.ElemMatch(d => d.Members, m => m.UserId == user.Value))
             .ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
 
-    public async Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
-        await db.Preparations.Find(d => d.TeamId == teamId.Value && d.TournamentId == tournamentId.Value)
-            .FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
-
-    public async Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
-        CancellationToken ct = default) =>
-        await db.Preparations.Find(d => d.TournamentId == tournamentId.Value && d.OwnParticipantId == ownParticipantId.Value)
-            .FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
+    public async Task<IReadOnlyList<Preparation>> ListByParticipantAsync(TournamentId tournamentId,
+        ParticipantId ownParticipantId, CancellationToken ct = default) =>
+        (await db.Preparations
+            .Find(d => d.TournamentId == tournamentId.Value && d.OwnParticipantId == ownParticipantId.Value)
+            .ToListAsync(ct)).Select(Mapping.ToDomain).ToList();
 
     public async Task SaveAsync(Preparation preparation, CancellationToken ct = default) =>
         preparation.SetPersistedVersion(await VersionedSave.SaveAsync(db.Preparations, Mapping.ToDoc(preparation), ct));

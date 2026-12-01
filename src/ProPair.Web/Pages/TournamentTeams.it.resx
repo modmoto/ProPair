@@ -17,4 +17,14 @@
   <data name="NoTeamOrPlayerFound" xml:space="preserve"><value>Nessuna squadra o giocatore trovato.</value></data>
   <data name="NoConnectionTheTournamentNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – il torneo richiede la rete.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
+  <data name="Arg0IsAlreadyBeingPrepared" xml:space="preserve"><value>{0} è già in preparazione</value></data>
+  <data name="Someone" xml:space="preserve"><value>Qualcuno</value></data>
+  <data name="ActiveJustNow" xml:space="preserve"><value>attivo ora</value></data>
+  <data name="ActiveArg0MinAgo" xml:space="preserve"><value>attivo {0} min fa</value></data>
+  <data name="ActiveArg0HAgo" xml:space="preserve"><value>attivo {0} h fa</value></data>
+  <data name="ActiveArg0DAgo" xml:space="preserve"><value>attivo {0} g fa</value></data>
+  <data name="AskArg0ForTheTeamLink" xml:space="preserve"><value>Chiedi a {0} il link della squadra.</value></data>
+  <data name="AskYourTeamForTheLink" xml:space="preserve"><value>Chiedi il link alla tua squadra.</value></data>
+  <data name="StartMyOwn" xml:space="preserve"><value>Inizia la mia</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
 </root>

@@ -26,6 +26,8 @@ public sealed class Overviews(ProPairApi api, Preferences store)
         }
     }
 
+    public Task ForgetAsync(PrepAddress at) => store.RemoveAsync(Key(at));
+
     public async Task<IReadOnlyList<OpponentEntry>?> CachedAsync(PrepAddress at)
     {
         var json = await store.GetStringAsync(Key(at));

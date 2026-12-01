@@ -1,0 +1,32 @@
+@* Opening a second team in a tournament: switch to it, or keep the one we have. *@
+
+<div class="confirm leave" role="alert">
+    <span><strong>@string.Format(Texts.SwitchTeamPanel.YouAlreadyPrepareArg0, Other.Prep.Own.Name)</strong></span>
+    @if (!Other.CanRelease)
+    {
+        <span>@Texts.SwitchTeamPanel.YouAreTheOnlyOneWhoCanEdit</span>
+    }
+    else
+    {
+        <span>
+            @(SameTeam
+                ? string.Format(Texts.SwitchTeamPanel.SwitchToThisOtherPreparationOfArg0, Current.Own.Name)
+                : string.Format(Texts.SwitchTeamPanel.SwitchToArg0, Current.Own.Name))
+            @(Other.Deletes
+                ? Texts.SwitchTeamPanel.YoursIsDeletedWithItsRatings
+                : Texts.SwitchTeamPanel.YouLeaveYoursItStays)
+        </span>
+        <button class="btn @(Other.Deletes ? "danger" : "primary")" disabled="@Busy" @onclick="OnSwitch">@Texts.SwitchTeamPanel.Switch</button>
+    }
+    <button class="btn" disabled="@Busy" @onclick="OnKeep">@Texts.SwitchTeamPanel.KeepMine</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PreparationDto Current { get; set; } = null!;
+    [Parameter, EditorRequired] public OtherTeam Other { get; set; } = null!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSwitch { get; set; }
+    [Parameter] public EventCallback OnKeep { get; set; }
+
+    private bool SameTeam => Current.Own.Id == Other.Prep.Own.Id;
+}

@@ -6,6 +6,7 @@
 @inject Preferences Prefs
 @inject NavigationManager Nav
 @inject KnownPreparations Known
+@inject TeamSwitch Switch
 @inject ListRulesStore RulesStore
 
 @*
@@ -490,6 +491,11 @@ else
         if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
         var at = new PrepAddress(Tour, Team, Key);
         if (_loaded == (at, Opp)) return;
+        if (await Switch.MustAskFirstAsync(at))
+        {
+            Nav.NavigateTo(Routes.Preparation(at), replace: true);
+            return;
+        }
         var matchup = (at, Opp);
         _loaded = matchup;
         Reset(); // switching the opponent keeps this component

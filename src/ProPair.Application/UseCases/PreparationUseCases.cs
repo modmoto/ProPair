@@ -21,13 +21,13 @@ public sealed record PreparationRef(string Tournament, string Team, string? Key,
 public sealed record StartedPreparation(Preparation Preparation, Tournament Tournament, Participant Own);
 
 /// <summary>
-/// "That's us": the first one of a team starts its preparation. Once it exists, nobody gets in this way – team mates
-/// need a link or are added. Signed in, one prepares one team per tournament.
+/// "That's us": starts one's own copy of a team's preparation. Anybody may, however many copies the team has – nobody
+/// is locked out. Team mates who want to work together share a link. Signed in, one prepares one team per tournament.
 /// </summary>
 public sealed class StartPreparation(
     ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations, IClock clock)
 {
-    public const string AlreadyPreparing = "Your team is already preparing – ask a team mate for the link.";
+    public const string DemoTaken = "The demo team belongs to everybody.";
     public const string AlreadyInATeam = "You already have a team in this tournament – leave it first.";
 
     /// <param name="caller">Signed in: becomes creator and member, no link is made.</param>
@@ -48,13 +48,49 @@ public sealed class StartPreparation(
             await teams.SaveAsync(team, ct);
         }
 
-        if (await preparations.FindByParticipantAsync(tournament.Id, participant.Id, ct) is not null
-            || await preparations.FindAsync(team.Id, tournament.Id, ct) is not null)
-            throw new ConflictException(AlreadyPreparing);
+        // /demo opens the one preparation of its tournament: a second one must not take its place
+        if (tournament.IsShowcase
+            && (await preparations.ListByParticipantAsync(tournament.Id, participant.Id, ct)).Count > 0)
+            throw new ConflictException(DemoTaken);
 
         var preparation = Preparation.Start(team, tournament, ownParticipantId, clock.Now, caller?.Id);
         await preparations.SaveAsync(preparation, ct);
         return new StartedPreparation(preparation, tournament, participant);
+    }
+}
+
+/// <summary>A copy somebody else is working on, as far as a stranger may know it.</summary>
+/// <param name="Name">The creator, otherwise whoever rated last; null when neither is known.</param>
+public sealed record TeamClaim(string? Name, DateTimeOffset LastActiveAt);
+
+/// <summary>
+/// What "That's us" says before it makes another copy, so that team mates find each other. Copies without a single
+/// rating are only mentioned for a day. Names and times only: no progress, nothing an opponent could use.
+/// </summary>
+public sealed class ListTeamClaims(
+    ITournamentRepository tournaments, IPreparationRepository preparations, IMatrixRepository matrices,
+    IUserRepository users, IClock clock)
+{
+    private const int Shown = 3;
+    public static readonly TimeSpan EmptyShownFor = TimeSpan.FromHours(24);
+
+    public async Task<IReadOnlyList<TeamClaim>> ExecuteAsync(TournamentId tournamentId, ParticipantId participantId,
+        User? caller = null, CancellationToken ct = default)
+    {
+        var tournament = await tournaments.GetAsync(tournamentId, ct) ?? throw new NotFoundException("Tournament");
+        tournament.GetParticipant(participantId);
+
+        var claims = new List<TeamClaim>();
+        foreach (var preparation in await preparations.ListByParticipantAsync(tournament.Id, participantId, ct))
+        {
+            if (caller is not null && preparation.AccessOf(caller.Id) != AccessLevel.None) continue;
+            var changes = (await matrices.ListAsync(preparation.Id, ct)).SelectMany(m => m.History).ToList();
+            var last = changes.MaxBy(c => c.OccurredAt);
+            if (last is null && clock.Now - preparation.CreatedAt > EmptyShownFor) continue;
+            var creator = preparation.CreatedBy is { } id ? await users.GetAsync(id, ct) : null;
+            claims.Add(new TeamClaim(creator?.DisplayName ?? last?.Author, last?.OccurredAt ?? preparation.CreatedAt));
+        }
+        return claims.OrderByDescending(c => c.LastActiveAt).Take(Shown).ToList();
     }
 }
 
@@ -67,10 +103,11 @@ public sealed record CallerView(string Name, PlayerId? Player)
 
 public sealed record PreparationView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own,
-    IReadOnlyList<OpponentView> Opponents, ExitOptions Exit, CallerView? Caller = null);
+    IReadOnlyList<OpponentView> Opponents, ExitOptions Exit, CallerView? Caller = null, bool HasWork = false,
+    bool IsCreator = false);
 
 /// <summary>The ways out of a team for whoever is looking at it.</summary>
-/// <param name="CanTakeBack">Discard the preparation, the team can be picked again.</param>
+/// <param name="CanTakeBack">Discard this copy of the preparation.</param>
 /// <param name="CanLeave">Go and let the preparation be. Without a sign-in that only concerns the device.</param>
 public sealed record ExitOptions(bool CanTakeBack, bool CanLeave)
 {
@@ -102,8 +139,10 @@ public sealed class GetPreparation(
         var ownIds = own.Roster.Select(p => p.Id).ToList();
         var caller = CallerView.Of(at, preparation, own);
         PlayerId[]? mine = (caller?.Player ?? me) is { } id && ownIds.Contains(id) ? [id] : null;
-        var rated = (await matrices.ListFollowingAsync(preparation, own, ct))
-            .ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
+        var all = await matrices.ListFollowingAsync(preparation, own, ct);
+        var rated = all.ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
+        var hasWork = all.Any(m => m.Cells.Count > 0 || m.Notes.Count > 0)
+                      || preparation.PlayerNotes.Count > 0 || preparation.ListMarks.Count > 0;
 
         var opponents = tournament.Participants
             .Where(p => p.Id != own.Id)
@@ -118,11 +157,12 @@ public sealed class GetPreparation(
             .ToList();
 
         return new PreparationView(preparation, access, tournament, own, opponents,
-            ExitOptions.Of(preparation, tournament, new Actor(at.Caller?.Id, access)), caller);
+            ExitOptions.Of(preparation, tournament, new Actor(at.Caller?.Id, access)), caller, hasWork,
+            at.Caller is { } user && preparation.CreatedBy == user.Id);
     }
 }
 
-/// <summary>Takes "That's us" back: the preparation goes with everything in it, and the team can be picked again.</summary>
+/// <summary>Takes "That's us" back: this copy goes with everything in it.</summary>
 public sealed class TakeBackPreparation(
     IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices,
     IPairingSessionRepository sessions, IOnlinePairingRepository onlinePairings, IUserRepository users, IClock clock)
@@ -243,8 +283,10 @@ internal static class Access
     private const int MaxAttempts = 5;
 
     /// <summary>
-    /// Link token or membership, whichever allows more. A signed-in caller who comes with a link becomes a member
-    /// with the link's rights – except in the /demo tournament, which stays out of everyone's teams.
+    /// A team can have several copies: the link token says which one is meant, without it the caller's membership
+    /// (edit rights first, then the longest). Link token or membership, whichever allows more. A signed-in caller who
+    /// comes with a link becomes a member with the link's rights – except in the /demo tournament, which stays out of
+    /// everyone's teams.
     /// </summary>
     public static async Task<(Preparation Preparation, AccessLevel Level, Tournament Tournament)> OpenAsync(
         IPreparationRepository preparations, ITournamentRepository tournaments, PreparationRef at, IClock clock,
@@ -255,8 +297,8 @@ internal static class Access
 
         for (var attempt = 1; ; attempt++)
         {
-            var preparation = team is null ? null
-                : await preparations.FindByParticipantAsync(tournament!.Id, team.Id, ct);
+            var copies = team is null ? [] : await preparations.ListByParticipantAsync(tournament!.Id, team.Id, ct);
+            var preparation = copies.FirstOrDefault(p => p.AccessFor(at.Key) != AccessLevel.None) ?? OfMember(copies, at.Caller);
             if (preparation is null) throw ForbiddenException.NoAccess();
 
             var byLink = preparation.AccessFor(at.Key);
@@ -273,4 +315,11 @@ internal static class Access
             return (preparation, level, tournament!);
         }
     }
+
+    private static Preparation? OfMember(IEnumerable<Preparation> copies, User? caller) =>
+        caller is null ? null : copies
+            .Where(p => p.AccessOf(caller.Id) != AccessLevel.None)
+            .OrderByDescending(p => p.AccessOf(caller.Id))
+            .ThenBy(p => p.Members.First(m => m.UserId == caller.Id).JoinedAt)
+            .FirstOrDefault();
 }

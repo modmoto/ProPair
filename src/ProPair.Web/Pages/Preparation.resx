@@ -26,4 +26,9 @@
   <data name="Arg0Links" xml:space="preserve"><value>{0} links</value></data>
   <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>No connection – the overview needs the network.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+  <data name="More" xml:space="preserve"><value>More</value></data>
+  <data name="ChangeTeam" xml:space="preserve"><value>Change team</value></data>
+  <data name="YouAreNowArg0" xml:space="preserve"><value>You are now {0}.</value></data>
+  <data name="WrongTeam" xml:space="preserve"><value>Wrong team?</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
 </root>

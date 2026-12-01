@@ -4,6 +4,7 @@
 @inject WhoAmI Me
 @inject Overviews Overviews
 @inject KnownPreparations Known
+@inject TeamSwitch Switch
 @using ProPair.Domain.Tournaments
 
 <PageTitle>ProPair – @_prep?.TournamentName</PageTitle>
@@ -20,6 +21,11 @@ else if (_prep is null)
 {
     <p>@Texts.Preparation.Loading</p>
 }
+else if (_other is not null)
+{
+    <h1>@_prep.TournamentName</h1>
+    <SwitchTeamPanel Current="_prep" Other="_other" Busy="_busy" OnSwitch="SwitchAsync" OnKeep="KeepAsync" />
+}
 else
 {
     <div class="prephead">
@@ -32,6 +38,7 @@ else
         {
             <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← @Texts.Preparation.Tournament</a>
         }
+        <span class="headactions">
         @if (_prep.CanEdit)
         {
             <button class="btn primary sharebutton" @onclick="() => _sharing = true">
@@ -42,15 +49,29 @@ else
                 @Texts.Preparation.Share
             </button>
         }
-    </div>
-    <h1>@_prep.TournamentName</h1>
-    <div class="teamline">
-        <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· " + Texts.Preparation.ReadOnly)</p>
-        @if (!_prep.IsShowcase && !_leaving)
+        @if (!_prep.IsShowcase)
         {
-            <button class="textbutton" @onclick="() => _leaving = true">@Texts.Preparation.LeaveTeam</button>
+            <button class="btn morebutton" aria-label="@Texts.Preparation.More" aria-expanded="@(_menu ? "true" : "false")"
+                    @onclick="() => _menu = !_menu">⋯</button>
+        }
+        </span>
+        @if (_menu)
+        {
+            <div class="menubackdrop" @onclick="() => _menu = false"></div>
+            <div class="menu">
+                <button @onclick="OpenLeave">@(_prep.CanEdit ? Texts.Preparation.ChangeTeam : Texts.Preparation.LeaveTeam)</button>
+            </div>
         }
     </div>
+    <h1>@_prep.TournamentName</h1>
+    <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· " + Texts.Preparation.ReadOnly)</p>
+    @if (_claimed && !_leaving)
+    {
+        <div class="claimed" role="status">
+            <span>✓ @string.Format(Texts.Preparation.YouAreNowArg0, _prep.Own.Name) @Texts.Preparation.WrongTeam</span>
+            <button class="textbutton" @onclick="OpenLeave">@Texts.Preparation.Change</button>
+        </div>
+    }
     @if (_leaving)
     {
         <LeaveTeamPanel At="_at" Prep="_prep" OnCancel="() => _leaving = false" />
@@ -144,6 +165,36 @@ else
     private string _query = "";
     private bool _sharing;
     private bool _leaving;
+    private bool _menu;
+    private bool _claimed;          // "That's us" was just tapped
+    private OtherTeam? _other;      // a second team in this tournament: asked before anything else
+    private bool _busy;
+
+    private void OpenLeave() => (_menu, _leaving) = (false, true);
+
+    private Task SwitchAsync() => ChooseAsync(async () =>
+    {
+        await Switch.ReleaseAsync(_other!);
+        _other = null;
+        await LoadAsync();
+    });
+
+    /// <summary>Back to the team we had; the one just opened is left (never deleted: we did not start it here).</summary>
+    private Task KeepAsync() => ChooseAsync(async () =>
+    {
+        if (_prep!.CallerName is not null && _prep.CanLeave) await Api.LeaveTeamAsync(_prep.PreparationId);
+        await Known.ForgetPreparationAsync(_prep.PreparationId, _at); // or it would be asked again over there
+        Nav.NavigateTo(Routes.Preparation(_other!.At), replace: true);
+    });
+
+    private async Task ChooseAsync(Func<Task> choose)
+    {
+        _busy = true;
+        try { await choose(); }
+        catch (ApiException e) { (_other, _error) = (null, e.Message); }
+        catch (HttpRequestException) { (_other, _error) = (null, Texts.Preparation.NoConnection); }
+        finally { _busy = false; }
+    }
 
     private string AccessSummary =>
         (_prep!.MemberCount == 1 ? Texts.Preparation.T1Person : string.Format(Texts.Preparation.Arg0People, _prep.MemberCount)) + " · " +
@@ -169,6 +220,7 @@ else
         if (at == _at) return;
         _at = at;
         (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
+        (_other, _menu, _claimed) = (null, false, Switch.TakeClaimed(at));
         await LoadAsync();
     }
 
@@ -178,6 +230,17 @@ else
         try
         {
             var prep = await Api.GetPreparationAsync(at);
+            // one team per tournament: an untouched copy of our own goes without a word, anything else is asked
+            while (prep.CanEdit && !prep.IsShowcase && await Switch.OtherAsync(prep) is { } other)
+            {
+                if (!other.SwitchesSilently)
+                {
+                    if (at == _at) (_prep, _other) = (prep, other);
+                    return;
+                }
+                await Switch.ReleaseAsync(other);
+                prep = await Api.GetPreparationAsync(at);
+            }
             var meId = await Me.GetOrPickForDemoAsync(prep.Own, prep.IsShowcase);
             // second round with "me": adds my progress and sorts what I still have to rate to the top
             if (meId is not null) prep = await Api.GetPreparationAsync(at, meId);
@@ -186,7 +249,7 @@ else
             _me = prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
             var current = at with { Tournament = prep.TournamentSlug };
             if (!prep.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
-                await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name);
+                await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name, prep.PreparationId);
             await Overviews.RememberAsync(current, prep);
             if (current != at) Nav.NavigateTo(Routes.Preparation(current), replace: true); // renamed tournament
         }

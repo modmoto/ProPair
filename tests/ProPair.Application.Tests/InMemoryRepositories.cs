@@ -58,12 +58,10 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_teams.FirstOrDefault(t => t.Name == name));
     public Task SaveAsync(Team team, CancellationToken ct = default) => Upsert(_teams, team);
 
-    public Task<Preparation?> FindAsync(TeamId teamId, TournamentId tournamentId, CancellationToken ct = default) =>
-        Task.FromResult(_preparations.FirstOrDefault(p => p.TeamId == teamId && p.TournamentId == tournamentId));
-    public Task<Preparation?> FindByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
-        CancellationToken ct = default) =>
-        Task.FromResult(_preparations.FirstOrDefault(p =>
-            p.TournamentId == tournamentId && p.OwnParticipantId == ownParticipantId));
+    public Task<IReadOnlyList<Preparation>> ListByParticipantAsync(TournamentId tournamentId,
+        ParticipantId ownParticipantId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Preparation>>(_preparations
+            .Where(p => p.TournamentId == tournamentId && p.OwnParticipantId == ownParticipantId).ToList());
     public Task SaveAsync(Preparation preparation, CancellationToken ct = default) => Upsert(_preparations, preparation);
     public Task DeleteAsync(Preparation preparation, CancellationToken ct = default) =>
         Task.FromResult(_preparations.Remove(preparation));
@@ -125,5 +123,5 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
 
 internal sealed class FixedClock : IClock
 {
-    public DateTimeOffset Now => new(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+    public DateTimeOffset Now { get; set; } = new(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
 }

@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components;
 namespace ProPair.Web.Services;
 
 public sealed record KnownPreparation(
-    string Tournament, string Team, string Key, bool CanEdit, string TournamentName, string TeamName, DateTimeOffset OpenedAt);
+    string Tournament, string Team, string Key, bool CanEdit, string TournamentName, string TeamName, DateTimeOffset OpenedAt,
+    Guid PreparationId = default, bool Created = false);
 
 /// <summary>The preparations opened on this device and the token that opened each (there is no login yet).</summary>
 public sealed class KnownPreparations(Preferences store)
@@ -28,15 +29,21 @@ public sealed class KnownPreparations(Preferences store)
         (await AllAsync()).FirstOrDefault(p => Is(p, tournament, team));
 
     /// <summary>After a successful load. An edit token is not replaced by a read-only one.</summary>
-    public async Task RememberAsync(PrepAddress at, bool canEdit, string tournamentName, string teamName)
+    /// <param name="created">"That's us" was tapped on this device: this copy is ours.</param>
+    public async Task RememberAsync(PrepAddress at, bool canEdit, string tournamentName, string teamName,
+        Guid preparationId = default, bool created = false)
     {
         if (at.Key is null) return;
         var all = (await AllAsync()).ToList();
         var known = all.FirstOrDefault(p => Is(p, at.Tournament, at.Team));
         var keep = known is { CanEdit: true } && !canEdit;
+        var key = keep ? known!.Key : at.Key;
+        var sameCopy = known is not null
+                       && (known.Key == key || (preparationId != default && known.PreparationId == preparationId));
+        var id = keep || (preparationId == default && sameCopy) ? known!.PreparationId : preparationId;
         all.RemoveAll(p => Is(p, at.Tournament, at.Team));
-        all.Add(new KnownPreparation(at.Tournament, at.Team, keep ? known!.Key : at.Key, keep || canEdit,
-            tournamentName, teamName, DateTimeOffset.UtcNow));
+        all.Add(new KnownPreparation(at.Tournament, at.Team, key, keep || canEdit,
+            tournamentName, teamName, DateTimeOffset.UtcNow, id, created || (sameCopy && known!.Created)));
         await SaveAsync(all);
     }
 
@@ -52,6 +59,14 @@ public sealed class KnownPreparations(Preferences store)
     {
         var all = (await AllAsync()).ToList();
         if (all.RemoveAll(p => Is(p, tournament, team)) > 0) await SaveAsync(all);
+    }
+
+    /// <summary>The copy was given up; a link to another copy of the same team stays.</summary>
+    public async Task ForgetPreparationAsync(Guid preparationId, PrepAddress at)
+    {
+        var all = (await AllAsync()).ToList();
+        if (all.RemoveAll(p => p.PreparationId == preparationId || (Is(p, at.Tournament, at.Team) && p.Key == at.Key)) > 0)
+            await SaveAsync(all);
     }
 
     /// <summary>

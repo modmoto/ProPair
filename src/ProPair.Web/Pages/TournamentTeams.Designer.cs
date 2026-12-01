@@ -175,5 +175,95 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already being prepared.
+        /// </summary>
+        internal static string Arg0IsAlreadyBeingPrepared {
+            get {
+                return ResourceManager.GetString("Arg0IsAlreadyBeingPrepared", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Someone.
+        /// </summary>
+        internal static string Someone {
+            get {
+                return ResourceManager.GetString("Someone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to active just now.
+        /// </summary>
+        internal static string ActiveJustNow {
+            get {
+                return ResourceManager.GetString("ActiveJustNow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to active {0} min ago.
+        /// </summary>
+        internal static string ActiveArg0MinAgo {
+            get {
+                return ResourceManager.GetString("ActiveArg0MinAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to active {0} h ago.
+        /// </summary>
+        internal static string ActiveArg0HAgo {
+            get {
+                return ResourceManager.GetString("ActiveArg0HAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to active {0} d ago.
+        /// </summary>
+        internal static string ActiveArg0DAgo {
+            get {
+                return ResourceManager.GetString("ActiveArg0DAgo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for the team link..
+        /// </summary>
+        internal static string AskArg0ForTheTeamLink {
+            get {
+                return ResourceManager.GetString("AskArg0ForTheTeamLink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ask your team for the link..
+        /// </summary>
+        internal static string AskYourTeamForTheLink {
+            get {
+                return ResourceManager.GetString("AskYourTeamForTheLink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start my own.
+        /// </summary>
+        internal static string StartMyOwn {
+            get {
+                return ResourceManager.GetString("StartMyOwn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string Cancel {
+            get {
+                return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+
     }
 }

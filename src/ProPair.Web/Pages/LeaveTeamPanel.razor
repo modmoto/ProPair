@@ -1,11 +1,11 @@
 @inject ProPairApi Api
-@inject KnownPreparations Known
 @inject NavigationManager Nav
+@inject TeamSwitch Switch
 
-@* The way out of a team: take "That's us" back (deletes the preparation) or just leave. *@
+@* The way out of a team: take "That's us" back (deletes one's own copy) or just leave. *@
 
 <div class="confirm leave" role="alert">
-    @if (Prep.CanTakeBack)
+    @if (CanDelete)
     {
         <span>
             <strong>@Texts.LeaveTeamPanel.DeleteThePreparation</strong> @string.Format(Texts.LeaveTeamPanel.IfArg0IsNotYourTeamRatingsAnd, Prep.Own.Name)
@@ -15,11 +15,11 @@
     {
         <span><strong>@LeaveLabel</strong> @Texts.LeaveTeamPanel.KeepsThePreparationForOthersToGetBack</span>
     }
-    @if (!Prep.CanTakeBack && !Prep.CanLeave)
+    @if (!CanDelete && !Prep.CanLeave)
     {
         <span>@Texts.LeaveTeamPanel.YouAreTheOnlyOneWhoCanEdit</span>
     }
-    @if (Prep.CanTakeBack)
+    @if (CanDelete)
     {
         <button class="btn danger" disabled="@_busy" @onclick="TakeBackAsync">@Texts.LeaveTeamPanel.DeletePreparation</button>
     }
@@ -42,7 +42,14 @@
     private bool _busy;
     private string? _error;
 
-    private string LeaveLabel => Prep.CanTakeBack ? Texts.LeaveTeamPanel.OnlyLeave : Texts.LeaveTeamPanel.LeaveTeam;
+    private bool _mine;
+
+    /// <summary>Only whoever started a copy deletes it; somebody who came by link just leaves.</summary>
+    private bool CanDelete => _mine && Prep.CanTakeBack;
+
+    private string LeaveLabel => CanDelete ? Texts.LeaveTeamPanel.OnlyLeave : Texts.LeaveTeamPanel.LeaveTeam;
+
+    protected override async Task OnParametersSetAsync() => _mine = await Switch.IsMineAsync(Prep, At);
 
     private Task TakeBackAsync() => GoAsync(() => Api.TakeBackPreparationAsync(At));
 
@@ -57,7 +64,7 @@
         {
             await exit();
             // otherwise the device would open the team again right away
-            await Known.ForgetTeamAsync(At.Tournament, At.Team);
+            await Switch.ForgetAsync(At, Prep);
             Nav.NavigateTo(Routes.Tournament(At.Tournament), replace: true);
         }
         catch (ApiException e) { _error = e.Message; }

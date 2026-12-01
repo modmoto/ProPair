@@ -805,6 +805,26 @@
     <EmbeddedResource Update="Pages\TournamentCard.pl.resx">
       <DependentUpon>TournamentCard.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>SwitchTeamPanel.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.de.resx">
+      <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.fr.resx">
+      <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.it.resx">
+      <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.es.resx">
+      <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\SwitchTeamPanel.pl.resx">
+      <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\TournamentTeams.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>TournamentTeams.Designer.cs</LastGenOutput>

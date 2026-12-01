@@ -17,6 +17,7 @@ builder.Services.AddScoped<WhoAmI>();
 builder.Services.AddScoped<Preferences>();
 builder.Services.AddScoped<Overviews>();
 builder.Services.AddScoped<KnownPreparations>();
+builder.Services.AddScoped<TeamSwitch>();
 builder.Services.AddScoped<ListRulesStore>();
 builder.Services.AddScoped<RuleFlyoutState>();
 

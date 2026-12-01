@@ -40,7 +40,7 @@ public sealed class OpenDemo(
     {
         var tournament = await tournaments.FindByExternalIdAsync(ExternalId, ct) ?? await CreateTournamentAsync(ct);
         var own = tournament.Participants[0];
-        var preparation = await preparations.FindByParticipantAsync(tournament.Id, own.Id, ct)
+        var preparation = (await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct)).FirstOrDefault()
                           ?? await CreatePreparationAsync(tournament, own, ct);
 
         var link = preparation.Links.FirstOrDefault(l => l.Level == AccessLevel.Edit);

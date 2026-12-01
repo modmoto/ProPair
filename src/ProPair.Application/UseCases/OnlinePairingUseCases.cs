@@ -282,13 +282,11 @@ public sealed class GuestOnlinePairing(
         var key = "";
         var pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => key = p.Join(seatKey, caller?.Id), ct);
 
-        var own = await preparations.FindByParticipantAsync(pairing.TournamentId, pairing.GuestParticipantId, ct);
+        var copies = await preparations.ListByParticipantAsync(pairing.TournamentId, pairing.GuestParticipantId, ct);
+        var own = copies.FirstOrDefault(p => p.AccessFor(preparationKey) == AccessLevel.Edit)
+                  ?? copies.FirstOrDefault(p => caller is not null && p.AccessOf(caller.Id) == AccessLevel.Edit);
         if (own is not null)
-        {
-            var byMembership = caller is null ? AccessLevel.None : own.AccessOf(caller.Id);
-            if (own.AccessFor(preparationKey) == AccessLevel.Edit || byMembership == AccessLevel.Edit)
-                pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => p.AttachGuestPreparation(own.Id), ct);
-        }
+            pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => p.AttachGuestPreparation(own.Id), ct);
         return new JoinedSeat(key, await online.ViewAsync(pairing, PairingSide.Guest, ct));
     }
 

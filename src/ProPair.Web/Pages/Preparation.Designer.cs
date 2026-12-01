@@ -256,5 +256,50 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to More.
+        /// </summary>
+        internal static string More {
+            get {
+                return ResourceManager.GetString("More", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Change team.
+        /// </summary>
+        internal static string ChangeTeam {
+            get {
+                return ResourceManager.GetString("ChangeTeam", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You are now {0}..
+        /// </summary>
+        internal static string YouAreNowArg0 {
+            get {
+                return ResourceManager.GetString("YouAreNowArg0", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong team?.
+        /// </summary>
+        internal static string WrongTeam {
+            get {
+                return ResourceManager.GetString("WrongTeam", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        internal static string Change {
+            get {
+                return ResourceManager.GetString("Change", resourceCulture);
+            }
+        }
+
     }
 }

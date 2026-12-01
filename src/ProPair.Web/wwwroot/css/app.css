@@ -712,13 +712,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .confirm { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .7rem; border-radius: 8px; background: #fff7d6; font-size: .85rem; }
 .confirm span { flex: 1 0 100%; }
 .btn.danger { border-color: #b3261e; color: #b3261e; }
-.teamline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: .6rem; }
+.claimed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .6rem; margin-bottom: .6rem; padding: .2rem .7rem; border-radius: 8px; background: #e6f4e6; font-size: .85rem; }
+.card.team .confirm .btn { flex: 0 0 auto; }
 .confirm.leave { margin-bottom: .6rem; }
 .confirm.leave span.error { margin: 0; }
 .account { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* ---- sharing ---- */
-.prephead { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.prephead { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.headactions { display: flex; gap: .4rem; margin-left: auto; }
+.morebutton { min-width: var(--tap); font-size: 1.3rem; line-height: 1; }
+.menubackdrop { position: fixed; inset: 0; z-index: 20; }
+.menu { position: absolute; top: calc(100% + .3rem); right: 0; z-index: 21; display: flex; flex-direction: column; min-width: 12rem; padding: .3rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); }
+.menu button { min-height: var(--tap); padding: 0 .8rem; border: none; border-radius: 6px; background: transparent; text-align: left; font-weight: 600; cursor: pointer; }
+.menu button:hover { background: #f2f4f8; }
 .sharebutton { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
 .accessrow {
     display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap);

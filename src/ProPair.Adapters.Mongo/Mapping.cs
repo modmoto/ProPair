@@ -74,7 +74,7 @@ internal static class Mapping
         }).ToList(),
         Members = p.Members.Select(m => new MemberDoc
             { UserId = m.UserId.Value, Level = m.Level.ToString(), JoinedAt = m.JoinedAt }).ToList(),
-        CreatedBy = p.CreatedBy?.Value,
+        CreatedBy = p.CreatedBy?.Value, CreatedAt = p.CreatedAt,
     };
 
     public static Preparation ToDomain(PreparationDoc d) => WithVersion(new Preparation(
@@ -86,7 +86,7 @@ internal static class Mapping
         d.ListMarks.ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
             m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt)),
         d.Members.Select(m => new Member(new UserId(m.UserId), Enum.Parse<AccessLevel>(m.Level), m.JoinedAt)),
-        d.CreatedBy is { } creator ? new UserId(creator) : null),
+        d.CreatedBy is { } creator ? new UserId(creator) : null, d.CreatedAt),
         d.Version);
 
     public static UserDoc ToDoc(User u) => new()

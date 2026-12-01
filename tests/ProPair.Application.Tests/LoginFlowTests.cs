@@ -117,7 +117,7 @@ public class LoginFlowTests
     }
 
     [Fact]
-    public async Task Leaving_removes_the_team_but_not_the_last_editor()
+    public async Task Leaving_removes_the_team_but_never_strands_the_preparation()
     {
         var tournament = await TournamentAsync();
         var prep = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
@@ -126,13 +126,16 @@ public class LoginFlowTests
         await GetPreparation.ExecuteAsync(prep.Edit with { Caller = first });
         var leave = new LeaveTeam(_store, _store);
 
-        await Assert.ThrowsAsync<DomainException>(() => leave.ExecuteAsync(first, prep.Preparation.Id));
         await Assert.ThrowsAsync<NotFoundException>(() => leave.ExecuteAsync(second, prep.Preparation.Id));
+        await leave.ExecuteAsync(first, prep.Preparation.Id); // the edit link still leads in
+        Assert.Empty(await Profile.ExecuteAsync(first));
 
         await GetPreparation.ExecuteAsync(prep.Edit with { Caller = second });
-        await leave.ExecuteAsync(first, prep.Preparation.Id);
+        var link = prep.Preparation.Links.Single(l => l.Level == AccessLevel.Edit);
+        prep.Preparation.RevokeLink(link.Id, new Actor(second.Id, AccessLevel.Edit), null);
+        await _store.SaveAsync(prep.Preparation);
 
-        Assert.Empty(await Profile.ExecuteAsync(first));
+        await Assert.ThrowsAsync<DomainException>(() => leave.ExecuteAsync(second, prep.Preparation.Id));
         Assert.Single(await Profile.ExecuteAsync(second));
     }
 }

@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Delete the preparation</value></data>
-  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>if {0} is not your team: ratings and notes are lost, links stop working, and the team can be picked again.</value></data>
+  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>if {0} is not your team: ratings and notes are lost and links stop working.</value></data>
   <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>keeps the preparation for others. To get back in you need a link, or somebody adds you.</value></data>
   <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>You are the only one who can edit. Add someone with edit rights under Share, or remove the others there.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Delete preparation</value></data>

@@ -98,6 +98,10 @@ public sealed class ProPairApi(HttpClient http)
     public async Task RequestSyncAsync(Guid id) =>
         await EnsureAsync(await http.PostAsync($"api/tournaments/{id}/sync", null));
 
+    public async Task<IReadOnlyList<TeamClaimDto>> GetTeamClaimsAsync(Guid tournamentId, Guid participantId) =>
+        await ReadAsync<List<TeamClaimDto>>(await http.GetAsync(
+            $"api/tournaments/{tournamentId}/teams/{participantId}/claims"));
+
     public async Task<PreparationCreatedDto> StartPreparationAsync(Guid tournamentId, Guid participantId) =>
         await ReadAsync<PreparationCreatedDto>(await http.PostAsJsonAsync(
             $"api/tournaments/{tournamentId}/preparations", new StartPreparationRequest(participantId)));

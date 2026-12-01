@@ -65,17 +65,18 @@ public class PreparationFlowTests
     }
 
     [Fact]
-    public async Task Only_the_first_of_a_team_starts_its_preparation()
+    public async Task Every_team_mate_may_start_a_copy_of_their_own()
     {
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-dtm-2026"))!;
         var start = new StartPreparation(_store, _store, _store, new FixedClock());
-        await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
+        var get = new GetPreparation(_store, _store, _store, new FixedClock());
 
-        var again = await Assert.ThrowsAsync<ConflictException>(() =>
-            start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id));
+        var first = await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
+        var second = await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
 
-        Assert.Equal(StartPreparation.AlreadyPreparing, again.Message);
-        await start.ExecuteAsync(tournament.Id, tournament.Participants[1].Id); // other teams are not affected
+        PreparationRef At(StartedPreparation s) => new(tournament.Slug, s.Own.Slug, s.Preparation.Links.Single().Token.Value);
+        Assert.Equal(first.Preparation.Id, (await get.ExecuteAsync(At(first))).Preparation.Id);
+        Assert.Equal(second.Preparation.Id, (await get.ExecuteAsync(At(second))).Preparation.Id);
     }
 
     [Fact]

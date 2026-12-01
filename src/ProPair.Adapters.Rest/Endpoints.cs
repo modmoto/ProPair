@@ -67,6 +67,12 @@ internal static class Endpoints
             return Results.Accepted();
         }).RequireAuthorization(Auth.Admin);
 
+        // who already prepares this team – asked before another copy is made
+        api.MapGet("/tournaments/{id:guid}/teams/{participantId:guid}/claims",
+            async (Guid id, Guid participantId, Caller caller, ListTeamClaims uc, CancellationToken ct) =>
+                (await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(participantId), caller.User, ct))
+                .Select(c => new TeamClaimDto(c.Name, c.LastActiveAt)));
+
         api.MapPost("/tournaments/{id:guid}/preparations",
             async (Guid id, StartPreparationRequest req, Caller caller, StartPreparation uc, CancellationToken ct) =>
             {

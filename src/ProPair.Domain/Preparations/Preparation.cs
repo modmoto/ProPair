@@ -56,6 +56,8 @@ public sealed class Preparation : AggregateRoot<PreparationId>
 
     public IReadOnlyList<Member> Members => _members;
 
+    public DateTimeOffset CreatedAt { get; }
+
     /// <summary>Notes on players' lists (own and opponents), shared by all matrices of this tournament.</summary>
     public IReadOnlyDictionary<PlayerId, Note> PlayerNotes => _playerNotes;
 
@@ -65,8 +67,9 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     public Preparation(PreparationId id, TeamId teamId, TournamentId tournamentId, ParticipantId ownParticipantId,
         RatingScale ratingScale, IEnumerable<ShareLink> links,
         IDictionary<PlayerId, Note>? playerNotes = null, IDictionary<ListLineKey, ListMark>? listMarks = null,
-        IEnumerable<Member>? members = null, UserId? createdBy = null) : base(id)
+        IEnumerable<Member>? members = null, UserId? createdBy = null, DateTimeOffset createdAt = default) : base(id)
     {
+        CreatedAt = createdAt;
         _members = members?.ToList() ?? [];
         CreatedBy = createdBy;
         _playerNotes = new Dictionary<PlayerId, Note>(playerNotes ?? new Dictionary<PlayerId, Note>());
@@ -87,7 +90,7 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     {
         tournament.GetParticipant(ownParticipantId); // must exist
         var preparation = new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
-            team.DefaultRatingScale, [], createdBy: creator);
+            team.DefaultRatingScale, [], createdBy: creator, createdAt: now);
         if (creator is { } user) preparation.Join(user, AccessLevel.Edit, now);
         else preparation.CreateLink(AccessLevel.Edit, null, null, now);
         return preparation;
@@ -183,7 +186,8 @@ public sealed class Preparation : AggregateRoot<PreparationId>
 
     /// <summary>
     /// Whether <paramref name="by"/> may take <paramref name="user"/> out. With edit rights one manages the others,
-    /// every member may leave. Nobody else removes the creator, and the last member with edit rights stays.
+    /// every member may leave. Nobody else removes the creator. The last member with edit rights is not removed
+    /// while nothing else leads in; they may leave when an edit link remains.
     /// </summary>
     public bool CanRemove(UserId user, Actor by) => RefusalToRemove(user, by) is null;
 
@@ -199,7 +203,8 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         if (AccessOf(user) == AccessLevel.None) return "Not a member of this preparation.";
         if (!leaving && by.Access != AccessLevel.Edit) return "Only with edit rights.";
         if (!leaving && user == CreatedBy) return "The creator cannot be removed.";
-        return IsLastEditor(user) ? "The last member with edit rights stays." : null;
+        if (!IsLastEditor(user) || (leaving && _links.Any(l => l.Level == AccessLevel.Edit))) return null;
+        return "The last member with edit rights stays.";
     }
 
     private bool IsLastEditor(UserId user) =>

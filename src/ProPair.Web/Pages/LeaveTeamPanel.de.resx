@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Vorbereitung löschen</value></data>
-  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>wenn {0} nicht dein Team ist: Bewertungen und Notizen gehen verloren, Links funktionieren nicht mehr, und das Team kann wieder gewählt werden.</value></data>
+  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>wenn {0} nicht dein Team ist: Bewertungen und Notizen gehen verloren, und Links funktionieren nicht mehr.</value></data>
   <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>behält die Vorbereitung für andere. Um wieder reinzukommen, brauchst du einen Link oder jemand fügt dich hinzu.</value></data>
   <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Nur du kannst bearbeiten. Füge unter Teilen jemanden mit Bearbeitungsrechten hinzu oder entferne dort die anderen.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Vorbereitung löschen</value></data>

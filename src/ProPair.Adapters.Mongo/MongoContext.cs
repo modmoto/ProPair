@@ -48,6 +48,14 @@ internal sealed class MongoContext
     public IMongoCollection<RulesDoc> Rules { get; }
     public IMongoCollection<ForeignNamesDoc> ForeignNames { get; }
 
+    /// <summary>Databases from before decision 76 still allow only one preparation per team and tournament.</summary>
+    private async Task DropOneCopyPerTeamAsync()
+    {
+        const string name = "TeamId_1_TournamentId_1";
+        var indexes = await (await Preparations.Indexes.ListAsync()).ToListAsync();
+        if (indexes.Any(i => i["name"] == name)) await Preparations.Indexes.DropOneAsync(name);
+    }
+
     public async Task EnsureIndexesAsync()
     {
         await Tournaments.Indexes.CreateOneAsync(new CreateIndexModel<TournamentDoc>(
@@ -69,9 +77,8 @@ internal sealed class MongoContext
                 Unique = true,
                 PartialFilterExpression = Builders<PreparationDoc>.Filter.Exists("Links.Token"),
             }),
-            new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TeamId).Ascending(d => d.TournamentId),
-                new() { Unique = true }),
         ]);
+        await DropOneCopyPerTeamAsync();
         await Matrices.Indexes.CreateOneAsync(new CreateIndexModel<MatrixDoc>(
             Builders<MatrixDoc>.IndexKeys.Ascending(d => d.PreparationId).Ascending(d => d.OpponentParticipantId),
             new() { Unique = true }));

@@ -69,7 +69,7 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to if {0} is not your team: ratings and notes are lost, links stop working, and the team can be picked again..
+        ///   Looks up a localized string similar to if {0} is not your team: ratings and notes are lost and links stop working..
         /// </summary>
         internal static string IfArg0IsNotYourTeamRatingsAnd {
             get {

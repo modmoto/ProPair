@@ -70,7 +70,7 @@ public class SharingFlowTests
         var access = await Access.ExecuteAsync(mine);
         Assert.Equal(["Jonas Fischer", "Simon"], access.Members.Select(m => m.Name));
         Assert.True(access.Members[0].CanRemove);
-        Assert.False(access.Members[1].CanRemove); // the last who can edit
+        Assert.True(access.Members[1].CanRemove); // oneself: the edit link still leads in
         Assert.True(access.CanAddPeople);
 
         await new RemoveMember(_store, _store, _clock).ExecuteAsync(mine, jonas.Id);

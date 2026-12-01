@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Usuń zestawienie</value></data>
-  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>jeśli {0} nie jest twoją drużyną: oceny i notatki przepadają, linki przestają działać, a drużynę można wybrać ponownie.</value></data>
+  <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>jeśli {0} nie jest twoją drużyną: oceny i notatki przepadają, a linki przestają działać.</value></data>
   <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>zostawia zestawienie innym. Żeby wrócić, potrzebujesz linku albo kogoś, kto cię doda.</value></data>
   <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Tylko ty możesz edytować. Dodaj kogoś z prawem edycji w Udostępnij albo usuń tam pozostałych.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Usuń zestawienie</value></data>
