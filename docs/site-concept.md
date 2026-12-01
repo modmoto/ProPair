@@ -16,7 +16,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 1. **Entry via tournaments.** The start page is a tournament search. Tournament page → "That's us" on a team → you are in.
 2. **Start page grows with you.** Once you have teams, a to-do list sits above the search: what is still missing, one tap to the next action. One tournament can be pinned; default is the most urgent one.
 3. **Login is optional.** Everything works without login (links as today). Login adds comfort, so people want it. Only admin needs a login.
-4. **Access via link or login.** "That's us" starts a preparation only if the team has none yet; afterwards you need the team's link or a login with access.
+4. **Access via link or login.** "That's us" always makes your own copy; to work in a team mate's copy you need its link or a login with access (decision 76).
 5. **Game system is a property of the tournament,** not of the team or the user. Search has an optional system filter; everything personal (start page, to-dos) needs none.
 6. **Short paths on the tournament day:** switch opponent and Matrix ↔ Pairing directly in the header.
 
@@ -133,7 +133,7 @@ First visit:
 - Header: name, date, place, system badge, `8 v 8`, NR sync status.
 - **Search field** above the teams (filters as you type, team and player names) – no long scrolling on the phone.
 - Teams with armies and roster warnings (as today's team choice).
-- Per team: **That's us**. No preparation yet → it is created, you get the edit link (and membership when signed in). Already prepared and no access → "Your team is already preparing – ask a team mate for the link." Teams I have access to on top, button *Open*.
+- Per team: **That's us** → your own copy, you get the edit link (and membership when signed in). Somebody already at it → hint with name and last activity, "ask for the team link" or **Start my own**. Teams I have access to on top, button *Open*. One team per tournament (decision 76).
 - Army distribution of the tournament (meta overview) – useful for everyone.
 
 ### Preparation overview `/tournaments/{tour}/{team}`
@@ -179,7 +179,7 @@ Content as today. Header:
 
 **Team mate via link:** edit link → preparation → pick who I am (auto with login) → rate. With login the team lands in the profile.
 
-**Team mate without link:** search tournament → *That's us* → "ask a team mate for the link" → gets the link in the team chat.
+**Team mate without link:** search tournament → *That's us* → "already being prepared, ask for the team link" → gets the link in the team chat (or starts their own copy).
 
 **Returning user:** start → pinned/next tournament → next action. No search.
 
