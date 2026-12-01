@@ -181,7 +181,7 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
   publish the French translation there instead of reading it from the website (design #73).
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
-- Pro captains' decisions: option B (quiz) is built, send the links and analyse the export (see "Captain quiz"); option A (analysis of saved practice pairings) is still open.
+- Pro captains' decisions: option A (analysis of saved practice pairings) is still open.
 - Practice: re-run the simulation with the tie-break; maybe the trainer's opponent strategy and noise as settings.
 - Further open questions: design doc, section "Open questions".
 
