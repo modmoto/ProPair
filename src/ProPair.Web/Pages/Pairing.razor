@@ -102,6 +102,10 @@ else
         <p class="sync @_local.Status.ToString().ToLowerInvariant()">@SyncText</p>
     }
     </div>
+    @if (_p.UnratedCells > 0)
+    {
+        <p class="unrated-hint">@string.Format(Texts.Pairing.UnratedMatchupsArg0CountAsZero, _p.UnratedCells)</p>
+    }
 
     @if (_listView)
     {
@@ -200,10 +204,14 @@ else
                         var level = Shown(LevelAt(own.Id, opp.Id));
                         var css = CellClass(own.Id, opp.Id);
                         var round = PredictedRound(own.Id, opp.Id);
-                        <td class="@css @AdviceCellClass(own.Id, opp.Id) @(round is null ? "" : $"path-{round}") @(_enemyView ? "enemy" : "")"
+                        <td class="@css @(IsRecommended(own.Id, opp.Id) ? "rec" : "") @(round is null ? "" : $"path-{round}") @(_enemyView ? "enemy" : "")"
                             style="@(css is "cross" ? "" : $"background:{level?.Color ?? "#fff"}")"
                             @onclick="() => TapCell(own.Id, opp.Id)">
                             @level?.Label
+                            @if (IsRecommended(own.Id, opp.Id))
+                            {
+                                <span class="recstar">★</span>
+                            }
                         </td>
                     }
                 </tr>
@@ -955,15 +963,15 @@ else
     /// <summary>How many of the shown picks are as good as the best one.</summary>
     private int EqualPicks => Advice?.TopPicks.Count(p => p.Option.Top) ?? 0;
 
-    /// <summary>Attackers/choices: ring the cells of our best option.</summary>
-    private string AdviceCellClass(Guid own, Guid opp)
+    /// <summary>Attackers/choices: the cells of our best option get a star.</summary>
+    private bool IsRecommended(Guid own, Guid opp)
     {
-        if (Advice?.Own.FirstOrDefault() is not { } best) return "";
+        if (Advice?.Own.FirstOrDefault() is not { } best) return false;
         return _p!.Step switch
         {
-            "attackers" when opp == _p.OpponentDefender && best.Players.Contains(own) => "rec",
-            "choices" when own == _p.OwnDefender && best.Players.Contains(opp) => "rec",
-            _ => "",
+            "attackers" => opp == _p.OpponentDefender && best.Players.Contains(own),
+            "choices" => own == _p.OwnDefender && best.Players.Contains(opp),
+            _ => false,
         };
     }
 

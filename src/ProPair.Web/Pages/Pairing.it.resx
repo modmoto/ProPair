@@ -51,6 +51,7 @@
   <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Come i capitani esperti: dai all'avversario il minor numero di occasioni per imporre un abbinamento sfavorevole. Nessun più compensa un meno. I numeri mostrano il caso peggiore, Ø la media.</value></data>
   <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Evita gli abbinamenti sfavorevoli: i negativi pesano di più nella decisione.</value></data>
   <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Media migliore: più e meno contano allo stesso modo, anche l'avversario gioca in modo ottimale. % = quanto spesso un giocatore perfetto la sceglie; ★ = buono quanto il migliore.</value></data>
+  <data name="UnratedMatchupsArg0CountAsZero" xml:space="preserve"><value>Abbinamenti non valutati: {0} – valgono 0.</value></data>
   <data name="D" xml:space="preserve"><value>D</value></data>
   <data name="A" xml:space="preserve"><value>A</value></data>
 </root>

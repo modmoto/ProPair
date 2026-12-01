@@ -51,6 +51,7 @@
   <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Jak doświadczeni kapitanowie: daj przeciwnikowi jak najmniej szans na wymuszenie złego pojedynku. Żaden plus nie równoważy minusa. Liczby pokazują najgorszy przypadek, Ø średnią.</value></data>
   <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Unikaj złych pojedynków: minusowe pojedynki ważą więcej przy decyzji.</value></data>
   <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Najlepsza średnia: plusy i minusy liczą się tak samo, przeciwnik też gra optymalnie. % = jak często wybiera ją idealny gracz; ★ = równie dobra jak najlepsza.</value></data>
+  <data name="UnratedMatchupsArg0CountAsZero" xml:space="preserve"><value>Nieocenione pojedynki: {0} – liczą się jako 0.</value></data>
   <data name="D" xml:space="preserve"><value>O</value></data>
   <data name="A" xml:space="preserve"><value>A</value></data>
 </root>

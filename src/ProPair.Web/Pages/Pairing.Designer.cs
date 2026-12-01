@@ -483,6 +483,15 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unrated matchups: {0} – they count as 0..
+        /// </summary>
+        internal static string UnratedMatchupsArg0CountAsZero {
+            get {
+                return ResourceManager.GetString("UnratedMatchupsArg0CountAsZero", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to D.
         /// </summary>
         internal static string D {

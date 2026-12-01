@@ -51,6 +51,7 @@
   <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Wie erfahrene Kapitäne: dem Gegner so wenig Chancen wie möglich geben, eine schlechte Paarung zu erzwingen. Kein Plus gleicht ein Minus aus. Zahlen zeigen den schlimmsten Fall, Ø den Durchschnitt.</value></data>
   <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Schlechte Paarungen vermeiden: Minus-Paarungen wiegen bei der Entscheidung schwerer.</value></data>
   <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Beste Durchschnitt: Plus und Minus zählen gleich, der Gegner spielt ebenfalls optimal. % = wie oft ein perfekter Spieler sie wählt; ★ = so gut wie die beste.</value></data>
+  <data name="UnratedMatchupsArg0CountAsZero" xml:space="preserve"><value>Unbewertete Paarungen: {0} – sie zählen als 0.</value></data>
   <data name="D" xml:space="preserve"><value>V</value></data>
   <data name="A" xml:space="preserve"><value>A</value></data>
 </root>

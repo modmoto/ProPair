@@ -51,6 +51,7 @@
   <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Comme les capitaines expérimentés : donne le moins de chances possible à l'adversaire de nous imposer un mauvais match. Aucun plus ne compense un moins. Les chiffres montrent le pire cas, Ø la moyenne.</value></data>
   <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Éviter les mauvais matchs : les matchs négatifs pèsent plus dans la décision.</value></data>
   <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Meilleure moyenne : plus et moins comptent autant, l'adversaire joue aussi au mieux. % = à quelle fréquence un joueur parfait la choisit ; ★ = aussi bon que le meilleur.</value></data>
+  <data name="UnratedMatchupsArg0CountAsZero" xml:space="preserve"><value>Matchs non évalués : {0} – ils comptent comme 0.</value></data>
   <data name="D" xml:space="preserve"><value>D</value></data>
   <data name="A" xml:space="preserve"><value>A</value></data>
 </root>

@@ -51,6 +51,7 @@
   <data name="LikeExperiencedCaptainsGiveTheOpponentAsFew" xml:space="preserve"><value>Like experienced captains: give the opponent as few chances as possible to force a bad matchup. No plus makes up for a minus. Numbers show the worst case, Ø the average.</value></data>
   <data name="AvoidBadMatchupsMinusMatchupsWeighMoreIn" xml:space="preserve"><value>Avoid bad matchups: minus matchups weigh more in the decision.</value></data>
   <data name="BestAveragePlusAndMinusCountEquallyThe" xml:space="preserve"><value>Best average: plus and minus count equally, the opponent also plays optimally. % = how often a perfect player picks it; ★ = as good as the best.</value></data>
+  <data name="UnratedMatchupsArg0CountAsZero" xml:space="preserve"><value>Unrated matchups: {0} – they count as 0.</value></data>
   <data name="D" xml:space="preserve"><value>D</value></data>
   <data name="A" xml:space="preserve"><value>A</value></data>
 </root>
