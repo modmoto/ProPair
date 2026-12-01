@@ -47,7 +47,7 @@ For Claude on the Windows PC: run these steps in order, or check them. Steps the
    gh auth login
    gh repo clone modmoto/ProPair
    ```
-3. **`.claude/launch.json`**: `runtimeExecutable` is the Mac path `/usr/local/share/dotnet/dotnet`. On Windows change it locally to `dotnet`, **do not commit** (the Mac needs the path).
+3. **`.claude/launch.json`**: starts `dotnet` from the PATH, no local change needed (Mac: see the PATH note under "Setup").
 4. **New Recruit access – the user does this themselves** (Claude does not ask for the values):
    ```powershell
    dotnet user-secrets set "NewRecruit:Login" "<login>" --id propair
