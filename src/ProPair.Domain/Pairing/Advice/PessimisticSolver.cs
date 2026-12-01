@@ -18,10 +18,19 @@ public sealed class PessimisticSolver : IMatrixGameSolver
         return best;
     }
 
+    /// <summary>They see our move: the (first) column that hurts this row the most.</summary>
+    public double[] Reply(double[,] m, int cols, int row, MatrixGameSolution solution)
+    {
+        var worst = RowMin(m, row, cols);
+        var mix = new double[cols];
+        mix[Enumerable.Range(0, cols).First(c => m[row, c] <= worst + 1e-9)] = 1;
+        return mix;
+    }
+
     public MatrixGameSolution Solve(double[,] m, int rows, int cols)
     {
         var value = Value(m, rows, cols);
-        // deterministic: one best row, the opponent's (first) best answer to it
+        // deterministic: one best row, the opponent's (first) best answer to it – other rows get theirs from Reply
         var rowMix = new double[rows];
         var row = Enumerable.Range(0, rows).First(r => RowMin(m, r, cols) >= value - 1e-9);
         rowMix[row] = 1;

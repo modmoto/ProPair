@@ -355,6 +355,75 @@ public class AdviceModeTests
     }
 
     /// <summary>
+    /// B1: the path took the opponent's answer to the solver's first best row instead of to the row actually chosen,
+    /// so picks ranked alike showed different (too good) worst cases. Along the whole path the opponent has to answer
+    /// our move, and the games must be worth exactly what the option guarantees.
+    /// </summary>
+    [Fact]
+    public void Play_safe_path_ends_at_the_worst_case_of_its_option()
+    {
+        int[,] m =
+        {
+            { 2, 2, 0, -2, -1 },
+            { -2, 0, -1, 0, -2 },
+            { 2, 0, -2, -1, -1 },
+            { 0, 0, 0, 0, 0 },
+            { 2, 2, 2, 2, 2 },
+        };
+        var own = Enumerable.Range(0, 5).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, 5).Select(_ => PlayerId.New()).ToList();
+        double Score(PlayerId o, PlayerId p) => m[own.IndexOf(o), opp.IndexOf(p)];
+
+        AssertPathsKeepTheirWorstCase(own, opp, Score);
+    }
+
+    [Theory]
+    [InlineData(4, 1)]
+    [InlineData(5, 2)]
+    [InlineData(5, 7)]
+    [InlineData(6, 3)]
+    [InlineData(6, 4)]
+    [InlineData(7, 5)]
+    public void Play_safe_paths_of_random_matrices_end_at_the_worst_case(int n, int seed)
+    {
+        var rnd = new Random(seed);
+        var own = Enumerable.Range(0, n).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, n).Select(_ => PlayerId.New()).ToList();
+        var table = own.SelectMany(o => opp.Select(p => (o, p))).ToDictionary(k => k, _ => (double)rnd.Next(-2, 3));
+
+        AssertPathsKeepTheirWorstCase(own, opp, (o, p) => table[(o, p)]);
+    }
+
+    /// <summary>Checks every top pick of every step that the best picks lead through.</summary>
+    private static void AssertPathsKeepTheirWorstCase(List<PlayerId> own, List<PlayerId> opp,
+        Func<PlayerId, PlayerId, double> score)
+    {
+        var weight = AdviceModes.Lexicographic(own.SelectMany(o => opp.Select(p => score(o, p))).ToList());
+        var session = AdviceModes.Create(AdviceMode.Safe).Start(own, opp, score);
+        var start = PairingState.Start(own, opp);
+        var steps = session.Advise(start, topPicks: 1).TopPicks[0].Steps;
+
+        var state = start;
+        foreach (var next in steps)
+        {
+            var advice = session.Advise(state, topPicks: int.MaxValue);
+            foreach (var pick in advice.TopPicks)
+            {
+                var fixedWorth = state.Games.Sum(g => weight(score(g.Own, g.Opponent)));
+                var worth = fixedWorth + pick.Games.Sum(g => weight(g.Score));
+
+                Assert.Equal(pick.Option.Worst, worth, 6);
+                // the numbers on the pick belong to the same games as the path
+                Assert.Equal(state.Games.Sum(g => score(g.Own, g.Opponent)) + pick.Games.Sum(g => g.Score), pick.Final.Value, 6);
+                Assert.Equal(pick.Games.Where(g => g.Round == state.Round).Sum(g => g.Score), pick.ThisRound.Value, 6);
+                Assert.Equal(1, pick.Final.Probability, 6);
+            }
+            state = state.Apply(PairingMove.Reveal(next.Step, next.Own, next.Opponent));
+        }
+        Assert.Equal(PairingStep.Done, state.Step);
+    }
+
+    /// <summary>
     /// Real example (Austria vs Germany): Julian and Giulio have the same row, except vs Oskar – Julian "0/-",
     /// Giulio "-". Both are equally good defenders (they send Oskar plus a "0", we take the "0"), but defending
     /// Giulio leaves us the milder minus. Before, avoid minus showed Julian as the clear best (★ 100 %).

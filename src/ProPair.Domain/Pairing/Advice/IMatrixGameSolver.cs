@@ -11,6 +11,11 @@ public interface IMatrixGameSolver
 
     /// <summary>Value plus how often each side plays each move.</summary>
     MatrixGameSolution Solve(double[,] payoff, int rows, int cols);
+
+    /// <summary>How often the opponent plays each column when we play <paramref name="row"/>: his mix, as long as he
+    /// cannot see our move. A solver that lets him see it has to answer that row.</summary>
+    /// <param name="solution">What <see cref="Solve"/> returned for this payoff.</param>
+    double[] Reply(double[,] payoff, int cols, int row, MatrixGameSolution solution) => solution.Cols;
 }
 
 /// <param name="Rows">How often we play each row.</param>

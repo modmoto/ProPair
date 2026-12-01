@@ -325,7 +325,7 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
                 var result = new Dictionary<double, double>();
                 var rows = forced is { } f ? [(f, 1.0)] : Support(solution.Rows);
                 foreach (var (r, pr) in rows)
-                foreach (var (c, pc) in Support(solution.Cols))
+                foreach (var (c, pc) in Support(_solver.Reply(game.Payoff, game.Opponent.Count, r, solution)))
                 {
                     var child = s.Apply(game.Move(r, c));
                     var gained = child.Games.Skip(s.Games.Count).Sum(g => real(g.Own, g.Opponent));
@@ -364,9 +364,10 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
                     Enumerable.Range(0, game.Opponent.Count).Min(c => game.Payoff[i, c]),
                     solution.Rows[i], averages?[i])).ToList(), Leftovers(s, game.Own, _scoreOf))[0];
                 forcedOwnRow = null;
-                // their most likely move; ties → the one that hurts us most against our chosen move
-                var c = ArgMax(solution.Cols, j => -game.Payoff[r, j]);
-                steps.Add(new PredictedStep(s.Round, s.Step, game.Own[r], game.Opponent[c], solution.Rows[r], solution.Cols[c]));
+                // their most likely move against ours (a solver may let them see it); ties → the one that hurts us most
+                var reply = _solver.Reply(game.Payoff, game.Opponent.Count, r, solution);
+                var c = ArgMax(reply, j => -game.Payoff[r, j]);
+                steps.Add(new PredictedStep(s.Round, s.Step, game.Own[r], game.Opponent[c], solution.Rows[r], reply[c]));
                 s = s.Apply(game.Move(r, c));
             }
             return (steps, s);
