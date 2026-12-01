@@ -380,6 +380,7 @@ Tactical DDD after Evans/Vernon:
 | 94 | Tips on our players | In the pairing board the tip of our own players sits **top right** of the row header, like the percentage on the opponent headers: it may cover the army chip, never the player name (bottom right it hid the names). It shows **only the percentage**; a small ★ only where there is none (*Play safe*, or the best option of a strategy that does not mix). The star badge on recommended cells (90) stays. Changes 15, 15a and 15b. |
 | 95 | Who are you, no lock | Opponents on the overview are **never locked**, also without a choice. The **Who are you?** prompt stays on the overview and also appears on the matrix page, below the matrix where one swipes through the opponent lists – for guests and signed-in members alike. Once somebody chose (a player or NPC / Coach) it is gone on all pages; changing stays with the player button in the overview's icon bar. Guests still have to choose before they can rate, signed-in members can rate without. Changes 69, 82 and 85. |
 | 96 | Online confirm button | Once the selection is complete the button reads **Confirm** and then every picked player with army icon and name (both attackers), so the last tap before it becomes final shows what it sends; long names go onto a second line. |
+| 97 | Online bottom bar | On phones the bar of an online pairing sits at the bottom of the screen also when the content is short, without covering any; on desktop it stays below the content. |
 
 ## Open points
 

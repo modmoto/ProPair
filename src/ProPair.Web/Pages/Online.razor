@@ -92,6 +92,7 @@ else if (_session.Gone)
 }
 else
 {
+    <div class="online-body">
     <OpponentStatus Connection="@_session.State.Opponent">
         <Actions>
             @if (IsHost)
@@ -145,6 +146,7 @@ else
         <OnlinePicks Session="_session" />
         @if (finished) { @SignInOffer }
     }
+    </div>
 
     <LockInBar Session="_session" />
 }

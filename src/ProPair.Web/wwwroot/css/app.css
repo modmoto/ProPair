@@ -913,6 +913,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .lockbar .pickname > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lockbar .pickname .army-icon { filter: invert(1); }
 
+/* phones: the confirm bar stays at the bottom of the screen, also below short content, which it never covers */
+@media (max-width: 639px) {
+    #app:has(.online-body) { display: flex; flex-direction: column; min-height: 100dvh; }
+    #app:has(.online-body) > .content { display: flex; flex: 1; flex-direction: column; padding-bottom: 0; }
+    .online-body { flex: 1 0 auto; min-width: 0; }
+}
+
 .picksides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; max-width: 720px; }
 .picksides h2 { display: grid; margin: 0 0 .4rem; }
 .picksides h2 small { font-size: .75rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
