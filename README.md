@@ -91,6 +91,19 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 - Manual: `POST /sync/upcoming`, `POST /sync/tournaments/{nrId}`, `POST /sync/backfill?from=…&to=…` (also past tournaments, for testing only).
 - NR logs every call: requests one after another, 400 ms pause, one worker.
 
+### New Recruit API (verified)
+
+- `POST https://www.newrecruit.eu/api/<endpoint>`, headers `NR-Login` / `NR-Password`, JSON body.
+- `tournaments` `{start, end, id_game_system, page}` → `{tournaments:[{_id,name,start,end,status}], total}`, 50 per
+  page. Status 0 pending, 1 open, 2 ongoing, 3 closed. Returns overlapping events (leagues).
+- `tournament` `{id}` → `{_id, name, showlists, type (1 = team), teams:[{name, players:[{name, lists:[text]}]}]}`. No ids
+  for players or teams, no structured list data. `showlists=false` → teams without players.
+- `reports` `{id_tournament}` → structured lists (`id_book`, `report_list`), only after games have been played (not
+  used by the app).
+- Game system: only "The 9th Age 3rd Edition" = 736602462.
+- Lists are text: a header "Army", "Name - Army" or similar, partly French, a point total, the footer "Created with
+  newrecruit.eu". Rarely other export formats.
+
 ## Army rules
 
 - Units, upgrades and special rules in a list can be tapped (design #72).
