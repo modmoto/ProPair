@@ -64,4 +64,19 @@ Same matrices, once with the advisor before the tie-break. Points / "-" games, w
 - Both teams use the same version within a run, so the opponent changes too. No standard error was computed for the
   differences between the two runs.
 
+### Order in *Play safe* (1 Dec 2026, adopted)
+
+The tables above are from before this change: they rank the minus left over before the *Best average* value in *Play
+safe* (also in *Safe R1 / R1-2*). Compared on 2000 matrices per noise level, with all opponents on the previous order,
+mean over the four opponents (points / "-" games):
+
+| *Play safe* | Noise 0 | Noise 0.25 | Noise 0.5 |
+|---|---|---|---|
+| Minus left over first (previous) | +0.41 / 0.11 | +0.40 / 0.15 | +0.53 / 0.16 |
+| *Best average* value first (current) | +0.61 / 0.12 | +0.60 / 0.16 | +0.66 / 0.16 |
+| No tie-break by the minus left over | +0.60 / 0.12 | +0.62 / 0.15 | +0.66 / 0.16 |
+
+Paired difference current − previous: +0.19 / +0.19 / +0.13 points (standard error about 0.02), "-" games unchanged
+within the error, 0.05–0.08 fewer "0/-" games. The comparison ran on a temporary variant of the tool, not in the repo.
+
 The earlier run of 30 Nov 2026 ([results-2026-11-30.md](results-2026-11-30.md)) used other matrices.

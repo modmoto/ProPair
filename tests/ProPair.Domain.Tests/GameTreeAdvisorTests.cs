@@ -316,13 +316,42 @@ public class AdviceModeTests
         var safe = AdviceModes.Create(AdviceMode.Safe).Advise(PairingState.Start(own, opp), Score);
         var average = AdviceModes.Create(AdviceMode.Optimal).Advise(PairingState.Start(own, opp), Score);
 
-        // safest first; equally safe options are ordered by what they leave us, then by their average
+        // safest first; equally safe options are ordered by their average, then by what they leave us
         foreach (var (a, b) in safe.Own.Zip(safe.Own.Skip(1)))
             Assert.True(a.Expected >= b.Expected - GameTreeAdvisor.EqualWithin);
         Assert.All(safe.Own, o => Assert.Equal(o.Expected >= safe.Own.Max(x => x.Expected) - 1e-9, o.Top));
         // the average is the best-average value of the same option
         foreach (var o in safe.Own)
             Assert.Equal(average.Own.Single(x => x.Players.SequenceEqual(o.Players)).Expected, o.Average!.Value, 6);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void Play_safe_takes_the_better_average_of_equally_safe_options_also_along_the_path(int seed)
+    {
+        var rnd = new Random(seed);
+        var own = Enumerable.Range(0, 6).Select(_ => PlayerId.New()).ToList();
+        var opp = Enumerable.Range(0, 6).Select(_ => PlayerId.New()).ToList();
+        var table = own.SelectMany(o => opp.Select(p => (o, p))).ToDictionary(k => k, _ => (double)rnd.Next(-2, 3));
+        var advisor = AdviceModes.Create(AdviceMode.Safe).Start(own, opp, (o, p) => table[(o, p)]);
+        var state = PairingState.Start(own, opp);
+
+        var path = advisor.Advise(state, topPicks: 1).TopPicks[0].Steps;
+
+        foreach (var step in path)
+        {
+            var advice = advisor.Advise(state, topPicks: 0);
+            var first = advice.Own[0];
+            var equallySafe = advice.Own.Where(o => o.Top && Math.Round(o.Worst, 1) == Math.Round(first.Worst, 1));
+            Assert.True(first.Average > equallySafe.Max(o => o.Average) - GameTreeAdvisor.EqualWithin);
+            Assert.Equal(first.Players, step.Own);   // the path follows the recommendations
+            state = state.Apply(PairingMove.Reveal(step.Step, step.Own, step.Opponent));
+        }
     }
 
     /// <summary>

@@ -106,15 +106,16 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
                 Probability: solution.Cols[c]))
             .ToList();
 
-        // Rank by what an option is worth against a perfect opponent, then by how safe it is, then by what it
-        // leaves us. Probability only breaks ties: equilibria are often not unique, so a 0 % option can be just as good.
+        // Rank by what an option is worth against a perfect opponent, then by how safe it is, then by its tie-break
+        // value (if there is one), then by what it leaves us. Probability only breaks ties: equilibria are often not
+        // unique, so a 0 % option can be just as good.
         var rankedOwn = Rank(own, Leftovers(state, step.Own, score));
         var best = own.Max(o => o.Expected);
         own = own.Select(o => o with { Top = Tier(best, o.Expected) == 0 }).ToList();
 
         var picks = rankedOwn.Take(topPicks).Select(r =>
         {
-            var (steps, final) = tree.MostLikelyPath(state, forcedOwnRow: r);
+            var (steps, final) = tree.MostLikelyPath(state, forcedOwnRow: r, tieBreak);
             var games = final.Games.Skip(state.Games.Count)
                 .Select((g, i) => new PredictedGame(RoundOf(state, final, i), g.Own, g.Opponent, score(g.Own, g.Opponent)))
                 .ToList();
@@ -139,10 +140,14 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
     private static List<int> Rank(IReadOnlyList<MoveOption> options, double[] leftovers)
     {
         var best = options.Max(o => o.Expected);
+        (int, double) Standing(MoveOption o) => (Tier(best, o.Expected), Math.Round(o.Worst, 1));
+        var bestAverages = options.GroupBy(Standing).ToDictionary(g => g.Key, g => g.Max(o => o.Average ?? 0));
         return Enumerable.Range(0, options.Count)
-            // smaller differences in value are noise: then safety, then what the option leaves us
+            // smaller differences in value are noise: then safety, then the tie-break value (again in bands, 0 for
+            // all without a tie-break), then what the option leaves us
             .OrderBy(r => Tier(best, options[r].Expected))
             .ThenByDescending(r => Math.Round(options[r].Worst, 1))
+            .ThenBy(r => Tier(bestAverages[Standing(options[r])], options[r].Average ?? 0))
             .ThenBy(r => leftovers[r])
             .ThenByDescending(r => options[r].Average ?? 0)
             .ThenByDescending(r => options[r].Expected)
@@ -152,7 +157,7 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
 
     /// <summary>
     /// How many minus matchups our remaining players still have against theirs after each of our options – the
-    /// captain's tie-break: of equally good options, take the one that gets rid of the worse minus (e.g. defend with
+    /// captain's tie-break: of options still equal, take the one that gets rid of the worse minus (e.g. defend with
     /// the player who has a "-" rather than one with a "0/-"). Counted lexicographically: one "-" weighs more than any
     /// number of "0/-". Where it is open who leaves (attackers: they take one of two; choices: they take one of ours),
     /// the average.
@@ -345,17 +350,19 @@ public sealed class GameTreeAdvisor : IPairingAdvisor
             mix.Select((p, i) => (i, p)).Where(x => x.p > 1e-6);
 
         /// <summary>Follows the most likely moves of both sides to the end. Optionally our first move is fixed.</summary>
-        public (IReadOnlyList<PredictedStep> Steps, PairingState Final) MostLikelyPath(PairingState s, int? forcedOwnRow = null)
+        public (IReadOnlyList<PredictedStep> Steps, PairingState Final) MostLikelyPath(PairingState s,
+            int? forcedOwnRow = null, Tree? tieBreak = null)
         {
             var steps = new List<PredictedStep>();
             while (s.Step != PairingStep.Done)
             {
                 var (game, solution) = Solved(s);
-                // our move: same ranking as the recommendations (value, safety, what is left, probability)
+                // our move: same ranking as the recommendations
+                var averages = forcedOwnRow is null ? tieBreak?.OptionValues(s) : null;
                 var r = forcedOwnRow ?? Rank(Enumerable.Range(0, game.Own.Count).Select(i => new MoveOption(game.Own[i],
                     solution.RowValues[i],
                     Enumerable.Range(0, game.Opponent.Count).Min(c => game.Payoff[i, c]),
-                    solution.Rows[i])).ToList(), Leftovers(s, game.Own, _scoreOf))[0];
+                    solution.Rows[i], averages?[i])).ToList(), Leftovers(s, game.Own, _scoreOf))[0];
                 forcedOwnRow = null;
                 // their most likely move; ties → the one that hurts us most against our chosen move
                 var c = ArgMax(solution.Cols, j => -game.Payoff[r, j]);
