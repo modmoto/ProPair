@@ -13,7 +13,6 @@
   <Folder Name="/Solution Files/Docs/">
     <File Path="docs/design.md" />
     <File Path="docs/pairing-algorithm.svg" />
-    <File Path="docs/site-concept.md" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProPair.Application.Tests/ProPair.Application.Tests.csproj" />
