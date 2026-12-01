@@ -173,8 +173,8 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 
 ## Open points
 
-- Rules in the lists, later: bonuses of items used once or activated that the army books do not mark (design #75 leaves them out); ask the repository owner (`vflam`) to
-  publish the French translation there instead of reading it from the website (design #73).
+- Rules in the lists, later: ask the repository owner (`vflam`) to publish the French translation there instead of
+  reading it from the website (design #73).
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
 - Practice: re-run the simulation with the tie-break.
