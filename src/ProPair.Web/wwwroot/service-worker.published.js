@@ -7,7 +7,11 @@
 self.importScripts('./service-worker-assets.js');
 self.addEventListener('install', event => event.waitUntil(onInstall(event)));
 self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
-self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
+// Only app files go through the worker, everything else goes straight to the network: while the worker answers
+// a request, the browser does not let a new version take over – one slow API call would make "Reload" do nothing.
+self.addEventListener('fetch', event => {
+    if (isAppRequest(event.request)) event.respondWith(onFetch(event));
+});
 self.addEventListener('message', event => {
     if (event.data === 'skipWaiting') self.skipWaiting();
 });
@@ -43,23 +47,24 @@ async function onActivate(event) {
         .map(key => caches.delete(key)));
 }
 
-async function onFetch(event) {
-    let cachedResponse = null;
-    if (event.request.method === 'GET') {
-        // For all navigation requests, try to serve index.html from cache,
-        // unless that request is for an offline resource.
-        // If you need some URLs to be server-rendered, edit the following check to exclude those URLs
-        // server-rendered pages (Hangfire dashboard) and file downloads (PDF export) must reach the server
-        const path = new URL(event.request.url).pathname;
-        const isServerPage = path.startsWith('/hangfire') || path.startsWith('/api/');
-        const shouldServeIndexHtml = event.request.mode === 'navigate'
-            && !isServerPage
-            && !manifestUrlList.some(url => url === event.request.url);
+// server-rendered pages (Hangfire dashboard), the API and file downloads (PDF export) must reach the server
+function isAppRequest(request) {
+    const url = new URL(request.url);
+    return request.method === 'GET'
+        && url.origin === self.origin
+        && !url.pathname.startsWith('/hangfire')
+        && !url.pathname.startsWith('/api/');
+}
 
-        const request = shouldServeIndexHtml ? 'index.html' : event.request;
-        const cache = await caches.open(cacheName);
-        cachedResponse = await cache.match(request);
-    }
+async function onFetch(event) {
+    // For all navigation requests, try to serve index.html from cache,
+    // unless that request is for an offline resource.
+    const shouldServeIndexHtml = event.request.mode === 'navigate'
+        && !manifestUrlList.some(url => url === event.request.url);
+
+    const request = shouldServeIndexHtml ? 'index.html' : event.request;
+    const cache = await caches.open(cacheName);
+    let cachedResponse = await cache.match(request);
 
     if (cachedResponse && cachedResponse.redirected) {
         const clonedResponse = cachedResponse.clone();
