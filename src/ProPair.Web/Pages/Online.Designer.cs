@@ -265,5 +265,14 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("LinkClaimedByArg0", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in first.
+        /// </summary>
+        internal static string SignInFirst {
+            get {
+                return ResourceManager.GetString("SignInFirst", resourceCulture);
+            }
+        }
     }
 }

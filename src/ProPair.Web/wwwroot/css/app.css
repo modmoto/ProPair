@@ -895,6 +895,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.invite-flyout .claim { margin: .8rem 0 0; }
 .join .btn { min-height: var(--tap); }
 .join .btn.wide { width: 100%; font-weight: 700; }
+.join .btn.wide + .btn.wide { margin-top: .5rem; }
 .join .muted { font-size: .85rem; }
 .signin-offer { margin-bottom: .8rem; }
 .signin-offer p { margin: 0 0 .5rem; font-size: .85rem; }

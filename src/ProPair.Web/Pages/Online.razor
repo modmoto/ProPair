@@ -68,12 +68,13 @@ else if (_join is { } join)
         }
         else
         {
-            <button class="btn primary wide" @onclick="JoinAsync">@string.Format(Texts.Online.JoinAsArg0, join.GuestTeamName)</button>
-            <p class="muted">@(_signedIn ? Texts.Online.JoiningClaimsTheLinkForYou : Texts.Online.JoiningClaimsTheLinkForThisBrowser)</p>
             @if (!_signedIn)
             {
-                <SignInButton />
+                @* signing in comes back here, then "Join as" *@
+                <SignInButton Class="primary wide" Text="@Texts.Online.SignInFirst" />
             }
+            <button class="btn @(_signedIn ? "primary" : "") wide" @onclick="JoinAsync">@string.Format(Texts.Online.JoinAsArg0, join.GuestTeamName)</button>
+            <p class="muted">@(_signedIn ? Texts.Online.JoiningClaimsTheLinkForYou : Texts.Online.JoiningClaimsTheLinkForThisBrowser)</p>
         }
     </section>
 }

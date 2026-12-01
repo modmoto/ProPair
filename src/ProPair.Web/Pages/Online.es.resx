@@ -27,4 +27,5 @@
   <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>¿Te uniste tú en otro dispositivo con sesión iniciada? Inicia sesión aquí también.</value></data>
   <data name="LinkClaimed" xml:space="preserve"><value>Enlace ocupado (sin iniciar sesión)</value></data>
   <data name="LinkClaimedByArg0" xml:space="preserve"><value>Enlace ocupado por {0}</value></data>
+  <data name="SignInFirst" xml:space="preserve"><value>Iniciar sesión primero</value></data>
 </root>

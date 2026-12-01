@@ -27,4 +27,5 @@
   <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Claimed it yourself on another device, signed in? Sign in here too.</value></data>
   <data name="LinkClaimed" xml:space="preserve"><value>Link claimed (not signed in)</value></data>
   <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link claimed by {0}</value></data>
+  <data name="SignInFirst" xml:space="preserve"><value>Sign in first</value></data>
 </root>
