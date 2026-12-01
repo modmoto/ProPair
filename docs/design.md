@@ -381,6 +381,7 @@ Tactical DDD after Evans/Vernon:
 | 95 | Who are you, no lock | Opponents on the overview are **never locked**, also without a choice. The **Who are you?** prompt stays on the overview and also appears on the matrix page, below the matrix where one swipes through the opponent lists – for guests and signed-in members alike. Once somebody chose (a player or NPC / Coach) it is gone on all pages; changing stays with the player button in the overview's icon bar. Guests still have to choose before they can rate, signed-in members can rate without. Changes 69, 82 and 85. |
 | 96 | Online confirm button | Once the selection is complete the button reads **Confirm** and then every picked player with army icon and name (both attackers), so the last tap before it becomes final shows what it sends; long names go onto a second line. |
 | 97 | Online bottom bar | On phones the bar of an online pairing sits at the bottom of the screen also when the content is short, without covering any; on desktop it stays below the content. |
+| 98 | Dead online link | A link that was reset, deleted or never existed shows a button besides the message: **Back to overview** when this device has had the own team's side of that pairing, otherwise **To the start page**. No "Try again" there, it would not help. |
 
 ## Open points
 

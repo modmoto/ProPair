@@ -83,12 +83,20 @@ else if (_session is null)
     else
     {
         <p class="error">@_error</p>
-        <p><button class="btn" @onclick="() => LoadAsync()">@Texts.Online.TryAgain</button></p>
+        @if (_deadLink)
+        {
+            @WayOn
+        }
+        else
+        {
+            <p><button class="btn" @onclick="() => LoadAsync()">@Texts.Online.TryAgain</button></p>
+        }
     }
 }
 else if (_session.Gone)
 {
     <p class="error">@_session.Error</p>
+    @WayOn
 }
 else
 {
@@ -169,6 +177,8 @@ else
     private bool _joining;               // "Join as …" was tapped
     private string? _ownPage;
     private string? _error;
+    private bool _deadLink;              // reset, deleted or unknown: asking again does not help
+    private string? _home;               // the invited team's own overview, if this device has that side
     private bool _noAccess;
     private bool _membersOnly;
     private bool _inviteOpen;
@@ -204,6 +214,11 @@ else
         }
         catch (ApiException e) when (e.IsNoAccess && IsHost) { _noAccess = true; }
         catch (ApiException e) when (e.IsMembersOnly) { if (load == _load) _membersOnly = true; }
+        catch (ApiException e) when (!IsHost && (e.IsNoAccess || e.IsNotFound))
+        {
+            var home = await OwnOverviewAsync();
+            if (load == _load) (_error, _deadLink, _home) = (e.Message, true, home);
+        }
         catch (ApiException e) { if (load == _load) _error = e.Message; }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
@@ -297,11 +312,19 @@ else
         if (board is not null)
         {
             (_board, _boardAt, _boardOpponent) = (board, own, invite.HostTeamSlug);
+            _home = Routes.Preparation(own);
+            await Prefs.SetStringAsync(Routes.OwnSideKey(code), $"{own.Tournament}/{own.Team}");
             await Prefs.SetStringAsync(Routes.JoinedKey(own.Tournament, own.Team, invite.HostTeamSlug), code);
         }
         else _signedIn = await SignIn.UserAsync() is not null;
         Start(session);
     }
+
+    /// <summary>Our team's overview, if this device had our side of the pairing behind this link.</summary>
+    private async Task<string?> OwnOverviewAsync() =>
+        (await Prefs.GetStringAsync(Routes.OwnSideKey(Code!.ToLowerInvariant())))?.Split('/') is [var tournament, var team]
+            ? Routes.Preparation(new PrepAddress(tournament, team, null))
+            : null;
 
     private Task JoinAsync()
     {
@@ -352,12 +375,19 @@ else
         _ownInvite = null;
         _join = null;
         _error = null;
+        _deadLink = false;
+        _home = null;
         _noAccess = false;
         _membersOnly = false;
         _inviteOpen = false;
         _copied = false;
         _confirmRecreate = false;
     }
+
+    /// <summary>Out of a dead link.</summary>
+    private RenderFragment WayOn => @<p>
+        <a class="btn primary" href="@(_home ?? Routes.Tournaments)">@(_home is null ? Texts.Invite.ToTheStartPage : Texts.MatchHeader.BackToOverview)</a>
+    </p>;
 
     private RenderFragment SignInOffer => @<section class="signin-offer">
         <p class="muted">@Texts.Online.YourTeamSMatrixOnProPairOpenYour</p>
