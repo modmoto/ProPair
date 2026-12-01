@@ -15,7 +15,7 @@
   <data name="SumOfFixedMatchupsArg0Arg1" xml:space="preserve"><value>Somme des matchs fixes ({0}/{1})</value></data>
   <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="View" xml:space="preserve"><value>Vue</value></data>
-  <data name="Board" xml:space="preserve"><value>Plateau</value></data>
+  <data name="Board" xml:space="preserve"><value>Matrice</value></data>
   <data name="Lists" xml:space="preserve"><value>Listes</value></data>
   <data name="PreviousList" xml:space="preserve"><value>Liste précédente</value></data>
   <data name="NextList" xml:space="preserve"><value>Liste suivante</value></data>
