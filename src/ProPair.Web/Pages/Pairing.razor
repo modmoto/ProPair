@@ -951,9 +951,9 @@ else
     private PredictedPathDto? Preview => Advice?.TopPicks.ElementAtOrDefault(_pick);
 
     /// <summary>
-    /// How likely a perfect player uses this player in the current step. Ours: ★ at every option as good as the best
-    /// one, with the percentage only when the equilibrium mixes (a lone "100 %" looked like a clear winner where options
-    /// were equal). Play safe: no percentages.
+    /// How likely a perfect player uses this player in the current step: the percentage. Ours without one get a ★ at
+    /// every option as good as the best one – when the equilibrium does not mix (a lone "100 %" looked like a clear
+    /// winner where options were equal) and in Play safe, which has no percentages.
     /// </summary>
     private string? Tip(Guid id, bool own)
     {
@@ -961,7 +961,7 @@ else
         var p = (own ? a.Own : a.Opponent).Where(o => o.Players.Contains(id)).Sum(o => o.Probability);
         var mixed = p is >= 0.005 and <= 0.995; // "100 %" only says "the equilibrium settled on one" – the ★ says that
         if (own && a.Own.Any(o => o.Top && o.Players.Contains(id)))
-            return Safe || !mixed ? "★" : $"★ {Format.Percent(p)}";
+            return Safe || !mixed ? "★" : Format.Percent(p);
         if (Safe) return null;
         return p < 0.005 ? null : own && !mixed ? "★" : Format.Percent(p);
     }

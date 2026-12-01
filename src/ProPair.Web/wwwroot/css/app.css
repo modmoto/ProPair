@@ -440,7 +440,8 @@ button { color: inherit; }
     font-size: .58rem; font-weight: 800; line-height: 1.35; white-space: nowrap;
     background: #e9f6ec; color: #1d6b2e; box-shadow: 0 0 0 1.5px #fff;
 }
-.matrix.pairing th.row .tip { top: auto; bottom: -.2rem; right: 0; }
+/* our players: top right as well – it may cover the army chip, never the name below */
+.matrix.pairing th.row .tip { top: 0; right: 0; }
 .matrix.pairing th .tip.best { background: #2e9e44; color: #fff; }
 .matrix.pairing th .tip.them { background: #eceef1; color: var(--muted); }
 /* recommended cells: a star badge bottom right (the path corner is top right) – unlike a ring it shows on every rating
