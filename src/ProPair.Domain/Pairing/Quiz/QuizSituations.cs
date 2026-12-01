@@ -18,14 +18,15 @@ public static class QuizSituations
             Moves = "",
             Safe = "6", BestAverage = "7", AvoidMinus = "4", SafeTop = "6",
         },
-        // 2: round 1, defenders, Play safe is tied (3 different picks)
+        // 2: round 1, defenders, Play safe is tied (3 different picks); Play safe's first option updated by hand on
+        // 1 Dec 2026, when its ranking of equally safe options changed (the situation itself is unchanged)
         new()
         {
             Matrix = "3112231242222323122421121204422011110211422110102213032202233122",
             OwnTeam = "Ben:saurian-ancients;Emma:warriors-of-the-dark-gods;David:ogre-khans;Mira:highborn-elves;Nils:dread-elves;Klara:vermin-swarm;Anna:orcs-and-goblins;Clara:dwarven-holds",
             OpponentTeam = "Ivo:vampire-covenant;Yara:beast-herds;Jana:kingdom-of-equitaine;Karl:vermin-swarm;Pia:highborn-elves;Oskar:daemon-legions;Vera:infernal-dwarves;Sven:dread-elves",
             Moves = "",
-            Safe = "5", BestAverage = "6", AvoidMinus = "2", SafeTop = "5|7",
+            Safe = "7", BestAverage = "6", AvoidMinus = "2", SafeTop = "5|7",
         },
         // 3: round 1, defenders, the strategies disagree (3 different picks)
         new()
