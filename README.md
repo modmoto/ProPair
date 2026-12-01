@@ -217,7 +217,7 @@ Internet connections at tournaments are often gone. Pairing must therefore never
 - Status shown below the title: "Saved" / "Not saved yet – sent as soon as the network is back" / "Offline".
 
 - **PWA:** A service worker caches the app files (only in the published build; in development mode it deliberately caches nothing). After the first visit the app also starts without network, including reloads, and loads the last saved pairing state from the device. It can be installed on the phone via "Add to Home Screen" like an app.
-- **Updates:** The app looks for a new version on every opening, when it comes back to the foreground and every 5 minutes (`wwwroot/js/update.js`). A new version that is ready before the first tap is activated right away (one reload). Later a banner "A new version is available" appears and the user decides. Offline the current version keeps running.
+- **Updates:** The app looks for a new version on every opening, when it comes back to the foreground and every 5 minutes (`wwwroot/js/update.js`). A new version that is ready before the first tap is activated right away (one reload). Later a banner "A new version is available" appears; the user reloads there, otherwise the next page change inside the app does it, after running saves are done (not between the pairing board and its lists, nor during a sign-in). A forced reload (Ctrl+Shift+R) also activates a waiting version. Offline the current version keeps running.
 
 Test offline:
 
