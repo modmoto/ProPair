@@ -11,6 +11,12 @@ public sealed class WhoAmI(IJSRuntime js)
 {
     private static string Key(Guid teamId) => $"propair.me.{teamId}";
 
+    /// <summary>The stored choice of somebody who does not play: coach, NPC.</summary>
+    public static readonly Guid NotPlaying = Guid.Empty;
+
+    /// <summary>Who signs the changes of somebody who does not play. Stored with the data, so not translated.</summary>
+    public const string NotPlayingName = "NPC / Coach";
+
     public async Task<Guid?> GetAsync(Guid teamId)
     {
         try { return Guid.TryParse(await js.InvokeAsync<string?>("localStorage.getItem", Key(teamId)), out var id) ? id : null; }

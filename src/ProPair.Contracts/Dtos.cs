@@ -33,7 +33,18 @@ public sealed record StartPreparationRequest(Guid ParticipantId);
 /// <summary>Somebody who already prepares a team. Name null: unknown.</summary>
 public sealed record TeamClaimDto(string? Name, DateTimeOffset LastActiveAt);
 
-public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug, string? EditToken);
+public sealed record PreparationCreatedDto(string TournamentSlug, string TeamSlug);
+
+/// <summary>
+/// What somebody may do in a preparation. A guest came with the invite link (rating, notes, PDF), a member signed in
+/// and also pairs, an admin also manages people, the link and the preparation.
+/// </summary>
+public static class AccessRoles
+{
+    public const string Guest = "guest";
+    public const string Member = "member";
+    public const string Admin = "admin";
+}
 
 /// <summary>The way into the demo preparation.</summary>
 public sealed record DemoDto(string Tournament, string Team, string Key);
@@ -47,22 +58,30 @@ public sealed record ProgressDto(int Rated, int Total, bool Complete);
 /// <param name="Mine">Progress of the asking player's row; null without ?me=.</param>
 public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, ProgressDto? Mine = null);
 
+/// <param name="Role">See <see cref="AccessRoles"/>.</param>
+/// <param name="MemberCount">For admins; 0 otherwise.</param>
+/// <param name="CanLeave">False for the last admin.</param>
+/// <param name="NotPlaying">The signed-in caller said they don't play: coach, NPC.</param>
 public sealed record PreparationDto(
-    string TournamentName, int TeamSize, bool CanEdit,
+    string TournamentName, int TeamSize, string Role,
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
-    int MemberCount = 0, int LinkCount = 0, bool IsShowcase = false,
-    Guid PreparationId = default, bool CanTakeBack = false, bool CanLeave = false, bool HasWork = false,
-    bool IsCreator = false);
+    int MemberCount = 0, bool IsShowcase = false,
+    Guid PreparationId = default, bool CanDelete = false, bool CanLeave = false, bool NotPlaying = false)
+{
+    [JsonIgnore] public bool IsGuest => Role == AccessRoles.Guest;
+    [JsonIgnore] public bool IsAdmin => Role == AccessRoles.Admin;
+}
 
 public sealed record CellDto(Guid OwnPlayerId, Guid OpponentPlayerId, string LevelKey);
 
 public sealed record MatrixDto(
-    string TournamentName, bool CanEdit, bool IsDemo, ParticipantDto Own, ParticipantDto Opponent,
+    string TournamentName, bool IsGuest, bool IsDemo, ParticipantDto Own, ParticipantDto Opponent,
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
-    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null, bool IsShowcase = false);
+    string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null, bool IsShowcase = false,
+    bool NotPlaying = false, Guid PreparationId = default);
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);
@@ -83,7 +102,11 @@ public sealed record RatingChangeDto(string? OldLevelKey, string? NewLevelKey, s
 
 public sealed record SetRatingRequest(Guid OwnPlayerId, Guid OpponentPlayerId, string? LevelKey, string Author);
 
-public sealed record ErrorDto(string Message);
+/// <param name="Code">Set where the app has to react to a refusal: "membersOnly".</param>
+public sealed record ErrorDto(string Message, string? Code = null)
+{
+    public const string MembersOnly = "membersOnly";
+}
 
 public sealed record GameDto(Guid OwnPlayerId, Guid OpponentPlayerId, double Score);
 
@@ -123,14 +146,15 @@ public sealed record RoundValuesDto(string Mode, IReadOnlyList<Guid> OwnOrder, I
     IReadOnlyList<int> Keys, IReadOnlyList<double> Values);
 
 public sealed record PairingDto(
-    string TournamentName, bool CanEdit, ParticipantDto Own, ParticipantDto Opponent,
+    string TournamentName, bool IsGuest, ParticipantDto Own, ParticipantDto Opponent,
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     string Step, int Round, IReadOnlyList<Guid> RemainingOwn, IReadOnlyList<Guid> RemainingOpponent,
     Guid? OwnDefender, Guid? OpponentDefender, IReadOnlyList<Guid> OwnAttackers, IReadOnlyList<Guid> OpponentAttackers,
     IReadOnlyList<GameDto> Games, double FixedScore, PairingAdviceDto? Advice,
     int UnratedCells, int MoveCount, IReadOnlyList<PairingMoveDto> Moves,
     IReadOnlyList<ListMarkDto>? ListMarks = null, IReadOnlyList<PlayerNoteDto>? PlayerNotes = null,
-    IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "", bool IsShowcase = false);
+    IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "", bool IsShowcase = false,
+    Guid PreparationId = default);
 
 public sealed record DefendersRequest(Guid Own, Guid Opponent);
 
@@ -142,40 +166,53 @@ public sealed record ChoicesRequest(Guid OwnAccepts, Guid OpponentAccepts);
 /// <summary>How the app signs in (public client, authorization code with PKCE).</summary>
 public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyList<string> Scopes);
 
-/// <param name="Access">edit | read</param>
+/// <param name="Role">member | admin</param>
 /// <param name="PlayerName">The player the user is in this team; null when not known.</param>
-/// <param name="CanLeave">False for the last member with edit rights.</param>
+/// <param name="CanLeave">False for the last admin.</param>
 public sealed record MyTeamDto(
     Guid PreparationId, string TournamentName, string TournamentSlug, DateOnly? StartDate, DateOnly? EndDate,
-    string TeamName, string TeamSlug, string Access, string? PlayerName, bool CanLeave,
-    Guid TournamentId = default, bool IsPinned = false);
+    string TeamName, string TeamSlug, string Role, string? PlayerName, bool CanLeave,
+    Guid TournamentId = default, bool IsPinned = false, bool NotPlaying = false);
 
 public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams);
 
-/// <summary>"That's me": the roster player the signed-in user is; null removes the link.</summary>
-public sealed record SetMyPlayerRequest(Guid? PlayerId);
+/// <summary>"That's me": the roster player the signed-in user is, or nobody who plays; neither removes the answer.</summary>
+public sealed record SetMyPlayerRequest(Guid? PlayerId, bool NotPlaying = false);
 
-/// <param name="Level">edit | read</param>
-public sealed record MemberDto(Guid UserId, string Name, string Level, bool IsCreator, bool IsYou, bool CanRemove);
+public sealed record MemberDto(Guid UserId, string Name, bool IsAdmin, bool IsYou, bool CanRemove);
 
-/// <param name="Level">edit | read</param>
-/// <param name="CreatedBy">Name of the creator; null when made without signing in.</param>
-/// <param name="CreatedAt">Null for links older than this information.</param>
-/// <param name="IsCurrent">The link the caller is here with.</param>
-public sealed record ShareLinkDto(
-    Guid Id, string Token, string Level, string? Label, string? CreatedBy, DateTimeOffset? CreatedAt, bool IsCurrent,
-    bool CanRevoke);
+/// <summary>The one link into a preparation.</summary>
+/// <param name="ExpiresAt">Null: until it is reset.</param>
+public sealed record InviteLinkDto(string Token, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt, bool IsExpired);
 
-/// <summary>Who has access to a preparation.</summary>
-/// <param name="CanAddPeople">Searching and adding users needs a sign-in.</param>
-public sealed record AccessDto(IReadOnlyList<MemberDto> Members, IReadOnlyList<ShareLinkDto> Links, bool CanAddPeople);
+/// <summary>Who has access to a preparation; for admins.</summary>
+/// <param name="Invite">Null: no link yet.</param>
+public sealed record AccessDto(IReadOnlyList<MemberDto> Members, InviteLinkDto? Invite);
 
-public sealed record CreateShareLinkRequest(string Level, string? Label);
+/// <param name="ValidDays">Null: no end.</param>
+public sealed record InviteValidityRequest(int? ValidDays);
 
 /// <summary>A user found by name: nothing but the name leaves the server.</summary>
 public sealed record PersonDto(Guid UserId, string Name);
 
-public sealed record SetMemberRequest(string Level);
+public sealed record SetMemberRequest(bool IsAdmin);
+
+/// <summary>The copy the caller already has in the tournament of an invite.</summary>
+/// <param name="Deletes">Giving it up deletes it: nobody else is in it.</param>
+/// <param name="CanRelease">False for the last admin of a copy others are in.</param>
+/// <param name="GoesSilently">Nothing would be lost, so nothing needs to be asked.</param>
+public sealed record OtherCopyDto(string TeamName, string TeamSlug, bool Deletes, bool CanRelease, bool GoesSilently);
+
+/// <summary>Where an invite link leads.</summary>
+/// <param name="IsMember">Nothing to accept: the caller is in already, or it is the demo.</param>
+public sealed record InviteDto(
+    string TournamentName, string TournamentSlug, string TeamName, string TeamSlug, string? InvitedBy, bool IsMember,
+    OtherCopyDto? Other = null);
+
+/// <param name="Switch">Give up the other copy in this tournament.</param>
+public sealed record AcceptInviteRequest(bool Switch = false);
+
+public sealed record AcceptedInviteDto(string TournamentSlug, string TeamSlug);
 
 /// <param name="Kind">opentournament | pickplayer | checknewlist | rate | open</param>
 /// <param name="OpponentSlug">Set for checknewlist and rate.</param>

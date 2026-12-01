@@ -78,24 +78,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to keeps the preparation for others. To get back in you need a link, or somebody adds you..
-        /// </summary>
-        internal static string KeepsThePreparationForOthersToGetBack {
-            get {
-                return ResourceManager.GetString("KeepsThePreparationForOthersToGetBack", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You are the only one who can edit. Add someone with edit rights under Share, or remove the others there..
-        /// </summary>
-        internal static string YouAreTheOnlyOneWhoCanEdit {
-            get {
-                return ResourceManager.GetString("YouAreTheOnlyOneWhoCanEdit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Delete preparation.
         /// </summary>
         internal static string DeletePreparation {
@@ -114,15 +96,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only leave.
-        /// </summary>
-        internal static string OnlyLeave {
-            get {
-                return ResourceManager.GetString("OnlyLeave", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Leave team.
         /// </summary>
         internal static string LeaveTeam {
@@ -137,6 +110,60 @@ namespace ProPair.Web.Texts {
         internal static string NoConnection {
             get {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete it for everybody? 1 other member loses it too..
+        /// </summary>
+        internal static string T1OtherMemberLosesItToo {
+            get {
+                return ResourceManager.GetString("T1OtherMemberLosesItToo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete it for everybody? {0} other members lose it too..
+        /// </summary>
+        internal static string Arg0OtherMembersLoseItToo {
+            get {
+                return ResourceManager.GetString("Arg0OtherMembersLoseItToo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete for everybody.
+        /// </summary>
+        internal static string DeleteForEverybody {
+            get {
+                return ResourceManager.GetString("DeleteForEverybody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to this device forgets the link..
+        /// </summary>
+        internal static string ThisDeviceForgetsTheLink {
+            get {
+                return ResourceManager.GetString("ThisDeviceForgetsTheLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to keeps the preparation for the others. To get back in you need the invite link, or an admin adds you..
+        /// </summary>
+        internal static string KeepsThePreparationForOthersToGetBack {
+            get {
+                return ResourceManager.GetString("KeepsThePreparationForOthersToGetBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are the only admin. Make somebody else admin first..
+        /// </summary>
+        internal static string YouAreTheOnlyAdmin {
+            get {
+                return ResourceManager.GetString("YouAreTheOnlyAdmin", resourceCulture);
             }
         }
     }

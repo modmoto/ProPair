@@ -20,6 +20,20 @@
     <ToDoList ToDos="_start.ToDos" />
 }
 
+@if (_invites.Count > 0)
+{
+    <h2>@Texts.Home.YouVisitedAsAGuest</h2>
+    <div class="cards">
+        @foreach (var r in _invites.Take(RecentShown))
+        {
+            <a class="card" href="@Routes.TeamInvite(r.Key)">
+                <strong>@r.TournamentName</strong>
+                <span class="muted">@r.TeamName · @Texts.Home.AcceptTheInvite</span>
+            </a>
+        }
+    </div>
+}
+
 @if (_showRecent && _recent.Count > 0)
 {
     <h2>@Texts.Home.RecentlyOpened</h2>
@@ -28,7 +42,7 @@
         {
             <a class="card" href="@Routes.Preparation(new PrepAddress(r.Tournament, r.Team, r.Key))">
                 <strong>@r.TournamentName</strong>
-                <span class="muted">@r.TeamName@(r.CanEdit ? "" : " · " + Texts.Home.ReadOnly)</span>
+                <span class="muted">@r.TeamName</span>
             </a>
         }
     </div>
@@ -104,6 +118,7 @@ else
 
     private IReadOnlyList<TournamentSummaryDto>? _tournaments;
     private IReadOnlyList<KnownPreparation> _recent = [];
+    private IReadOnlyList<KnownPreparation> _invites = [];   // signed in: guest visits waiting to be accepted
     private StartDto? _start;
     private Dictionary<string, string> _myTeams = [];   // tournament slug → team name
     private bool _signedIn;
@@ -158,8 +173,9 @@ else
             _start = await Api.GetStartAsync();
             var mine = (await Api.GetMeAsync()).Teams;
             foreach (var t in mine) _myTeams[t.TournamentSlug] = t.TeamName;
+            _invites = _recent.Where(r => mine.All(t => t.PreparationId != r.PreparationId)).ToList();
             _showRecent = false;
-            _firstVisit = !_start.HasTeams;
+            _firstVisit = !_start.HasTeams && _invites.Count == 0;
         }
         catch (ApiException e) when (e.IsSignedOut) { _signedIn = false; }
         catch (Exception e) when (e is ApiException or HttpRequestException) { /* the device's list stands in */ }

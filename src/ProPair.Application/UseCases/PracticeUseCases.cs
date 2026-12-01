@@ -4,6 +4,7 @@ using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Practice;
 using ProPair.Domain.Pairing.Records;
+using ProPair.Domain.Preparations;
 using ProPair.Domain.Ratings;
 using ProPair.Domain.Tournaments;
 using ProPair.Domain.Users;
@@ -77,6 +78,7 @@ public sealed class PlayPractice(GetMatrix getMatrix, PairingRecorder recorder)
         IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false, CancellationToken ct = default)
     {
         var view = await getMatrix.ExecuteAsync(at, opponentSlug, ct);
+        if (view.Access < AccessLevel.Member) throw ForbiddenException.MembersOnly();
         if (view.Own.Roster.Count != view.Opponent.Roster.Count || view.Own.Roster.Count < 3)
             throw new DomainException("Both teams need the same number of players (at least 3).");
         var scale = view.Preparation.RatingScale;

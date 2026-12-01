@@ -33,8 +33,7 @@ public sealed class SetPlayerNote(IPreparationRepository preparations, ITourname
     {
         for (var attempt = 1; ; attempt++)
         {
-            var (preparation, level, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
-            if (level != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
+            var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
 
             if (!tournament.Participants.Any(p => p.Roster.Any(r => r.Id == playerId)))
                 throw new DomainException("Player is not part of this tournament.");
@@ -63,8 +62,7 @@ public sealed class SetListMark(IPreparationRepository preparations, ITournament
     {
         for (var attempt = 1; ; attempt++)
         {
-            var (preparation, level, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
-            if (level != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
+            var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
 
             var player = tournament.Participants.SelectMany(p => p.Roster).FirstOrDefault(r => r.Id == playerId)
                          ?? throw new DomainException("Player is not part of this tournament.");

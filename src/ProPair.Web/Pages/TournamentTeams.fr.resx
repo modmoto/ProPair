@@ -23,8 +23,9 @@
   <data name="ActiveArg0MinAgo" xml:space="preserve"><value>actif il y a {0} min</value></data>
   <data name="ActiveArg0HAgo" xml:space="preserve"><value>actif il y a {0} h</value></data>
   <data name="ActiveArg0DAgo" xml:space="preserve"><value>actif il y a {0} j</value></data>
-  <data name="AskArg0ForTheTeamLink" xml:space="preserve"><value>Demande le lien de l'équipe à {0}.</value></data>
-  <data name="AskYourTeamForTheLink" xml:space="preserve"><value>Demande le lien à ton équipe.</value></data>
+  <data name="AskArg0ForTheTeamLink" xml:space="preserve"><value>Demande le lien d'invitation à {0}.</value></data>
+  <data name="AskYourTeamForTheLink" xml:space="preserve"><value>Demande le lien d'invitation à ton équipe.</value></data>
   <data name="StartMyOwn" xml:space="preserve"><value>Créer la mienne</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="StartingATeamNeedsAnAccount" xml:space="preserve"><value>Il faut un compte pour créer une équipe.</value></data>
 </root>

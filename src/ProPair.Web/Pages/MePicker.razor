@@ -1,7 +1,14 @@
 @* "Who am I" within the own team (no login yet): a trigger that opens a flyout with the team's players. *@
 
-<button class="me-trigger @(Selected is null ? "unset" : "")" aria-haspopup="dialog" @onclick="() => _open = true">
-    @if (Selected is null)
+<button class="me-trigger @(Selected is null && !NotPlaying ? "unset" : "")" aria-haspopup="dialog" @onclick="() => _open = true">
+    @if (NotPlaying)
+    {
+        <span class="me-text">
+            <span class="muted">@Texts.MePicker.IAm</span>
+            <span><strong>@WhoAmI.NotPlayingName</strong> <span class="muted">@Texts.MePicker.NotPlaying</span></span>
+        </span>
+    }
+    else if (Selected is null)
     {
         <span class="me-text">
             <strong>@Texts.MePicker.WhoAreYou</strong>
@@ -36,6 +43,10 @@
                     <span class="muted">@p.ArmyName</span>
                 </button>
             }
+            <button class="me-option @(NotPlaying ? "on" : "")" @onclick="PickNotPlayingAsync">
+                <strong>@WhoAmI.NotPlayingName</strong>
+                <span class="muted">@Texts.MePicker.NotPlaying</span>
+            </button>
         </div>
     </section>
 }
@@ -48,11 +59,21 @@
     [Parameter] public bool Required { get; set; } = true;
     [Parameter] public EventCallback<PlayerDto> OnSelect { get; set; }
 
+    /// <summary>Chosen "I don't play": coach, NPC.</summary>
+    [Parameter] public bool NotPlaying { get; set; }
+    [Parameter] public EventCallback OnNotPlaying { get; set; }
+
     private bool _open;
 
     private async Task PickAsync(PlayerDto p)
     {
         _open = false;
         await OnSelect.InvokeAsync(p);
+    }
+
+    private async Task PickNotPlayingAsync()
+    {
+        _open = false;
+        await OnNotPlaying.InvokeAsync();
     }
 }

@@ -6,11 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Eliminar la preparación</value></data>
   <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>si {0} no es tu equipo: se pierden valoraciones y notas, y los enlaces dejan de funcionar.</value></data>
-  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>mantiene la preparación para los demás. Para volver a entrar necesitas un enlace o que alguien te añada.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Eres el único que puede editar. Añade a alguien con permisos de edición en Compartir, o quita a los demás allí.</value></data>
+  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>la preparación queda para los demás. Para volver necesitas el enlace de invitación o que un admin te añada.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Eliminar preparación</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="OnlyLeave" xml:space="preserve"><value>Solo salir</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Salir del equipo</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Sin conexión.</value></data>
+  <data name="T1OtherMemberLosesItToo" xml:space="preserve"><value>¿Eliminar para todos? Otro miembro también la pierde.</value></data>
+  <data name="Arg0OtherMembersLoseItToo" xml:space="preserve"><value>¿Eliminar para todos? Otros {0} miembros también la pierden.</value></data>
+  <data name="DeleteForEverybody" xml:space="preserve"><value>Eliminar para todos</value></data>
+  <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>este dispositivo olvida el enlace.</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Eres el único admin. Primero haz admin a otra persona.</value></data>
 </root>

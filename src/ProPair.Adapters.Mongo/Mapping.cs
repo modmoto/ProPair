@@ -61,11 +61,10 @@ internal static class Mapping
     {
         Id = p.Id.Value, Version = p.Version, TeamId = p.TeamId.Value, TournamentId = p.TournamentId.Value,
         OwnParticipantId = p.OwnParticipantId.Value, RatingScale = ToDoc(p.RatingScale),
-        Links = p.Links.Select(l => new ShareLinkDoc
-        {
-            Id = l.Id.Value, Token = l.Token.Value, Level = l.Level.ToString(), Label = l.Label,
-            CreatedBy = l.CreatedBy?.Value, CreatedAt = l.CreatedAt,
-        }).ToList(),
+        Invite = p.Invite is { } i
+            ? new InviteDoc
+                { Token = i.Token.Value, CreatedBy = i.CreatedBy?.Value, CreatedAt = i.CreatedAt, ExpiresAt = i.ExpiresAt }
+            : null,
         PlayerNotes = p.PlayerNotes.Select(n => new PlayerNoteDoc { PlayerId = n.Key.Value, Note = ToDoc(n.Value) }).ToList(),
         ListMarks = p.ListMarks.Select(m => new ListMarkDoc
         {
@@ -73,19 +72,21 @@ internal static class Mapping
             Color = m.Value.Color.ToString(), Note = m.Value.Note, Author = m.Value.Author, UpdatedAt = m.Value.UpdatedAt,
         }).ToList(),
         Members = p.Members.Select(m => new MemberDoc
-            { UserId = m.UserId.Value, Level = m.Level.ToString(), JoinedAt = m.JoinedAt }).ToList(),
+            { UserId = m.UserId.Value, IsAdmin = m.IsAdmin, JoinedAt = m.JoinedAt }).ToList(),
         CreatedBy = p.CreatedBy?.Value, CreatedAt = p.CreatedAt,
     };
 
     public static Preparation ToDomain(PreparationDoc d) => WithVersion(new Preparation(
         new PreparationId(d.Id), new TeamId(d.TeamId), new TournamentId(d.TournamentId),
         new ParticipantId(d.OwnParticipantId), ToDomain(d.RatingScale),
-        d.Links.Select(l => new ShareLink(new ShareLinkId(l.Id), new ShareToken(l.Token),
-            Enum.Parse<AccessLevel>(l.Level), l.Label, l.CreatedBy is { } by ? new UserId(by) : null, l.CreatedAt)),
+        d.Invite is { } i
+            ? new InviteLink(new ShareToken(i.Token), i.CreatedBy is { } by ? new UserId(by) : null, i.CreatedAt,
+                i.ExpiresAt)
+            : null,
         d.PlayerNotes.ToDictionary(n => new PlayerId(n.PlayerId), n => ToDomain(n.Note)),
         d.ListMarks.ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
             m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt)),
-        d.Members.Select(m => new Member(new UserId(m.UserId), Enum.Parse<AccessLevel>(m.Level), m.JoinedAt)),
+        d.Members.Select(m => new Member(new UserId(m.UserId), m.IsAdmin, m.JoinedAt)),
         d.CreatedBy is { } creator ? new UserId(creator) : null, d.CreatedAt),
         d.Version);
 

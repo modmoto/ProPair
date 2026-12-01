@@ -41,7 +41,7 @@ public class PreparationFlowTests
     }
 
     [Fact]
-    public async Task Captain_rates_a_cell_and_read_link_cannot()
+    public async Task A_guest_rates_and_what_changed_is_seen_by_all()
     {
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-etc-2026"))!;
         var own = tournament.Participants[0];
@@ -50,14 +50,11 @@ public class PreparationFlowTests
         var cell = new CellKey(own.Roster[0].Id, opp.Roster[0].Id);
         var setRating = new SetRating(GetMatrix, _store, new FixedClock());
 
-        await setRating.ExecuteAsync(prep.Edit, opp.Slug, cell, "plus", "Simon");
+        await setRating.ExecuteAsync(prep.Guest, opp.Slug, cell, "plus", "Eve");
 
-        var view = await GetMatrix.ExecuteAsync(prep.Read, opp.Slug);
+        var view = await GetMatrix.ExecuteAsync(prep.Edit, opp.Slug);
         Assert.Equal("plus", view.Matrix.RatingAt(cell));
-        Assert.Single(view.Matrix.History);
-
-        await Assert.ThrowsAsync<ForbiddenException>(() =>
-            setRating.ExecuteAsync(prep.Read, opp.Slug, cell, "minus", "Eve"));
+        Assert.Equal("Eve", Assert.Single(view.Matrix.History).Author);
 
         var overview = await new GetPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(prep.Edit);
         Assert.Equal(25, overview.Opponents.Count);
@@ -68,39 +65,37 @@ public class PreparationFlowTests
     public async Task Every_team_mate_may_start_a_copy_of_their_own()
     {
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-dtm-2026"))!;
-        var start = new StartPreparation(_store, _store, _store, new FixedClock());
         var get = new GetPreparation(_store, _store, _store, new FixedClock());
 
-        var first = await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
-        var second = await start.ExecuteAsync(tournament.Id, tournament.Participants[0].Id);
+        var first = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
+        var second = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
 
-        PreparationRef At(StartedPreparation s) => new(tournament.Slug, s.Own.Slug, s.Preparation.Links.Single().Token.Value);
-        Assert.Equal(first.Preparation.Id, (await get.ExecuteAsync(At(first))).Preparation.Id);
-        Assert.Equal(second.Preparation.Id, (await get.ExecuteAsync(At(second))).Preparation.Id);
+        Assert.Equal(first.Preparation.Id, (await get.ExecuteAsync(first.Guest)).Preparation.Id);
+        Assert.Equal(second.Preparation.Id, (await get.ExecuteAsync(second.Guest)).Preparation.Id);
     }
 
     [Fact]
-    public async Task A_preparation_opens_only_with_one_of_its_tokens()
+    public async Task A_preparation_opens_only_with_its_link_or_to_a_member()
     {
         var tournament = (await new ImportTournament(_source, _store, new FixedClock()).ExecuteAsync("demo-dtm-2026"))!;
         var mine = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
         var theirs = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[1].Id);
         var get = new GetPreparation(_store, _store, _store, new FixedClock());
 
-        Assert.Equal(AccessLevel.Edit, (await get.ExecuteAsync(mine.Edit)).Access);
-        Assert.Equal(AccessLevel.Read, (await get.ExecuteAsync(mine.Read)).Access);
+        Assert.Equal(AccessLevel.Admin, (await get.ExecuteAsync(mine.Edit with { Key = null })).Access);
+        Assert.Equal(AccessLevel.Guest, (await get.ExecuteAsync(mine.Guest)).Access);
         // upper case in a typed address still finds the page
-        Assert.Equal(AccessLevel.Edit, (await get.ExecuteAsync(mine.Edit with
-            { Tournament = mine.Edit.Tournament.ToUpperInvariant() })).Access);
+        Assert.Equal(AccessLevel.Guest, (await get.ExecuteAsync(mine.Guest with
+            { Tournament = mine.Guest.Tournament.ToUpperInvariant() })).Access);
 
         foreach (var at in new[]
                  {
-                     mine.Edit with { Key = null },
-                     mine.Edit with { Key = "wrong" },
-                     mine.Edit with { Key = theirs.Edit.Key }, // another team's token
-                     mine.Edit with { Team = "nobody" },
-                     mine.Edit with { Tournament = "nothing" },
-                     new PreparationRef(tournament.Slug, tournament.Participants[2].Slug, mine.Edit.Key), // not started
+                     mine.Guest with { Key = null },
+                     mine.Guest with { Key = "wrong" },
+                     mine.Guest with { Key = theirs.Guest.Key }, // another team's token
+                     mine.Guest with { Team = "nobody" },
+                     mine.Guest with { Tournament = "nothing" },
+                     new PreparationRef(tournament.Slug, tournament.Participants[2].Slug, mine.Guest.Key), // not started
                  })
             await Assert.ThrowsAsync<ForbiddenException>(() => get.ExecuteAsync(at));
     }

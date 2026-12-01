@@ -825,6 +825,46 @@
     <EmbeddedResource Update="Pages\SwitchTeamPanel.pl.resx">
       <DependentUpon>SwitchTeamPanel.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>MembersOnly.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.de.resx">
+      <DependentUpon>MembersOnly.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.fr.resx">
+      <DependentUpon>MembersOnly.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.it.resx">
+      <DependentUpon>MembersOnly.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.es.resx">
+      <DependentUpon>MembersOnly.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MembersOnly.pl.resx">
+      <DependentUpon>MembersOnly.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Invite.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.de.resx">
+      <DependentUpon>Invite.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.fr.resx">
+      <DependentUpon>Invite.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.it.resx">
+      <DependentUpon>Invite.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.es.resx">
+      <DependentUpon>Invite.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Invite.pl.resx">
+      <DependentUpon>Invite.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\TournamentTeams.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>TournamentTeams.Designer.cs</LastGenOutput>

@@ -168,15 +168,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to read only.
-        /// </summary>
-        internal static string ReadOnly {
-            get {
-                return ResourceManager.GetString("ReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Pin {0}.
         /// </summary>
         internal static string PinArg0 {
@@ -209,15 +200,6 @@ namespace ProPair.Web.Texts {
         internal static string RemoveArg0 {
             get {
                 return ResourceManager.GetString("RemoveArg0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Remove this team from your profile? You need a link to get back in..
-        /// </summary>
-        internal static string RemoveThisTeamFromYourProfileYouNeed {
-            get {
-                return ResourceManager.GetString("RemoveThisTeamFromYourProfileYouNeed", resourceCulture);
             }
         }
         
@@ -317,6 +299,24 @@ namespace ProPair.Web.Texts {
         internal static string NoConnection {
             get {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to admin.
+        /// </summary>
+        internal static string AdminOfTheTeam {
+            get {
+                return ResourceManager.GetString("AdminOfTheTeam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this team from your profile? You need the invite link to get back in..
+        /// </summary>
+        internal static string RemoveThisTeamFromYourProfileYouNeed {
+            get {
+                return ResourceManager.GetString("RemoveThisTeamFromYourProfileYouNeed", resourceCulture);
             }
         }
     }

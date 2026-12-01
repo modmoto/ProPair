@@ -4,7 +4,6 @@
 @inject WhoAmI Me
 @inject NavigationManager Nav
 @inject KnownPreparations Known
-@inject TeamSwitch Switch
 @inject ListRulesStore RulesStore
 
 <PageTitle>ProPair – @_matrix?.Own.Name @Texts.Matrix.Vs @_matrix?.Opponent.Name</PageTitle>
@@ -19,7 +18,7 @@
     <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp" View="MatchView.Matrix"
                  OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id">
         <Actions>
-            @if (_matrix is { IsDemo: true, CanEdit: true } && _cells.Count < CellCount)
+            @if (_matrix is { IsDemo: true } && _cells.Count < CellCount)
             {
                 @* Tabler "wand" (MIT) *@
                 <button class="fill-demo" title="@Texts.Matrix.FillDemoValues" aria-label="@Texts.Matrix.FillDemoValues" @onclick="FillDemoAsync">
@@ -48,9 +47,9 @@ else
     <RosterWarning Team="_matrix.Own" ShowName="true" />
     <RosterWarning Team="_matrix.Opponent" ShowName="true" />
     @* normally picked on the team overview; only needed here after opening a matrix link directly *@
-    @if (_matrix.CanEdit && !HasAuthor)
+    @if (!HasAuthor)
     {
-        <MePicker Players="_matrix.Own.Players" OnSelect="SelectMeAsync" />
+        <MePicker Players="_matrix.Own.Players" OnSelect="SelectMeAsync" OnNotPlaying="SelectNotPlayingAsync" />
     }
     @* only opponents: a new list in the own team changes nothing here *@
     @if (_matrix.Opponent.Players.Any(ListReset))
@@ -98,7 +97,7 @@ else
                         var current = isMe && _shown is null && CurrentOpp == opp;
                         <td style="background:@(level?.Color ?? "transparent")"
                             class="@(_cellNotes.ContainsKey((own.Id, opp.Id)) ? "has-note" : "") @(open ? "sheet-open" : "") @(current ? "current" : "")">
-                            <button class="cellbtn" aria-label="@(CanEditNow ? Texts.Matrix.Rate : Texts.Matrix.Show) @own.Name @Texts.Matrix.Vs @opp.Name"
+                            <button class="cellbtn" aria-label="@(HasAuthor ? Texts.Matrix.Rate : Texts.Matrix.Show) @own.Name @Texts.Matrix.Vs @opp.Name"
                                     @onclick="() => _sheet = (own.Id, opp.Id)">@level?.Label</button>
                         </td>
                     }
@@ -113,7 +112,7 @@ else
         @* a teammate's list replaces the carousel until it is closed *@
         var shown = _shown;
         <ListPanel @key="shown.Id" Player="shown" Marks="MarksFor(shown.Id)" Note="PlayerNote(shown.Id)"
-                   CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor" OnClose="() => _shown = null"
+                   HasAuthor="HasAuthor" OnClose="() => _shown = null"
                    OnSaveNote="text => SavePlayerNoteAsync(shown.Id, text)"
                    OnMark="m => SaveListMarkAsync(shown.Id, m)" />
     }
@@ -151,15 +150,15 @@ else
                         @foreach (var l in _matrix.Scale)
                         {
                             <button class="lvl @(mine?.Key == l.Key ? "on" : "")" style="background:@l.Color"
-                                    disabled="@(!CanEditNow)" @onclick="() => SetAsync(me.Id, opp.Id, l.Key)">@l.Label</button>
+                                    disabled="@(!HasAuthor)" @onclick="() => SetAsync(me.Id, opp.Id, l.Key)">@l.Label</button>
                         }
-                        <button class="lvl clear" disabled="@(!CanEditNow || mine is null)" title="@Texts.Matrix.ClearRating"
+                        <button class="lvl clear" disabled="@(!HasAuthor || mine is null)" title="@Texts.Matrix.ClearRating"
                                 aria-label="@Texts.Matrix.ClearRating" @onclick="() => SetAsync(me.Id, opp.Id, null)"><TrashIcon /></button>
                     </div>
                     <p class="subtle">@string.Format(Texts.Matrix.YourRatingArg0VsArg1, me.Name, opp.Name)</p>
                 }
                 <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
-                           CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
+                           HasAuthor="HasAuthor"
                            OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
                            OnMark="m => SaveListMarkAsync(opp.Id, m)">
                     <Footer>
@@ -190,14 +189,14 @@ else
                 @foreach (var l in _matrix.Scale)
                 {
                     <button class="lvl @(current?.Key == l.Key ? "on" : "")" style="background:@l.Color"
-                            disabled="@(!CanEditNow)" @onclick="() => RateAsync(sheetOwn, sheetOpp, l.Key)">@l.Label</button>
+                            disabled="@(!HasAuthor)" @onclick="() => RateAsync(sheetOwn, sheetOpp, l.Key)">@l.Label</button>
                 }
-                <button class="lvl clear" disabled="@(!CanEditNow || current is null)" title="@Texts.Matrix.ClearRating"
+                <button class="lvl clear" disabled="@(!HasAuthor || current is null)" title="@Texts.Matrix.ClearRating"
                         aria-label="@Texts.Matrix.ClearRating" @onclick="() => RateAsync(sheetOwn, sheetOpp, null)"><TrashIcon /></button>
             </div>
 
             <h3>@Texts.Matrix.Note</h3>
-            <NoteEditor Note="CellNote(sheetOwn, sheetOpp)" CanEdit="_matrix.CanEdit" HasAuthor="HasAuthor"
+            <NoteEditor Note="CellNote(sheetOwn, sheetOpp)" HasAuthor="HasAuthor"
                         Placeholder="@Texts.Matrix.NoteOnThisMatchupEGScenarioTerrain" OnSave="text => SaveCellNoteAsync(sheetOwn, sheetOpp, text)" />
 
             <CellHistory @key="(sheetOwn, sheetOpp)" Source="_source" Own="sheetOwn" Opponent="sheetOpp"
@@ -232,9 +231,9 @@ else
     private readonly SemaphoreSlim _writeQueue = new(1, 1); // keep edits in order, one request at a time
 
     /// <summary>Signed in, your name; otherwise the chosen player of the own team is the author of every change.</summary>
-    private string? Author => _matrix?.CallerName ?? _me?.Name;
+    private string? Author => _matrix?.CallerName ?? _me?.Name ?? (_notPlaying ? WhoAmI.NotPlayingName : null);
     private bool HasAuthor => Author is not null;
-    private bool CanEditNow => _matrix!.CanEdit && HasAuthor;
+    private bool _notPlaying;
 
     private PlayerDto? CurrentOpp => _matrix!.Opponent.Players.ElementAtOrDefault(_listIndex);
 
@@ -243,11 +242,6 @@ else
         if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
         var at = new PrepAddress(Tour, Team, Key);
         if (_loaded == (at, Opp)) return;
-        if (await Switch.MustAskFirstAsync(at))
-        {
-            Nav.NavigateTo(Routes.Preparation(at), replace: true);
-            return;
-        }
         _loaded = (at, Opp);
         Reset(); // switching the opponent keeps this component
         _at = at;
@@ -257,10 +251,11 @@ else
         // all lists of this matchup at once, so their rules are there without network later
         _ = RulesStore.LoadAsync(_matrix.Own.Players.Concat(_matrix.Opponent.Players));
         var meId = await Me.GetOrPickForDemoAsync(_matrix.Own, _matrix.IsShowcase);
-        _me = _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
+        _notPlaying = _matrix.NotPlaying || (_matrix.MyPlayerId is null && meId == WhoAmI.NotPlaying);
+        _me = _notPlaying ? null : _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
         var current = at with { Tournament = _matrix.TournamentSlug };
         if (!_matrix.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
-            await Known.RememberAsync(current, _matrix.CanEdit, _matrix.TournamentName, _matrix.Own.Name);
+            await Known.TrackAsync(current, _matrix.IsGuest, _matrix.TournamentName, _matrix.Own.Name, _matrix.PreparationId);
         if (current != at) Nav.NavigateTo(Routes.Matrix(current, Opp), replace: true); // renamed tournament
     }
 
@@ -270,6 +265,7 @@ else
         _error = null;
         _noAccess = false;
         _me = null;
+        _notPlaying = false;
         _shown = null;
         _listIndex = 0;
         CloseSheet();
@@ -313,10 +309,23 @@ else
 
     private async Task SelectMeAsync(PlayerDto player)
     {
-        _me = player;
+        (_me, _notPlaying) = (player, false);
         await Me.SetAsync(_matrix!.Own.Id, player.Id);
-        if (_matrix.CallerName is null) return;
-        try { await Api.SetMyPlayerAsync(_at!, player.Id); }
+        await StoreMeAsync(player.Id, false);
+    }
+
+    private async Task SelectNotPlayingAsync()
+    {
+        (_me, _notPlaying) = (null, true);
+        await Me.SetAsync(_matrix!.Own.Id, WhoAmI.NotPlaying);
+        await StoreMeAsync(null, true);
+    }
+
+    /// <summary>Signed in, the answer is kept with the account.</summary>
+    private async Task StoreMeAsync(Guid? player, bool notPlaying)
+    {
+        if (_matrix!.CallerName is null) return;
+        try { await Api.SetMyPlayerAsync(_at!, player, notPlaying); }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = Texts.Matrix.NoConnection; }
     }
@@ -367,7 +376,7 @@ else
 
     private async Task SetAsync(Guid own, Guid opp, string? key)
     {
-        if (!CanEditNow) return;
+        if (!HasAuthor) return;
         key = string.IsNullOrEmpty(key) ? null : key;
         if (key is null) _cells.Remove((own, opp)); else _cells[(own, opp)] = key;
         var source = _source;

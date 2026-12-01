@@ -25,7 +25,10 @@ public sealed class DefaultPairingAdvisorProvider : IPairingAdvisorProvider
     public IPairingAdvisor For(AdviceMode mode) => _advisors[mode];
 }
 
-/// <summary>Loads (or starts) the live pairing against one opponent; optionally asks the advisor for recommendations.</summary>
+/// <summary>
+/// Loads (or starts) the live pairing against one opponent; optionally asks the advisor for recommendations. Entering
+/// moves takes an account.
+/// </summary>
 public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository sessions, IPairingAdvisorProvider advisors)
 {
     /// <param name="advice">null = no recommendations (they are optional in the UI and cost up to a second).</param>
@@ -40,7 +43,7 @@ public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository se
     internal async Task<(MatrixView, PairingSession)> LoadForEditAsync(PreparationRef at, string opponent, CancellationToken ct)
     {
         var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
-        if (matrix.Access != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
+        if (matrix.Access < AccessLevel.Member) throw ForbiddenException.MembersOnly();
         return (matrix, await LoadAsync(matrix, ct));
     }
 
@@ -60,7 +63,8 @@ public sealed class GetPairing(GetMatrix getMatrix, IPairingSessionRepository se
     {
         var own = matrix.Own.Roster.Select(p => p.Id).ToList();
         var opp = matrix.Opponent.Roster.Select(p => p.Id).ToList();
-        var canEdit = matrix.Access == AccessLevel.Edit;
+        // a guest only looks (the online pairing shows the invited team its board), nothing is stored for them
+        var canEdit = matrix.Access >= AccessLevel.Member;
 
         var session = await sessions.FindAsync(matrix.Preparation.Id, matrix.Opponent.Id, ct);
         if (session is null)

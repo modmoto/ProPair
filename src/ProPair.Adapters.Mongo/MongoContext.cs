@@ -71,11 +71,11 @@ internal sealed class MongoContext
         await Preparations.Indexes.CreateManyAsync([
             new(Builders<PreparationDoc>.IndexKeys.Ascending("Members.UserId")),
             new(Builders<PreparationDoc>.IndexKeys.Ascending(d => d.TournamentId).Ascending(d => d.OwnParticipantId)),
-            // one token opens one preparation (documents whose links are all revoked have none to index)
-            new(Builders<PreparationDoc>.IndexKeys.Ascending("Links.Token"), new CreateIndexOptions<PreparationDoc>
+            // one token opens one preparation (most documents have no link, so nothing to index)
+            new(Builders<PreparationDoc>.IndexKeys.Ascending("Invite.Token"), new CreateIndexOptions<PreparationDoc>
             {
                 Unique = true,
-                PartialFilterExpression = Builders<PreparationDoc>.Filter.Exists("Links.Token"),
+                PartialFilterExpression = Builders<PreparationDoc>.Filter.Exists("Invite.Token"),
             }),
         ]);
         await DropOneCopyPerTeamAsync();

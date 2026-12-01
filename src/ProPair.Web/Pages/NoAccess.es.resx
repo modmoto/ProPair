@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="NoAccessText" xml:space="preserve"><value>Sin acceso</value></data>
   <data name="YouNeedTheTeamSLinkOrA" xml:space="preserve"><value>Necesitas el enlace del equipo o un inicio de sesión con acceso.</value></data>
-  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>Has iniciado sesión como {0}, pero no eres miembro de esta preparación. Abre el enlace del equipo una vez y ya lo eres.</value></data>
-  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Pide a un compañero de equipo que te envíe el enlace, por ejemplo en el chat del equipo.</value></data>
+  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>Has iniciado sesión como {0}, pero no eres miembro de este equipo. Abre el enlace de invitación y acéptalo.</value></data>
+  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Pide a un compañero que te envíe el enlace de invitación, por ejemplo por el chat del equipo.</value></data>
   <data name="GoToTheTournament" xml:space="preserve"><value>Ir al torneo</value></data>
 </root>

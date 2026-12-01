@@ -15,7 +15,7 @@ public class ListMarkTests
         var players = Enumerable.Range(0, 3).Select(i => new Player(PlayerId.New(), $"P{i}", "empire-of-sonnstahl", List)).ToList();
         var t = new Tournament(TournamentId.New(), "x", "Cup", "t9a", new TeamSize(3), null,
             [new Participant(ParticipantId.New(), "A", players)]);
-        return (Preparation.Start(Team.Create("A"), t, t.Participants[0].Id, DateTimeOffset.UnixEpoch), players[0].Id);
+        return (Preparation.Start(Team.Create("A"), t, t.Participants[0].Id, DateTimeOffset.UnixEpoch, UserId.New()), players[0].Id);
     }
 
     [Fact]

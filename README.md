@@ -110,19 +110,19 @@ On a server the release sets `IDENTITY_BASE_URI` for `docker-compose.yml`, a hos
 
 A device stays signed in with a refresh token (`offline_access`), kept in the browser until sign out.
 
-The provider needs the client with the scopes `openid profile email roles pro-pair-api offline_access` (refresh tokens allowed and stored in its database; deploy it before the app, otherwise sign-in fails) and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Without a sign-in everything else works through links.
+The provider needs the client with the scopes `openid profile email roles pro-pair-api offline_access` (refresh tokens allowed and stored in its database; deploy it before the app, otherwise sign-in fails) and the redirect URIs `{app}/authentication/login-callback` and `{app}/authentication/logout-callback` (local: `http://localhost:5054`). Admins carry the role `admin` and get `/admin` (sync, job dashboard). Starting a team, managing it and every kind of pairing need a sign-in; rating, notes and the PDF work for guests with the team's invite link.
 
 ## Status (POC)
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
 - `/demo`: preparation of Germany at ETC 2026 (real teams and lists, players by nickname, invented ratings), shared by all visitors, with matrix, pairing and PDF export (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
-- One team per tournament: the tournament then opens it directly. "Leave team" gets out again; while nobody else is a member the preparation can be deleted, which frees the team.
-- Start page: tournament search; recently opened preparations, or signed in the next tournament with progress and the to-dos over all teams.
-- URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`, opened with `?k={token}`.
-- Share (preparation page): revocable links (edit or read, with a label) and registered users; "Who has access" with remove and revoke.
-- Signed in, "That's us" makes no link: members get in by their login, links are made under Share.
-- Edit/read link without login; signed in, opening a link adds the team to the profile (`/me`).
+- One team per tournament and account: the tournament then opens it directly. "⋯ → Change team" gets out again.
+- Start page: tournament search; signed in the next tournament with progress and the to-dos over all teams, otherwise the preparations visited as a guest.
+- URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`; members open them as they are, guests with `?k={token}`.
+- Access (design #77): whoever starts a team is its admin; admins manage people and the one invite link `/invite/{token}` (generate, reset, optional end). The link page offers "Accept invite" (sign in, become a member) or "Continue as guest".
+- Guests: rating, notes, list marks, PDF. Pairing and managing are refused by the server (a guest may still read a pairing: the invited side of an online pairing shows its board).
+- A database from before design #77 has to be wiped (members and links are stored differently).
 
 ## Pairing recommendations: the algorithm
 
@@ -212,7 +212,6 @@ Internet connections at tournaments are often gone. Pairing must therefore never
 - **Everything pre-calculated:** When opening, the round values of every mode are loaded. Recommendations are remembered per mode and state; after the shown mode, the device calculates the others in the background. Switching modes and undo are therefore instant.
 - **Recommendations offline:** The expensive part (value of every round start, at 8v8 at most 5,685 numbers) is calculated once in the backend when opening (`GET …/pairing/values?mode=`) and cached in the browser. Afterwards the device only recalculates the current step, without network.
 - **Opened without network:** The last saved state from the device is used.
-- **Viewers** (read link) fetch the state every 15 s.
 - Status shown below the title: "Saved" / "Not saved yet – sent as soon as the network is back" / "Offline".
 
 - **PWA:** A service worker caches the app files (only in the published build; in development mode it deliberately caches nothing). After the first visit the app also starts without network, including reloads, and loads the last saved pairing state from the device. It can be installed on the phone via "Add to Home Screen" like an app.

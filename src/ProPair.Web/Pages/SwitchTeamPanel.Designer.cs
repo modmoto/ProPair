@@ -78,15 +78,6 @@ namespace ProPair.Web.Texts {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Switch to this other preparation of {0}?.
-        /// </summary>
-        internal static string SwitchToThisOtherPreparationOfArg0 {
-            get {
-                return ResourceManager.GetString("SwitchToThisOtherPreparationOfArg0", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Yours is deleted, with its ratings and notes..
         /// </summary>
         internal static string YoursIsDeletedWithItsRatings {
@@ -101,15 +92,6 @@ namespace ProPair.Web.Texts {
         internal static string YouLeaveYoursItStays {
             get {
                 return ResourceManager.GetString("YouLeaveYoursItStays", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to You are the only one who can edit it. Add someone with edit rights under Share first..
-        /// </summary>
-        internal static string YouAreTheOnlyOneWhoCanEdit {
-            get {
-                return ResourceManager.GetString("YouAreTheOnlyOneWhoCanEdit", resourceCulture);
             }
         }
 
@@ -130,6 +112,14 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("KeepMine", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are its only admin and others are in it. Make somebody else admin there first..
+        /// </summary>
+        internal static string YouAreTheOnlyAdmin {
+            get {
+                return ResourceManager.GetString("YouAreTheOnlyAdmin", resourceCulture);
+            }
+        }
     }
 }

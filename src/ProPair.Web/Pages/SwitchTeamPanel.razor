@@ -1,20 +1,16 @@
-@* Opening a second team in a tournament: switch to it, or keep the one we have. *@
+@* Accepting an invite while preparing another team in this tournament: switch, or keep the one we have. *@
 
 <div class="confirm leave" role="alert">
-    <span><strong>@string.Format(Texts.SwitchTeamPanel.YouAlreadyPrepareArg0, Other.Prep.Own.Name)</strong></span>
+    <span><strong>@string.Format(Texts.SwitchTeamPanel.YouAlreadyPrepareArg0, Other.TeamName)</strong></span>
     @if (!Other.CanRelease)
     {
-        <span>@Texts.SwitchTeamPanel.YouAreTheOnlyOneWhoCanEdit</span>
+        <span>@Texts.SwitchTeamPanel.YouAreTheOnlyAdmin</span>
     }
     else
     {
         <span>
-            @(SameTeam
-                ? string.Format(Texts.SwitchTeamPanel.SwitchToThisOtherPreparationOfArg0, Current.Own.Name)
-                : string.Format(Texts.SwitchTeamPanel.SwitchToArg0, Current.Own.Name))
-            @(Other.Deletes
-                ? Texts.SwitchTeamPanel.YoursIsDeletedWithItsRatings
-                : Texts.SwitchTeamPanel.YouLeaveYoursItStays)
+            @string.Format(Texts.SwitchTeamPanel.SwitchToArg0, TeamName)
+            @(Other.Deletes ? Texts.SwitchTeamPanel.YoursIsDeletedWithItsRatings : Texts.SwitchTeamPanel.YouLeaveYoursItStays)
         </span>
         <button class="btn @(Other.Deletes ? "danger" : "primary")" disabled="@Busy" @onclick="OnSwitch">@Texts.SwitchTeamPanel.Switch</button>
     }
@@ -22,11 +18,10 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired] public PreparationDto Current { get; set; } = null!;
-    [Parameter, EditorRequired] public OtherTeam Other { get; set; } = null!;
+    /// <summary>The team of the invite.</summary>
+    [Parameter, EditorRequired] public string TeamName { get; set; } = "";
+    [Parameter, EditorRequired] public OtherCopyDto Other { get; set; } = null!;
     [Parameter] public bool Busy { get; set; }
     [Parameter] public EventCallback OnSwitch { get; set; }
     [Parameter] public EventCallback OnKeep { get; set; }
-
-    private bool SameTeam => Current.Own.Id == Other.Prep.Own.Id;
 }

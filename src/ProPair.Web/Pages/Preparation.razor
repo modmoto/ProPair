@@ -21,15 +21,10 @@ else if (_prep is null)
 {
     <p>@Texts.Preparation.Loading</p>
 }
-else if (_other is not null)
-{
-    <h1>@_prep.TournamentName</h1>
-    <SwitchTeamPanel Current="_prep" Other="_other" Busy="_busy" OnSwitch="SwitchAsync" OnKeep="KeepAsync" />
-}
 else
 {
     <div class="prephead">
-        @if (_prep.CanEdit && !_prep.IsShowcase)
+        @if (!_prep.IsGuest && !_prep.IsShowcase)
         {
             @* the tournament page would lead straight back here *@
             <a class="link" href="@Routes.Tournaments">← @Texts.Preparation.Tournaments</a>
@@ -39,7 +34,7 @@ else
             <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← @Texts.Preparation.Tournament</a>
         }
         <span class="headactions">
-        @if (_prep.CanEdit)
+        @if (_prep.IsAdmin)
         {
             <button class="btn primary sharebutton" @onclick="() => _sharing = true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -59,12 +54,19 @@ else
         {
             <div class="menubackdrop" @onclick="() => _menu = false"></div>
             <div class="menu">
-                <button @onclick="OpenLeave">@(_prep.CanEdit ? Texts.Preparation.ChangeTeam : Texts.Preparation.LeaveTeam)</button>
+                <button @onclick="OpenLeave">@(_prep.IsGuest ? Texts.Preparation.LeaveTeam : Texts.Preparation.ChangeTeam)</button>
             </div>
         }
     </div>
     <h1>@_prep.TournamentName</h1>
-    <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.CanEdit ? "" : "· " + Texts.Preparation.ReadOnly)</p>
+    <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.IsGuest ? "· " + Texts.Preparation.Guest : "")</p>
+    @if (_prep.IsGuest && Key is not null)
+    {
+        <div class="signin-hint">
+            <span>@Texts.Preparation.YouAreHereAsAGuest</span>
+            <a class="btn" href="@Routes.TeamInvite(Key)">@Texts.Preparation.AcceptInvite</a>
+        </div>
+    }
     @if (_claimed && !_leaving)
     {
         <div class="claimed" role="status">
@@ -83,15 +85,13 @@ else
     {
         <DemoBanner />
     }
-    @if (_prep.CanEdit)
-    {
-        <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null" />
-    }
+    <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
+              NotPlaying="_notPlaying" OnNotPlaying="SelectNotPlayingAsync" />
 
-    @if (_prep.CanEdit)
+    @if (_prep.IsAdmin)
     {
         <button class="accessrow" @onclick="() => _sharing = true">
-            <span>@Texts.Preparation.Access: <strong>@AccessSummary</strong></span>
+            <span>@Texts.Preparation.Access: <strong>@(_prep.MemberCount == 1 ? Texts.Preparation.T1Person : string.Format(Texts.Preparation.Arg0People, _prep.MemberCount))</strong></span>
             <span class="manage">@Texts.Preparation.Manage</span>
         </button>
     }
@@ -167,38 +167,9 @@ else
     private bool _leaving;
     private bool _menu;
     private bool _claimed;          // "That's us" was just tapped
-    private OtherTeam? _other;      // a second team in this tournament: asked before anything else
-    private bool _busy;
+    private bool _notPlaying;
 
     private void OpenLeave() => (_menu, _leaving) = (false, true);
-
-    private Task SwitchAsync() => ChooseAsync(async () =>
-    {
-        await Switch.ReleaseAsync(_other!);
-        _other = null;
-        await LoadAsync();
-    });
-
-    /// <summary>Back to the team we had; the one just opened is left (never deleted: we did not start it here).</summary>
-    private Task KeepAsync() => ChooseAsync(async () =>
-    {
-        if (_prep!.CallerName is not null && _prep.CanLeave) await Api.LeaveTeamAsync(_prep.PreparationId);
-        await Known.ForgetPreparationAsync(_prep.PreparationId, _at); // or it would be asked again over there
-        Nav.NavigateTo(Routes.Preparation(_other!.At), replace: true);
-    });
-
-    private async Task ChooseAsync(Func<Task> choose)
-    {
-        _busy = true;
-        try { await choose(); }
-        catch (ApiException e) { (_other, _error) = (null, e.Message); }
-        catch (HttpRequestException) { (_other, _error) = (null, Texts.Preparation.NoConnection); }
-        finally { _busy = false; }
-    }
-
-    private string AccessSummary =>
-        (_prep!.MemberCount == 1 ? Texts.Preparation.T1Person : string.Format(Texts.Preparation.Arg0People, _prep.MemberCount)) + " · " +
-        (_prep.LinkCount == 1 ? Texts.Preparation.T1Link : string.Format(Texts.Preparation.Arg0Links, _prep.LinkCount));
 
     /// <summary>The counts changed – or our own way in did.</summary>
     private async Task CloseSharingAsync()
@@ -211,7 +182,7 @@ else
     /// Without a sign-in, editing needs to know who you are before you can open an opponent; signed in, your name
     /// is the author anyway.
     /// </summary>
-    private bool Locked => _prep!.CanEdit && _me is null && _prep.CallerName is null;
+    private bool Locked => _me is null && !_notPlaying && _prep!.CallerName is null;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -220,7 +191,7 @@ else
         if (at == _at) return;
         _at = at;
         (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
-        (_other, _menu, _claimed) = (null, false, Switch.TakeClaimed(at));
+        (_menu, _claimed, _notPlaying) = (false, Switch.TakeClaimed(at), false);
         await LoadAsync();
     }
 
@@ -230,26 +201,20 @@ else
         try
         {
             var prep = await Api.GetPreparationAsync(at);
-            // one team per tournament: an untouched copy of our own goes without a word, anything else is asked
-            while (prep.CanEdit && !prep.IsShowcase && await Switch.OtherAsync(prep) is { } other)
-            {
-                if (!other.SwitchesSilently)
-                {
-                    if (at == _at) (_prep, _other) = (prep, other);
-                    return;
-                }
-                await Switch.ReleaseAsync(other);
-                prep = await Api.GetPreparationAsync(at);
-            }
             var meId = await Me.GetOrPickForDemoAsync(prep.Own, prep.IsShowcase);
             // second round with "me": adds my progress and sorts what I still have to rate to the top
-            if (meId is not null) prep = await Api.GetPreparationAsync(at, meId);
+            // picked on this device before the account knew (as a guest): the account takes it over
+            if (meId is { } choice && prep is { IsGuest: false, CallerName: not null, MyPlayerId: null, NotPlaying: false }
+                && (choice == WhoAmI.NotPlaying || prep.Own.Players.Any(p => p.Id == choice)))
+                await Api.SetMyPlayerAsync(at, choice == WhoAmI.NotPlaying ? null : choice, choice == WhoAmI.NotPlaying);
+            if (meId is { } picked && picked != WhoAmI.NotPlaying) prep = await Api.GetPreparationAsync(at, meId);
             if (at != _at) return;
             _prep = prep;
-            _me = prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
+            _notPlaying = prep.NotPlaying || (prep.MyPlayerId is null && meId == WhoAmI.NotPlaying);
+            _me = _notPlaying ? null : prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
             var current = at with { Tournament = prep.TournamentSlug };
             if (!prep.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
-                await Known.RememberAsync(current, prep.CanEdit, prep.TournamentName, prep.Own.Name, prep.PreparationId);
+                await Known.TrackAsync(current, prep.IsGuest, prep.TournamentName, prep.Own.Name, prep.PreparationId);
             await Overviews.RememberAsync(current, prep);
             if (current != at) Nav.NavigateTo(Routes.Preparation(current), replace: true); // renamed tournament
         }
@@ -262,13 +227,25 @@ else
         catch (HttpRequestException) { _error = Texts.Preparation.NoConnectionTheOverviewNeedsTheNetwork; }
     }
 
-    private async Task SelectMeAsync(PlayerDto player)
+    private Task SelectMeAsync(PlayerDto player)
     {
-        _me = player;
-        await Me.SetAsync(_prep!.Own.Id, player.Id);
+        (_me, _notPlaying) = (player, false);
+        return StoreMeAsync(player.Id, player.Id, false);
+    }
+
+    private Task SelectNotPlayingAsync()
+    {
+        (_me, _notPlaying) = (null, true);
+        return StoreMeAsync(WhoAmI.NotPlaying, null, true);
+    }
+
+    /// <summary>Kept on the device and, signed in, with the account.</summary>
+    private async Task StoreMeAsync(Guid onDevice, Guid? player, bool notPlaying)
+    {
+        await Me.SetAsync(_prep!.Own.Id, onDevice);
         if (_prep.CallerName is not null)
         {
-            try { await Api.SetMyPlayerAsync(_at, player.Id); }
+            try { await Api.SetMyPlayerAsync(_at, player, notPlaying); }
             catch (ApiException e) { _error = e.Message; }
             catch (HttpRequestException) { _error = Texts.Preparation.NoConnection; }
         }

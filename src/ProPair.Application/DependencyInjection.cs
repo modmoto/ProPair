@@ -22,7 +22,9 @@ public static class DependencyInjection
         services.AddScoped<GetTournament>();
         services.AddScoped<StartPreparation>();
         services.AddScoped<ListTeamClaims>();
-        services.AddScoped<TakeBackPreparation>();
+        services.AddScoped<DeletePreparation>();
+        services.AddScoped<GetInvite>();
+        services.AddScoped<AcceptInvite>();
         services.AddScoped<GetPreparation>();
         services.AddScoped<GetMatrix>();
         services.AddScoped<SetRating>();
@@ -33,8 +35,8 @@ public static class DependencyInjection
         services.AddScoped<SetMyPlayer>();
         services.AddScoped<LeaveTeam>();
         services.AddScoped<GetAccess>();
-        services.AddScoped<CreateShareLink>();
-        services.AddScoped<RevokeShareLink>();
+        services.AddScoped<CreateInviteLink>();
+        services.AddScoped<SetInviteExpiry>();
         services.AddScoped<SearchPeople>();
         services.AddScoped<SetMemberAccess>();
         services.AddScoped<RemoveMember>();

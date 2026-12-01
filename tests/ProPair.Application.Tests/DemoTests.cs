@@ -26,7 +26,7 @@ public class DemoTests
         Assert.Equal(first.Key, second.Key);
         Assert.Single(await _store.ListAsync());
         var view = await Overview.ExecuteAsync(At(first), first.Own.Roster[0].Id);
-        Assert.Equal(AccessLevel.Edit, view.Access);
+        Assert.Equal(AccessLevel.Member, view.Access); // pairing too, without an account
         Assert.All(view.Opponents, o => Assert.True(o.Team.Rated > 0));
         Assert.False(view.Opponents[0].Mine!.Value.IsComplete); // something left to rate
         Assert.NotEmpty(view.Preparation.PlayerNotes);
@@ -62,7 +62,7 @@ public class DemoTests
         var demo = await Open.ExecuteAsync();
 
         Assert.NotEqual(imported.Id, demo.Tournament.Id);
-        Assert.Equal(AccessLevel.None, mine.Preparation.AccessFor(demo.Key));
+        Assert.Equal(AccessLevel.None, mine.Preparation.AccessFor(demo.Key, _clock.Now));
         Assert.Empty(await _store.ListAsync(mine.Preparation.Id));
     }
 
@@ -78,18 +78,16 @@ public class DemoTests
     }
 
     [Fact]
-    public async Task Gets_a_new_link_when_the_last_edit_link_is_gone()
+    public async Task Nobody_manages_the_demo_or_joins_it()
     {
         var demo = await Open.ExecuteAsync();
         var user = await new SignInUser(_store).ExecuteAsync("sub", "Visitor");
-        var preparation = (await _store.ListByParticipantAsync(demo.Tournament.Id, demo.Own.Id)).Single();
-        preparation.Join(user.Id, AccessLevel.Edit, _clock.Now);
-        foreach (var link in preparation.Links.ToList())
-            preparation.RevokeLink(link.Id, new Actor(user.Id, AccessLevel.Edit), null);
 
-        var again = await Open.ExecuteAsync();
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            new CreateInviteLink(_store, _store, _clock).ExecuteAsync(At(demo) with { Caller = user }));
+        var delete = new DeletePreparation(_store, _store, _store, _store, _store, _store, _clock);
+        await new AcceptInvite(_store, _store, _store, _store, delete, _clock).ExecuteAsync(demo.Key, user);
 
-        Assert.NotEqual(demo.Key, again.Key);
-        Assert.Equal(AccessLevel.Edit, (await Overview.ExecuteAsync(At(again))).Access);
+        Assert.Empty(await new GetProfile(_store, _store).ExecuteAsync(user));
     }
 }

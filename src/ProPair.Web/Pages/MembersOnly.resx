@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PairingNeedsAnAccount" xml:space="preserve"><value>Pairing needs an account</value></data>
+  <data name="RatingAndNotesWorkAsAGuest" xml:space="preserve"><value>As a guest you can rate, write notes and download the PDF.</value></data>
+  <data name="AcceptInvite" xml:space="preserve"><value>Accept invite</value></data>
+  <data name="AskAnAdminForTheInviteLink" xml:space="preserve"><value>Ask an admin of the team for the invite link.</value></data>
+</root>

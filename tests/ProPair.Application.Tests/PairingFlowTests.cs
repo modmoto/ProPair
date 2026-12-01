@@ -12,7 +12,7 @@ public class PairingFlowTests
 {
     private readonly InMemoryStore _store = new();
 
-    private async Task<(PreparationRef Edit, PreparationRef Read, string Opp, MatrixView View)> SetUpAsync()
+    private async Task<(PreparationRef Edit, PreparationRef Guest, string Opp, MatrixView View)> SetUpAsync()
     {
         var tournament = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-trio-2026"))!;
         var own = tournament.Participants[0];
@@ -23,7 +23,7 @@ public class PairingFlowTests
         var setRating = new SetRating(getMatrix, _store, new FixedClock());
         foreach (var o in opp.Roster)
             await setRating.ExecuteAsync(prep.Edit, opp.Slug, new CellKey(own.Roster[0].Id, o.Id), "plus", "Captain");
-        return (prep.Edit, prep.Read, opp.Slug, await getMatrix.ExecuteAsync(prep.Edit, opp.Slug));
+        return (prep.Edit, prep.Guest, opp.Slug, await getMatrix.ExecuteAsync(prep.Edit, opp.Slug));
     }
 
     private GetPairing GetPairing => new(new GetMatrix(_store, _store, _store, new FixedClock()), _store, new DefaultPairingAdvisorProvider());

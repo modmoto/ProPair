@@ -34,6 +34,9 @@ public interface IPreparationRepository
     Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default);
     Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default);
 
+    /// <summary>The preparation whose invite link has this token, valid or expired.</summary>
+    Task<Preparation?> FindByInviteTokenAsync(string token, CancellationToken ct = default);
+
     /// <summary>Every copy of one team: anybody may start their own.</summary>
     Task<IReadOnlyList<Preparation>> ListByParticipantAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
         CancellationToken ct = default);

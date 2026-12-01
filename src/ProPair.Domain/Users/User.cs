@@ -15,6 +15,9 @@ public sealed class User : AggregateRoot<UserId>
     public const int MinSearchLength = 3;
     public const string NoName = "Unnamed";
 
+    /// <summary>The stored "player" of somebody who does not play: coach, NPC.</summary>
+    private const string NotPlaying = "";
+
     private readonly Dictionary<PreparationId, string> _playerLinks;
 
     /// <summary>The identity provider's stable id of this account.</summary>
@@ -62,11 +65,18 @@ public sealed class User : AggregateRoot<UserId>
         _playerLinks[preparation] = linked.Name;
     }
 
+    /// <summary>"I don't play": nobody's row is mine, whatever the names say.</summary>
+    public void LinkNonPlaying(PreparationId preparation) => _playerLinks[preparation] = NotPlaying;
+
+    public bool IsNonPlaying(PreparationId preparation) =>
+        _playerLinks.TryGetValue(preparation, out var name) && name == NotPlaying;
+
     public void UnlinkPlayer(PreparationId preparation) => _playerLinks.Remove(preparation);
 
     /// <summary>The linked player; without a link the one whose name matches ours, if that is unambiguous.</summary>
     public Player? PlayerIn(PreparationId preparation, Participant own)
     {
+        if (IsNonPlaying(preparation)) return null;
         var players = own.Roster.Where(p => !p.IsDummy).ToList();
         if (_playerLinks.TryGetValue(preparation, out var name) &&
             players.FirstOrDefault(p => Same(p.Name, name)) is { } linked)

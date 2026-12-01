@@ -6,11 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Usuń zestawienie</value></data>
   <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>jeśli {0} nie jest twoją drużyną: oceny i notatki przepadają, a linki przestają działać.</value></data>
-  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>zostawia zestawienie innym. Żeby wrócić, potrzebujesz linku albo kogoś, kto cię doda.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Tylko ty możesz edytować. Dodaj kogoś z prawem edycji w Udostępnij albo usuń tam pozostałych.</value></data>
+  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>przygotowania zostają dla innych. Żeby wrócić, potrzebujesz linku z zaproszeniem albo admin musi cię dodać.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Usuń zestawienie</value></data>
   <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
-  <data name="OnlyLeave" xml:space="preserve"><value>Tylko wyjdź</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Opuść drużynę</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+  <data name="T1OtherMemberLosesItToo" xml:space="preserve"><value>Usunąć dla wszystkich? Straci je też 1 inna osoba.</value></data>
+  <data name="Arg0OtherMembersLoseItToo" xml:space="preserve"><value>Usunąć dla wszystkich? Stracą je też inne osoby: {0}.</value></data>
+  <data name="DeleteForEverybody" xml:space="preserve"><value>Usuń dla wszystkich</value></data>
+  <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>to urządzenie zapomina link.</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Jesteś jedynym adminem. Najpierw zrób adminem kogoś innego.</value></data>
 </root>

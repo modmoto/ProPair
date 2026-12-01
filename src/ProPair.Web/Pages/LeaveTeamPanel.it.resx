@@ -6,11 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Elimina la preparazione</value></data>
   <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>se {0} non è la tua squadra: valutazioni e note vanno perse e i link smettono di funzionare.</value></data>
-  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>mantiene la preparazione per gli altri. Per rientrare ti serve un link, o qualcuno ti aggiunge.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Sei l'unico che può modificare. Aggiungi qualcuno con i diritti di modifica in Condividi, o rimuovi gli altri lì.</value></data>
+  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>la preparazione resta per gli altri. Per rientrare ti serve il link d'invito, o un admin ti aggiunge.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Elimina preparazione</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
-  <data name="OnlyLeave" xml:space="preserve"><value>Solo esci</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Esci dalla squadra</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
+  <data name="T1OtherMemberLosesItToo" xml:space="preserve"><value>Eliminare per tutti? Anche 1 altro membro la perde.</value></data>
+  <data name="Arg0OtherMembersLoseItToo" xml:space="preserve"><value>Eliminare per tutti? Anche altri {0} membri la perdono.</value></data>
+  <data name="DeleteForEverybody" xml:space="preserve"><value>Elimina per tutti</value></data>
+  <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>questo dispositivo dimentica il link.</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Sei l'unico admin. Prima nomina admin qualcun altro.</value></data>
 </root>

@@ -2,30 +2,41 @@
 @inject NavigationManager Nav
 @inject TeamSwitch Switch
 
-@* The way out of a team: take "That's us" back (deletes one's own copy) or just leave. *@
+@* The ways out of a team: admins delete it (for everybody), members and guests leave. *@
 
 <div class="confirm leave" role="alert">
-    @if (CanDelete)
+    @if (_deleting)
     {
-        <span>
-            <strong>@Texts.LeaveTeamPanel.DeleteThePreparation</strong> @string.Format(Texts.LeaveTeamPanel.IfArg0IsNotYourTeamRatingsAnd, Prep.Own.Name)
-        </span>
+        <span><strong>@(Others == 1 ? Texts.LeaveTeamPanel.T1OtherMemberLosesItToo : string.Format(Texts.LeaveTeamPanel.Arg0OtherMembersLoseItToo, Others))</strong></span>
+        <button class="btn danger" disabled="@_busy" @onclick="DeleteAsync">@Texts.LeaveTeamPanel.DeleteForEverybody</button>
     }
-    @if (Prep.CanLeave)
+    else
     {
-        <span><strong>@LeaveLabel</strong> @Texts.LeaveTeamPanel.KeepsThePreparationForOthersToGetBack</span>
-    }
-    @if (!CanDelete && !Prep.CanLeave)
-    {
-        <span>@Texts.LeaveTeamPanel.YouAreTheOnlyOneWhoCanEdit</span>
-    }
-    @if (CanDelete)
-    {
-        <button class="btn danger" disabled="@_busy" @onclick="TakeBackAsync">@Texts.LeaveTeamPanel.DeletePreparation</button>
-    }
-    @if (Prep.CanLeave)
-    {
-        <button class="btn" disabled="@_busy" @onclick="LeaveAsync">@LeaveLabel</button>
+        @if (Prep.CanDelete)
+        {
+            <span>
+                <strong>@Texts.LeaveTeamPanel.DeleteThePreparation</strong> @string.Format(Texts.LeaveTeamPanel.IfArg0IsNotYourTeamRatingsAnd, Prep.Own.Name)
+            </span>
+        }
+        @if (Prep.CanLeave)
+        {
+            <span>
+                <strong>@Texts.LeaveTeamPanel.LeaveTeam</strong>
+                @(Prep.IsGuest ? Texts.LeaveTeamPanel.ThisDeviceForgetsTheLink : Texts.LeaveTeamPanel.KeepsThePreparationForOthersToGetBack)
+            </span>
+        }
+        else if (Prep.MemberCount > 1)
+        {
+            <span>@Texts.LeaveTeamPanel.YouAreTheOnlyAdmin</span>
+        }
+        @if (Prep.CanDelete)
+        {
+            <button class="btn danger" disabled="@_busy" @onclick="AskOrDeleteAsync">@Texts.LeaveTeamPanel.DeletePreparation</button>
+        }
+        @if (Prep.CanLeave)
+        {
+            <button class="btn" disabled="@_busy" @onclick="LeaveAsync">@Texts.LeaveTeamPanel.LeaveTeam</button>
+        }
     }
     <button class="btn" disabled="@_busy" @onclick="OnCancel">@Texts.LeaveTeamPanel.Cancel</button>
     @if (_error is not null)
@@ -40,21 +51,22 @@
     [Parameter] public EventCallback OnCancel { get; set; }
 
     private bool _busy;
+    private bool _deleting;   // others are in it: asked a second time
     private string? _error;
 
-    private bool _mine;
+    private int Others => Prep.MemberCount - 1;
 
-    /// <summary>Only whoever started a copy deletes it; somebody who came by link just leaves.</summary>
-    private bool CanDelete => _mine && Prep.CanTakeBack;
+    private Task AskOrDeleteAsync()
+    {
+        if (Others <= 0) return DeleteAsync();
+        _deleting = true;
+        return Task.CompletedTask;
+    }
 
-    private string LeaveLabel => CanDelete ? Texts.LeaveTeamPanel.OnlyLeave : Texts.LeaveTeamPanel.LeaveTeam;
-
-    protected override async Task OnParametersSetAsync() => _mine = await Switch.IsMineAsync(Prep, At);
-
-    private Task TakeBackAsync() => GoAsync(() => Api.TakeBackPreparationAsync(At));
+    private Task DeleteAsync() => GoAsync(() => Api.DeletePreparationAsync(At));
 
     private Task LeaveAsync() => GoAsync(() =>
-        Prep.CallerName is null ? Task.CompletedTask : Api.LeaveTeamAsync(Prep.PreparationId));
+        Prep.IsGuest || Prep.CallerName is null ? Task.CompletedTask : Api.LeaveTeamAsync(Prep.PreparationId));
 
     private async Task GoAsync(Func<Task> exit)
     {
@@ -64,7 +76,7 @@
         {
             await exit();
             // otherwise the device would open the team again right away
-            await Switch.ForgetAsync(At, Prep);
+            await Switch.ForgetAsync(At, Prep.PreparationId, Prep.Opponents.Select(o => o.Participant.Slug));
             Nav.NavigateTo(Routes.Tournament(At.Tournament), replace: true);
         }
         catch (ApiException e) { _error = e.Message; }

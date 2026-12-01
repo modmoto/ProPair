@@ -1,0 +1,30 @@
+@inject Session Session
+@inject NavigationManager Nav
+
+@* A guest at something that takes an account: every kind of pairing. *@
+
+<section class="members-only">
+    <h2>@Texts.MembersOnly.PairingNeedsAnAccount</h2>
+    <p>@Texts.MembersOnly.RatingAndNotesWorkAsAGuest</p>
+    @if (InviteToken is not null)
+    {
+        <a class="btn primary" href="@Routes.TeamInvite(InviteToken)">@Texts.MembersOnly.AcceptInvite</a>
+    }
+    else if (!_signedIn)
+    {
+        <SignInButton />
+    }
+    else
+    {
+        <p class="muted">@Texts.MembersOnly.AskAnAdminForTheInviteLink</p>
+    }
+</section>
+
+@code {
+    /// <summary>The link the guest is here with.</summary>
+    [Parameter] public string? InviteToken { get; set; }
+
+    private bool _signedIn;
+
+    protected override async Task OnInitializedAsync() => _signedIn = await Session.UserAsync() is not null;
+}

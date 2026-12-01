@@ -30,7 +30,7 @@ public class OnlinePairingFlowTests
 
     private GetMatrix GetMatrix => new(_store, _store, _store, _clock);
     private HostOnlinePairing Host => new(GetMatrix, _store, _online, _presence);
-    private GuestOnlinePairing Guest => new(_store, _store, _store, _online);
+    private GuestOnlinePairing Guest => new(_store, _store, _store, _online, _clock);
 
     private async Task<(Tournament Tournament, TestPreparation Prep, string Opp)> SetUpAsync()
     {
@@ -48,7 +48,7 @@ public class OnlinePairingFlowTests
         var second = await Host.CreateAsync(prep.Edit, opp);
 
         Assert.Equal(first.Pairing.InviteCode, second.Pairing.InviteCode);
-        await Assert.ThrowsAsync<ForbiddenException>(() => Host.CreateAsync(prep.Read, opp));
+        await Assert.ThrowsAsync<ForbiddenException>(() => Host.CreateAsync(prep.Guest, opp));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class OnlinePairingFlowTests
         var theirs = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[1].Id);
         var code = (await Host.CreateAsync(prep.Edit, opp)).Pairing.InviteCode.Value;
 
-        var simple = await Guest.JoinAsync(code, null, theirs.Read.Key, null); // reading is not enough
+        var simple = await Guest.JoinAsync(code, null, "not-their-link", null);
         Assert.Null(simple.View.Pairing.GuestPreparationId);
 
         var full = await Guest.JoinAsync(code, simple.SeatKey, theirs.Edit.Key, null);

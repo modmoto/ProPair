@@ -25,7 +25,7 @@
         {
             var mark = MarkAt(index);
             var editing = _editLine == index;
-            <div class="listline @(mark is null ? "" : $"mark-{mark.Color}") @(editing ? "editing" : "") @(CanEdit && IsUnit(line) ? "tappable" : "")"
+            <div class="listline @(mark is null ? "" : $"mark-{mark.Color}") @(editing ? "editing" : "") @(IsUnit(line) ? "tappable" : "")"
                  @onclick="() => StartEdit(index, line)">
                 <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>
                 @if (!string.IsNullOrEmpty(mark?.Note))
@@ -59,7 +59,7 @@
     </div>
 
     <h3>@Texts.ListPanel.Notes</h3>
-    <NoteEditor Note="Note" CanEdit="CanEdit" HasAuthor="HasAuthor"
+    <NoteEditor Note="Note" HasAuthor="HasAuthor"
                 Placeholder="@Texts.ListPanel.MoreNotesOnThisList" OnSave="OnSaveNote" />
     @Footer
 </section>
@@ -68,7 +68,6 @@
     [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
     [Parameter] public IReadOnlyList<ListMarkDto> Marks { get; set; } = [];
     [Parameter] public NoteDto? Note { get; set; }
-    [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool HasAuthor { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
@@ -129,7 +128,7 @@
 
     private void StartEdit(int index, string line)
     {
-        if (!CanEdit || !IsUnit(line)) return;
+        if (!IsUnit(line)) return;
         if (_editLine == index) { _editLine = null; return; }
         _editLine = index;
         _noteInput = MarkAt(index)?.Note;

@@ -32,32 +32,42 @@ public sealed class ProPairApi(HttpClient http)
     public async Task PinTournamentAsync(Guid? tournamentId) =>
         await EnsureAsync(await http.PutAsJsonAsync("api/me/pinned", new PinTournamentRequest(tournamentId)));
 
-    public async Task TakeBackPreparationAsync(PrepAddress at) =>
+    public async Task DeletePreparationAsync(PrepAddress at) =>
         await EnsureAsync(await http.DeleteAsync(Url(at, "")));
 
     public async Task LeaveTeamAsync(Guid preparationId) =>
         await EnsureAsync(await http.DeleteAsync($"api/me/teams/{preparationId}"));
 
-    public async Task SetMyPlayerAsync(PrepAddress at, Guid? playerId) =>
-        await EnsureAsync(await http.PutAsJsonAsync(Url(at, "/me"), new SetMyPlayerRequest(playerId)));
+    public async Task SetMyPlayerAsync(PrepAddress at, Guid? playerId, bool notPlaying = false) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, "/me"), new SetMyPlayerRequest(playerId, notPlaying)));
 
     public async Task<AccessDto> GetAccessAsync(PrepAddress at) =>
         await ReadAsync<AccessDto>(await http.GetAsync(Url(at, "/access")));
 
-    public async Task<ShareLinkDto> CreateShareLinkAsync(PrepAddress at, string level, string? label) =>
-        await ReadAsync<ShareLinkDto>(await http.PostAsJsonAsync(Url(at, "/links"), new CreateShareLinkRequest(level, label)));
+    /// <summary>Makes the invite link, or resets it.</summary>
+    public async Task<InviteLinkDto> CreateInviteAsync(PrepAddress at, int? validDays = null) =>
+        await ReadAsync<InviteLinkDto>(await http.PostAsJsonAsync(Url(at, "/invite"), new InviteValidityRequest(validDays)));
 
-    public async Task RevokeShareLinkAsync(PrepAddress at, Guid linkId) =>
-        await EnsureAsync(await http.DeleteAsync(Url(at, $"/links/{linkId}")));
+    public async Task SetInviteExpiryAsync(PrepAddress at, int? validDays) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, "/invite/expiry"), new InviteValidityRequest(validDays)));
 
     public async Task<IReadOnlyList<PersonDto>> SearchPeopleAsync(PrepAddress at, string text) =>
         await ReadAsync<List<PersonDto>>(await http.GetAsync(Url(at, "/people", ("q", text))));
 
-    public async Task SetMemberAsync(PrepAddress at, Guid userId, string level) =>
-        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/members/{userId}"), new SetMemberRequest(level)));
+    public async Task SetMemberAsync(PrepAddress at, Guid userId, bool isAdmin) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/members/{userId}"), new SetMemberRequest(isAdmin)));
 
     public async Task RemoveMemberAsync(PrepAddress at, Guid userId) =>
         await EnsureAsync(await http.DeleteAsync(Url(at, $"/members/{userId}")));
+
+    // the team's invite link
+
+    public async Task<InviteDto> GetTeamInviteAsync(string token) =>
+        await ReadAsync<InviteDto>(await http.GetAsync($"api/invites/{Uri.EscapeDataString(token)}"));
+
+    public async Task<AcceptedInviteDto> AcceptInviteAsync(string token, bool switchTeams) =>
+        await ReadAsync<AcceptedInviteDto>(await http.PostAsJsonAsync(
+            $"api/invites/{Uri.EscapeDataString(token)}/accept", new AcceptInviteRequest(switchTeams)));
 
     public async Task RequestUpcomingSyncAsync() => await EnsureAsync(await http.PostAsync("api/admin/sync", null));
 
@@ -234,16 +244,20 @@ public sealed class ProPairApi(HttpClient http)
         ErrorDto? error = null;
         try { error = await response.Content.ReadFromJsonAsync<ErrorDto>().ConfigureAwait(false); }
         catch (System.Text.Json.JsonException) { /* a refused sign-in comes without a body */ }
-        throw new ApiException(error?.Message ?? response.ReasonPhrase ?? "Request failed", response.StatusCode);
+        throw new ApiException(error?.Message ?? response.ReasonPhrase ?? "Request failed", response.StatusCode, error?.Code);
     }
 }
 
-public sealed class ApiException(string message, System.Net.HttpStatusCode? status = null) : Exception(message)
+public sealed class ApiException(string message, System.Net.HttpStatusCode? status = null, string? code = null)
+    : Exception(message)
 {
     /// <summary>The server refuses: when loading a preparation, this token (or none) does not open it.</summary>
     public bool IsNotFound => status == System.Net.HttpStatusCode.NotFound;
 
-    public bool IsNoAccess => status == System.Net.HttpStatusCode.Forbidden;
+    public bool IsNoAccess => status == System.Net.HttpStatusCode.Forbidden && !IsMembersOnly;
+
+    /// <summary>A guest tried something that takes an account.</summary>
+    public bool IsMembersOnly => code == ErrorDto.MembersOnly;
 
     /// <summary>The call needs a sign-in and came without a valid one.</summary>
     public bool IsSignedOut => status == System.Net.HttpStatusCode.Unauthorized;

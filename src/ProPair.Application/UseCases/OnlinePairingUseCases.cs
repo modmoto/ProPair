@@ -193,7 +193,7 @@ public sealed class HostOnlinePairing(
         CancellationToken ct)
     {
         var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
-        if (matrix.Access != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
+        if (matrix.Access < AccessLevel.Member) throw ForbiddenException.MembersOnly();
         return (matrix, () => pairings.FindAsync(matrix.Preparation.Id, matrix.Opponent.Id, ct));
     }
 
@@ -247,7 +247,7 @@ public sealed record JoinedSeat(string SeatKey, OnlineView View);
 
 public sealed class GuestOnlinePairing(
     IOnlinePairingRepository pairings, IPreparationRepository preparations, ITournamentRepository tournaments,
-    OnlinePairings online)
+    OnlinePairings online, IClock clock)
 {
     private async Task<OnlinePairing> FindAsync(string code, CancellationToken ct) =>
         await pairings.FindByCodeAsync(code.ToLowerInvariant(), ct) ?? throw OnlinePairings.SeatGone();
@@ -267,9 +267,9 @@ public sealed class GuestOnlinePairing(
     }
 
     /// <summary>
-    /// Takes the guest seat, or comes back to it. A <paramref name="preparationKey"/> or membership with edit rights on
-    /// the invited team's own preparation connects it: the result then reaches that team too. The invite code alone
-    /// opens nothing of that preparation.
+    /// Takes the guest seat, or comes back to it. A <paramref name="preparationKey"/> or membership of the invited
+    /// team's own preparation connects it: the result then reaches that team too. The invite code alone opens nothing
+    /// of that preparation.
     /// </summary>
     public async Task<JoinedSeat> JoinAsync(string code, string? seatKey, string? preparationKey, Domain.Users.User? caller,
         CancellationToken ct = default)
@@ -283,8 +283,8 @@ public sealed class GuestOnlinePairing(
         var pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => key = p.Join(seatKey, caller?.Id), ct);
 
         var copies = await preparations.ListByParticipantAsync(pairing.TournamentId, pairing.GuestParticipantId, ct);
-        var own = copies.FirstOrDefault(p => p.AccessFor(preparationKey) == AccessLevel.Edit)
-                  ?? copies.FirstOrDefault(p => caller is not null && p.AccessOf(caller.Id) == AccessLevel.Edit);
+        var own = copies.FirstOrDefault(p => p.AccessFor(preparationKey, clock.Now) != AccessLevel.None)
+                  ?? copies.FirstOrDefault(p => caller is not null && p.AccessOf(caller.Id) != AccessLevel.None);
         if (own is not null)
             pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => p.AttachGuestPreparation(own.Id), ct);
         return new JoinedSeat(key, await online.ViewAsync(pairing, PairingSide.Guest, ct));

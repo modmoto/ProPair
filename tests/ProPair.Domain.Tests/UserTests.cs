@@ -49,46 +49,16 @@ public class UserTests
     }
 
     [Fact]
-    public void Creator_and_last_editor_stay()
+    public void Whoever_does_not_play_has_no_row_whatever_the_names_say()
     {
-        UserId creator = UserId.New(), editor = UserId.New(), reader = UserId.New();
-        var preparation = NewPreparation(creator);
-        Actor ByCreator = Edits(creator), ByEditor = Edits(editor), ByReader = new(reader, AccessLevel.Read);
+        var team = Team("Florian", "Dana");
+        var user = User.Register("s", "Florian");
 
-        Assert.False(preparation.CanRemove(creator, ByCreator)); // the only editor
-        preparation.Join(editor, AccessLevel.Edit, Now);
-        preparation.Join(reader, AccessLevel.Read, Now);
+        user.LinkNonPlaying(Prep);
 
-        Assert.Throws<DomainException>(() => preparation.Remove(creator, ByEditor));
-        Assert.Throws<DomainException>(() => preparation.Remove(creator, new Actor(null, AccessLevel.Edit)));
-        Assert.Throws<DomainException>(() => preparation.SetMember(creator, AccessLevel.Read, ByEditor, Now));
-        Assert.Throws<DomainException>(() => preparation.Remove(editor, ByReader));
-        preparation.Remove(reader, ByReader);
-        preparation.Remove(creator, ByCreator); // may leave, another editor remains
-        Assert.False(preparation.CanRemove(editor, ByEditor));
-        Assert.False(preparation.CanRemove(editor, new Actor(null, AccessLevel.Edit)));
-        Assert.Throws<DomainException>(() => preparation.SetMember(editor, AccessLevel.Read, ByEditor, Now));
-    }
-
-    private static Actor Edits(UserId user) => new(user, AccessLevel.Edit);
-
-    [Fact]
-    public void Joining_never_takes_rights_away()
-    {
-        var preparation = NewPreparation();
-        var user = UserId.New();
-
-        Assert.True(preparation.Join(user, AccessLevel.Read, Now));
-        Assert.True(preparation.Join(user, AccessLevel.Edit, Now));
-        Assert.False(preparation.Join(user, AccessLevel.Read, Now));
-        Assert.False(preparation.Join(user, AccessLevel.None, Now));
-        Assert.Equal(AccessLevel.Edit, preparation.AccessOf(user));
-    }
-
-    private static Preparation NewPreparation(UserId? creator = null)
-    {
-        var tournament = new Tournament(TournamentId.New(), "x", "Cup", "t9a", null, null, [Team("a", "b", "c")]);
-        return Preparation.Start(ProPair.Domain.Teams.Team.Create("A"), tournament, tournament.Participants[0].Id, Now,
-            creator);
+        Assert.True(user.IsNonPlaying(Prep));
+        Assert.Null(user.PlayerIn(Prep, team));
+        user.LinkPlayer(Prep, team, team.Roster[1].Id);
+        Assert.False(user.IsNonPlaying(Prep));
     }
 }

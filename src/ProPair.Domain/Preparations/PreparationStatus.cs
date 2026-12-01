@@ -28,10 +28,10 @@ public sealed record ToDo(ToDoKind Kind, ParticipantId? Opponent = null, int Opp
 public sealed record PreparationStatus(RatingProgress Team, RatingProgress? Mine, IReadOnlyList<ToDo> ToDos)
 {
     /// <param name="me">The person's own player, if known.</param>
-    /// <param name="access">Without edit rights there is nothing to do.</param>
+    /// <param name="plays">False for coaches and NPCs: nobody asks them who they are or to rate a row.</param>
     /// <param name="rated">Rated cells per opposing team.</param>
-    public static PreparationStatus Of(Tournament tournament, Participant own, PlayerId? me, AccessLevel access,
-        IReadOnlyDictionary<ParticipantId, IReadOnlyCollection<CellKey>> rated)
+    public static PreparationStatus Of(Tournament tournament, Participant own, PlayerId? me,
+        IReadOnlyDictionary<ParticipantId, IReadOnlyCollection<CellKey>> rated, bool plays = true)
     {
         var ownIds = own.Roster.Select(p => p.Id).ToList();
         var opponents = tournament.Participants.Where(p => p.Id != own.Id && p.Roster.Count > 0).ToList();
@@ -45,26 +45,23 @@ public sealed record PreparationStatus(RatingProgress Team, RatingProgress? Mine
             .Aggregate(new RatingProgress(0, 0), (a, b) => new(a.Rated + b.Rated, a.Total + b.Total));
 
         var todos = new List<ToDo>();
-        if (access == AccessLevel.Edit)
+        if (me is null && plays) todos.Add(new ToDo(ToDoKind.PickPlayer));
+
+        IReadOnlyCollection<PlayerId> rows = me is { } id ? [id] : ownIds;
+        bool Untouched(Participant o, Player p) => !Cells(o).Any(c => c.OpponentPlayerId == p.Id && rows.Contains(c.OwnPlayerId));
+
+        todos.AddRange(opponents
+            .Where(o => o.Roster.Any(p => p.ListChangedAt is not null && Untouched(o, p)))
+            .Select(o => new ToDo(ToDoKind.NewList, o.Id)));
+
+        // without knowing the player there is no row to complete; new lists have their own entry,
+        // and nobody has to rate a placeholder
+        if (me is not null)
         {
-            if (me is null) todos.Add(new ToDo(ToDoKind.PickPlayer));
-
-            IReadOnlyCollection<PlayerId> rows = me is { } id ? [id] : ownIds;
-            bool Untouched(Participant o, Player p) => !Cells(o).Any(c => c.OpponentPlayerId == p.Id && rows.Contains(c.OwnPlayerId));
-
-            todos.AddRange(opponents
-                .Where(o => o.Roster.Any(p => p.ListChangedAt is not null && Untouched(o, p)))
-                .Select(o => new ToDo(ToDoKind.NewList, o.Id)));
-
-            // without knowing the player there is no row to complete; new lists have their own entry,
-            // and nobody has to rate a placeholder
-            if (me is not null)
-            {
-                var open = opponents
-                    .Where(o => o.Roster.Any(p => !p.IsDummy && p.ListChangedAt is null && Untouched(o, p)))
-                    .ToList();
-                if (open.Count > 0) todos.Add(new ToDo(ToDoKind.Unrated, open[0].Id, open.Count));
-            }
+            var open = opponents
+                .Where(o => o.Roster.Any(p => !p.IsDummy && p.ListChangedAt is null && Untouched(o, p)))
+                .ToList();
+            if (open.Count > 0) todos.Add(new ToDo(ToDoKind.Unrated, open[0].Id, open.Count));
         }
 
         return new PreparationStatus(Sum(ownIds), me is { } mine ? Sum([mine]) : null, todos);

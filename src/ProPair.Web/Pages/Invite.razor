@@ -1,0 +1,145 @@
+@page "/invite/{Token}"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject ProPairApi Api
+@inject NavigationManager Nav
+@inject Session Session
+@inject KnownPreparations Known
+@inject TeamSwitch Switch
+
+@* Where the team's link leads, on every click: accept it with an account, or go on as a guest. *@
+
+<PageTitle>ProPair – @Texts.Invite.Invitation</PageTitle>
+
+@if (_dead)
+{
+    <h1>@Texts.Invite.ThisLinkDoesNotWorkAnyMore</h1>
+    <p>@Texts.Invite.AskATeamMateForANewOne</p>
+    <a class="link" href="@Routes.Tournaments">@Texts.Invite.ToTheStartPage</a>
+}
+else if (_invite is null)
+{
+    @if (_error is null) { <p>@Texts.Invite.Loading</p> }
+}
+else
+{
+    <section class="teaminvite">
+        <p class="muted">@_invite.TournamentName</p>
+        <h1>@(_invite.InvitedBy is { } by
+                  ? string.Format(Texts.Invite.Arg0InvitedYouToArg1, by, _invite.TeamName)
+                  : string.Format(Texts.Invite.YouAreInvitedToArg0, _invite.TeamName))</h1>
+        @if (_invite.Other is { GoesSilently: false } other)
+        {
+            <SwitchTeamPanel TeamName="@_invite.TeamName" Other="other" Busy="_busy"
+                             OnSwitch="() => AcceptAsync(true)" OnKeep="KeepAsync" />
+        }
+        else
+        {
+            <button class="btn primary wide" disabled="@_busy" @onclick="() => AcceptAsync(false)">@Texts.Invite.AcceptInvite</button>
+            @if (!_signedIn)
+            {
+                <p class="muted">@Texts.Invite.SignInAndTheTeamStaysWithYou</p>
+                <button class="textbutton guest" disabled="@_busy" @onclick="ContinueAsGuestAsync">@Texts.Invite.ContinueAsGuest</button>
+            }
+        }
+    </section>
+}
+
+@if (_error is not null)
+{
+    <p class="error" role="alert">@_error</p>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    /// <summary>Set on the way back from signing in: "Accept invite" was tapped already.</summary>
+    [SupplyParameterFromQuery(Name = "accept")] public string? Accept { get; set; }
+
+    private InviteDto? _invite;
+    private bool _signedIn;
+    private bool _dead;
+    private bool _busy;
+    private string? _error;
+    private string? _loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded == Token) return;
+        _loaded = Token;
+        (_invite, _dead, _error) = (null, false, null);
+        try
+        {
+            _signedIn = await Session.UserAsync() is not null;
+            var invite = await Api.GetTeamInviteAsync(Token);
+            if (invite.IsMember)
+            {
+                // nothing to accept; without a sign-in that is the demo, which is open through its link
+                await OpenAsync(invite.TournamentSlug, invite.TeamSlug, _signedIn ? null : Token);
+                return;
+            }
+
+            _invite = invite;
+            if (_signedIn && Accept == "1" && invite.Other is null or { GoesSilently: true }) await AcceptAsync(false);
+        }
+        catch (ApiException e) when (e.IsNotFound)
+        {
+            await Known.ForgetKeyAsync(Token);
+            _dead = true;
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Invite.NoConnection; }
+    }
+
+    private async Task AcceptAsync(bool switchTeams)
+    {
+        if (!_signedIn)
+        {
+            Nav.NavigateToLogin("authentication/login", new InteractiveRequestOptions
+            {
+                Interaction = InteractionType.SignIn,
+                ReturnUrl = Nav.ToAbsoluteUri($"{Routes.TeamInvite(Token)}?accept=1").ToString(),
+            });
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            // what the other copy left on this device, looked up while we may still see it
+            var other = _invite!.Other is { } o
+                ? await Api.GetPreparationAsync(new PrepAddress(_invite.TournamentSlug, o.TeamSlug, null))
+                : null;
+            var accepted = await Api.AcceptInviteAsync(Token, switchTeams);
+            if (other is not null)
+                await Switch.ForgetAsync(new PrepAddress(other.TournamentSlug, _invite.Other!.TeamSlug, null),
+                    other.PreparationId, other.Opponents.Select(x => x.Participant.Slug));
+            await Known.ForgetKeyAsync(Token); // a member needs no link
+            await OpenAsync(accepted.TournamentSlug, accepted.TeamSlug, null);
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Invite.NoConnection; }
+        finally { _busy = false; }
+    }
+
+    private async Task ContinueAsGuestAsync()
+    {
+        var invite = _invite!;
+        var at = new PrepAddress(invite.TournamentSlug, invite.TeamSlug, Token);
+        await Known.RememberAsync(at, invite.TournamentName, invite.TeamName); // before anything can get lost
+        Nav.NavigateTo(Routes.Preparation(at));
+    }
+
+    private Task KeepAsync()
+    {
+        Nav.NavigateTo(Routes.Preparation(new PrepAddress(_invite!.TournamentSlug, _invite.Other!.TeamSlug, null)));
+        return Task.CompletedTask;
+    }
+
+    private Task OpenAsync(string tournament, string team, string? key)
+    {
+        // replaces this page: "back" must not run into it again
+        Nav.NavigateTo(Routes.Preparation(new PrepAddress(tournament, team, key)), replace: true);
+        return Task.CompletedTask;
+    }
+}

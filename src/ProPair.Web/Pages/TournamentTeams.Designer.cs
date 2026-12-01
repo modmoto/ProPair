@@ -230,24 +230,6 @@ namespace ProPair.Web.Texts {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Ask {0} for the team link..
-        /// </summary>
-        internal static string AskArg0ForTheTeamLink {
-            get {
-                return ResourceManager.GetString("AskArg0ForTheTeamLink", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Ask your team for the link..
-        /// </summary>
-        internal static string AskYourTeamForTheLink {
-            get {
-                return ResourceManager.GetString("AskYourTeamForTheLink", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Start my own.
         /// </summary>
         internal static string StartMyOwn {
@@ -264,6 +246,32 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("Cancel", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starting a team needs an account..
+        /// </summary>
+        internal static string StartingATeamNeedsAnAccount {
+            get {
+                return ResourceManager.GetString("StartingATeamNeedsAnAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for the invite link..
+        /// </summary>
+        internal static string AskArg0ForTheTeamLink {
+            get {
+                return ResourceManager.GetString("AskArg0ForTheTeamLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask your team for the invite link..
+        /// </summary>
+        internal static string AskYourTeamForTheLink {
+            get {
+                return ResourceManager.GetString("AskYourTeamForTheLink", resourceCulture);
+            }
+        }
     }
 }

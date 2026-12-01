@@ -81,6 +81,10 @@ internal sealed class PreparationRepository(MongoContext db) : IPreparationRepos
     public async Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default) =>
         await db.Preparations.Find(d => d.Id == id.Value).FirstOrDefaultAsync(ct) is { } d ? Mapping.ToDomain(d) : null;
 
+    public async Task<Preparation?> FindByInviteTokenAsync(string token, CancellationToken ct = default) =>
+        await db.Preparations.Find(d => d.Invite!.Token == token).FirstOrDefaultAsync(ct) is { } d
+            ? Mapping.ToDomain(d) : null;
+
     public async Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default) =>
         (await db.Preparations.Find(Builders<PreparationDoc>.Filter.ElemMatch(d => d.Members, m => m.UserId == user.Value))
             .ToListAsync(ct)).Select(Mapping.ToDomain).ToList();

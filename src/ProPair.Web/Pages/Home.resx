@@ -6,7 +6,6 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TeamPairingMatrix" xml:space="preserve"><value>Team pairing matrix</value></data>
   <data name="RecentlyOpened" xml:space="preserve"><value>Recently opened</value></data>
-  <data name="ReadOnly" xml:space="preserve"><value>read only</value></data>
   <data name="SignInToSeeYourToDosOn" xml:space="preserve"><value>Sign in to see your to-dos on every device.</value></data>
   <data name="YourTeamSPairingMatrix" xml:space="preserve"><value>Your team's pairing matrix</value></data>
   <data name="RateTheOpponentsTogetherThenPairAtThe" xml:space="preserve"><value>Rate the opponents together, then pair at the table on your phone – with recommendations, also offline.</value></data>
@@ -25,4 +24,6 @@
   <data name="TapThroughDefenderAttackersChoice" xml:space="preserve"><value>Tap through defender, attackers, choice.</value></data>
   <data name="NoConnectionTheTournamentSearchNeedsTheNetwork" xml:space="preserve"><value>No connection – the tournament search needs the network.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+  <data name="YouVisitedAsAGuest" xml:space="preserve"><value>You visited as a guest</value></data>
+  <data name="AcceptTheInvite" xml:space="preserve"><value>accept the invite</value></data>
 </root>

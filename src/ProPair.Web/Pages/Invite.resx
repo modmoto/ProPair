@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Invitation" xml:space="preserve"><value>Invitation</value></data>
+  <data name="ThisLinkDoesNotWorkAnyMore" xml:space="preserve"><value>This link does not work any more</value></data>
+  <data name="AskATeamMateForANewOne" xml:space="preserve"><value>Ask a team mate for a new one.</value></data>
+  <data name="ToTheStartPage" xml:space="preserve"><value>To the start page</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Arg0InvitedYouToArg1" xml:space="preserve"><value>{0} invited you to team {1}</value></data>
+  <data name="YouAreInvitedToArg0" xml:space="preserve"><value>You are invited to team {0}</value></data>
+  <data name="AcceptInvite" xml:space="preserve"><value>Accept invite</value></data>
+  <data name="SignInAndTheTeamStaysWithYou" xml:space="preserve"><value>You sign in once, and the team stays with you on every device.</value></data>
+  <data name="ContinueAsGuest" xml:space="preserve"><value>Continue as guest</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+</root>

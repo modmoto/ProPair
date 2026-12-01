@@ -6,11 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Vorbereitung löschen</value></data>
   <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>wenn {0} nicht dein Team ist: Bewertungen und Notizen gehen verloren, und Links funktionieren nicht mehr.</value></data>
-  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>behält die Vorbereitung für andere. Um wieder reinzukommen, brauchst du einen Link oder jemand fügt dich hinzu.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Nur du kannst bearbeiten. Füge unter Teilen jemanden mit Bearbeitungsrechten hinzu oder entferne dort die anderen.</value></data>
+  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>die Vorbereitung bleibt für die anderen. Zurück kommst du mit dem Einladungslink oder wenn ein Admin dich hinzufügt.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Vorbereitung löschen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="OnlyLeave" xml:space="preserve"><value>Nur verlassen</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Team verlassen</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
+  <data name="T1OtherMemberLosesItToo" xml:space="preserve"><value>Für alle löschen? 1 weiteres Mitglied verliert sie auch.</value></data>
+  <data name="Arg0OtherMembersLoseItToo" xml:space="preserve"><value>Für alle löschen? {0} weitere Mitglieder verlieren sie auch.</value></data>
+  <data name="DeleteForEverybody" xml:space="preserve"><value>Für alle löschen</value></data>
+  <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>dieses Gerät vergisst den Link.</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Du bist der einzige Admin. Mach erst jemand anderen zum Admin.</value></data>
 </root>

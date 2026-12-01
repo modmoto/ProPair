@@ -6,7 +6,6 @@
 @inject Preferences Prefs
 @inject NavigationManager Nav
 @inject KnownPreparations Known
-@inject TeamSwitch Switch
 @inject ListRulesStore RulesStore
 
 @*
@@ -34,6 +33,10 @@
 @if (_p is null)
 {
     @if (_error is not null) { <p class="error">@_error</p> } else { <p>@Texts.Pairing.Loading</p> }
+}
+else if (_p.IsGuest && !IsOnline)
+{
+    <MembersOnly InviteToken="@Key" />
 }
 else
 {
@@ -64,7 +67,7 @@ else
             <strong>@Format.Score(_p.FixedScore)</strong>
             <small>@_p.Games.Count/@_p.Own.Players.Count</small>
         </span>
-        @if (_p.CanEdit && !IsOnline)
+        @if (!IsOnline)
         {
             <button class="undo" disabled="@(_busy || _p.MoveCount == 0 && !HasLocalPick)" @onclick="UndoAsync"
                     title="@Texts.Pairing.Undo" aria-label="@Texts.Pairing.Undo">
@@ -90,7 +93,7 @@ else
             <a class="@(_listView ? "on" : "")" aria-current="@(_listView ? "page" : null)" href="@Routes.PairingLists(_at!, Opp)">@Texts.Pairing.Lists</a>
         }
     </nav>
-    @if (_local is not null && _p.CanEdit && !IsOnline)
+    @if (_local is not null && !IsOnline)
     {
         <p class="sync @_local.Status.ToString().ToLowerInvariant()">@SyncText</p>
     }
@@ -224,7 +227,7 @@ else
 
     @if (_error is not null) { <p class="error">@_error</p> }
 
-    @if (!IsOnline && _p.CanEdit && _at is not null)
+    @if (!IsOnline && _at is not null)
     {
         <OnlineEntry At="_at" Opponent="@Opp" />
     }
@@ -414,7 +417,6 @@ else
     private PairingAdviceDto? _advice;
     private bool _adviceLoading;
     private int _adviceRun;
-    private Timer? _poll;
     private bool _showAdvice = true;   // recommendations: on by default, remembered per device
     private int _pick;          // which top pick's path is previewed
     private string _mode = "avoidminus"; // default since the simulation (tools/ProPair.Simulation)
@@ -491,11 +493,6 @@ else
         if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
         var at = new PrepAddress(Tour, Team, Key);
         if (_loaded == (at, Opp)) return;
-        if (await Switch.MustAskFirstAsync(at))
-        {
-            Nav.NavigateTo(Routes.Preparation(at), replace: true);
-            return;
-        }
         var matchup = (at, Opp);
         _loaded = matchup;
         Reset(); // switching the opponent keeps this component
@@ -525,15 +522,15 @@ else
         PrefetchRules();
 
         var current = at with { Tournament = _p.TournamentSlug.Length > 0 ? _p.TournamentSlug : Tour };
-        if (!_p.IsShowcase) await Known.RememberAsync(current, _p.CanEdit, _p.TournamentName, _p.Own.Name);
+        if (!_p.IsShowcase)
+            await Known.TrackAsync(current, _p.IsGuest, _p.TournamentName, _p.Own.Name, _p.PreparationId);
         if (current != at) // renamed tournament
         {
             Nav.NavigateTo(_listView ? Routes.PairingLists(current, Opp) : Routes.Pairing(current, Opp), replace: true);
             return;
         }
 
-        if (!_p.CanEdit) // viewers follow the captain now and then
-            _poll = new Timer(_ => _ = InvokeAsync(async () => await local.RefreshAsync()), null, 15_000, 15_000);
+        if (_p.IsGuest) return; // pairing takes an account
         // Entering the pairing: compute once. With a fully rated matrix, load the round values of every mode and
         // the recommendations for this state in every mode (also with the eye off) – afterwards no network is needed.
         if (_p.UnratedCells == 0) _ = PrecomputeAsync();
@@ -562,7 +559,7 @@ else
         if (_followed != online) return;
 
         var local = new LocalPairing(Api, Prefs, OnlineAt!, OnlineOpponent);
-        local.Follow(OnlineData! with { CanEdit = true, Moves = online.State.Moves });
+        local.Follow(OnlineData! with { IsGuest = false, Moves = online.State.Moves });
         _local = local;
         _p = local.View;
         _followedStep = StepKey(online);
@@ -617,7 +614,6 @@ else
     private void Reset()
     {
         DisposeMatchup();
-        _poll = null;
         _local = null;
         _p = null;
         _error = null;
@@ -651,7 +647,6 @@ else
 
     private void DisposeMatchup()
     {
-        _poll?.Dispose();
         if (_local is not null) _local.Changed -= OnLocalChanged;
         if (_followed is not null) _followed.Changed -= OnOnlineChanged;
         _followed = null;
@@ -669,8 +664,8 @@ else
     private bool CanPickDefender(Guid id, bool own) =>
         // online the names are the picks of every step, and only our own side's
         IsOnline ? !_busy && Online!.CanSelect(id)
-        : _p!.CanEdit && !_busy && Remaining(id, own) &&
-          (_p.Step == "defenders" || _p.Step == "attackers" && (own ? _p.OwnDefender : _p.OpponentDefender) == id);
+        : !_busy && Remaining(id, own) &&
+          (_p!.Step == "defenders" || _p.Step == "attackers" && (own ? _p.OwnDefender : _p.OpponentDefender) == id);
 
     private async Task PickDefenderAsync(Guid id, bool own)
     {
@@ -702,8 +697,8 @@ else
 
     private async Task TapCell(Guid own, Guid opp)
     {
-        if (!_p!.CanEdit || _busy) return;
-        var d = _p.OwnDefender;
+        if (_busy) return;
+        var d = _p!.OwnDefender;
         var e = _p.OpponentDefender;
         if (own == d && opp == e) return; // the two defenders never meet
         if (IsOnline)
@@ -805,7 +800,7 @@ else
     private async Task SelectPickAsync(int index)
     {
         _pick = index;
-        if (!_p!.CanEdit || _busy || Advice?.TopPicks.ElementAtOrDefault(index) is not { } pick) return;
+        if (_busy || Advice?.TopPicks.ElementAtOrDefault(index) is not { } pick) return;
         var players = pick.Option.Players;
         if (IsOnline)
         {
@@ -813,7 +808,7 @@ else
             SyncOnlinePicks();
             return;
         }
-        switch (_p.Step)
+        switch (_p!.Step)
         {
             case "defenders":
                 _ownDefender = players[0];

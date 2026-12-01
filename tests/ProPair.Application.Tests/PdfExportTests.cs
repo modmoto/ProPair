@@ -27,7 +27,7 @@ public class PdfExportTests
         var renderer = new RecordingRenderer();
         var export = new ExportPreparationPdf(_store, _store, _store, renderer, new FixedClock());
 
-        var file = await export.ExecuteAsync(prep.Read, []);
+        var file = await export.ExecuteAsync(prep.Guest, []);
         Assert.Equal(t.Participants.Count - 1, renderer.Report!.Opponents.Count);
         Assert.DoesNotContain(renderer.Report.Opponents, o => o.Team.Id == prep.Preparation.OwnParticipantId);
         Assert.EndsWith(".pdf", file.FileName);
@@ -36,11 +36,11 @@ public class PdfExportTests
         Assert.Equal(t.Participants[1].Id, Assert.Single(renderer.Report.Opponents).Team.Id);
         Assert.False(renderer.Report.SummaryOnly);
 
-        await export.ExecuteAsync(prep.Read, [], summaryOnly: true);
+        await export.ExecuteAsync(prep.Guest, [], summaryOnly: true);
         Assert.True(renderer.Report.SummaryOnly);
 
-        await Assert.ThrowsAsync<DomainException>(() => export.ExecuteAsync(prep.Read, [prep.Preparation.OwnParticipantId]));
-        await Assert.ThrowsAsync<ForbiddenException>(() => export.ExecuteAsync(prep.Read with { Key = "unknown" }, []));
+        await Assert.ThrowsAsync<DomainException>(() => export.ExecuteAsync(prep.Guest, [prep.Preparation.OwnParticipantId]));
+        await Assert.ThrowsAsync<ForbiddenException>(() => export.ExecuteAsync(prep.Guest with { Key = "unknown" }, []));
     }
 
     /// <summary>The layout works with fixed heights: every team size must render, with short and with huge content.</summary>
@@ -60,7 +60,7 @@ public class PdfExportTests
         var own = Team("Own");
         var opponent = Team("An opponent with a very long team name that does not fit into one line of the header");
         var tournament = new Tournament(TournamentId.New(), "x", "Tournament", "t9a", null, null, [own, opponent]);
-        var preparation = Preparation.Start(ProPair.Domain.Teams.Team.Create(own.Name), tournament, own.Id, new FixedClock().Now);
+        var preparation = Preparation.Start(ProPair.Domain.Teams.Team.Create(own.Name), tournament, own.Id, new FixedClock().Now, UserId.New());
         var matrix = Matrix.Create(preparation.Id, opponent.Id, own.Roster.Select(p => p.Id).ToList(),
             opponent.Roster.Select(p => p.Id).ToList());
         var now = DateTimeOffset.UnixEpoch;

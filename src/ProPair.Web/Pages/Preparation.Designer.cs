@@ -96,15 +96,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to read only.
-        /// </summary>
-        internal static string ReadOnly {
-            get {
-                return ResourceManager.GetString("ReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Leave team.
         /// </summary>
         internal static string LeaveTeam {
@@ -222,24 +213,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 link.
-        /// </summary>
-        internal static string T1Link {
-            get {
-                return ResourceManager.GetString("T1Link", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} links.
-        /// </summary>
-        internal static string Arg0Links {
-            get {
-                return ResourceManager.GetString("Arg0Links", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No connection – the overview needs the network..
         /// </summary>
         internal static string NoConnectionTheOverviewNeedsTheNetwork {
@@ -300,6 +273,32 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("Change", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to guest.
+        /// </summary>
+        internal static string Guest {
+            get {
+                return ResourceManager.GetString("Guest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are here as a guest. With an account you can pair and find this team on every device..
+        /// </summary>
+        internal static string YouAreHereAsAGuest {
+            get {
+                return ResourceManager.GetString("YouAreHereAsAGuest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept invite.
+        /// </summary>
+        internal static string AcceptInvite {
+            get {
+                return ResourceManager.GetString("AcceptInvite", resourceCulture);
+            }
+        }
     }
 }

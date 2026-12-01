@@ -17,18 +17,21 @@ public readonly record struct ShareToken(string Value)
     public override string ToString() => Value;
 }
 
-/// <summary>Ordered: a higher value allows more.</summary>
-public enum AccessLevel { None, Read, Edit }
+/// <summary>
+/// What somebody may do, ordered: a higher value allows more. A guest came with the invite link and rates, writes
+/// notes and exports; a member signed in and also pairs; an admin also manages people, the link and the preparation.
+/// </summary>
+public enum AccessLevel { None, Guest, Member, Admin }
 
-/// <summary>A signed-in user who may open the preparation without a link.</summary>
-public sealed record Member(UserId UserId, AccessLevel Level, DateTimeOffset JoinedAt);
+/// <summary>A signed-in user who belongs to the preparation and needs no link.</summary>
+public sealed record Member(UserId UserId, bool IsAdmin, DateTimeOffset JoinedAt);
 
-/// <summary>A link that opens the preparation, until it is revoked. Every link has its own token.</summary>
-/// <param name="CreatedBy">Null: made without signing in.</param>
-public sealed record ShareLink(
-    ShareLinkId Id, ShareToken Token, AccessLevel Level, string? Label, UserId? CreatedBy, DateTimeOffset CreatedAt)
+/// <summary>The one link into a preparation. It exists once an admin makes it and until it is reset or expires.</summary>
+/// <param name="CreatedBy">Who invites; null for the demo.</param>
+/// <param name="ExpiresAt">Null: until it is reset.</param>
+public sealed record InviteLink(ShareToken Token, UserId? CreatedBy, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt = null)
 {
-    public const int MaxLabelLength = 40;
+    public bool IsValidAt(DateTimeOffset now) => ExpiresAt is not { } end || now < end;
 }
 
 /// <summary>Who changes the access: the signed-in user (if any) and what they may do here.</summary>
@@ -40,18 +43,15 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     private readonly Dictionary<PlayerId, Note> _playerNotes;
     private readonly Dictionary<ListLineKey, ListMark> _listMarks;
     private readonly List<Member> _members;
-    private readonly List<ShareLink> _links;
-
-    /// <summary>Far more than any team needs; stops runaway creation.</summary>
-    public const int MaxLinks = 30;
 
     public TeamId TeamId { get; }
     public TournamentId TournamentId { get; }
     public ParticipantId OwnParticipantId { get; }
     public RatingScale RatingScale { get; }
-    public IReadOnlyList<ShareLink> Links => _links;
+    /// <summary>Null: nobody was invited by link yet.</summary>
+    public InviteLink? Invite { get; private set; }
 
-    /// <summary>The user who started the preparation; null when it was started without signing in.</summary>
+    /// <summary>The user who started the preparation; null only for the demo.</summary>
     public UserId? CreatedBy { get; private set; }
 
     public IReadOnlyList<Member> Members => _members;
@@ -65,7 +65,7 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     public IReadOnlyDictionary<ListLineKey, ListMark> ListMarks => _listMarks;
 
     public Preparation(PreparationId id, TeamId teamId, TournamentId tournamentId, ParticipantId ownParticipantId,
-        RatingScale ratingScale, IEnumerable<ShareLink> links,
+        RatingScale ratingScale, InviteLink? invite = null,
         IDictionary<PlayerId, Note>? playerNotes = null, IDictionary<ListLineKey, ListMark>? listMarks = null,
         IEnumerable<Member>? members = null, UserId? createdBy = null, DateTimeOffset createdAt = default) : base(id)
     {
@@ -78,116 +78,101 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         TournamentId = tournamentId;
         OwnParticipantId = ownParticipantId;
         RatingScale = ratingScale;
-        _links = links.ToList();
+        Invite = invite;
     }
 
-    /// <summary>
-    /// A new preparation. A signed-in creator is its first member and needs no link. Started without a sign-in it
-    /// comes with one edit link, the only way back in.
-    /// </summary>
+    /// <summary>A new preparation: whoever starts it is its first admin. No link exists yet.</summary>
     public static Preparation Start(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId,
-        DateTimeOffset now, UserId? creator = null)
+        DateTimeOffset now, UserId creator)
     {
-        tournament.GetParticipant(ownParticipantId); // must exist
-        var preparation = new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
-            team.DefaultRatingScale, [], createdBy: creator, createdAt: now);
-        if (creator is { } user) preparation.Join(user, AccessLevel.Edit, now);
-        else preparation.CreateLink(AccessLevel.Edit, null, null, now);
+        var preparation = New(team, tournament, ownParticipantId, now, creator);
+        preparation._members.Add(new Member(creator, true, now));
         return preparation;
     }
 
-    // ---------- taking "That's us" back ----------
-
-    /// <summary>
-    /// Someone with edit rights may take the preparation back, which discards it – as long as nobody else is a member.
-    /// </summary>
-    public bool CanBeTakenBack(Actor by) => RefusalToTakeBack(by) is null;
-
-    public void EnsureCanBeTakenBack(Actor by)
+    /// <summary>The preparation behind /demo: it belongs to nobody and is open through its link.</summary>
+    public static Preparation StartShowcase(Teams.Team team, Tournaments.Tournament tournament,
+        ParticipantId ownParticipantId, DateTimeOffset now)
     {
-        if (RefusalToTakeBack(by) is { } reason) throw new DomainException(reason);
+        var preparation = New(team, tournament, ownParticipantId, now, null);
+        preparation.Invite = new InviteLink(ShareToken.New(), null, now);
+        return preparation;
     }
 
-    private string? RefusalToTakeBack(Actor by)
+    private static Preparation New(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId,
+        DateTimeOffset now, UserId? creator)
     {
-        if (by.Access != AccessLevel.Edit) return "Only with edit rights.";
-        return _members.Any(m => m.UserId != by.User)
-            ? "Others are in this team – remove them first, or leave the team."
-            : null;
+        tournament.GetParticipant(ownParticipantId); // must exist
+        return new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
+            team.DefaultRatingScale, createdBy: creator, createdAt: now);
     }
 
-    // ---------- links ----------
+    // ---------- deleting ----------
 
-    public ShareLink CreateLink(AccessLevel level, string? label, UserId? by, DateTimeOffset now)
+    /// <summary>Admins may delete the preparation, whoever else is in it.</summary>
+    public bool CanBeDeleted(Actor by) => by.Access == AccessLevel.Admin;
+
+    public void EnsureCanBeDeleted(Actor by) => EnsureAdmin(by);
+
+    // ---------- the invite link ----------
+
+    /// <summary>Makes the link, or replaces it: the old one stops working at once. Members stay.</summary>
+    /// <param name="validFor">Null: no end.</param>
+    public InviteLink CreateInvite(Actor by, DateTimeOffset now, TimeSpan? validFor = null)
     {
-        EnsureGrantable(level);
-        var name = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
-        if (name?.Length > ShareLink.MaxLabelLength)
-            throw new DomainException($"The label is longer than {ShareLink.MaxLabelLength} characters.");
-        if (_links.Count >= MaxLinks) throw new DomainException($"At most {MaxLinks} links – revoke one first.");
-        var link = new ShareLink(ShareLinkId.New(), ShareToken.New(), level, name, by, now);
-        _links.Add(link);
-        return link;
+        EnsureAdmin(by);
+        return Invite = new InviteLink(ShareToken.New(), by.User, now, EndOf(validFor, now));
     }
 
-    /// <summary>From now on the link's token opens nothing. Members who came in through it stay.</summary>
-    /// <param name="usedToken">The token the caller is here with.</param>
-    public void RevokeLink(ShareLinkId id, Actor by, string? usedToken)
+    /// <summary>Changes when the link stops working; the link itself stays the same.</summary>
+    public void SetInviteExpiry(Actor by, TimeSpan? validFor, DateTimeOffset now)
     {
-        if (RefusalToRevoke(id, by, usedToken) is { } reason) throw new DomainException(reason);
-        _links.RemoveAll(l => l.Id == id);
+        EnsureAdmin(by);
+        if (Invite is null) throw new DomainException("There is no invite link yet.");
+        Invite = Invite with { ExpiresAt = EndOf(validFor, now) };
     }
 
-    public bool CanRevokeLink(ShareLinkId id, Actor by, string? usedToken) => RefusalToRevoke(id, by, usedToken) is null;
-
-    private string? RefusalToRevoke(ShareLinkId id, Actor by, string? usedToken)
+    private static DateTimeOffset? EndOf(TimeSpan? validFor, DateTimeOffset now)
     {
-        if (by.Access != AccessLevel.Edit) return "Only with edit rights.";
-        var link = _links.FirstOrDefault(l => l.Id == id);
-        if (link is null) return "This link does not exist any more.";
-        if (link.Token.Value == usedToken && (by.User is not { } user || AccessOf(user) != AccessLevel.Edit))
-            return "You are using this link – revoking it would lock you out.";
-        if (link.Level == AccessLevel.Edit && _links.Count(l => l.Level == AccessLevel.Edit) == 1
-            && _members.All(m => m.Level != AccessLevel.Edit))
-            return "This is the last way to edit – create another edit link first.";
-        return null;
+        if (validFor is not { } span) return null;
+        if (span <= TimeSpan.Zero) throw new DomainException("The link has to be valid for some time.");
+        return now + span;
     }
+
+    /// <summary>What a link token allows: being a guest, or nothing.</summary>
+    public AccessLevel AccessFor(string? token, DateTimeOffset now) =>
+        Invite is { } invite && invite.Token.Value == token && invite.IsValidAt(now) ? AccessLevel.Guest : AccessLevel.None;
 
     // ---------- members ----------
 
-    public AccessLevel AccessOf(UserId user) => _members.FirstOrDefault(m => m.UserId == user)?.Level ?? AccessLevel.None;
-
-    /// <summary>Adds a member or raises their rights; never takes rights away. True when something changed.</summary>
-    public bool Join(UserId user, AccessLevel level, DateTimeOffset now)
+    public AccessLevel AccessOf(UserId user) => _members.FirstOrDefault(m => m.UserId == user) switch
     {
-        if (level <= AccessOf(user)) return false;
-        var index = _members.FindIndex(m => m.UserId == user);
-        if (index < 0) _members.Add(new Member(user, level, now));
-        else _members[index] = _members[index] with { Level = level };
+        null => AccessLevel.None,
+        { IsAdmin: true } => AccessLevel.Admin,
+        _ => AccessLevel.Member,
+    };
+
+    /// <summary>Somebody accepts the invite. True when something changed.</summary>
+    public bool Join(UserId user, DateTimeOffset now)
+    {
+        if (AccessOf(user) != AccessLevel.None) return false;
+        _members.Add(new Member(user, false, now));
         return true;
     }
 
-    /// <summary>Someone with edit rights gives a user access, or changes it.</summary>
-    public void SetMember(UserId user, AccessLevel level, Actor by, DateTimeOffset now)
+    /// <summary>An admin adds a user, or makes a member admin or no admin any more. All admins are equal.</summary>
+    public void SetMember(UserId user, bool isAdmin, Actor by, DateTimeOffset now)
     {
-        EnsureGrantable(level);
-        if (by.Access != AccessLevel.Edit) throw new DomainException("Only with edit rights.");
-        var current = AccessOf(user);
-        if (level < current)
-        {
-            if (user == CreatedBy && user != by.User)
-                throw new DomainException("The creator's rights cannot be taken away.");
-            if (IsLastEditor(user)) throw new DomainException("The last member with edit rights stays.");
-        }
+        EnsureAdmin(by);
+        if (!isAdmin && IsLastAdmin(user)) throw new DomainException(LastAdminStays);
         var index = _members.FindIndex(m => m.UserId == user);
-        if (index < 0) _members.Add(new Member(user, level, now));
-        else _members[index] = _members[index] with { Level = level };
+        if (index < 0) _members.Add(new Member(user, isAdmin, now));
+        else _members[index] = _members[index] with { IsAdmin = isAdmin };
     }
 
     /// <summary>
-    /// Whether <paramref name="by"/> may take <paramref name="user"/> out. With edit rights one manages the others,
-    /// every member may leave. Nobody else removes the creator. The last member with edit rights is not removed
-    /// while nothing else leads in; they may leave when an edit link remains.
+    /// Whether <paramref name="by"/> may take <paramref name="user"/> out: admins remove anybody, every member may
+    /// leave. The last admin stays.
     /// </summary>
     public bool CanRemove(UserId user, Actor by) => RefusalToRemove(user, by) is null;
 
@@ -197,23 +182,22 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         _members.RemoveAll(m => m.UserId == user);
     }
 
+    public const string LastAdminStays = "The last admin stays – make somebody else admin first.";
+    public const string AdminsOnly = "Only admins may do this.";
+
     private string? RefusalToRemove(UserId user, Actor by)
     {
-        var leaving = user == by.User;
         if (AccessOf(user) == AccessLevel.None) return "Not a member of this preparation.";
-        if (!leaving && by.Access != AccessLevel.Edit) return "Only with edit rights.";
-        if (!leaving && user == CreatedBy) return "The creator cannot be removed.";
-        if (!IsLastEditor(user) || (leaving && _links.Any(l => l.Level == AccessLevel.Edit))) return null;
-        return "The last member with edit rights stays.";
+        if (user != by.User && by.Access != AccessLevel.Admin) return AdminsOnly;
+        return IsLastAdmin(user) ? LastAdminStays : null;
     }
 
-    private bool IsLastEditor(UserId user) =>
-        AccessOf(user) == AccessLevel.Edit && _members.Count(m => m.Level == AccessLevel.Edit) == 1;
+    private bool IsLastAdmin(UserId user) =>
+        AccessOf(user) == AccessLevel.Admin && _members.Count(m => m.IsAdmin) == 1;
 
-    private static void EnsureGrantable(AccessLevel level)
+    private static void EnsureAdmin(Actor by)
     {
-        if (level is not (AccessLevel.Read or AccessLevel.Edit))
-            throw new DomainException("Access is either edit or read.");
+        if (by.Access != AccessLevel.Admin) throw new DomainException(AdminsOnly);
     }
 
     /// <summary>Notes and marks on our own players' lists stay when such a list changes: they move to the new id.</summary>
@@ -280,8 +264,4 @@ public sealed class Preparation : AggregateRoot<PreparationId>
         }
         return result;
     }
-
-    /// <summary>What a link token allows; no token allows nothing.</summary>
-    public AccessLevel AccessFor(string? token) =>
-        _links.FirstOrDefault(l => l.Token.Value == token)?.Level ?? AccessLevel.None;
 }

@@ -1,32 +1,19 @@
 @* Note text, saved when the field loses focus (change); shows who changed it last. Empty text deletes the note. *@
 
 <div class="note-editor">
-    @if (CanEdit)
+    <textarea rows="3" maxlength="2000" placeholder="@(Placeholder ?? Texts.NoteEditor.Note)" disabled="@(!HasAuthor)"
+              @bind="_text" @bind:after="SaveAsync"></textarea>
+    <div class="note-foot">
+        <span class="muted">@(_saving ? Texts.NoteEditor.Saving : Meta)</span>
+    </div>
+    @if (!HasAuthor)
     {
-        <textarea rows="3" maxlength="2000" placeholder="@(Placeholder ?? Texts.NoteEditor.Note)" disabled="@(!HasAuthor)"
-                  @bind="_text" @bind:after="SaveAsync"></textarea>
-        <div class="note-foot">
-            <span class="muted">@(_saving ? Texts.NoteEditor.Saving : Meta)</span>
-        </div>
-        @if (!HasAuthor)
-        {
-            <p class="hint">@Texts.NoteEditor.PickWhoYouAreAboveToSave</p>
-        }
-    }
-    else if (Note is not null)
-    {
-        <p class="note-text">@Note.Text</p>
-        <span class="muted">@Meta</span>
-    }
-    else
-    {
-        <p class="muted">@Texts.NoteEditor.NoNote</p>
+        <p class="hint">@Texts.NoteEditor.PickWhoYouAreAboveToSave</p>
     }
 </div>
 
 @code {
     [Parameter] public NoteDto? Note { get; set; }
-    [Parameter] public bool CanEdit { get; set; }
     [Parameter] public bool HasAuthor { get; set; }
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public EventCallback<string> OnSave { get; set; }

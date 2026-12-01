@@ -29,10 +29,10 @@ public sealed class SignInUser(IUserRepository users)
     }
 }
 
-/// <param name="CanLeave">False for the last member with edit rights.</param>
+/// <param name="CanLeave">False for the last admin.</param>
 public sealed record MyTeam(
     Preparation Preparation, Tournament Tournament, Participant Own, AccessLevel Access, Player? Player, bool CanLeave,
-    bool IsPinned);
+    bool IsPinned, bool NonPlaying = false);
 
 /// <summary>The teams of a user: every preparation they are a member of, soonest tournament first.</summary>
 public sealed class GetProfile(IPreparationRepository preparations, ITournamentRepository tournaments)
@@ -48,21 +48,23 @@ public sealed class GetProfile(IPreparationRepository preparations, ITournamentR
             teams.Add(new MyTeam(preparation, tournament!, own, preparation.AccessOf(user.Id),
                 user.PlayerIn(preparation.Id, own),
                 preparation.CanRemove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id))),
-                user.PinnedTournamentId == preparation.TournamentId));
+                user.PinnedTournamentId == preparation.TournamentId, user.IsNonPlaying(preparation.Id)));
         }
         return teams.OrderBy(t => t.Tournament.StartDate ?? DateOnly.MaxValue).ThenBy(t => t.Tournament.Name).ToList();
     }
 }
 
-/// <summary>"That's me" within one preparation.</summary>
+/// <summary>"That's me" within one preparation: a player, nobody who plays, or not said.</summary>
 public sealed class SetMyPlayer(
     IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
 {
-    public async Task ExecuteAsync(PreparationRef at, PlayerId? player, CancellationToken ct = default)
+    public async Task ExecuteAsync(PreparationRef at, PlayerId? player, bool nonPlaying = false,
+        CancellationToken ct = default)
     {
         var user = at.Caller ?? throw new ForbiddenException("Sign in first.");
         var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
-        if (player is { } id) user.LinkPlayer(preparation.Id, tournament.GetParticipant(preparation.OwnParticipantId), id);
+        if (nonPlaying) user.LinkNonPlaying(preparation.Id);
+        else if (player is { } id) user.LinkPlayer(preparation.Id, tournament.GetParticipant(preparation.OwnParticipantId), id);
         else user.UnlinkPlayer(preparation.Id);
         await users.SaveAsync(user, ct);
     }

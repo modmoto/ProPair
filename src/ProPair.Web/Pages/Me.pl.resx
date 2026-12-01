@@ -16,12 +16,11 @@
   <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Brak drużyn. Wyszukaj turniej i naciśnij „To my”.</value></data>
   <data name="PlayerNotPickedYet" xml:space="preserve"><value>gracz jeszcze nie wybrany</value></data>
   <data name="YouAreArg0" xml:space="preserve"><value>jesteś {0}</value></data>
-  <data name="ReadOnly" xml:space="preserve"><value>tylko do odczytu</value></data>
   <data name="PinArg0" xml:space="preserve"><value>Przypnij {0}</value></data>
   <data name="PinnedOnTheStartPage" xml:space="preserve"><value>Przypięte na stronie startowej</value></data>
   <data name="PinOnTheStartPage" xml:space="preserve"><value>Przypnij na stronie startowej</value></data>
   <data name="RemoveArg0" xml:space="preserve"><value>Usuń {0}</value></data>
-  <data name="RemoveThisTeamFromYourProfileYouNeed" xml:space="preserve"><value>Usunąć tę drużynę z twojego profilu? Żeby wrócić, potrzebujesz linku.</value></data>
+  <data name="RemoveThisTeamFromYourProfileYouNeed" xml:space="preserve"><value>Usunąć tę drużynę z twojego profilu? Żeby wrócić, potrzebujesz linku z zaproszeniem.</value></data>
   <data name="Remove" xml:space="preserve"><value>Usuń</value></data>
   <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
   <data name="Admin" xml:space="preserve"><value>Admin</value></data>
@@ -33,4 +32,5 @@
   <data name="RecommendationsAndNotesOnOffStayPerDevice" xml:space="preserve"><value>Podpowiedzi i notatki włączone/wyłączone są zapisywane osobno dla każdego urządzenia.</value></data>
   <data name="NoConnectionYourProfileNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – profil wymaga sieci.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+  <data name="AdminOfTheTeam" xml:space="preserve"><value>admin</value></data>
 </root>

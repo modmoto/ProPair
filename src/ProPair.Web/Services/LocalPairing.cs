@@ -55,7 +55,15 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
         _hintsShown = await store.GetStringAsync(Key("hints")) is not null;
         try
         {
+            var cached = await ReadAsync<PairingDto>(Key("base"));
             _base = await api.GetPairingAsync(at, opponent, null);
+            // another copy of the team behind the same page: its unsent moves are not ours to send
+            if (cached is not null && cached.PreparationId != _base.PreparationId)
+            {
+                await ForgetAsync(store, at, opponent);
+                (outbox, _hintsShown) = (null, false);
+            }
+
             await WriteAsync(Key("base"), _base);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ApiException { IsNoAccess: false })
@@ -151,7 +159,7 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     /// <summary>Sends the move list if there is network; otherwise retries later. Never blocks the pairing.</summary>
     private async Task SyncAsync()
     {
-        if (!View.CanEdit) return;
+        if (View.IsGuest) return;
         var sending = _moves.ToList();
         try
         {

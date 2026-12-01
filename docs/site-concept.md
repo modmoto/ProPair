@@ -2,6 +2,8 @@
 
 Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34). Dropped: e-mail invites (#39), notifications, personal stats.
 
+**Access and sharing changed (decision 77):** account for "That's us", managing and pairing; one invite link per preparation; guests rate and export. Where this page speaks of edit and read links or of working without a login, decision 77 counts.
+
 ## Problems today
 
 - No landing page: a new visitor sees a tournament list without knowing what the tool does.

@@ -78,7 +78,16 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are signed in as {0}, but not a member of this preparation. Open the team's link once and you are..
+        ///   Looks up a localized string similar to Go to the tournament.
+        /// </summary>
+        internal static string GoToTheTournament {
+            get {
+                return ResourceManager.GetString("GoToTheTournament", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are signed in as {0}, but not a member of this team. Open the invite link and accept it..
         /// </summary>
         internal static string YouAreSignedInAsArg0ButNot {
             get {
@@ -87,20 +96,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask a team mate to send you the link, for example in your team chat..
+        ///   Looks up a localized string similar to Ask a team mate to send you the invite link, for example in your team chat..
         /// </summary>
         internal static string AskATeamMateToSendYouThe {
             get {
                 return ResourceManager.GetString("AskATeamMateToSendYouThe", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Go to the tournament.
-        /// </summary>
-        internal static string GoToTheTournament {
-            get {
-                return ResourceManager.GetString("GoToTheTournament", resourceCulture);
             }
         }
     }

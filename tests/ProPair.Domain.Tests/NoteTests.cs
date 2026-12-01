@@ -58,7 +58,7 @@ public class NoteTests
         var players = Enumerable.Range(0, 3).Select(i => new Player(PlayerId.New(), $"P{i}", "ogre-khans", "")).ToList();
         var t = new Tournament(TournamentId.New(), "x", "Cup", "t9a", new TeamSize(3), null,
             [new Participant(ParticipantId.New(), "A", players)]);
-        var prep = Preparation.Start(Team.Create("A"), t, t.Participants[0].Id, DateTimeOffset.UnixEpoch);
+        var prep = Preparation.Start(Team.Create("A"), t, t.Participants[0].Id, DateTimeOffset.UnixEpoch, UserId.New());
 
         prep.SetPlayerNote(players[0].Id, "spielt 2 Kanonen", "Simon", Now);
 

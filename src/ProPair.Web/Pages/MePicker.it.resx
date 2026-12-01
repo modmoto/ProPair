@@ -9,4 +9,5 @@
   <data name="HighlightsYourRow" xml:space="preserve"><value>Evidenzia la tua riga</value></data>
   <data name="IAm" xml:space="preserve"><value>Sono</value></data>
   <data name="Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="NotPlaying" xml:space="preserve"><value>non gioca</value></data>
 </root>

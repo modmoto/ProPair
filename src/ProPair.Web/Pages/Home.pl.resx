@@ -6,7 +6,6 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TeamPairingMatrix" xml:space="preserve"><value>Macierz parowania drużyn</value></data>
   <data name="RecentlyOpened" xml:space="preserve"><value>Ostatnio otwarte</value></data>
-  <data name="ReadOnly" xml:space="preserve"><value>tylko do odczytu</value></data>
   <data name="SignInToSeeYourToDosOn" xml:space="preserve"><value>Zaloguj się, aby zobaczyć swoje zadania na każdym urządzeniu.</value></data>
   <data name="YourTeamSPairingMatrix" xml:space="preserve"><value>Macierz parowania twojej drużyny</value></data>
   <data name="RateTheOpponentsTogetherThenPairAtThe" xml:space="preserve"><value>Oceniaj przeciwników razem z drużyną, potem paruj przy stole w telefonie – z podpowiedziami, także offline.</value></data>
@@ -25,4 +24,6 @@
   <data name="TapThroughDefenderAttackersChoice" xml:space="preserve"><value>Przechodź kolejno: obrońca, atakujący, wybór.</value></data>
   <data name="NoConnectionTheTournamentSearchNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – wyszukiwanie turniejów wymaga sieci.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+  <data name="YouVisitedAsAGuest" xml:space="preserve"><value>Odwiedzone jako gość</value></data>
+  <data name="AcceptTheInvite" xml:space="preserve"><value>przyjmij zaproszenie</value></data>
 </root>

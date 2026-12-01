@@ -44,8 +44,8 @@ public sealed class GetStartPage(
             var over = (tournament!.EndDate ?? tournament.StartDate) < today;
             var rated = (await matrices.ListFollowingAsync(preparation, own, ct)).ToDictionary(
                 m => m.OpponentParticipantId, IReadOnlyCollection<CellKey> (m) => m.Cells.Keys.ToList());
-            var status = PreparationStatus.Of(tournament, own, user.PlayerIn(preparation.Id, own)?.Id,
-                preparation.AccessOf(user.Id), rated);
+            var status = PreparationStatus.Of(tournament, own, user.PlayerIn(preparation.Id, own)?.Id, rated,
+                plays: !user.IsNonPlaying(preparation.Id));
             teams.Add(new Team(tournament, own, over ? status with { ToDos = [] } : status, over));
         }
 

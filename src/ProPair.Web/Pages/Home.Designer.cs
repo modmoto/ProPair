@@ -78,15 +78,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to read only.
-        /// </summary>
-        internal static string ReadOnly {
-            get {
-                return ResourceManager.GetString("ReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sign in to see your to-dos on every device..
         /// </summary>
         internal static string SignInToSeeYourToDosOn {
@@ -245,6 +236,24 @@ namespace ProPair.Web.Texts {
         internal static string NoConnection {
             get {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You visited as a guest.
+        /// </summary>
+        internal static string YouVisitedAsAGuest {
+            get {
+                return ResourceManager.GetString("YouVisitedAsAGuest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to accept the invite.
+        /// </summary>
+        internal static string AcceptTheInvite {
+            get {
+                return ResourceManager.GetString("AcceptTheInvite", resourceCulture);
             }
         }
     }

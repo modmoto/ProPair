@@ -53,21 +53,20 @@ internal static class DtoMapping
 
     public static PreparationDto ToDto(this PreparationView v)
     {
-        var canEdit = v.Access == AccessLevel.Edit;
         var t = v.Tournament;
-        return new(t.Name, t.TeamSize?.Value ?? v.Own.Roster.Count, canEdit,
+        return new(t.Name, t.TeamSize?.Value ?? v.Own.Roster.Count, Role(v.Access),
             v.Own.ToDto(),
             v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug,
             v.Caller?.Name, v.Caller?.Player?.Value,
-            canEdit ? v.Preparation.Members.Count : 0, canEdit ? v.Preparation.Links.Count : 0, t.IsShowcase,
-            v.Preparation.Id.Value, v.Exit.CanTakeBack, v.Exit.CanLeave, v.HasWork, v.IsCreator);
+            v.Access == AccessLevel.Admin ? v.Preparation.Members.Count : 0, t.IsShowcase,
+            v.Preparation.Id.Value, v.Exit.CanDelete, v.Exit.CanLeave, v.Caller?.NonPlaying ?? false);
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
 
     public static MatrixDto ToDto(this MatrixView v) =>
-        new(v.Tournament.Name, v.Access == AccessLevel.Edit,
+        new(v.Tournament.Name, v.Access == AccessLevel.Guest,
             v.Tournament.IsDemo, v.Own.ToDto(), v.Opponent.ToDto(),
             v.Preparation.RatingScale.ToDto(),
             v.Matrix.Cells.Select(c => new CellDto(c.Key.OwnPlayerId.Value, c.Key.OpponentPlayerId.Value, c.Value))
@@ -81,12 +80,13 @@ internal static class DtoMapping
                 .SelectMany(p => v.Preparation.MarksFor(p.Id, p.ListText).Select(m => new ListMarkDto(
                     p.Id.Value, m.LineIndex, m.Color.ToString().ToLowerInvariant(), m.Note, m.Author, m.UpdatedAt)))
                 .ToList(),
-            v.Tournament.Slug, v.Caller?.Name, v.Caller?.Player?.Value, v.Tournament.IsShowcase);
+            v.Tournament.Slug, v.Caller?.Name, v.Caller?.Player?.Value, v.Tournament.IsShowcase,
+            v.Caller?.NonPlaying ?? false, v.Preparation.Id.Value);
 
     public static MeDto ToDto(this IReadOnlyList<MyTeam> teams, User user) => new(user.DisplayName,
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
             t.Tournament.StartDate, t.Tournament.EndDate, t.Own.Name, t.Own.Slug,
-            t.Access.ToString().ToLowerInvariant(), t.Player?.Name, t.CanLeave, t.Tournament.Id.Value, t.IsPinned))
+            Role(t.Access), t.Player?.Name, t.CanLeave, t.Tournament.Id.Value, t.IsPinned, t.NonPlaying))
         .ToList());
 
     public static StartDto ToDto(this StartPage page) => new(page.HasTeams, page.Featured?.ToDto(),
@@ -99,15 +99,17 @@ internal static class DtoMapping
         new NextStepDto(f.Next.Kind.ToString().ToLowerInvariant(), f.Next.Opponent?.Name, f.Next.Opponent?.Slug));
 
     public static AccessDto ToDto(this AccessList a) => new(
-        a.Members.Select(m => new MemberDto(m.UserId.Value, m.Name, Level(m.Level), m.IsCreator, m.IsYou, m.CanRemove)).ToList(),
-        a.Links.Select(l => l.Link.ToDto(l.CreatedBy, l.IsCurrent, l.CanRevoke)).ToList(),
-        a.CanAddPeople);
+        a.Members.Select(m => new MemberDto(m.UserId.Value, m.Name, m.IsAdmin, m.IsYou, m.CanRemove)).ToList(),
+        a.Invite?.ToDto(a.IsExpired));
 
-    public static ShareLinkDto ToDto(this ShareLink l, string? createdBy, bool isCurrent, bool canRevoke) => new(
-        l.Id.Value, l.Token.Value, Level(l.Level), l.Label, createdBy,
-        l.CreatedAt == DateTimeOffset.UnixEpoch ? null : l.CreatedAt, isCurrent, canRevoke);
+    public static InviteLinkDto ToDto(this InviteLink l, bool isExpired) =>
+        new(l.Token.Value, l.CreatedAt, l.ExpiresAt, isExpired);
 
-    private static string Level(AccessLevel level) => level.ToString().ToLowerInvariant();
+    public static InviteDto ToDto(this InviteView v) => new(v.Tournament.Name, v.Tournament.Slug, v.Team.Name,
+        v.Team.Slug, v.InvitedBy, v.IsMember,
+        v.Other is { } o ? new OtherCopyDto(o.Own.Name, o.Own.Slug, o.Deletes, o.CanRelease, o.GoesSilently) : null);
+
+    private static string Role(AccessLevel level) => level.ToString().ToLowerInvariant();
 
     public static NoteDto ToDto(this Domain.Common.Note n) => new(n.Text, n.Author, n.UpdatedAt);
 
@@ -119,7 +121,7 @@ internal static class DtoMapping
         double Score(Domain.Pairing.Game g) =>
             v.Matrix.Matrix.RatingAt(new CellKey(g.Own, g.Opponent)) is { } key ? (double)(scale.Find(key)?.Score ?? 0) : 0;
 
-        return new PairingDto(matrix.TournamentName, matrix.CanEdit, matrix.Own, matrix.Opponent, matrix.Scale, matrix.Cells,
+        return new PairingDto(matrix.TournamentName, matrix.IsGuest, matrix.Own, matrix.Opponent, matrix.Scale, matrix.Cells,
             state.Step.ToString().ToLowerInvariant(), state.Round,
             state.RemainingOwn.Select(p => p.Value).ToList(), state.RemainingOpponent.Select(p => p.Value).ToList(),
             state.OwnDefender?.Value, state.OpponentDefender?.Value,
@@ -128,7 +130,7 @@ internal static class DtoMapping
             v.FixedScore, v.Advice is { } advice ? advice.ToDto(v.Mode!.Value, scale) : null,
             v.UnratedCells, v.Session.Moves.Count, v.Session.Moves.Select(ToDto).ToList(),
             matrix.ListMarks, matrix.PlayerNotes, matrix.CellNotes, // lists and notes during the pairing, also offline
-            matrix.TournamentSlug, matrix.IsShowcase);
+            matrix.TournamentSlug, matrix.IsShowcase, matrix.PreparationId);
     }
 
     public static PairingMoveDto ToDto(this Domain.Pairing.PairingMove move) => move switch

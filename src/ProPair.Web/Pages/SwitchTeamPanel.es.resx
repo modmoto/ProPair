@@ -6,10 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="YouAlreadyPrepareArg0" xml:space="preserve"><value>Aquí ya estás preparando {0}.</value></data>
   <data name="SwitchToArg0" xml:space="preserve"><value>¿Cambiar a {0}?</value></data>
-  <data name="SwitchToThisOtherPreparationOfArg0" xml:space="preserve"><value>¿Cambiar a esta otra preparación de {0}?</value></data>
   <data name="YoursIsDeletedWithItsRatings" xml:space="preserve"><value>La tuya se elimina, con sus valoraciones y notas.</value></data>
   <data name="YouLeaveYoursItStays" xml:space="preserve"><value>Sales de la tuya; se queda para los demás.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Solo tú puedes editarla. Añade antes a alguien con permiso de edición en Compartir.</value></data>
   <data name="Switch" xml:space="preserve"><value>Cambiar</value></data>
   <data name="KeepMine" xml:space="preserve"><value>Quedarme con la mía</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Eres su único admin y hay más gente. Primero haz admin allí a otra persona.</value></data>
 </root>

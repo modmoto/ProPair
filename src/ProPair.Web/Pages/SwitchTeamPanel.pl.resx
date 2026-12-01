@@ -6,10 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="YouAlreadyPrepareArg0" xml:space="preserve"><value>Przygotowujesz już tutaj: {0}.</value></data>
   <data name="SwitchToArg0" xml:space="preserve"><value>Przejść do: {0}?</value></data>
-  <data name="SwitchToThisOtherPreparationOfArg0" xml:space="preserve"><value>Przejść do tych innych przygotowań: {0}?</value></data>
   <data name="YoursIsDeletedWithItsRatings" xml:space="preserve"><value>Twoje zostaną usunięte razem z ocenami i notatkami.</value></data>
   <data name="YouLeaveYoursItStays" xml:space="preserve"><value>Opuszczasz swoje; dla innych zostają.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>Tylko ty możesz je edytować. Najpierw dodaj w „Udostępnij” kogoś z prawem edycji.</value></data>
   <data name="Switch" xml:space="preserve"><value>Przejdź</value></data>
   <data name="KeepMine" xml:space="preserve"><value>Zostaję przy swoich</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Jesteś tam jedynym adminem, a są też inni. Najpierw zrób tam adminem kogoś innego.</value></data>
 </root>

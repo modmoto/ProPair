@@ -68,7 +68,7 @@ public class TournamentTests
         var t = NewTournament();
         var a = t.Participants[0];
         var (first, other) = (a.Roster[0].Id, t.Participants[1].Roster[0].Id);
-        var preparation = Preparation.Start(Team.Create("A"), t, a.Id, DateTimeOffset.UnixEpoch);
+        var preparation = Preparation.Start(Team.Create("A"), t, a.Id, DateTimeOffset.UnixEpoch, UserId.New());
         var matrix = Matrix.Create(preparation.Id, t.Participants[1].Id, a.Roster.Select(p => p.Id).ToList(),
             t.Participants[1].Roster.Select(p => p.Id).ToList());
         var cell = new CellKey(first, other);
@@ -151,19 +151,14 @@ public class TournamentTests
     }
 
     [Fact]
-    public void Preparation_copies_team_scale_and_resolves_access()
+    public void Preparation_copies_the_team_scale()
     {
         var team = Team.Create("A");
         var t = NewTournament();
-        var prep = Preparation.Start(team, t, t.Participants[0].Id, DateTimeOffset.UnixEpoch);
+        var prep = Preparation.Start(team, t, t.Participants[0].Id, DateTimeOffset.UnixEpoch, UserId.New());
 
         team.ChangeDefaultRatingScale(new RatingScale([new("a", "A", "#000", 1), new("b", "B", "#fff", 0)]));
 
         Assert.Equal(RatingScale.Default, prep.RatingScale);
-        var edit = Assert.Single(prep.Links);
-        var read = prep.CreateLink(AccessLevel.Read, null, null, DateTimeOffset.UnixEpoch);
-        Assert.Equal(AccessLevel.Edit, prep.AccessFor(edit.Token.Value));
-        Assert.Equal(AccessLevel.Read, prep.AccessFor(read.Token.Value));
-        Assert.Equal(AccessLevel.None, prep.AccessFor("nope"));
     }
 }

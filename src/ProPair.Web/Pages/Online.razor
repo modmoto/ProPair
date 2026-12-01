@@ -21,6 +21,12 @@
     <NoAccess Tournament="@Tour" />
     return;
 }
+@if (_membersOnly)
+{
+    <a class="link" href="@Routes.Preparation(new PrepAddress(Tour, Team, Key))">← @Texts.Online.Back</a>
+    <MembersOnly InviteToken="@Key" />
+    return;
+}
 
 <header class="matchbar">
     @if (_back is not null)
@@ -121,6 +127,7 @@ else
     private string? _back;
     private string? _error;
     private bool _noAccess;
+    private bool _membersOnly;
     private bool _inviteOpen = true;
     private bool _wasWaiting = true;
     private bool _canShare;
@@ -150,6 +157,7 @@ else
             else await GuestAsync(load);
         }
         catch (ApiException e) when (e.IsNoAccess && IsHost) { _noAccess = true; }
+        catch (ApiException e) when (e.IsMembersOnly) { if (load == _load) _membersOnly = true; }
         catch (ApiException e) { if (load == _load) _error = e.Message; }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
@@ -181,7 +189,7 @@ else
         var invite = await Api.GetInviteAsync(code);
 
         // the inviting team opening its own link would take the other team's seat
-        if (await Known.FindAsync(invite.TournamentSlug, invite.HostTeamSlug) is { CanEdit: true } host)
+        if (await Known.FindAsync(invite.TournamentSlug, invite.HostTeamSlug) is { } host)
         {
             var at = new PrepAddress(invite.TournamentSlug, invite.HostTeamSlug, host.Key);
             (_ownInvite, _ownPage) = (invite, Routes.Online(at, invite.GuestTeamSlug));
@@ -286,6 +294,7 @@ else
         _back = null;
         _error = null;
         _noAccess = false;
+        _membersOnly = false;
         _inviteOpen = true;
         _wasWaiting = true;
         _copied = false;

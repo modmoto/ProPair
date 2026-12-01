@@ -77,32 +77,46 @@ internal static class Endpoints
             async (Guid id, StartPreparationRequest req, Caller caller, StartPreparation uc, CancellationToken ct) =>
             {
                 var started = await uc.ExecuteAsync(new TournamentId(id), new ParticipantId(req.ParticipantId),
-                    caller.User, ct);
-                return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug,
-                    started.Preparation.Links.FirstOrDefault()?.Token.Value); // signed in: no link
-            });
+                    caller.Required, ct);
+                return new PreparationCreatedDto(started.Tournament.Slug, started.Own.Slug);
+            }).RequireAuthorization();
 
         MapPreparation(api.MapGroup("/preparations/{tour}/{team}"));
         MapOnlineHost(api.MapGroup("/preparations/{tour}/{team}/matrices/{opp}/online"));
         MapOnlineGuest(api.MapGroup("/online/{code}"));
         MapSharing(api.MapGroup("/preparations/{tour}/{team}"));
+        MapInvites(api.MapGroup("/invites/{token}"));
     }
 
-    /// <summary>Who has access to a preparation, and changing it. All of it needs edit rights.</summary>
+    /// <summary>The invite link: what it says (open to whoever holds it), and accepting it.</summary>
+    private static void MapInvites(RouteGroupBuilder invite)
+    {
+        invite.MapGet("", async (string token, Caller caller, GetInvite uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(token, caller.User, ct)).ToDto());
+
+        invite.MapPost("/accept",
+            async (string token, AcceptInviteRequest req, Caller caller, AcceptInvite uc, CancellationToken ct) =>
+            {
+                var (tournament, team) = await uc.ExecuteAsync(token, caller.Required, req.Switch, ct);
+                return new AcceptedInviteDto(tournament.Slug, team.Slug);
+            }).RequireAuthorization();
+    }
+
+    /// <summary>Who has access to a preparation, and changing it. For admins; a member may remove themselves.</summary>
     private static void MapSharing(RouteGroupBuilder prep)
     {
         prep.MapGet("/access", async ([AsParameters] Address at, GetAccess uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(at.Ref, ct)).ToDto());
 
-        prep.MapPost("/links",
-            async ([AsParameters] Address at, CreateShareLinkRequest req, CreateShareLink uc, CancellationToken ct) =>
-                (await uc.ExecuteAsync(at.Ref, Level(req.Level), req.Label, ct))
-                .ToDto(at.Caller.User?.DisplayName, isCurrent: false, canRevoke: true));
+        // makes the invite link, or resets it
+        prep.MapPost("/invite",
+            async ([AsParameters] Address at, InviteValidityRequest req, CreateInviteLink uc, CancellationToken ct) =>
+                (await uc.ExecuteAsync(at.Ref, Validity(req), ct)).ToDto(isExpired: false));
 
-        prep.MapDelete("/links/{linkId:guid}",
-            async ([AsParameters] Address at, Guid linkId, RevokeShareLink uc, CancellationToken ct) =>
+        prep.MapPut("/invite/expiry",
+            async ([AsParameters] Address at, InviteValidityRequest req, SetInviteExpiry uc, CancellationToken ct) =>
             {
-                await uc.ExecuteAsync(at.Ref, new ShareLinkId(linkId), ct);
+                await uc.ExecuteAsync(at.Ref, Validity(req), ct);
                 return Results.NoContent();
             });
 
@@ -114,7 +128,7 @@ internal static class Endpoints
         prep.MapPut("/members/{userId:guid}",
             async ([AsParameters] Address at, Guid userId, SetMemberRequest req, SetMemberAccess uc, CancellationToken ct) =>
             {
-                await uc.ExecuteAsync(at.Ref, new UserId(userId), Level(req.Level), ct);
+                await uc.ExecuteAsync(at.Ref, new UserId(userId), req.IsAdmin, ct);
                 return Results.NoContent();
             });
 
@@ -126,11 +140,11 @@ internal static class Endpoints
             });
     }
 
-    private static AccessLevel Level(string? level) => level?.ToLowerInvariant() switch
+    private static TimeSpan? Validity(InviteValidityRequest req) => req.ValidDays switch
     {
-        "edit" => AccessLevel.Edit,
-        "read" => AccessLevel.Read,
-        _ => throw new DomainException($"Unknown access '{level}'."),
+        null => null,
+        > 0 and <= 365 => TimeSpan.FromDays(req.ValidDays.Value),
+        _ => throw new DomainException("A link is valid for 1 to 365 days, or without end."),
     };
 
     /// <summary>The signed-in user's own things.</summary>
@@ -232,8 +246,8 @@ internal static class Endpoints
             async ([AsParameters] Address at, string opp, PracticeRequest req, PlayPractice uc, CancellationToken ct) =>
                 (await uc.FromMatrixAsync(at.Ref, opp, req.Seed, Picks(req), req.Hints, ct)).ToDto());
 
-        // takes "That's us" back: deletes the preparation
-        prep.MapDelete("", async ([AsParameters] Address at, TakeBackPreparation uc, CancellationToken ct) =>
+        // an admin deletes the preparation
+        prep.MapDelete("", async ([AsParameters] Address at, DeletePreparation uc, CancellationToken ct) =>
         {
             await uc.ExecuteAsync(at.Ref, ct);
             return Results.NoContent();
@@ -242,7 +256,7 @@ internal static class Endpoints
         // "that's me" of a signed-in user
         prep.MapPut("/me", async ([AsParameters] Address at, SetMyPlayerRequest req, SetMyPlayer uc, CancellationToken ct) =>
         {
-            await uc.ExecuteAsync(at.Ref, req.PlayerId is { } id ? new PlayerId(id) : null, ct);
+            await uc.ExecuteAsync(at.Ref, req.PlayerId is { } id ? new PlayerId(id) : null, req.NotPlaying, ct);
             return Results.NoContent();
         }).RequireAuthorization();
 

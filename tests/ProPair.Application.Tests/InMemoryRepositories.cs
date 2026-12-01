@@ -34,6 +34,8 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         Task.FromResult(_users.FirstOrDefault(u => u.Subject == subject));
     public Task SaveAsync(User user, CancellationToken ct = default) => Upsert(_users, user);
 
+    public Task<Preparation?> FindByInviteTokenAsync(string token, CancellationToken ct = default) =>
+        Task.FromResult(_preparations.FirstOrDefault(p => p.Invite?.Token.Value == token));
     public Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default) =>
         Task.FromResult(_preparations.FirstOrDefault(p => p.Id == id));
     public Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default) =>

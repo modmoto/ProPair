@@ -27,6 +27,9 @@ public static class Routes
     /// <summary>The inviting team's side of an online pairing.</summary>
     public static string Online(PrepAddress at, string opponent) => Page(at, $"/{opponent}/online");
 
+    /// <summary>The team's invite link: accept it, or go on as a guest.</summary>
+    public static string TeamInvite(string token) => $"invite/{Uri.EscapeDataString(token)}";
+
     /// <summary>The invited team's side: the link the other team gets.</summary>
     public static string Invite(string code) => $"online/{code}";
 

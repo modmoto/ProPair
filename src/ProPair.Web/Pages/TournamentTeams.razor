@@ -4,6 +4,7 @@
 @inject KnownPreparations Known
 @inject Session Session
 @inject TeamSwitch Switch
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using ProPair.Domain.Tournaments
 
 @* One tournament: "That's us" starts one's own copy of a team's preparation. Who has a team here gets it straight away. *@
@@ -21,13 +22,17 @@ else
     <NewRecruitStatus TournamentId="_tournament.Id" ListsVisible="_tournament.ListsVisible" IsDemo="_tournament.IsDemo"
                 LastSyncedAt="_tournament.LastSyncedAt" OnSynced="LoadAsync" />
     <p>@Texts.TournamentTeams.WhichIsYourTeam</p>
+    @if (!_signedIn)
+    {
+        <p class="muted">@Texts.TournamentTeams.StartingATeamNeedsAnAccount</p>
+    }
     <input class="search" type="search" placeholder="@Texts.TournamentTeams.TeamOrPlayerName" aria-label="@Texts.TournamentTeams.SearchTeamOrPlayer"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">
         @foreach (var (p, hit) in hits)
         {
-            var mine = _mine.GetValueOrDefault(p.Slug).At;
+            var mine = _mine.GetValueOrDefault(p.Slug);
             <div class="card team" @key="p.Id">
                 <div class="teaminfo">
                     <strong>@p.Name</strong>
@@ -92,8 +97,9 @@ else
     [Parameter] public string Tour { get; set; } = "";
 
     private TournamentDto? _tournament;
-    private Dictionary<string, (PrepAddress At, bool CanEdit)> _mine = [];   // teams we can open, by team slug
+    private Dictionary<string, PrepAddress> _mine = [];   // teams we can open, by team slug
     private bool _canPick;
+    private bool _signedIn;
     private (Guid Team, string Message)? _refused;
     private (Guid Team, IReadOnlyList<TeamClaimDto> Others)? _claims;   // others already prepare the picked team
     private bool _busy;
@@ -111,12 +117,12 @@ else
         try
         {
             var tournament = await Api.GetTournamentAsync(Tour);
-            var mine = await TeamsToOpenAsync(tournament);
-            var choice = OwnTeams.Of(mine.Select(t => (t.Key, t.Value.CanEdit)));
+            var (mine, memberOf) = await TeamsToOpenAsync(tournament);
+            var choice = OwnTeams.Of(memberOf);
             if (choice.OpenDirectly is { } team)
             {
                 // replaces this page, so "back" does not bounce
-                Nav.NavigateTo(Routes.Preparation(mine[team].At), replace: true);
+                Nav.NavigateTo(Routes.Preparation(mine[team]), replace: true);
                 return;
             }
             (_mine, _canPick, _tournament) = (mine, choice.CanPickTeam, tournament);
@@ -126,24 +132,28 @@ else
         catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnectionTheTournamentNeedsTheNetwork; }
     }
 
-    /// <summary>The teams this device has a link for and, signed in, the teams of the profile.</summary>
-    private async Task<Dictionary<string, (PrepAddress At, bool CanEdit)>> TeamsToOpenAsync(TournamentDto tournament)
+    /// <summary>
+    /// What can be opened: the teams this device visits as a guest and, signed in, those of the profile – which are
+    /// the ones that count as one's own.
+    /// </summary>
+    private async Task<(Dictionary<string, PrepAddress> Open, List<string> MemberOf)> TeamsToOpenAsync(TournamentDto tournament)
     {
         var teams = (await Known.AllAsync())
             .Where(k => k.Tournament == tournament.Slug && tournament.Participants.Any(p => p.Slug == k.Team))
-            .ToDictionary(k => k.Team, k => (At: new PrepAddress(k.Tournament, k.Team, k.Key), k.CanEdit));
-        if (await Session.UserAsync() is null) return teams;
+            .ToDictionary(k => k.Team, k => new PrepAddress(k.Tournament, k.Team, k.Key));
+        var memberOf = new List<string>();
+        _signedIn = await Session.UserAsync() is not null;
+        if (!_signedIn) return (teams, memberOf);
         try
         {
             foreach (var t in (await Api.GetMeAsync()).Teams.Where(t => t.TournamentSlug == tournament.Slug))
             {
-                var canEdit = t.Access == "edit";
-                if (!teams.TryGetValue(t.TeamSlug, out var known) || (canEdit && !known.CanEdit))
-                    teams[t.TeamSlug] = (new PrepAddress(t.TournamentSlug, t.TeamSlug, null), canEdit);
+                teams[t.TeamSlug] = new PrepAddress(t.TournamentSlug, t.TeamSlug, null);
+                memberOf.Add(t.TeamSlug);
             }
         }
         catch (Exception e) when (e is ApiException or HttpRequestException) { /* the page works without */ }
-        return teams;
+        return (teams, memberOf);
     }
 
     /// <summary>Our own teams first, then the tournament order.</summary>
@@ -158,6 +168,12 @@ else
     /// <summary>One tap, unless a team mate may already be at it.</summary>
     private async Task PickAsync(ParticipantDto team)
     {
+        if (!_signedIn)
+        {
+            Nav.NavigateToLogin("authentication/login"); // comes back to this page
+            return;
+        }
+
         _busy = true;
         (_error, _refused, _claims) = (null, null, null);
         try
@@ -188,8 +204,8 @@ else
         try
         {
             var created = await Api.StartPreparationAsync(_tournament!.Id, team.Id);
-            var at = new PrepAddress(created.TournamentSlug, created.TeamSlug, created.EditToken);
-            await Known.RememberAsync(at, canEdit: true, _tournament.Name, team.Name, created: true); // before anything can get lost
+            var at = new PrepAddress(created.TournamentSlug, created.TeamSlug, null);
+            await Known.ForgetTeamAsync(at.Tournament, at.Team); // a guest link to another copy of this team
             Switch.Claimed(at);
             Nav.NavigateTo(Routes.Preparation(at));
         }

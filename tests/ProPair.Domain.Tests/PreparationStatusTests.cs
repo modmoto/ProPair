@@ -24,7 +24,7 @@ public class PreparationStatusTests
         Participant us = Team("us"), a = Team("a"), b = Team("b");
         var rated = Rated(us, (a, 0, 0), (a, 0, 1), (a, 0, 2), (b, 1, 0));
 
-        var status = PreparationStatus.Of(Cup(us, a, b), us, us.Roster[0].Id, AccessLevel.Edit, rated);
+        var status = PreparationStatus.Of(Cup(us, a, b), us, us.Roster[0].Id, rated);
 
         Assert.Equal(new RatingProgress(4, 18), status.Team);
         Assert.Equal(new RatingProgress(3, 6), status.Mine);
@@ -37,8 +37,8 @@ public class PreparationStatusTests
         Participant us = Team("us"), a = Team("a", DateTimeOffset.UnixEpoch);
         var me = us.Roster[0].Id;
 
-        var open = PreparationStatus.Of(Cup(us, a), us, me, AccessLevel.Edit, Rated(us, (a, 0, 1), (a, 0, 2)));
-        var done = PreparationStatus.Of(Cup(us, a), us, me, AccessLevel.Edit, Rated(us, (a, 0, 0), (a, 0, 1), (a, 0, 2)));
+        var open = PreparationStatus.Of(Cup(us, a), us, me, Rated(us, (a, 0, 1), (a, 0, 2)));
+        var done = PreparationStatus.Of(Cup(us, a), us, me, Rated(us, (a, 0, 0), (a, 0, 1), (a, 0, 2)));
 
         Assert.Equal(new ToDo(ToDoKind.NewList, a.Id), Assert.Single(open.ToDos)); // not counted a second time
         Assert.Empty(done.ToDos);
@@ -49,21 +49,21 @@ public class PreparationStatusTests
     {
         Participant us = Team("us"), a = Team("a", DateTimeOffset.UnixEpoch);
 
-        var status = PreparationStatus.Of(Cup(us, a), us, null, AccessLevel.Edit, Rated(us));
+        var status = PreparationStatus.Of(Cup(us, a), us, null, Rated(us));
 
         Assert.Null(status.Mine);
         Assert.Equal([ToDoKind.PickPlayer, ToDoKind.NewList], status.ToDos.Select(t => t.Kind));
     }
 
     [Fact]
-    public void Placeholders_need_no_rating_and_readers_have_nothing_to_do()
+    public void Placeholders_need_no_rating_and_coaches_are_not_asked()
     {
         var us = Team("us");
         var dummies = new Participant(ParticipantId.New(), "d", [Player.Dummy(1), Player.Dummy(2), Player.Dummy(3)]);
         var a = Team("a");
 
-        Assert.Empty(PreparationStatus.Of(Cup(us, dummies), us, us.Roster[0].Id, AccessLevel.Edit, Rated(us)).ToDos);
-        Assert.Empty(PreparationStatus.Of(Cup(us, a), us, us.Roster[0].Id, AccessLevel.Read, Rated(us)).ToDos);
+        Assert.Empty(PreparationStatus.Of(Cup(us, dummies), us, us.Roster[0].Id, Rated(us)).ToDos);
+        Assert.Empty(PreparationStatus.Of(Cup(us, a), us, null, Rated(us), plays: false).ToDos);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class PreparationStatusTests
         var us = Team("us");
         var hidden = new Participant(ParticipantId.New(), "h", []);
 
-        var status = PreparationStatus.Of(Cup(us, hidden), us, us.Roster[0].Id, AccessLevel.Edit, Rated(us));
+        var status = PreparationStatus.Of(Cup(us, hidden), us, us.Roster[0].Id, Rated(us));
 
         var todo = Assert.Single(status.ToDos);
         Assert.Equal(ToDoKind.ListsHidden, todo.Kind);

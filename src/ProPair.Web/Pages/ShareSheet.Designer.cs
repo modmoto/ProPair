@@ -96,60 +96,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Access.
-        /// </summary>
-        internal static string Access {
-            get {
-                return ResourceManager.GetString("Access", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Edit.
-        /// </summary>
-        internal static string Edit {
-            get {
-                return ResourceManager.GetString("Edit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Read only.
-        /// </summary>
-        internal static string ReadOnly {
-            get {
-                return ResourceManager.GetString("ReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Label (optional).
-        /// </summary>
-        internal static string LabelOptional {
-            get {
-                return ResourceManager.GetString("LabelOptional", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to e.g. Team chat, Coach.
-        /// </summary>
-        internal static string EGTeamChatCoach {
-            get {
-                return ResourceManager.GetString("EGTeamChatCoach", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Create link.
-        /// </summary>
-        internal static string CreateLink {
-            get {
-                return ResourceManager.GetString("CreateLink", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Copied ✓.
         /// </summary>
         internal static string Copied {
@@ -173,15 +119,6 @@ namespace ProPair.Web.Texts {
         internal static string Share2 {
             get {
                 return ResourceManager.GetString("Share2", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign in to add people who use ProPair. Without an account they can use a link..
-        /// </summary>
-        internal static string SignInToAddPeopleWhoUseProPair {
-            get {
-                return ResourceManager.GetString("SignInToAddPeopleWhoUseProPair", resourceCulture);
             }
         }
         
@@ -213,24 +150,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No user found. E-mail invites come later..
-        /// </summary>
-        internal static string NoUserFoundEMailInvitesComeLater {
-            get {
-                return ResourceManager.GetString("NoUserFoundEMailInvitesComeLater", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Who has access.
-        /// </summary>
-        internal static string WhoHasAccess {
-            get {
-                return ResourceManager.GetString("WhoHasAccess", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to you.
         /// </summary>
         internal static string You {
@@ -240,29 +159,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to created the preparation.
-        /// </summary>
-        internal static string CreatedThePreparation {
-            get {
-                return ResourceManager.GetString("CreatedThePreparation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Remove {0}.
         /// </summary>
         internal static string RemoveArg0 {
             get {
                 return ResourceManager.GetString("RemoveArg0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Remove yourself? You need a link to get back in..
-        /// </summary>
-        internal static string RemoveYourselfYouNeedALinkToGet {
-            get {
-                return ResourceManager.GetString("RemoveYourselfYouNeedALinkToGet", resourceCulture);
             }
         }
         
@@ -294,83 +195,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to made without sign-in.
-        /// </summary>
-        internal static string MadeWithoutSignIn {
-            get {
-                return ResourceManager.GetString("MadeWithoutSignIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to by {0}.
-        /// </summary>
-        internal static string ByArg0 {
-            get {
-                return ResourceManager.GetString("ByArg0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to you are using it.
-        /// </summary>
-        internal static string YouAreUsingIt {
-            get {
-                return ResourceManager.GetString("YouAreUsingIt", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Copy.
-        /// </summary>
-        internal static string Copy {
-            get {
-                return ResourceManager.GetString("Copy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Revoke.
-        /// </summary>
-        internal static string Revoke {
-            get {
-                return ResourceManager.GetString("Revoke", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Revoke this link? It stops working at once..
-        /// </summary>
-        internal static string RevokeThisLinkItStopsWorkingAtOnce {
-            get {
-                return ResourceManager.GetString("RevokeThisLinkItStopsWorkingAtOnce", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Someone you removed gets in again with a link that still works..
-        /// </summary>
-        internal static string SomeoneYouRemovedGetsInAgainWithA {
-            get {
-                return ResourceManager.GetString("SomeoneYouRemovedGetsInAgainWithA", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Loading….
         /// </summary>
         internal static string Loading {
             get {
                 return ResourceManager.GetString("Loading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Can edit.
-        /// </summary>
-        internal static string CanEdit {
-            get {
-                return ResourceManager.GetString("CanEdit", resourceCulture);
             }
         }
         
@@ -389,6 +218,195 @@ namespace ProPair.Web.Texts {
         internal static string NoConnectionSharingNeedsTheNetwork {
             get {
                 return ResourceManager.GetString("NoConnectionSharingNeedsTheNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One link for your team chat. Who opens it joins the team, or goes on as a guest..
+        /// </summary>
+        internal static string OneLinkForYourTeamChat {
+            get {
+                return ResourceManager.GetString("OneLinkForYourTeamChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generate invite link.
+        /// </summary>
+        internal static string GenerateInviteLink {
+            get {
+                return ResourceManager.GetString("GenerateInviteLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change validity.
+        /// </summary>
+        internal static string ChangeValidity {
+            get {
+                return ResourceManager.GetString("ChangeValidity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose….
+        /// </summary>
+        internal static string Choose {
+            get {
+                return ResourceManager.GetString("Choose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No end.
+        /// </summary>
+        internal static string NoEnd {
+            get {
+                return ResourceManager.GetString("NoEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 day from now.
+        /// </summary>
+        internal static string T1Day {
+            get {
+                return ResourceManager.GetString("T1Day", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days from now.
+        /// </summary>
+        internal static string Arg0Days {
+            get {
+                return ResourceManager.GetString("Arg0Days", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset the link? The old one stops working at once, guests need the new one. Members stay..
+        /// </summary>
+        internal static string ResetTheLinkTheOldOneStops {
+            get {
+                return ResourceManager.GetString("ResetTheLinkTheOldOneStops", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset link.
+        /// </summary>
+        internal static string ResetLink {
+            get {
+                return ResourceManager.GetString("ResetLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No user found. Send them the invite link..
+        /// </summary>
+        internal static string NoUserFoundSendThemTheLink {
+            get {
+                return ResourceManager.GetString("NoUserFoundSendThemTheLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who is in the team.
+        /// </summary>
+        internal static string WhoIsInTheTeam {
+            get {
+                return ResourceManager.GetString("WhoIsInTheTeam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Admin.
+        /// </summary>
+        internal static string Admin {
+            get {
+                return ResourceManager.GetString("Admin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Member.
+        /// </summary>
+        internal static string Member {
+            get {
+                return ResourceManager.GetString("Member", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make admin.
+        /// </summary>
+        internal static string MakeAdmin {
+            get {
+                return ResourceManager.GetString("MakeAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove admin.
+        /// </summary>
+        internal static string RemoveAdmin {
+            get {
+                return ResourceManager.GetString("RemoveAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove yourself from the team?.
+        /// </summary>
+        internal static string RemoveYourself {
+            get {
+                return ResourceManager.GetString("RemoveYourself", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can come back with the invite link..
+        /// </summary>
+        internal static string TheyCanComeBackWithTheLink {
+            get {
+                return ResourceManager.GetString("TheyCanComeBackWithTheLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove and reset link.
+        /// </summary>
+        internal static string RemoveAndResetLink {
+            get {
+                return ResourceManager.GetString("RemoveAndResetLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This link has expired..
+        /// </summary>
+        internal static string ThisLinkHasExpired {
+            get {
+                return ResourceManager.GetString("ThisLinkHasExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until {0}.
+        /// </summary>
+        internal static string ValidUntilArg0 {
+            get {
+                return ResourceManager.GetString("ValidUntilArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until you reset it..
+        /// </summary>
+        internal static string ValidUntilYouResetIt {
+            get {
+                return ResourceManager.GetString("ValidUntilYouResetIt", resourceCulture);
             }
         }
     }

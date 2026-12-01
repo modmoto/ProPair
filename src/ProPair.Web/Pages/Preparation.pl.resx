@@ -8,7 +8,6 @@
   <data name="Tournaments" xml:space="preserve"><value>Turnieje</value></data>
   <data name="Tournament" xml:space="preserve"><value>Turniej</value></data>
   <data name="Share" xml:space="preserve"><value>Udostępnij</value></data>
-  <data name="ReadOnly" xml:space="preserve"><value>tylko do odczytu</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Opuść drużynę</value></data>
   <data name="Access" xml:space="preserve"><value>Dostęp</value></data>
   <data name="Manage" xml:space="preserve"><value>Zarządzaj</value></data>
@@ -22,8 +21,6 @@
   <data name="NoOpponentFound" xml:space="preserve"><value>Nie znaleziono przeciwnika.</value></data>
   <data name="T1Person" xml:space="preserve"><value>1 osoba</value></data>
   <data name="Arg0People" xml:space="preserve"><value>{0} osób</value></data>
-  <data name="T1Link" xml:space="preserve"><value>1 link</value></data>
-  <data name="Arg0Links" xml:space="preserve"><value>{0} linków</value></data>
   <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – przegląd wymaga sieci.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
   <data name="More" xml:space="preserve"><value>Więcej</value></data>
@@ -31,4 +28,7 @@
   <data name="YouAreNowArg0" xml:space="preserve"><value>Teraz jesteś: {0}.</value></data>
   <data name="WrongTeam" xml:space="preserve"><value>Zła drużyna?</value></data>
   <data name="Change" xml:space="preserve"><value>Zmień</value></data>
+  <data name="Guest" xml:space="preserve"><value>gość</value></data>
+  <data name="YouAreHereAsAGuest" xml:space="preserve"><value>Jesteś tu jako gość. Z kontem możesz parować i znajdziesz tę drużynę na każdym urządzeniu.</value></data>
+  <data name="AcceptInvite" xml:space="preserve"><value>Przyjmij zaproszenie</value></data>
 </root>

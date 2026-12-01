@@ -5,59 +5,52 @@ using ProPair.Domain.Users;
 
 namespace ProPair.Application.UseCases;
 
-public sealed record AccessMember(UserId UserId, string Name, AccessLevel Level, bool IsCreator, bool IsYou, bool CanRemove);
+public sealed record AccessMember(UserId UserId, string Name, bool IsAdmin, bool IsYou, bool CanRemove);
 
-/// <param name="CreatedBy">Name of the creator; null when made without signing in.</param>
-/// <param name="IsCurrent">The link the caller is here with.</param>
-public sealed record AccessLink(ShareLink Link, string? CreatedBy, bool IsCurrent, bool CanRevoke);
+/// <param name="Invite">Null: no link yet.</param>
+/// <param name="IsExpired">The link is there but opens nothing any more.</param>
+public sealed record AccessList(IReadOnlyList<AccessMember> Members, InviteLink? Invite, bool IsExpired);
 
-/// <param name="CanAddPeople">Only signed-in users may look others up.</param>
-public sealed record AccessList(IReadOnlyList<AccessMember> Members, IReadOnlyList<AccessLink> Links, bool CanAddPeople);
-
-/// <summary>Everyone and every link that gets into a preparation; for those with edit rights.</summary>
+/// <summary>Everyone in a preparation and its invite link; for admins.</summary>
 public sealed class GetAccess(
     IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
 {
     public async Task<AccessList> ExecuteAsync(PreparationRef at, CancellationToken ct = default)
     {
         var (preparation, actor) = await Sharing.OpenAsync(preparations, tournaments, at, clock, ct);
-        var ids = preparation.Members.Select(m => m.UserId)
-            .Concat(preparation.Links.Select(l => l.CreatedBy).OfType<UserId>()).Distinct().ToList();
-        var names = (await users.GetManyAsync(ids, ct)).ToDictionary(u => u.Id, u => u.DisplayName);
-        string Name(UserId id) => names.GetValueOrDefault(id) ?? User.NoName;
+        var names = (await users.GetManyAsync(preparation.Members.Select(m => m.UserId).ToList(), ct))
+            .ToDictionary(u => u.Id, u => u.DisplayName);
 
         var members = preparation.Members
-            .Select(m => new AccessMember(m.UserId, Name(m.UserId), m.Level, m.UserId == preparation.CreatedBy,
+            .Select(m => new AccessMember(m.UserId, names.GetValueOrDefault(m.UserId) ?? User.NoName, m.IsAdmin,
                 m.UserId == actor.User, preparation.CanRemove(m.UserId, actor)))
-            .OrderByDescending(m => m.IsCreator).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(m => m.IsAdmin).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var links = preparation.Links
-            .Select(l => new AccessLink(l, l.CreatedBy is { } by ? Name(by) : null, l.Token.Value == at.Key,
-                preparation.CanRevokeLink(l.Id, actor, at.Key)))
-            .ToList();
-        return new AccessList(members, links, at.Caller is not null);
+        return new AccessList(members, preparation.Invite,
+            preparation.Invite is { } invite && !invite.IsValidAt(clock.Now));
     }
 }
 
-public sealed class CreateShareLink(
+/// <summary>Makes the invite link, or resets it.</summary>
+public sealed class CreateInviteLink(
     IPreparationRepository preparations, ITournamentRepository tournaments, IClock clock)
 {
-    public async Task<ShareLink> ExecuteAsync(PreparationRef at, AccessLevel level, string? label,
-        CancellationToken ct = default)
+    /// <param name="validFor">Null: no end.</param>
+    public async Task<InviteLink> ExecuteAsync(PreparationRef at, TimeSpan? validFor = null, CancellationToken ct = default)
     {
-        ShareLink? link = null;
+        InviteLink? link = null;
         await Sharing.ChangeAsync(preparations, tournaments, at, clock,
-            (preparation, actor) => link = preparation.CreateLink(level, label, actor.User, clock.Now), ct);
+            (preparation, actor) => link = preparation.CreateInvite(actor, clock.Now, validFor), ct);
         return link!;
     }
 }
 
-public sealed class RevokeShareLink(
+public sealed class SetInviteExpiry(
     IPreparationRepository preparations, ITournamentRepository tournaments, IClock clock)
 {
-    public Task ExecuteAsync(PreparationRef at, ShareLinkId id, CancellationToken ct = default) =>
+    public Task ExecuteAsync(PreparationRef at, TimeSpan? validFor, CancellationToken ct = default) =>
         Sharing.ChangeAsync(preparations, tournaments, at, clock,
-            (preparation, actor) => preparation.RevokeLink(id, actor, at.Key), ct);
+            (preparation, actor) => preparation.SetInviteExpiry(actor, validFor, clock.Now), ct);
 }
 
 /// <summary>Finds registered users by name, to add them. Those already in are left out.</summary>
@@ -68,7 +61,6 @@ public sealed class SearchPeople(
 
     public async Task<IReadOnlyList<User>> ExecuteAsync(PreparationRef at, string? text, CancellationToken ct = default)
     {
-        if (at.Caller is null) throw new ForbiddenException("Sign in to look for people.");
         var (preparation, _) = await Sharing.OpenAsync(preparations, tournaments, at, clock, ct);
         var wanted = text?.Trim() ?? "";
         if (wanted.Length < User.MinSearchLength) return [];
@@ -78,46 +70,49 @@ public sealed class SearchPeople(
     }
 }
 
-/// <summary>Adds a registered user, or changes what a member may do.</summary>
+/// <summary>Adds a registered user, or makes a member admin or no admin any more.</summary>
 public sealed class SetMemberAccess(
     IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
 {
-    public async Task ExecuteAsync(PreparationRef at, UserId user, AccessLevel level, CancellationToken ct = default)
+    public async Task ExecuteAsync(PreparationRef at, UserId user, bool isAdmin, CancellationToken ct = default)
     {
-        if (at.Caller is null) throw new ForbiddenException("Sign in to add people.");
         _ = await users.GetAsync(user, ct) ?? throw new NotFoundException("User");
         await Sharing.ChangeAsync(preparations, tournaments, at, clock,
-            (preparation, actor) => preparation.SetMember(user, level, actor, clock.Now), ct);
+            (preparation, actor) => preparation.SetMember(user, isAdmin, actor, clock.Now), ct);
     }
 }
 
+/// <summary>An admin removes somebody; every member may remove themselves.</summary>
 public sealed class RemoveMember(
     IPreparationRepository preparations, ITournamentRepository tournaments, IClock clock)
 {
     public Task ExecuteAsync(PreparationRef at, UserId user, CancellationToken ct = default) =>
         Sharing.ChangeAsync(preparations, tournaments, at, clock,
-            (preparation, actor) => preparation.Remove(user, actor), ct);
+            (preparation, actor) => preparation.Remove(user, actor), ct,
+            needed: user == at.Caller?.Id ? AccessLevel.Member : AccessLevel.Admin);
 }
 
-/// <summary>Managing access takes edit rights; changes are saved with optimistic concurrency.</summary>
+/// <summary>Managing access takes admin rights; changes are saved with optimistic concurrency.</summary>
 internal static class Sharing
 {
     private const int MaxAttempts = 5;
 
     public static async Task<(Preparation, Actor)> OpenAsync(IPreparationRepository preparations,
-        ITournamentRepository tournaments, PreparationRef at, IClock clock, CancellationToken ct)
+        ITournamentRepository tournaments, PreparationRef at, IClock clock, CancellationToken ct,
+        AccessLevel needed = AccessLevel.Admin)
     {
         var (preparation, level, _) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
-        if (level != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
+        if (level < needed) throw ForbiddenException.AdminsOnly();
         return (preparation, new Actor(at.Caller?.Id, level));
     }
 
     public static async Task ChangeAsync(IPreparationRepository preparations, ITournamentRepository tournaments,
-        PreparationRef at, IClock clock, Action<Preparation, Actor> change, CancellationToken ct)
+        PreparationRef at, IClock clock, Action<Preparation, Actor> change, CancellationToken ct,
+        AccessLevel needed = AccessLevel.Admin)
     {
         for (var attempt = 1; ; attempt++)
         {
-            var (preparation, actor) = await OpenAsync(preparations, tournaments, at, clock, ct);
+            var (preparation, actor) = await OpenAsync(preparations, tournaments, at, clock, ct, needed);
             change(preparation, actor);
             try
             {

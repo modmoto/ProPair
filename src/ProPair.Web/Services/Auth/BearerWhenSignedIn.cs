@@ -16,7 +16,7 @@ public sealed class BearerWhenSignedIn(IServiceProvider services) : DelegatingHa
             if (state == TokenState.Available)
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             // Without the token a member's call would look like a stranger's: better "no network" than "no access".
-            // A call that brings a link token works without.
+            // A call that brings a link token works as a guest's, which is not enough for pairing.
             else if (state == TokenState.Unreachable && NeedsSignIn(request.RequestUri))
                 throw new HttpRequestException("The sign-in service cannot be reached.");
         }
@@ -25,5 +25,7 @@ public sealed class BearerWhenSignedIn(IServiceProvider services) : DelegatingHa
 
     private static bool NeedsSignIn(Uri? uri) =>
         uri is not null && (uri.AbsolutePath.Contains("/api/me")
-                            || uri.AbsolutePath.Contains("/api/preparations/") && !uri.Query.StartsWith("?k="));
+                            || uri.AbsolutePath.EndsWith("/accept")
+                            || uri.AbsolutePath.Contains("/api/preparations/")
+                            && (!uri.Query.StartsWith("?k=") || uri.AbsolutePath.Contains("/pairing")));
 }

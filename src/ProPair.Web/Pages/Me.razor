@@ -58,7 +58,7 @@ else
                 <a class="teaminfo" href="@Routes.Preparation(new PrepAddress(t.TournamentSlug, t.TeamSlug, null))">
                     <strong>@t.TournamentName</strong>
                     <span class="muted">
-                        @t.TeamName · @(t.PlayerName is null ? Texts.Me.PlayerNotPickedYet : string.Format(Texts.Me.YouAreArg0, t.PlayerName))@(t.Access == "read" ? " · " + Texts.Me.ReadOnly : "")
+                        @t.TeamName · @(t.NotPlaying ? string.Format(Texts.Me.YouAreArg0, WhoAmI.NotPlayingName) : t.PlayerName is null ? Texts.Me.PlayerNotPickedYet : string.Format(Texts.Me.YouAreArg0, t.PlayerName))@(t.Role == AccessRoles.Admin ? " · " + Texts.Me.AdminOfTheTeam : "")
                     </span>
                 </a>
                 <button class="pin @(t.IsPinned ? "on" : "")" aria-pressed="@t.IsPinned" disabled="@_busy"

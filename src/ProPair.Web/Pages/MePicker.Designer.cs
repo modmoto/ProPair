@@ -103,5 +103,14 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("Close", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not playing.
+        /// </summary>
+        internal static string NotPlaying {
+            get {
+                return ResourceManager.GetString("NotPlaying", resourceCulture);
+            }
+        }
     }
 }

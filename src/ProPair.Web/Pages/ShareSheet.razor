@@ -1,10 +1,9 @@
 @using ProPair.Domain.Users
 @inject ProPairApi Api
-@inject Session Session
 @inject NavigationManager Nav
 @inject IJSRuntime Js
 
-@* Sharing a preparation: add registered people or make a link, and see (and take back) who has access. *@
+@* For admins: the one invite link, adding registered people, and who is in the team. *@
 
 <div class="sheet-backdrop" @onclick="OnClose"></div>
 <section class="sheet share" role="dialog" aria-label="@Texts.ShareSheet.Share">
@@ -14,42 +13,59 @@
     </header>
 
     <div class="sharetabs" role="tablist">
-        <button role="tab" aria-selected="@(!_linkTab)" class="@(_linkTab ? "" : "on")" @onclick="() => _linkTab = false">@Texts.ShareSheet.People</button>
-        <button role="tab" aria-selected="@_linkTab" class="@(_linkTab ? "on" : "")" @onclick="() => _linkTab = true">@Texts.ShareSheet.Link</button>
+        <button role="tab" aria-selected="@(!_peopleTab)" class="@(_peopleTab ? "" : "on")" @onclick="() => _peopleTab = false">@Texts.ShareSheet.Link</button>
+        <button role="tab" aria-selected="@_peopleTab" class="@(_peopleTab ? "on" : "")" @onclick="() => _peopleTab = true">@Texts.ShareSheet.People</button>
     </div>
 
-    <div class="levels" role="radiogroup" aria-label="@Texts.ShareSheet.Access">
-        <span>@Texts.ShareSheet.Access</span>
-        <button role="radio" aria-checked="@(_level == "edit")" class="@(_level == "edit" ? "on" : "")" @onclick='() => _level = "edit"'>@Texts.ShareSheet.Edit</button>
-        <button role="radio" aria-checked="@(_level == "read")" class="@(_level == "read" ? "on" : "")" @onclick='() => _level = "read"'>@Texts.ShareSheet.ReadOnly</button>
-    </div>
-
-    @if (_linkTab)
+    @if (_access is null)
     {
-        <label class="field">@Texts.ShareSheet.LabelOptional
-            <input maxlength="@ProPair.Domain.Preparations.ShareLink.MaxLabelLength" placeholder="@Texts.ShareSheet.EGTeamChatCoach" @bind="_label" @bind:event="oninput" />
-        </label>
-        <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">@Texts.ShareSheet.CreateLink</button>
-        @if (_fresh is not null)
+        @if (_error is null) { <p class="muted">@Texts.ShareSheet.Loading</p> }
+    }
+    else if (!_peopleTab)
+    {
+        @if (_access.Invite is not { } link)
+        {
+            <p class="muted">@Texts.ShareSheet.OneLinkForYourTeamChat</p>
+            <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">@Texts.ShareSheet.GenerateInviteLink</button>
+        }
+        else
         {
             <div class="fresh">
-                <code>@UrlOf(_fresh)</code>
+                <code>@UrlOf(link)</code>
                 <div class="buttons">
-                    <button class="btn" @onclick="() => CopyAsync(_fresh)">@(_copied == _fresh.Id ? Texts.ShareSheet.Copied : Texts.ShareSheet.CopyLink)</button>
+                    <button class="btn" disabled="@link.IsExpired" @onclick="() => CopyAsync(link)">@(_copied ? Texts.ShareSheet.Copied : Texts.ShareSheet.CopyLink)</button>
                     @if (_canShare)
                     {
-                        <button class="btn" @onclick="() => SystemShareAsync(_fresh)">@Texts.ShareSheet.Share2</button>
+                        <button class="btn" disabled="@link.IsExpired" @onclick="() => SystemShareAsync(link)">@Texts.ShareSheet.Share2</button>
                     }
                 </div>
             </div>
+            <p class="@(link.IsExpired ? "error" : "muted")">@Validity(link)</p>
+            <label class="field">@Texts.ShareSheet.ChangeValidity
+                <select disabled="@_busy" value="@_validity" @onchange="e => SetExpiryAsync(e.Value?.ToString())">
+                    <option value="">@Texts.ShareSheet.Choose</option>
+                    <option value="never">@Texts.ShareSheet.NoEnd</option>
+                    @foreach (var days in Days)
+                    {
+                        <option value="@days">@(days == 1 ? Texts.ShareSheet.T1Day : string.Format(Texts.ShareSheet.Arg0Days, days))</option>
+                    }
+                </select>
+            </label>
+            @if (_resetting)
+            {
+                <div class="confirm" role="alert">
+                    <span>@Texts.ShareSheet.ResetTheLinkTheOldOneStops</span>
+                    <button class="btn danger" disabled="@_busy" @onclick="CreateAsync">@Texts.ShareSheet.ResetLink</button>
+                    <button class="btn" @onclick="() => _resetting = false">@Texts.ShareSheet.Cancel</button>
+                </div>
+            }
+            else
+            {
+                <button class="textbutton danger" @onclick="() => _resetting = true">@Texts.ShareSheet.ResetLink</button>
+            }
         }
     }
-    else if (_access is { CanAddPeople: false })
-    {
-        <p class="muted">@Texts.ShareSheet.SignInToAddPeopleWhoUseProPair</p>
-        <SignInButton />
-    }
-    else if (_access is not null)
+    else
     {
         <input class="search" type="search" placeholder="@string.Format(Texts.ShareSheet.SearchProPairUsersMinArg0Letters, User.MinSearchLength)"
                aria-label="@Texts.ShareSheet.SearchUsers" value="@_search" @oninput="e => SearchAsync(e.Value?.ToString() ?? string.Empty)" />
@@ -65,7 +81,7 @@
             }
             @if (_hits.Count == 0)
             {
-                <p class="muted">@Texts.ShareSheet.NoUserFoundEMailInvitesComeLater</p>
+                <p class="muted">@Texts.ShareSheet.NoUserFoundSendThemTheLink</p>
             }
         }
     }
@@ -78,15 +94,20 @@
     @if (_access is not null)
     {
         <div class="who">
-            <h3>@Texts.ShareSheet.WhoHasAccess</h3>
+            <h3>@Texts.ShareSheet.WhoIsInTheTeam</h3>
             @foreach (var m in _access.Members)
             {
                 <div class="who-row" @key="m.UserId">
                     <span class="avatar" aria-hidden="true">@m.Name[..1].ToUpperInvariant()</span>
                     <span class="text">
                         <span>@m.Name@(m.IsYou ? " (" + Texts.ShareSheet.You + ")" : "")</span>
-                        <small>@Level(m.Level)@(m.IsCreator ? " · " + Texts.ShareSheet.CreatedThePreparation : "")</small>
+                        <small>@(m.IsAdmin ? Texts.ShareSheet.Admin : Texts.ShareSheet.Member)</small>
                     </span>
+                    @if (!m.IsAdmin || m.CanRemove)
+                    {
+                        @* the last admin cannot stop being one *@
+                        <button class="textbutton" disabled="@_busy" @onclick="() => ToggleAdminAsync(m)">@(m.IsAdmin ? Texts.ShareSheet.RemoveAdmin : Texts.ShareSheet.MakeAdmin)</button>
+                    }
                     @if (m.CanRemove && _removing != m.UserId)
                     {
                         <button class="x" aria-label="@string.Format(Texts.ShareSheet.RemoveArg0, m.Name)" @onclick="() => _removing = m.UserId">✕</button>
@@ -94,64 +115,38 @@
                     @if (_removing == m.UserId)
                     {
                         <div class="confirm" role="alert">
-                            <span>@(m.IsYou ? Texts.ShareSheet.RemoveYourselfYouNeedALinkToGet : string.Format(Texts.ShareSheet.RemoveArg02, m.Name))</span>
-                            <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m)">@Texts.ShareSheet.Remove</button>
+                            <span>@(m.IsYou ? Texts.ShareSheet.RemoveYourself : string.Format(Texts.ShareSheet.RemoveArg02, m.Name))</span>
+                            @if (!m.IsYou && _access.Invite is { IsExpired: false })
+                            {
+                                <span>@Texts.ShareSheet.TheyCanComeBackWithTheLink</span>
+                                <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m, reset: true)">@Texts.ShareSheet.RemoveAndResetLink</button>
+                            }
+                            <button class="btn danger" disabled="@_busy" @onclick="() => RemoveAsync(m, reset: false)">@Texts.ShareSheet.Remove</button>
                             <button class="btn" @onclick="() => _removing = null">@Texts.ShareSheet.Cancel</button>
                         </div>
                     }
                 </div>
             }
-            @foreach (var link in _access.Links)
-            {
-                <div class="who-row" @key="link.Id">
-                    <span class="avatar link-icon" aria-hidden="true">🔗</span>
-                    <span class="text">
-                        <span>@(link.Label ?? Texts.ShareSheet.Link)</span>
-                        <small>@Level(link.Level) · @(link.CreatedBy is null ? Texts.ShareSheet.MadeWithoutSignIn : string.Format(Texts.ShareSheet.ByArg0, link.CreatedBy))@(link.IsCurrent ? " · " + Texts.ShareSheet.YouAreUsingIt : "")</small>
-                    </span>
-                    <button class="textbutton" @onclick="() => CopyAsync(link)">@(_copied == link.Id ? Texts.ShareSheet.Copied : Texts.ShareSheet.Copy)</button>
-                    @if (link.CanRevoke && _revoking != link.Id)
-                    {
-                        <button class="textbutton danger" @onclick="() => _revoking = link.Id">@Texts.ShareSheet.Revoke</button>
-                    }
-                    @if (_revoking == link.Id)
-                    {
-                        <div class="confirm" role="alert">
-                            <span>@Texts.ShareSheet.RevokeThisLinkItStopsWorkingAtOnce</span>
-                            <button class="btn danger" disabled="@_busy" @onclick="() => RevokeAsync(link)">@Texts.ShareSheet.Revoke</button>
-                            <button class="btn" @onclick="() => _revoking = null">@Texts.ShareSheet.Cancel</button>
-                        </div>
-                    }
-                </div>
-            }
-            @if (_access.Members.Count > 0 && _access.Links.Count > 0)
-            {
-                <p class="subtle">@Texts.ShareSheet.SomeoneYouRemovedGetsInAgainWithA</p>
-            }
         </div>
-    }
-    else if (_error is null)
-    {
-        <p class="muted">@Texts.ShareSheet.Loading</p>
     }
 </section>
 
 @code {
+    private static readonly int[] Days = [1, 7, 14, 30];
+
     [Parameter, EditorRequired] public PrepAddress At { get; set; } = default!;
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public EventCallback OnClose { get; set; }
 
     private AccessDto? _access;
-    private bool _linkTab;               // People is the default tab
-    private string _level = "edit";
-    private string _label = "";
+    private bool _peopleTab;             // the link is the default tab
     private string _search = "";
+    private string _validity = "";       // the choice just made; the line above the select says what applies
     private IReadOnlyList<PersonDto>? _hits;
     private int _searchRun;
-    private ShareLinkDto? _fresh;
-    private Guid? _copied;
+    private bool _copied;
+    private bool _resetting;
     private Guid? _removing;
-    private Guid? _revoking;
     private bool _canShare;
     private bool _busy;
     private string? _error;
@@ -167,10 +162,14 @@
 
     private async Task LoadAsync() => _access = await Api.GetAccessAsync(At);
 
-    private string Level(string level) => level == "edit" ? Texts.ShareSheet.CanEdit : Texts.ShareSheet.ReadOnly;
+    private string UrlOf(InviteLinkDto link) => Nav.ToAbsoluteUri(Routes.TeamInvite(link.Token)).ToString();
 
-    private string UrlOf(ShareLinkDto link) =>
-        Nav.ToAbsoluteUri(Routes.Preparation(At with { Key = link.Token })).ToString();
+    private static string Validity(InviteLinkDto link) => link switch
+    {
+        { IsExpired: true } => Texts.ShareSheet.ThisLinkHasExpired,
+        { ExpiresAt: { } end } => string.Format(Texts.ShareSheet.ValidUntilArg0, Format.When(end)),
+        _ => Texts.ShareSheet.ValidUntilYouResetIt,
+    };
 
     private async Task SearchAsync(string text)
     {
@@ -192,58 +191,68 @@
 
     private Task AddAsync(PersonDto person) => ChangeAsync(async () =>
     {
-        await Api.SetMemberAsync(At, person.UserId, _level);
+        await Api.SetMemberAsync(At, person.UserId, isAdmin: false);
         (_search, _hits) = ("", null);
     });
 
     private Task CreateAsync() => ChangeAsync(async () =>
     {
-        _fresh = await Api.CreateShareLinkAsync(At, _level, _label);
-        _label = "";
+        await Api.CreateInviteAsync(At);
+        (_resetting, _copied, _validity) = (false, false, "");
     });
 
-    private Task RemoveAsync(MemberDto member) => ChangeAsync(async () =>
+    private Task SetExpiryAsync(string? choice)
     {
-        await Api.RemoveMemberAsync(At, member.UserId);
-        _removing = null;
-        // who removes themselves without a link is out
-        if (member.IsYou && At.Key is null) await OnClose.InvokeAsync();
-    });
+        if (string.IsNullOrEmpty(choice)) return Task.CompletedTask;
+        _validity = choice;
+        return ChangeAsync(async () =>
+        {
+            await Api.SetInviteExpiryAsync(At, int.TryParse(choice, out var days) ? days : null);
+            _validity = "";
+        });
+    }
 
-    private Task RevokeAsync(ShareLinkDto link) => ChangeAsync(async () =>
+    private async Task ToggleAdminAsync(MemberDto member)
     {
-        await Api.RevokeShareLinkAsync(At, link.Id);
-        _revoking = null;
-        if (_fresh?.Id == link.Id) _fresh = null;
-    });
+        var steppingDown = member is { IsYou: true, IsAdmin: true };
+        await ChangeAsync(() => Api.SetMemberAsync(At, member.UserId, !member.IsAdmin), reload: !steppingDown);
+        if (steppingDown && _error is null) await OnClose.InvokeAsync(); // nothing here is ours any more
+    }
 
-    private async Task CopyAsync(ShareLinkDto link)
+    private async Task RemoveAsync(MemberDto member, bool reset)
+    {
+        await ChangeAsync(async () =>
+        {
+            await Api.RemoveMemberAsync(At, member.UserId);
+            if (reset) await Api.CreateInviteAsync(At);
+            _removing = null;
+        }, reload: !member.IsYou);
+        if (member.IsYou && _error is null) await OnClose.InvokeAsync();
+    }
+
+    private async Task CopyAsync(InviteLinkDto link)
     {
         try
         {
             await Js.InvokeVoidAsync("navigator.clipboard.writeText", UrlOf(link));
-            _copied = link.Id;
+            _copied = true;
         }
-        catch (JSException)
-        {
-            // clipboard blocked: show the address to copy by hand
-            (_fresh, _linkTab) = (link, true);
-        }
+        catch (JSException) { /* clipboard blocked: the address is there to copy by hand */ }
     }
 
-    private async Task SystemShareAsync(ShareLinkDto link)
+    private async Task SystemShareAsync(InviteLinkDto link)
     {
         try { await Js.InvokeVoidAsync("proPair.share", string.Format(Texts.ShareSheet.ProPairArg0, Title), UrlOf(link)); }
         catch (JSException) { /* closed without sharing */ }
     }
 
-    private async Task ChangeAsync(Func<Task> change)
+    private async Task ChangeAsync(Func<Task> change, bool reload = true)
     {
         _busy = true;
         await RunAsync(async () =>
         {
             await change();
-            await LoadAsync();
+            if (reload) await LoadAsync();
         });
         _busy = false;
     }

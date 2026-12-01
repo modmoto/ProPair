@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="NoAccessText" xml:space="preserve"><value>No access</value></data>
   <data name="YouNeedTheTeamSLinkOrA" xml:space="preserve"><value>You need the team's link or a sign-in with access.</value></data>
-  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>You are signed in as {0}, but not a member of this preparation. Open the team's link once and you are.</value></data>
-  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Ask a team mate to send you the link, for example in your team chat.</value></data>
+  <data name="YouAreSignedInAsArg0ButNot" xml:space="preserve"><value>You are signed in as {0}, but not a member of this team. Open the invite link and accept it.</value></data>
+  <data name="AskATeamMateToSendYouThe" xml:space="preserve"><value>Ask a team mate to send you the invite link, for example in your team chat.</value></data>
   <data name="GoToTheTournament" xml:space="preserve"><value>Go to the tournament</value></data>
 </root>

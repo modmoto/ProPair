@@ -6,11 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DeleteThePreparation" xml:space="preserve"><value>Delete the preparation</value></data>
   <data name="IfArg0IsNotYourTeamRatingsAnd" xml:space="preserve"><value>if {0} is not your team: ratings and notes are lost and links stop working.</value></data>
-  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>keeps the preparation for others. To get back in you need a link, or somebody adds you.</value></data>
-  <data name="YouAreTheOnlyOneWhoCanEdit" xml:space="preserve"><value>You are the only one who can edit. Add someone with edit rights under Share, or remove the others there.</value></data>
+  <data name="KeepsThePreparationForOthersToGetBack" xml:space="preserve"><value>keeps the preparation for the others. To get back in you need the invite link, or an admin adds you.</value></data>
   <data name="DeletePreparation" xml:space="preserve"><value>Delete preparation</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="OnlyLeave" xml:space="preserve"><value>Only leave</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Leave team</value></data>
   <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+  <data name="T1OtherMemberLosesItToo" xml:space="preserve"><value>Delete it for everybody? 1 other member loses it too.</value></data>
+  <data name="Arg0OtherMembersLoseItToo" xml:space="preserve"><value>Delete it for everybody? {0} other members lose it too.</value></data>
+  <data name="DeleteForEverybody" xml:space="preserve"><value>Delete for everybody</value></data>
+  <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>this device forgets the link.</value></data>
+  <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>You are the only admin. Make somebody else admin first.</value></data>
 </root>

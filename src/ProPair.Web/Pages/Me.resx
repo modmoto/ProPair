@@ -16,12 +16,11 @@
   <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>No teams. Search a tournament and press "That's us".</value></data>
   <data name="PlayerNotPickedYet" xml:space="preserve"><value>player not picked yet</value></data>
   <data name="YouAreArg0" xml:space="preserve"><value>you are {0}</value></data>
-  <data name="ReadOnly" xml:space="preserve"><value>read only</value></data>
   <data name="PinArg0" xml:space="preserve"><value>Pin {0}</value></data>
   <data name="PinnedOnTheStartPage" xml:space="preserve"><value>Pinned on the start page</value></data>
   <data name="PinOnTheStartPage" xml:space="preserve"><value>Pin on the start page</value></data>
   <data name="RemoveArg0" xml:space="preserve"><value>Remove {0}</value></data>
-  <data name="RemoveThisTeamFromYourProfileYouNeed" xml:space="preserve"><value>Remove this team from your profile? You need a link to get back in.</value></data>
+  <data name="RemoveThisTeamFromYourProfileYouNeed" xml:space="preserve"><value>Remove this team from your profile? You need the invite link to get back in.</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Admin" xml:space="preserve"><value>Admin</value></data>
@@ -33,4 +32,5 @@
   <data name="RecommendationsAndNotesOnOffStayPerDevice" xml:space="preserve"><value>Recommendations and notes on/off stay per device.</value></data>
   <data name="NoConnectionYourProfileNeedsTheNetwork" xml:space="preserve"><value>No connection – your profile needs the network.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
+  <data name="AdminOfTheTeam" xml:space="preserve"><value>admin</value></data>
 </root>

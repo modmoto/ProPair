@@ -2,19 +2,21 @@ using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Tournaments;
+using ProPair.Domain.Users;
 
 namespace ProPair.Application.Tests;
 
-/// <summary>A started preparation with the two ways in, as the links would give them.</summary>
-internal sealed record TestPreparation(Preparation Preparation, PreparationRef Edit, PreparationRef Read)
+/// <summary>A started preparation with an invite link: the way in of its admin and the one of a guest.</summary>
+internal sealed record TestPreparation(Preparation Preparation, PreparationRef Edit, PreparationRef Guest, User Captain)
 {
     public static async Task<TestPreparation> StartAsync(InMemoryStore store, Tournament tournament, ParticipantId own)
     {
-        var started = await new StartPreparation(store, store, store, new FixedClock()).ExecuteAsync(tournament.Id, own);
-        var at = new PreparationRef(tournament.Slug, started.Own.Slug, null);
-        var edit = started.Preparation.Links.Single();
-        var read = started.Preparation.CreateLink(AccessLevel.Read, null, null, new FixedClock().Now);
+        var clock = new FixedClock();
+        var captain = await new SignInUser(store).ExecuteAsync($"captain-{Guid.NewGuid()}", "Captain");
+        var started = await new StartPreparation(store, store, store, clock).ExecuteAsync(tournament.Id, own, captain);
+        var link = started.Preparation.CreateInvite(new Actor(captain.Id, AccessLevel.Admin), clock.Now);
         await store.SaveAsync(started.Preparation);
-        return new TestPreparation(started.Preparation, at with { Key = edit.Token.Value }, at with { Key = read.Token.Value });
+        var guest = new PreparationRef(tournament.Slug, started.Own.Slug, link.Token.Value);
+        return new TestPreparation(started.Preparation, guest with { Caller = captain }, guest, captain);
     }
 }

@@ -85,14 +85,5 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("PickWhoYouAreAboveToSave", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No note..
-        /// </summary>
-        internal static string NoNote {
-            get {
-                return ResourceManager.GetString("NoNote", resourceCulture);
-            }
-        }
     }
 }

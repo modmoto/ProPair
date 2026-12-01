@@ -8,7 +8,7 @@ using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.UseCases;
 
-/// <param name="Key">Token of an edit link into the demo preparation.</param>
+/// <param name="Key">Token of the link into the demo preparation.</param>
 public sealed record DemoPreparation(Tournament Tournament, Participant Own, string Key);
 
 /// <summary>
@@ -43,15 +43,10 @@ public sealed class OpenDemo(
         var preparation = (await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct)).FirstOrDefault()
                           ?? await CreatePreparationAsync(tournament, own, ct);
 
-        var link = preparation.Links.FirstOrDefault(l => l.Level == AccessLevel.Edit);
-        if (link is null) // somebody who joined as a member revoked it
-        {
-            link = preparation.CreateLink(AccessLevel.Edit, Author, null, clock.Now);
-            await preparations.SaveAsync(preparation, ct);
-        }
+        var key = preparation.Invite!.Token.Value;
 
         await RateAsync(preparation, tournament, own, ct);
-        return new DemoPreparation(tournament, own, link.Token.Value);
+        return new DemoPreparation(tournament, own, key);
     }
 
     private async Task<Tournament> CreateTournamentAsync(CancellationToken ct)
@@ -77,7 +72,7 @@ public sealed class OpenDemo(
             await teams.SaveAsync(team, ct);
         }
 
-        var preparation = Preparation.Start(team, tournament, own.Id, clock.Now);
+        var preparation = Preparation.StartShowcase(team, tournament, own.Id, clock.Now);
         // something to see in the lists and in the PDF
         var enemy = tournament.Participants[1].Roster[0];
         preparation.SetPlayerNote(enemy.Id, "Demo note: watch the charges on the flanks.", Author, clock.Now);
@@ -118,7 +113,6 @@ public sealed class FillDemoRatings(GetMatrix getMatrix, IMatrixRepository matri
     public async Task ExecuteAsync(PreparationRef at, string opponent, CancellationToken ct = default)
     {
         var view = await getMatrix.ExecuteAsync(at, opponent, ct);
-        if (view.Access != AccessLevel.Edit) throw ForbiddenException.ReadOnly();
         if (!view.Tournament.IsDemo) throw new ForbiddenException("Only for demo tournaments.");
 
         DemoRatings.Fill(view.Matrix, view.Own, view.Opponent, view.Preparation.RatingScale, clock.Now);
