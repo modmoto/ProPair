@@ -1,6 +1,6 @@
 # ProPair – Site concept
 
-Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36), the tournament-day features with New Recruit round pairings (#34). Dropped: e-mail invites (#39), notifications, personal stats.
+Pages, navigation and flows for the whole site incl. landing page, optional login and several game systems. Built as described, with the differences listed in `design.md` (decisions 40–54). Not built: several game systems (#36). Dropped: e-mail invites (#39), notifications, personal stats, the tournament-day features with New Recruit round pairings (#34).
 
 **Access and sharing changed (decision 77):** account for "That's us", managing and pairing; one invite link per preparation; guests rate and export. Where this page speaks of edit and read links or of working without a login, decision 77 counts.
 
@@ -82,7 +82,7 @@ Top to bottom; blocks only appear when they have content.
 
 1. **Pinned / next tournament** (if you have teams). Default: the most urgent one (soonest with open to-dos). Pin icon to fix another one.
    - Name, date ("in 12 days"), team, progress of the team and mine.
-   - Button for the next action: *Continue rating → Austria* · tournament day: *Pairing vs Austria* – *future PBI*, needs NR round pairings. Until then on the tournament day: *Open tournament* → pick the opponent there.
+   - Button for the next action: *Continue rating → Austria* · on the tournament day: *Open tournament* → pick the opponent there.
 2. **To-dos** across all my teams, sorted by urgency:
    - "ETC: 3 opponents not rated by you"
    - "Swiss Masters: new list for Poland – check rating"
@@ -142,8 +142,7 @@ First visit:
 
 Today's preparation page, plus (actions in the ☰ menu and progress bars: design.md, decision 82):
 
-- **Tournament day (future PBI):** opponent of the current round (from the NR round pairings) pinned on top → Pairing / Matrix, with a button *Update from New Recruit*. Not built for now; in the mockup the button is only a code comment.
-- No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.
+- No manual "set next opponent": you simply tap the opponent in the list.
 - Opponents: **search field** on top (always), then not finished (by me) first, progress team + mine.
 - "Our team": roster, me highlighted, change link.
 - **Share** button (every member with edit rights) opens a sheet with two tabs, **People** first and preselected:
@@ -185,7 +184,7 @@ Content as today. Header:
 
 **Returning user:** start → pinned/next tournament → next action. No search.
 
-**Tournament day:** start → tournament → tap Spain → Pairing. Future PBI: NR pairs the round → sync picks it up (more often on tournament days, or via *Update from New Recruit*) → start → *Pairing vs Spain*. Offline as today (PWA).
+**Tournament day:** start → tournament → tap Spain → Pairing. Offline as today (PWA).
 
 ## Several game systems
 
@@ -193,8 +192,3 @@ Content as today. Header:
 - Search: optional chips; default = systems of my teams, otherwise all. No filter anywhere else.
 - Badge (T9A, 40k, …) on tournament cards and in the to-do list.
 - Header tag "T9A Pairing" goes away.
-
-## Open questions
-
-- Does the NR API deliver round pairings for team tournaments? (needed for the pinned opponent)
-- Sync interval on tournament days (e.g. every 5 min from start to end date).
