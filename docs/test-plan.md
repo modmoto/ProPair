@@ -1,7 +1,7 @@
 # Test plan: access, claiming, invites, pairing
 
 Manual test round on the test stage (`test.propair.modmoto.dev`), compared with the automated tests.
-Status: **plan, waiting for approval**.
+Status: **run on 1 Dec 2026**, see [test-results.md](test-results.md).
 
 ## Setup
 

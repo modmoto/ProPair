@@ -121,6 +121,19 @@ public class TeamChoiceFlowTests
     }
 
     [Fact]
+    public async Task A_team_in_another_tournament_does_not_stand_in_the_way()
+    {
+        var first = await TournamentAsync();
+        var second = (await new ImportTournament(new FakeTournamentSource(), _store, _clock).ExecuteAsync("demo-stm-2026"))!;
+        var user = await UserAsync("Simon");
+
+        await Start.ExecuteAsync(first.Id, first.Participants[0].Id, user);
+        await Start.ExecuteAsync(second.Id, second.Participants[0].Id, user);
+
+        Assert.Equal(2, (await _store.ListByMemberAsync(user.Id)).Count);
+    }
+
+    [Fact]
     public async Task The_demo_cannot_be_deleted()
     {
         var open = new OpenDemo(new FakeTournamentSource(), _store, _clock);

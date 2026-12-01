@@ -22,7 +22,10 @@ public class PairingStateTests
 
     [Theory]
     [InlineData(3, 1)]
+    [InlineData(4, 1)]
     [InlineData(5, 2)]
+    [InlineData(6, 2)]
+    [InlineData(7, 3)]
     [InlineData(8, 3)]
     public void Full_pairing_pairs_everyone_once(int size, int rounds)
     {
@@ -79,6 +82,38 @@ public class PairingStateTests
         var s = PairingState.Start(own, opp).Apply(new DefendersMove(own[0], opp[0]));
 
         Assert.Throws<DomainException>(() => s.Apply(new AttackersMove(own[0], own[1], opp[1], opp[2])));
+    }
+
+    [Fact]
+    public void Session_undo_goes_back_step_by_step_from_the_end_to_the_start()
+    {
+        var own = Players(8);
+        var opp = Players(8);
+        var session = PairingSession.Start(PreparationId.New(), ParticipantId.New(), own, opp);
+        var steps = new List<(PairingStep Step, int Games)>();
+        while (session.State.Step != PairingStep.Done)
+        {
+            var s = session.State;
+            steps.Add((s.Step, s.Games.Count));
+            session.Apply(s.Step switch
+            {
+                PairingStep.Defenders => new DefendersMove(s.RemainingOwn[0], s.RemainingOpponent[0]),
+                PairingStep.Attackers => new AttackersMove(s.RemainingOwn[1], s.RemainingOwn[2],
+                    s.RemainingOpponent[1], s.RemainingOpponent[2]),
+                _ => new ChoicesMove(s.OpponentAttackers[0], s.OwnAttackers[0]),
+            });
+        }
+
+        var run = session.RunId;
+        for (var i = steps.Count - 1; i >= 0; i--)
+        {
+            session.Undo();
+            Assert.Equal(steps[i], (session.State.Step, session.State.Games.Count));
+        }
+
+        Assert.Equal(9, steps.Count);
+        Assert.Empty(session.Moves);
+        Assert.NotEqual(run, session.RunId); // everything taken back: the next one is another pairing
     }
 
     [Fact]

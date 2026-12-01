@@ -101,6 +101,74 @@ public class PairingFlowTests
         Assert.False(_store.Records[1].Own.HintsShown);
     }
 
+    private static PairingMove[] FullPairing(MatrixView view)
+    {
+        var own = view.Own.Roster.Select(p => p.Id).ToList();
+        var opp = view.Opponent.Roster.Select(p => p.Id).ToList();
+        return
+        [
+            new DefendersMove(own[0], opp[0]),
+            new AttackersMove(own[1], own[2], opp[1], opp[2]),
+            new ChoicesMove(opp[1], own[1]),
+        ];
+    }
+
+    private SyncPairingMoves Sync => new(GetPairing, _store, _store.Recorder);
+
+    [Fact]
+    public async Task A_guest_cannot_change_the_pairing_in_any_way()
+    {
+        var (edit, guest, oppId, view) = await SetUpAsync();
+        var moves = FullPairing(view);
+        await Sync.ExecuteAsync(edit, oppId, moves.Take(1).ToList());
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => Sync.ExecuteAsync(guest, oppId, []));
+        await Assert.ThrowsAsync<ForbiddenException>(() => new UndoPairingMove(GetPairing, _store).ExecuteAsync(guest, oppId));
+        await Assert.ThrowsAsync<ForbiddenException>(() => new RestartPairing(GetPairing, _store).ExecuteAsync(guest, oppId));
+
+        Assert.Equal(moves.Take(1), (await GetPairing.ExecuteAsync(guest, oppId)).Session.Moves);
+    }
+
+    [Fact]
+    public async Task A_removed_member_cannot_save_moves_any_more()
+    {
+        var (edit, _, oppId, view) = await SetUpAsync();
+        var user = await new SignInUser(_store).ExecuteAsync("sub-2", "Anna");
+        var preparation = view.Preparation;
+        preparation.Join(user.Id, new FixedClock().Now);
+        var member = edit with { Key = null, Caller = user };
+        await Sync.ExecuteAsync(member, oppId, FullPairing(view).Take(1).ToList());
+
+        await new RemoveMember(_store, _store, new FixedClock()).ExecuteAsync(edit, user.Id);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => Sync.ExecuteAsync(member, oppId, FullPairing(view)));
+        Assert.Single((await GetPairing.ExecuteAsync(edit, oppId)).Session.Moves);
+    }
+
+    [Fact]
+    public async Task An_illegal_move_list_is_refused_as_a_whole()
+    {
+        var (edit, _, oppId, view) = await SetUpAsync();
+        var moves = FullPairing(view);
+        await Sync.ExecuteAsync(edit, oppId, moves.Take(2).ToList());
+
+        await Assert.ThrowsAsync<DomainException>(() => Sync.ExecuteAsync(edit, oppId, [moves[0], moves[2]]));
+
+        Assert.Equal(moves.Take(2), (await GetPairing.ExecuteAsync(edit, oppId)).Session.Moves);
+    }
+
+    [Fact]
+    public async Task The_list_sent_last_replaces_what_another_device_entered()
+    {
+        var (edit, _, oppId, view) = await SetUpAsync();
+        var moves = FullPairing(view);
+        await Sync.ExecuteAsync(edit, oppId, moves.Take(2).ToList());
+
+        await Sync.ExecuteAsync(edit, oppId, moves.Take(1).ToList());
+
+        Assert.Equal(moves.Take(1), (await GetPairing.ExecuteAsync(edit, oppId)).Session.Moves);
+    }
+
     [Fact]
     public async Task Read_link_can_watch_but_not_play()
     {

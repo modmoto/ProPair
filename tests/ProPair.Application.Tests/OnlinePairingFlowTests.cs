@@ -188,6 +188,90 @@ public class OnlinePairingFlowTests
         Assert.Single(_store.Records);
     }
 
+    /// <summary>Both sides lock in until the pairing is finished, always their first options.</summary>
+    private async Task PlayToTheEndAsync(TestPreparation prep, string opp, string code, string seat)
+    {
+        var pairing = (await Host.GetAsync(prep.Edit, opp)).Pairing;
+        while (pairing.State.Step != PairingStep.Done)
+        {
+            var step = pairing.Moves.Count;
+            var ours = pairing.OptionsFor(PairingSide.Host);
+            await Host.LockInAsync(prep.Edit, opp, pairing.RunId, step, ours.Players.Take(ours.Count).ToList());
+            var theirs = pairing.OptionsFor(PairingSide.Guest);
+            await Guest.LockInAsync(code, seat, pairing.RunId, step, theirs.Players.Take(theirs.Count).ToList());
+        }
+    }
+
+    [Fact]
+    public async Task A_new_link_lets_another_guest_continue_where_it_stopped()
+    {
+        var (_, prep, opp) = await SetUpAsync();
+        var host = await Host.CreateAsync(prep.Edit, opp);
+        var code = host.Pairing.InviteCode.Value;
+        var first = await Guest.JoinAsync(code, null, null, null);
+        await Host.LockInAsync(prep.Edit, opp, host.Pairing.RunId, 0, [host.Own.Roster[0].Id]);
+        await Guest.LockInAsync(code, first.SeatKey, host.Pairing.RunId, 0, [first.View.Own.Roster[0].Id]);
+
+        var reset = await Host.ResetSeatAsync(prep.Edit, opp);
+        var second = await Guest.JoinAsync(reset.Pairing.InviteCode.Value, null, null, null);
+
+        Assert.Single(second.View.Pairing.Moves);
+        await PlayToTheEndAsync(prep, opp, reset.Pairing.InviteCode.Value, second.SeatKey);
+        Assert.Equal(PairingStep.Done, second.View.Pairing.State.Step);
+    }
+
+    [Fact]
+    public async Task A_member_of_the_invited_team_connects_its_preparation_by_signing_in_even_after_the_end()
+    {
+        var (tournament, prep, opp) = await SetUpAsync();
+        var user = await new SignInUser(_store).ExecuteAsync("sub-2", "Franz");
+        var theirs = await new StartPreparation(_store, _store, _store, _clock)
+            .ExecuteAsync(tournament.Id, tournament.Participants[1].Id, user);
+        var code = (await Host.CreateAsync(prep.Edit, opp)).Pairing.InviteCode.Value;
+        var joined = await Guest.JoinAsync(code, null, null, null);
+        await PlayToTheEndAsync(prep, opp, code, joined.SeatKey);
+        IPairingSessionRepository sessions = _store;
+        Assert.Null(await sessions.FindAsync(theirs.Preparation.Id, tournament.Participants[0].Id));
+
+        var signedIn = await Guest.JoinAsync(code, joined.SeatKey, null, user);
+
+        Assert.Equal(theirs.Preparation.Id, signedIn.View.Pairing.GuestPreparationId);
+        var delivered = await sessions.FindAsync(theirs.Preparation.Id, tournament.Participants[0].Id);
+        Assert.Equal(signedIn.View.Pairing.MovesFor(PairingSide.Guest), delivered!.Moves);
+        Assert.Single(_store.Records);
+    }
+
+    [Fact]
+    public async Task The_result_replaces_a_running_live_pairing()
+    {
+        var (tournament, prep, opp) = await SetUpAsync();
+        var host = await Host.CreateAsync(prep.Edit, opp);
+        var code = host.Pairing.InviteCode.Value;
+        var getPairing = new GetPairing(GetMatrix, _store, new DefaultPairingAdvisorProvider());
+        await new PlayPairingMove(getPairing, _store, _store.Recorder).ExecuteAsync(prep.Edit, opp,
+            new DefendersMove(host.Own.Roster[2].Id, host.Opponent.Roster[2].Id));
+
+        var joined = await Guest.JoinAsync(code, null, null, null);
+        await PlayToTheEndAsync(prep, opp, code, joined.SeatKey);
+
+        var live = await getPairing.ExecuteAsync(prep.Edit, opp);
+        Assert.Equal(host.Pairing.Moves, live.Session.Moves);
+        Assert.True(live.Session.FromOnline);
+    }
+
+    [Fact]
+    public async Task Deleting_the_host_preparation_ends_the_pairing_for_the_guest()
+    {
+        var (_, prep, opp) = await SetUpAsync();
+        var code = (await Host.CreateAsync(prep.Edit, opp)).Pairing.InviteCode.Value;
+        var joined = await Guest.JoinAsync(code, null, null, null);
+
+        await new DeletePreparation(_store, _store, _store, _store, _store, _store, _clock).ExecuteAsync(prep.Edit);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => Guest.GetAsync(code, joined.SeatKey));
+        await Assert.ThrowsAsync<ForbiddenException>(() => Guest.InviteAsync(code));
+    }
+
     [Fact]
     public async Task A_side_that_goes_quiet_counts_as_lost()
     {

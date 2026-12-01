@@ -374,7 +374,8 @@ Tactical DDD after Evans/Vernon:
 
 ## Open points
 
-- Manual test round of access, claiming, invites and pairing on the test stage: [test-plan.md](test-plan.md).
+- Fix the bugs B1–B14 of the manual test round and decide W1, W2 and the UX findings:
+  [test-results.md](test-results.md) (plan: [test-plan.md](test-plan.md)).
 - French rules names (73): ask the owner of the rules repository (`vflam`) to publish the French translation there
   instead of reading it from the New Recruit website. The user checks the translation first.
 - Later: further game systems (36), live sync with SignalR.

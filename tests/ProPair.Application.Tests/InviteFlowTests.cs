@@ -59,6 +59,20 @@ public class InviteFlowTests
     }
 
     [Fact]
+    public async Task Resetting_the_link_keeps_those_who_joined_with_the_old_one()
+    {
+        var tournament = await TournamentAsync();
+        var prep = await TestPreparation.StartAsync(_store, tournament, tournament.Participants[0].Id);
+        var user = await UserAsync("Simon");
+        await Accept.ExecuteAsync(prep.Guest.Key!, user);
+
+        await new CreateInviteLink(_store, _store, _clock).ExecuteAsync(prep.Edit);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => Invite.ExecuteAsync(prep.Guest.Key!));
+        Assert.Equal(AccessLevel.Member, (await Overview.ExecuteAsync(prep.Guest with { Key = null, Caller = user })).Access);
+    }
+
+    [Fact]
     public async Task An_untouched_own_copy_goes_without_a_question()
     {
         var tournament = await TournamentAsync();
