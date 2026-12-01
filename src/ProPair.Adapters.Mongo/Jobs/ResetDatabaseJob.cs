@@ -8,5 +8,7 @@ public sealed class ResetDatabaseJob(ResetDatabase reset)
 {
     // never again on its own: a retry hours later would throw away what was entered in between
     [AutomaticRetry(Attempts = 0)]
+    // nor by hand from the dashboard, which would skip the warning of /admin
+    [QueuedOnlyOnce]
     public Task RunAsync() => reset.ExecuteAsync();
 }

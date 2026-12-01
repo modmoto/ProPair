@@ -1,6 +1,5 @@
 using Hangfire;
 using ProPair.Adapters.Mongo;
-using ProPair.Adapters.Mongo.Jobs;
 using ProPair.Adapters.NewRecruit;
 using ProPair.Adapters.NewRecruit.Api;
 using ProPair.Adapters.Sync;
@@ -51,9 +50,8 @@ app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rules", j => j.SyncAsync(), Cron.Daily(4));
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rule-names", j => j.SyncForeignNamesAsync(), Cron.Daily(4));
-// never by itself: listed so it can be triggered in the dashboard (and on /admin)
-app.Services.GetRequiredService<IRecurringJobManager>()
-    .AddOrUpdate<ResetDatabaseJob>("reset-database", j => j.RunAsync(), Cron.Never());
+// the database reset starts on /admin only, behind its warning; earlier versions also listed it here
+app.Services.GetRequiredService<IRecurringJobManager>().RemoveIfExists("reset-database");
 
 // and once right after a deployment, so a new or wiped database has data at once
 // (not while developing: New Recruit logs every call)

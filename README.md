@@ -68,7 +68,7 @@ Sync immediately (on the server):
 docker exec pro-pair-prod bash -c 'exec 3<>/dev/tcp/127.0.0.1/5090; printf "POST /sync/upcoming HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" >&3; head -1 <&3'
 ```
 
-Reset to a clean state (e.g. after the stored format changed): `/admin` → **Reset database**, or trigger the job `reset-database` in the job dashboard. It deletes everything stored (all users' data, also saved pairings and quiz answers) except the job storage, then syncs again. Cannot be undone.
+Reset to a clean state (e.g. after the stored format changed): `/admin` → **Reset database** (the only way: the job dashboard cannot start or requeue it). It deletes everything stored (all users' data, also saved pairings and quiz answers) except the job storage, then syncs again. Cannot be undone.
 
 ## PDF export
 
