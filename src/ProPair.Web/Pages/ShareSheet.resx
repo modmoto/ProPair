@@ -22,7 +22,7 @@
   <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="ProPairArg0" xml:space="preserve"><value>ProPair · {0}</value></data>
   <data name="NoConnectionSharingNeedsTheNetwork" xml:space="preserve"><value>No connection – sharing needs the network.</value></data>
-  <data name="OneLinkForYourTeamChat" xml:space="preserve"><value>One link for your team chat. Who opens it joins the team, or goes on as a guest.</value></data>
+  <data name="OneLinkForYourTeamChat" xml:space="preserve"><value>One link for your team chat. Whoever opens it joins the team, or goes on as a guest.</value></data>
   <data name="GenerateInviteLink" xml:space="preserve"><value>Generate invite link</value></data>
   <data name="ChangeValidity" xml:space="preserve"><value>Change validity</value></data>
   <data name="Choose" xml:space="preserve"><value>Choose…</value></data>

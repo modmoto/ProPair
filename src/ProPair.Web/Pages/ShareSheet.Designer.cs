@@ -222,7 +222,7 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to One link for your team chat. Who opens it joins the team, or goes on as a guest..
+        ///   Looks up a localized string similar to One link for your team chat. Whoever opens it joins the team, or goes on as a guest..
         /// </summary>
         internal static string OneLinkForYourTeamChat {
             get {
