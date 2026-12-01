@@ -337,7 +337,8 @@ button { color: inherit; }
 
 
 /* pairing toolbar: matchup on the left, controls on the right (undo always rightmost) */
-.titlebar .matchup { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
+.titlebar .matchup { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: .8rem; line-height: 1.3; }
+.titlebar .matchup > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* running total of the pairing */
 .total {
     flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -524,7 +525,6 @@ button { color: inherit; }
 .sync.pending::before { content: "● "; }
 .sync.offline { color: #9b231c; }
 .sync.offline::before { content: "○ "; }
-.matchup-line { margin: 0 0 .3rem; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-bottom: .3rem; }
 .viewbar .viewtabs { margin: 0; }
 .viewbar .sync { flex: 1; min-width: 9rem; margin: 0; }
@@ -862,8 +862,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .opp-icon .second { transition: opacity var(--motion), transform var(--motion); }
 .opp-icon .second.gone { opacity: 0; transform: translateX(4px); }
 
-.opp-status .invite-open { margin-left: auto; flex: none; display: flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); margin-right: -.4rem; margin-top: -.3rem; margin-bottom: -.3rem; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
-.opp-status .invite-open:hover, .opp-status .invite-open:focus-visible { background: rgba(0, 0, 0, .06); }
+.opp-status .invite-open { margin: -.3rem -.35rem -.3rem auto; flex: none; display: flex; align-items: center; gap: .4rem; min-height: var(--tap); padding: 0 .85rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .sheet.invite-flyout input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; margin-top: .6rem; }
 .sheet.invite-flyout .actions { display: flex; gap: .5rem; margin-top: .6rem; }
 .sheet.invite-flyout .actions .btn { flex: 1; min-height: var(--tap); }

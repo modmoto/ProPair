@@ -41,6 +41,10 @@ else if (_p.IsGuest && !IsOnline)
 else
 {
     <div class="titlebar">
+        <span class="matchup muted" title="@_p.TournamentName · @_p.Own.Name @Texts.Pairing.Vs @_p.Opponent.Name">
+            <strong>@_p.TournamentName</strong>
+            <span>@_p.Own.Name @Texts.Pairing.Vs @_p.Opponent.Name</span>
+        </span>
         <button class="eye @(_showAdvice ? "on" : "")" @onclick="ToggleAdviceAsync" disabled="@_busy"
                 title="@(_showAdvice ? Texts.Pairing.HideRecommendations : Texts.Pairing.ShowRecommendations)"
                 aria-label="@(_showAdvice ? Texts.Pairing.HideRecommendations : Texts.Pairing.ShowRecommendations)" aria-pressed="@_showAdvice">
@@ -80,7 +84,6 @@ else
         }
     </div>
 
-    <p class="matchup-line muted">@_p.TournamentName · @_p.Own.Name vs @_p.Opponent.Name</p>
     <div class="viewbar">
     <nav class="viewtabs" aria-label="@Texts.Pairing.View">
         @if (IsOnline)
