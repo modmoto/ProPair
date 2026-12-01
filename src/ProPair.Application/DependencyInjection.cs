@@ -30,6 +30,9 @@ public static class DependencyInjection
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
         services.AddScoped<OpenDemo>();
+        services.AddScoped<OpenDemoTeam>();
+        services.AddScoped<ResetDemo>();
+        services.AddScoped<DemoSeed>();
         services.AddScoped<SignInUser>();
         services.AddScoped<GetProfile>();
         services.AddScoped<SetMyPlayer>();

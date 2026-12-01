@@ -301,5 +301,50 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("Done", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset demo.
+        /// </summary>
+        internal static string ResetDemo {
+            get {
+                return ResourceManager.GetString("ResetDemo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset the demo?.
+        /// </summary>
+        internal static string ResetTheDemo {
+            get {
+                return ResourceManager.GetString("ResetTheDemo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string Cancel {
+            get {
+                return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every team of the demo goes back to the start, for everybody: ratings, notes, list marks, pairings and access..
+        /// </summary>
+        internal static string AllTeamsGoBackToTheStart {
+            get {
+                return ResourceManager.GetString("AllTeamsGoBackToTheStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This happens anyway every week, in the night to Monday at 4:00 (German time)..
+        /// </summary>
+        internal static string ThisAlsoHappensEveryMonday {
+            get {
+                return ResourceManager.GetString("ThisAlsoHappensEveryMonday", resourceCulture);
+            }
+        }
     }
 }

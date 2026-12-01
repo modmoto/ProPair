@@ -2,7 +2,7 @@
 @inject ProPairApi Api
 @inject NavigationManager Nav
 
-@* Not linked anywhere: leads straight into the demo preparation. *@
+@* Not linked anywhere: leads to the demo tournament, where the visitor picks a team. *@
 
 <PageTitle>ProPair – @Texts.Demo.DemoText</PageTitle>
 
@@ -23,7 +23,7 @@ else
         try
         {
             var demo = await Api.OpenDemoAsync();
-            Nav.NavigateTo(Routes.Preparation(new PrepAddress(demo.Tournament, demo.Team, demo.Key)), replace: true);
+            Nav.NavigateTo(Routes.Tournament(demo.Tournament), replace: true);
         }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = Texts.Demo.NoConnectionTheDemoNeedsTheNetwork; }

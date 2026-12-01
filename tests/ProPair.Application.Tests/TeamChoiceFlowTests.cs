@@ -123,8 +123,10 @@ public class TeamChoiceFlowTests
     [Fact]
     public async Task The_demo_cannot_be_deleted()
     {
-        var demo = await new OpenDemo(new FakeTournamentSource(), _store, _store, _store, _store, _clock).ExecuteAsync();
-        var at = new PreparationRef(demo.Tournament.Slug, demo.Own.Slug, demo.Key);
+        var open = new OpenDemo(new FakeTournamentSource(), _store, _clock);
+        var team = (await open.ExecuteAsync()).Participants[0].Id;
+        var demo = await new OpenDemoTeam(open, new DemoSeed(_store, _store, _store, _clock)).ExecuteAsync(team);
+        var at = new PreparationRef(demo.Tournament.Slug, demo.Own.Slug, null);
 
         Assert.True((await Overview.ExecuteAsync(at)).Exit is { CanDelete: false, CanLeave: false });
         await Assert.ThrowsAsync<ForbiddenException>(() => Delete.ExecuteAsync(at));

@@ -7,7 +7,8 @@
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using ProPair.Domain.Tournaments
 
-@* One tournament: "That's us" starts one's own copy of a team's preparation. Who has a team here gets it straight away. *@
+@* One tournament: "That's us" starts one's own copy of a team's preparation. Who has a team here gets it straight away.
+   In the demo tournament it opens the team's shared preparation, for everybody. *@
 
 <PageTitle>ProPair – @(_tournament?.Name ?? Texts.TournamentTeams.Tournament)</PageTitle>
 
@@ -19,10 +20,14 @@
 else
 {
     <h1>@_tournament.Name</h1>
+    @if (_tournament.IsShowcase)
+    {
+        <DemoBanner />
+    }
     <NewRecruitStatus TournamentId="_tournament.Id" ListsVisible="_tournament.ListsVisible" IsDemo="_tournament.IsDemo"
                 LastSyncedAt="_tournament.LastSyncedAt" OnSynced="LoadAsync" />
     <p>@Texts.TournamentTeams.WhichIsYourTeam</p>
-    @if (!_signedIn)
+    @if (!_signedIn && !_tournament.IsShowcase)
     {
         <p class="muted">@Texts.TournamentTeams.StartingATeamNeedsAnAccount</p>
     }
@@ -117,6 +122,11 @@ else
         try
         {
             var tournament = await Api.GetTournamentAsync(Tour);
+            if (tournament.IsShowcase) // the demo: every team is there for everybody, none counts as one's own
+            {
+                (_mine, _canPick, _tournament) = ([], true, tournament);
+                return;
+            }
             var (mine, memberOf) = await TeamsToOpenAsync(tournament);
             var choice = OwnTeams.Of(memberOf);
             if (choice.OpenDirectly is { } team)
@@ -168,6 +178,12 @@ else
     /// <summary>One tap, unless a team mate may already be at it.</summary>
     private async Task PickAsync(ParticipantDto team)
     {
+        if (_tournament!.IsShowcase)
+        {
+            await OpenDemoAsync(team);
+            return;
+        }
+
         if (!_signedIn)
         {
             Nav.NavigateToLogin("authentication/login"); // comes back to this page
@@ -181,6 +197,21 @@ else
             var others = await Api.GetTeamClaimsAsync(_tournament!.Id, team.Id);
             if (others.Count > 0) _claims = (team.Id, others);
             else await StartAsync(team);
+        }
+        catch (ApiException e) { _refused = (team.Id, e.Message); }
+        catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnection; }
+        finally { _busy = false; }
+    }
+
+    /// <summary>No account, no copy: the team's shared demo preparation.</summary>
+    private async Task OpenDemoAsync(ParticipantDto team)
+    {
+        _busy = true;
+        (_error, _refused) = (null, null);
+        try
+        {
+            var opened = await Api.OpenDemoTeamAsync(team.Id);
+            Nav.NavigateTo(Routes.Preparation(new PrepAddress(opened.TournamentSlug, opened.TeamSlug, null)));
         }
         catch (ApiException e) { _refused = (team.Id, e.Message); }
         catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnection; }

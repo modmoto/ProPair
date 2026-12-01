@@ -23,8 +23,8 @@ public sealed class WhoAmI(IJSRuntime js)
         catch (JSException) { return null; }
     }
 
-    /// <summary>The stored choice. In the demo nobody has to pick first: without one you are the first player.</summary>
-    public async Task<Guid?> GetOrPickForDemoAsync(ParticipantDto own, bool isDemo)
+    /// <summary>The stored choice, following a player who got a new id.</summary>
+    public async Task<Guid?> GetFollowingAsync(ParticipantDto own)
     {
         var stored = await GetAsync(own.Id);
         // the player kept their place but got a new id with a new list
@@ -33,10 +33,7 @@ public sealed class WhoAmI(IJSRuntime js)
             await SetAsync(own.Id, moved.Id);
             return moved.Id;
         }
-        if (!isDemo || stored == NotPlaying || own.Players.Any(p => p.Id == stored)
-            || own.Players.FirstOrDefault() is not { } first) return stored;
-        await SetAsync(own.Id, first.Id);
-        return first.Id;
+        return stored;
     }
 
     public async Task SetAsync(Guid teamId, Guid playerId)

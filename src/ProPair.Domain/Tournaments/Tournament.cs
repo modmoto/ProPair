@@ -66,7 +66,8 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     public const string ShowcaseExternalId = DemoPrefix + "showcase-etc-2026-nicknames";
 
     /// <summary>
-    /// Open to everybody who comes through /demo: its preparation joins nobody's teams and no device lists it.
+    /// The demo tournament: open to everybody, one shared preparation per team, reset every week. Opening a team joins
+    /// nobody's teams and no device lists it.
     /// </summary>
     public bool IsShowcase => ExternalId == ShowcaseExternalId;
 

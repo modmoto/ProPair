@@ -33,11 +33,17 @@ else
         {
             <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← @Texts.Preparation.Tournament</a>
         }
+        <span class="headactions">
+        @if (_prep.IsShowcase)
+        {
+            <button class="btn" @onclick="() => (_menu, _asksReset) = (false, true)">@Texts.Preparation.ResetDemo</button>
+        }
         <button class="btn menubutton" aria-label="@Texts.Preparation.Menu" aria-haspopup="true" aria-expanded="@(_menu ? "true" : "false")"
                 @onclick="() => _menu = !_menu">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                  aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
+        </span>
         @if (_menu)
         {
             <div class="menubackdrop" @onclick="() => _menu = false"></div>
@@ -164,6 +170,21 @@ else
 {
     <PdfExport At="_at" Teams="ExportTeams()" OnClose="() => _exporting = false" />
 }
+@if (_asksReset)
+{
+    <div class="sheet-backdrop" @onclick="() => _asksReset = false"></div>
+    <section class="sheet" role="alertdialog" aria-label="@Texts.Preparation.ResetTheDemo">
+        <header>
+            <strong>@Texts.Preparation.ResetTheDemo</strong>
+        </header>
+        <p>@Texts.Preparation.AllTeamsGoBackToTheStart</p>
+        <p class="muted">@Texts.Preparation.ThisAlsoHappensEveryMonday</p>
+        <div class="dialogbuttons">
+            <button class="btn danger" disabled="@_resetting" @onclick="ResetDemoAsync">@Texts.Preparation.ResetDemo</button>
+            <button class="btn" disabled="@_resetting" @onclick="() => _asksReset = false">@Texts.Preparation.Cancel</button>
+        </div>
+    </section>
+}
 
 @code {
     [Parameter] public string Tour { get; set; } = "";
@@ -182,6 +203,8 @@ else
     private bool _claimed;          // "That's us" was just tapped
     private bool _notPlaying;
     private bool _exporting;
+    private bool _asksReset;
+    private bool _resetting;
     private MePicker? _picker;
 
     private void OpenLeave() => (_menu, _leaving) = (false, true);
@@ -194,6 +217,19 @@ else
     {
         _menu = false;
         _picker?.Open();
+    }
+
+    private async Task ResetDemoAsync()
+    {
+        _resetting = true;
+        try
+        {
+            await Api.ResetDemoAsync();
+            await LoadAsync();
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Preparation.NoConnection; }
+        finally { (_resetting, _asksReset) = (false, false); }
     }
 
     /// <summary>Opponents with at least one list: what a PDF can be made of.</summary>
@@ -220,7 +256,7 @@ else
         if (at == _at) return;
         _at = at;
         (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
-        (_menu, _claimed, _notPlaying, _exporting) = (false, Switch.TakeClaimed(at), false, false);
+        (_menu, _claimed, _notPlaying, _exporting, _asksReset) = (false, Switch.TakeClaimed(at), false, false, false);
         await LoadAsync();
     }
 
@@ -230,7 +266,7 @@ else
         try
         {
             var prep = await Api.GetPreparationAsync(at);
-            var meId = await Me.GetOrPickForDemoAsync(prep.Own, prep.IsShowcase);
+            var meId = await Me.GetFollowingAsync(prep.Own);
             // second round with "me": adds my progress and sorts what I still have to rate to the top
             // picked on this device before the account knew (as a guest): the account takes it over
             if (meId is { } choice && prep is { IsGuest: false, CallerName: not null, MyPlayerId: null, NotPlaying: false }

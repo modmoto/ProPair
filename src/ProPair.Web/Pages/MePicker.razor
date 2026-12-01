@@ -3,7 +3,7 @@
 
 @if (Selected is null && !NotPlaying)
 {
-    <button class="me-trigger" aria-haspopup="dialog" @onclick="Open">
+    <button class="me-trigger unset" aria-haspopup="dialog" @onclick="Open">
         <span class="me-text">
             <strong>@Texts.MePicker.WhoAreYou</strong>
             <span class="muted">@(Required ? Texts.MePicker.PickToRate : Texts.MePicker.HighlightsYourRow)</span>
@@ -52,11 +52,8 @@
 
     private bool _open;
 
-    public void Open()
-    {
-        _open = true;
-        StateHasChanged();
-    }
+    /// <summary>Also for the page's menu: the page renders again after its click and the flyout with it.</summary>
+    public void Open() => _open = true;
 
     private async Task PickAsync(PlayerDto p)
     {

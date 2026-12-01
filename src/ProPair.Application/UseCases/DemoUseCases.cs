@@ -8,51 +8,31 @@ using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.UseCases;
 
-/// <param name="Key">Token of the link into the demo preparation.</param>
-public sealed record DemoPreparation(Tournament Tournament, Participant Own, string Key);
+/// <summary>The shared preparation of one team of the demo tournament.</summary>
+public sealed record DemoPreparation(Tournament Tournament, Participant Own);
 
-/// <summary>
-/// The way in behind /demo: ETC 2026 with a preparation that is already partly rated and annotated (ratings and
-/// notes are invented), so everything can be tried, the PDF export included. Created on the first call; there is one, shared by all visitors.
-/// </summary>
-public sealed class OpenDemo(
-    ITournamentSource source, ITournamentRepository tournaments, ITeamRepository teams,
-    IPreparationRepository preparations, IMatrixRepository matrices, IClock clock)
+/// <summary>The way in behind /demo: the demo tournament ETC 2026, created on the first call.</summary>
+public sealed class OpenDemo(ITournamentSource source, ITournamentRepository tournaments, IClock clock)
 {
-    // its own tournament, so nothing prepared in another demo tournament gets handed out
-    private const string ExternalId = Tournament.ShowcaseExternalId;
-
     private const string SourceId = Tournament.DemoPrefix + "etc-2026";
     private const string Name = "ETC 2026 (Demo)";
-    private const string Author = "Demo";
     private const int MaxAttempts = 3;
 
-    public async Task<DemoPreparation> ExecuteAsync(CancellationToken ct = default)
+    public async Task<Tournament> ExecuteAsync(CancellationToken ct = default)
     {
         for (var attempt = 1; ; attempt++)
         {
-            try { return await OpenAsync(ct); }
+            // its own external id, so nothing prepared in another demo tournament gets handed out
+            if (await tournaments.FindByExternalIdAsync(Tournament.ShowcaseExternalId, ct) is { } found) return found;
+            try { return await CreateAsync(ct); }
             catch (ConcurrencyException) when (attempt < MaxAttempts) { } // two first visitors at once
         }
     }
 
-    private async Task<DemoPreparation> OpenAsync(CancellationToken ct)
-    {
-        var tournament = await tournaments.FindByExternalIdAsync(ExternalId, ct) ?? await CreateTournamentAsync(ct);
-        var own = tournament.Participants[0];
-        var preparation = (await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct)).FirstOrDefault()
-                          ?? await CreatePreparationAsync(tournament, own, ct);
-
-        var key = preparation.Invite!.Token.Value;
-
-        await RateAsync(preparation, tournament, own, ct);
-        return new DemoPreparation(tournament, own, key);
-    }
-
-    private async Task<Tournament> CreateTournamentAsync(CancellationToken ct)
+    private async Task<Tournament> CreateAsync(CancellationToken ct)
     {
         var found = await source.GetAsync(SourceId, ct) ?? throw new NotFoundException("Demo tournament");
-        var data = found with { ExternalId = ExternalId, Name = Name };
+        var data = found with { ExternalId = Tournament.ShowcaseExternalId, Name = Name };
         var lineups = SourceMapping.Lineups(data) ?? throw new NotFoundException("Demo tournament");
         var start = DateOnly.FromDateTime(clock.Now.UtcDateTime).AddDays(14);
         var tournament = SourceMapping.NewTournament(data, lineups, start, start.AddDays(1), clock.Now);
@@ -60,11 +40,86 @@ public sealed class OpenDemo(
         await tournaments.SaveAsync(tournament, ct);
         return tournament;
     }
+}
 
-    private async Task<Preparation> CreatePreparationAsync(Tournament tournament, Participant own, CancellationToken ct)
+/// <summary>A visitor picks a team of the demo tournament: everybody who picks it shares one preparation.</summary>
+public sealed class OpenDemoTeam(OpenDemo demo, DemoSeed seed)
+{
+    private const int MaxAttempts = 3;
+
+    public async Task<DemoPreparation> ExecuteAsync(ParticipantId team, CancellationToken ct = default)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var tournament = await demo.ExecuteAsync(ct);
+            var own = tournament.GetParticipant(team);
+            try
+            {
+                await seed.EnsureAsync(tournament, own, ct);
+                return new DemoPreparation(tournament, own);
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts) { } // two first visitors at once
+        }
+    }
+}
+
+/// <summary>
+/// Throws away everything visitors did in the demo tournament: every opened team gets a fresh preparation. Runs once
+/// a week and on demand.
+/// </summary>
+public sealed class ResetDemo(
+    ITournamentRepository tournaments, IPreparationRepository preparations, DeletePreparation delete, DemoSeed seed)
+{
+    private const int MaxAttempts = 5;
+
+    public async Task ExecuteAsync(CancellationToken ct = default)
+    {
+        if (await tournaments.FindByExternalIdAsync(Tournament.ShowcaseExternalId, ct) is not { } tournament) return;
+        foreach (var own in tournament.Participants)
+        {
+            var copies = await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct);
+            if (copies.Count == 0) continue;
+            foreach (var copy in copies) await RemoveAsync(copy.Id, ct);
+            await seed.EnsureAsync(tournament, own, ct); // at once: open pages and links stay good
+        }
+    }
+
+    private async Task RemoveAsync(PreparationId id, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            if (await preparations.GetAsync(id, ct) is not { } preparation) return;
+            try
+            {
+                await delete.RemoveAsync(preparation, null, ct);
+                return;
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts) { } // a visitor changed it meanwhile
+        }
+    }
+}
+
+/// <summary>
+/// A preparation of the demo tournament as visitors find it: already partly rated and annotated (ratings and notes are
+/// invented), so everything can be tried, the PDF export included.
+/// </summary>
+public sealed class DemoSeed(
+    ITeamRepository teams, IPreparationRepository preparations, IMatrixRepository matrices, IClock clock)
+{
+    internal const string Author = "Demo-User";
+
+    /// <summary>Creates the team's preparation unless it is there, and the matrices that are missing.</summary>
+    internal async Task EnsureAsync(Tournament tournament, Participant own, CancellationToken ct)
+    {
+        var preparation = (await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct)).MinBy(p => p.CreatedAt)
+                          ?? await CreateAsync(tournament, own, ct);
+        await RateAsync(preparation, tournament, own, ct);
+    }
+
+    private async Task<Preparation> CreateAsync(Tournament tournament, Participant own, CancellationToken ct)
     {
         // a team of its own: the real team of that name must not share anything with the demo
-        var teamName = $"{Author}: {own.Name}";
+        var teamName = $"Demo: {own.Name}";
         var team = await teams.FindByNameAsync(teamName, ct);
         if (team is null)
         {
@@ -74,7 +129,7 @@ public sealed class OpenDemo(
 
         var preparation = Preparation.StartShowcase(team, tournament, own.Id, clock.Now);
         // something to see in the lists and in the PDF
-        var enemy = tournament.Participants[1].Roster[0];
+        var enemy = tournament.Participants.First(p => p.Id != own.Id).Roster[0];
         preparation.SetPlayerNote(enemy.Id, "Demo note: watch the charges on the flanks.", Author, clock.Now);
         var firstLine = enemy.ListText.Split('\n')[0];
         preparation.MarkListLine(enemy.Id, enemy.ListText, 0, firstLine, MarkColor.Red, "Main threat", Author, clock.Now);
@@ -139,7 +194,7 @@ internal static class DemoRatings
             var roll = rnd.NextDouble() * weights.Sum();
             var index = 0;
             while (roll > weights[index]) roll -= weights[index++];
-            matrix.SetRating(cell, levels[index].Key, "Demo", scale, now);
+            matrix.SetRating(cell, levels[index].Key, DemoSeed.Author, scale, now);
         }
     }
 }

@@ -31,4 +31,9 @@
   <data name="Team" xml:space="preserve"><value>Drużyna</value></data>
   <data name="Arg0Left" xml:space="preserve"><value>Zostało {0}</value></data>
   <data name="Done" xml:space="preserve"><value>Gotowe ✓</value></data>
+  <data name="ResetDemo" xml:space="preserve"><value>Zresetuj demo</value></data>
+  <data name="ResetTheDemo" xml:space="preserve"><value>Zresetować demo?</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="AllTeamsGoBackToTheStart" xml:space="preserve"><value>Wszystkie drużyny w demo wracają do stanu początkowego, dla wszystkich: oceny, notatki, oznaczenia na listach, pairingi i dostęp.</value></data>
+  <data name="ThisAlsoHappensEveryMonday" xml:space="preserve"><value>I tak dzieje się to co tydzień, w nocy z niedzieli na poniedziałek o 4:00 (czasu niemieckiego).</value></data>
 </root>

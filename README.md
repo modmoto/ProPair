@@ -87,6 +87,7 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 - Army: detected from the list text (names + translations FR/DE/ES/IT/PL, otherwise typical units). Not recognised → "?".
 - Runs at 04:00 UTC and once when the process starts outside Development (a deployment).
 - "Update from New Recruit" in a tournament and `/admin` (admins only).
+- The same process runs the weekly reset of the demo tournament (`reset-demo`, design #84).
 - Manual: `POST /sync/upcoming`, `POST /sync/tournaments/{nrId}`, `POST /sync/backfill?from=…&to=…` (also past tournaments, for testing only).
 - NR logs every call: requests one after another, 400 ms pause, one worker.
 
@@ -117,7 +118,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 ## Status (POC)
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
-- `/demo`: preparation of Germany at ETC 2026 (real teams and lists, players by nickname, invented ratings), shared by all visitors, with matrix, pairing and PDF export (not linked anywhere).
+- `/demo`: the tournament ETC 2026 (real teams and lists, players by nickname, invented ratings) with one shared preparation per team; everybody is admin there, no account needed (design #84, not linked anywhere). It is reset every week (night to Monday, 04:00 German time, job `reset-demo`) or with **Reset demo** in a demo preparation.
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - One team per tournament and account: the tournament then opens it directly. "☰ → Change team" gets out again.
 - Start page: tournament search; signed in the next tournament with progress and the to-dos over all teams, otherwise the preparations visited as a guest.

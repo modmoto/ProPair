@@ -739,7 +739,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---- sharing ---- */
 .prephead { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.menubutton { flex: none; display: grid; place-items: center; width: var(--tap); padding: 0; margin-left: auto; }
+.headactions { display: flex; gap: .4rem; margin-left: auto; }
+.menubutton { flex: none; display: grid; place-items: center; width: var(--tap); padding: 0; }
+.dialogbuttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dialogbuttons .btn { flex: 1; font-weight: 600; }
 .menubackdrop { position: fixed; inset: 0; z-index: 20; }
 .menu { position: absolute; top: calc(100% + .3rem); right: 0; z-index: 21; display: flex; flex-direction: column; min-width: 12rem; padding: .3rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); }
 .menu button { min-height: var(--tap); padding: 0 .8rem; border: none; border-radius: 6px; background: transparent; text-align: left; font-weight: 600; cursor: pointer; }

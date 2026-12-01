@@ -54,7 +54,7 @@ Pages, navigation and flows for the whole site incl. landing page, optional logi
 /tournaments/{tour}/{team}/{opp}             Matrix
 /tournaments/{tour}/{team}/{opp}/pairing     Pairing
 /tournaments/{tour}/{team}/{opp}/pairing/lists
-/demo                               Demo preparation straight away (not linked, only via known link)
+/demo                               Demo tournament, pick any team (not linked, only via known link)
 /me                                 Profile: my teams, player links, logout
 /login                              → identity provider
 /admin                              Sync, dashboard (login + role)
@@ -172,7 +172,7 @@ Content as today. Header:
 
 ### Demo `/demo`
 
-- Opens a preparation at the demo tournament ETC 2026 (matrix, pairing, PDF export), shared by all visitors. Banner: "Demo – search your tournament to start".
+- Leads to the demo tournament ETC 2026; each team has one preparation shared by all visitors, everybody is admin (matrix, pairing, sharing, PDF export), reset weekly or on demand (design.md, decision 84). Banner: "Demo – search your tournament to start".
 - Not linked from any page; only reachable if you know the link.
 
 ## Flows

@@ -37,11 +37,20 @@ internal static class Endpoints
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => new SourceTournamentDto(t.ExternalId, t.Name, t.StartDate)));
 
-        // behind the page /demo: the way into the shared demo preparation, created on the first call
-        api.MapPost("/demo", async (OpenDemo uc, CancellationToken ct) =>
+        // behind the page /demo: the demo tournament, created on the first call; open to everybody
+        var demo = api.MapGroup("/demo");
+        demo.MapPost("", async (OpenDemo uc, CancellationToken ct) => new DemoDto((await uc.ExecuteAsync(ct)).Slug));
+        // picking a team: its shared preparation, created and rated on the first visit
+        demo.MapPost("/teams/{participantId:guid}", async (Guid participantId, OpenDemoTeam uc, CancellationToken ct) =>
         {
-            var demo = await uc.ExecuteAsync(ct);
-            return new DemoDto(demo.Tournament.Slug, demo.Own.Slug, demo.Key);
+            var opened = await uc.ExecuteAsync(new ParticipantId(participantId), ct);
+            return new PreparationCreatedDto(opened.Tournament.Slug, opened.Own.Slug);
+        });
+        // back to the start, all teams of the demo (also every Monday, see the sync process)
+        demo.MapPost("/reset", async (ResetDemo uc, CancellationToken ct) =>
+        {
+            await uc.ExecuteAsync(ct);
+            return Results.NoContent();
         });
 
         // demo tournaments for development; in production only admins

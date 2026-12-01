@@ -14,7 +14,7 @@ internal static class DtoMapping
 {
     public static TournamentDto ToDto(this Tournament t) =>
         new(t.Id.Value, t.ExternalId, t.Name, t.TeamSize?.Value, t.StartDate, t.Participants.Select(ToDto).ToList(),
-            t.EndDate, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug);
+            t.EndDate, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug, t.IsShowcase);
 
     public static TournamentSummaryDto ToSummaryDto(this Tournament t) =>
         new(t.Id.Value, t.ExternalId, t.Name, t.TeamSize?.Value, t.StartDate, t.EndDate, t.Participants.Count,

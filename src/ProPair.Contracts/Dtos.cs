@@ -26,7 +26,7 @@ public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDt
 public sealed record TournamentDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, IReadOnlyList<ParticipantDto> Participants,
     DateOnly? EndDate = null, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
-    string Slug = "");
+    string Slug = "", bool IsShowcase = false);
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
@@ -46,8 +46,8 @@ public static class AccessRoles
     public const string Admin = "admin";
 }
 
-/// <summary>The way into the demo preparation.</summary>
-public sealed record DemoDto(string Tournament, string Team, string Key);
+/// <summary>The demo tournament, where visitors pick a team.</summary>
+public sealed record DemoDto(string Tournament);
 
 public sealed record RatingLevelDto(string Key, string Label, string Color, decimal Score);
 

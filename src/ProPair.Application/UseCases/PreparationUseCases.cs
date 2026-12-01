@@ -291,8 +291,8 @@ internal static class Access
     /// <summary>
     /// A team can have several copies: the link token says which one is meant, without it the caller's membership
     /// (as admin first, then the longest). Link or membership, whichever allows more. Coming with the link makes
-    /// nobody a member – that is what accepting the invite does. In the /demo tournament the link allows everything
-    /// but managing: nobody needs an account to try it.
+    /// nobody a member – that is what accepting the invite does. The demo tournament is open to everybody: each team
+    /// has one shared preparation, no link or account is needed and everybody is an admin there.
     /// </summary>
     public static async Task<(Preparation Preparation, AccessLevel Level, Tournament Tournament)> OpenAsync(
         IPreparationRepository preparations, ITournamentRepository tournaments, PreparationRef at, IClock clock,
@@ -304,12 +304,13 @@ internal static class Access
         var now = clock.Now;
         var preparation = copies.FirstOrDefault(p => p.AccessFor(at.Key, now) != AccessLevel.None)
                           ?? OfMember(copies, at.Caller)
+                          ?? (tournament?.IsShowcase == true ? copies.MinBy(p => p.CreatedAt) : null)
                           ?? throw ForbiddenException.NoAccess();
 
         var byLink = preparation.AccessFor(at.Key, now);
-        if (byLink == AccessLevel.Guest && tournament!.IsShowcase) byLink = AccessLevel.Member;
         var byMembership = at.Caller is { } user ? preparation.AccessOf(user.Id) : AccessLevel.None;
-        var level = byLink > byMembership ? byLink : byMembership;
+        var level = tournament!.IsShowcase ? AccessLevel.Admin
+            : byLink > byMembership ? byLink : byMembership;
         if (level == AccessLevel.None) throw ForbiddenException.NoAccess();
         preparation.FollowOwnLists(team!);
         return (preparation, level, tournament!);
