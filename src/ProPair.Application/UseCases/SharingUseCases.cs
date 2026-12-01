@@ -71,14 +71,14 @@ public sealed class SearchPeople(
 }
 
 /// <summary>
-/// Adds a registered user, or makes a member admin or no admin any more. Somebody who prepares another team in the
-/// tournament is not added: one prepares one team per tournament, and they sort out among themselves which.
+/// Adds a registered user, or makes a member admin or no admin any more. Somebody who already prepares in this
+/// tournament – another team or another copy of this one – is not added: one is in one preparation per tournament,
+/// and they sort out among themselves which.
 /// </summary>
 public sealed class SetMemberAccess(
     IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
 {
-    public static string PreparesAnotherTeam(string name) =>
-        $"{name} already prepares another team in this tournament.";
+    public static string AlreadyPrepares(string name) => $"{name} already prepares a team in this tournament.";
 
     public async Task ExecuteAsync(PreparationRef at, UserId user, bool isAdmin, CancellationToken ct = default)
     {
@@ -99,9 +99,9 @@ public sealed class SetMemberAccess(
         var tournament = await tournaments.GetAsync(target.TournamentId, ct) ?? throw new NotFoundException("Tournament");
         if (tournament.IsShowcase) return; // the demo teams belong to everybody
         var elsewhere = (await preparations.ListByMemberAsync(user.Id, ct)).Any(other =>
-            other.TournamentId == target.TournamentId && other.OwnParticipantId != target.OwnParticipantId
+            other.TournamentId == target.TournamentId
             && tournament.Participants.Any(p => p.Id == other.OwnParticipantId)); // a team that left does not count
-        if (elsewhere) throw new ConflictException(PreparesAnotherTeam(user.DisplayName));
+        if (elsewhere) throw new ConflictException(AlreadyPrepares(user.DisplayName));
     }
 }
 

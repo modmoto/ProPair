@@ -70,18 +70,20 @@ public class SharingFlowTests
         Assert.Single(prep.Preparation.Members);
     }
 
-    [Fact]
-    public async Task Somebody_who_prepares_another_team_of_the_tournament_is_not_added()
+    [Theory]
+    [InlineData(1)] // another team
+    [InlineData(0)] // another copy of this team
+    public async Task Somebody_who_already_prepares_in_the_tournament_is_not_added(int team)
     {
         var (prep, jonas) = await SetUpAsync();
         var mine = prep.Edit with { Key = null };
         var tournament = (await _store.GetAsync(prep.Preparation.TournamentId))!;
         var start = new StartPreparation(_store, _store, _store, _clock);
-        var theirs = await start.ExecuteAsync(tournament.Id, tournament.Participants[1].Id, jonas);
+        var theirs = await start.ExecuteAsync(tournament.Id, tournament.Participants[team].Id, jonas);
 
         var refused = await Assert.ThrowsAsync<ConflictException>(() => SetMember.ExecuteAsync(mine, jonas.Id, false));
 
-        Assert.Equal(SetMemberAccess.PreparesAnotherTeam("Jonas Fischer"), refused.Message);
+        Assert.Equal(SetMemberAccess.AlreadyPrepares("Jonas Fischer"), refused.Message);
         Assert.Equal(AccessLevel.None, prep.Preparation.AccessOf(jonas.Id));
         Assert.Equal(AccessLevel.Admin, theirs.Preparation.AccessOf(jonas.Id)); // nothing is taken away
 
