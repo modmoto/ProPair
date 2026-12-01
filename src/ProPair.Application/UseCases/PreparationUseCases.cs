@@ -30,8 +30,13 @@ public sealed class StartPreparation(
     public const string DemoTaken = "The demo team belongs to everybody.";
     public const string AlreadyInATeam = "You already have a team in this tournament – leave it first.";
 
-    public async Task<StartedPreparation> ExecuteAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
-        User caller, CancellationToken ct = default)
+    public Task<StartedPreparation> ExecuteAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
+        User caller, CancellationToken ct = default) =>
+        // the same tap twice at once must not make two copies
+        MembershipGate.RunAsync(caller.Id, () => StartAsync(tournamentId, ownParticipantId, caller, ct), ct);
+
+    private async Task<StartedPreparation> StartAsync(TournamentId tournamentId, ParticipantId ownParticipantId,
+        User caller, CancellationToken ct)
     {
         var tournament = await tournaments.GetAsync(tournamentId, ct) ?? throw new NotFoundException("Tournament");
         var participant = tournament.GetParticipant(ownParticipantId);
@@ -56,7 +61,8 @@ public sealed class StartPreparation(
 }
 
 /// <summary>A copy somebody else is working on, as far as a stranger may know it.</summary>
-/// <param name="Name">The creator, otherwise whoever rated last; null when neither is known.</param>
+/// <param name="Name">Somebody who is in it and can be asked for the link: an admin, the creator first. Null when
+/// nobody is known.</param>
 public sealed record TeamClaim(string? Name, DateTimeOffset LastActiveAt);
 
 /// <summary>
@@ -83,8 +89,14 @@ public sealed class ListTeamClaims(
             var changes = (await matrices.ListAsync(preparation.Id, ct)).SelectMany(m => m.History).ToList();
             var last = changes.MaxBy(c => c.OccurredAt);
             if (last is null && clock.Now - preparation.CreatedAt > EmptyShownFor) continue;
-            var creator = preparation.CreatedBy is { } id ? await users.GetAsync(id, ct) : null;
-            claims.Add(new TeamClaim(creator?.DisplayName ?? last?.Author, last?.OccurredAt ?? preparation.CreatedAt));
+            // whoever left cannot be asked any more; only admins hand out the link
+            var contact = preparation.Members
+                .OrderByDescending(m => m.IsAdmin)
+                .ThenByDescending(m => m.UserId == preparation.CreatedBy)
+                .ThenBy(m => m.JoinedAt)
+                .FirstOrDefault();
+            var user = contact is null ? null : await users.GetAsync(contact.UserId, ct);
+            claims.Add(new TeamClaim(user?.DisplayName, last?.OccurredAt ?? preparation.CreatedAt));
         }
         return claims.OrderByDescending(c => c.LastActiveAt).Take(Shown).ToList();
     }

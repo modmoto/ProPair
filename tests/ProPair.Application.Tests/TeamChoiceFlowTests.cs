@@ -1,4 +1,5 @@
 using ProPair.Adapters.NewRecruit.Fake;
+using ProPair.Application.Ports;
 using ProPair.Application.UseCases;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
@@ -100,6 +101,68 @@ public class TeamChoiceFlowTests
 
         _clock.Now = _clock.Now.AddDays(2);
         Assert.Equal(["Captain"], (await claims.ExecuteAsync(tournament.Id, own.Id)).Select(c => c.Name));
+    }
+
+    [Fact]
+    public async Task Claims_name_somebody_who_is_still_in_the_copy()
+    {
+        var tournament = await TournamentAsync();
+        var own = tournament.Participants[0];
+        var claims = new ListTeamClaims(_store, _store, _store, _store, _clock);
+        var max = await UserAsync("Max");
+        var eva = await UserAsync("Eva");
+        var started = await Start.ExecuteAsync(tournament.Id, own.Id, max);
+        var copy = started.Preparation;
+        var admin = new Actor(max.Id, AccessLevel.Admin);
+        copy.Join((await UserAsync("Tom")).Id, _clock.Now);
+        copy.SetMember(eva.Id, true, admin, _clock.Now.AddMinutes(1));
+
+        Assert.Equal(["Max"], (await claims.ExecuteAsync(tournament.Id, own.Id)).Select(c => c.Name));
+
+        copy.Remove(max.Id, admin);
+
+        Assert.Equal(["Eva"], (await claims.ExecuteAsync(tournament.Id, own.Id)).Select(c => c.Name)); // the admin
+    }
+
+    [Fact]
+    public async Task The_same_thats_us_sent_several_times_at_once_makes_one_copy()
+    {
+        var tournament = await TournamentAsync();
+        var own = tournament.Participants[0];
+        var user = await UserAsync("Simon");
+        var start = new StartPreparation(_store, _store, new SlowPreparations(_store), _clock);
+
+        var calls = Enumerable.Range(0, 4)
+            .Select(_ => Task.Run(() => start.ExecuteAsync(tournament.Id, own.Id, user)))
+            .ToList();
+        try { await Task.WhenAll(calls); }
+        catch (ConflictException) { /* the later ones are told they have a team */ }
+
+        Assert.Single(calls, c => c.IsCompletedSuccessfully);
+        Assert.All(calls.Where(c => c.IsFaulted),
+            c => Assert.Equal(StartPreparation.AlreadyInATeam, c.Exception!.InnerException!.Message));
+        Assert.Single(await _store.ListByMemberAsync(user.Id));
+    }
+
+    /// <summary>A database that takes its time to answer: the other calls arrive before anything is saved.</summary>
+    private sealed class SlowPreparations(InMemoryStore store) : IPreparationRepository
+    {
+        public async Task<IReadOnlyList<Preparation>> ListByMemberAsync(UserId user, CancellationToken ct = default)
+        {
+            var found = await store.ListByMemberAsync(user, ct);
+            await Task.Delay(50, ct);
+            return found;
+        }
+
+        public Task<Preparation?> GetAsync(PreparationId id, CancellationToken ct = default) => store.GetAsync(id, ct);
+        public Task<Preparation?> FindByInviteTokenAsync(string token, CancellationToken ct = default) =>
+            store.FindByInviteTokenAsync(token, ct);
+        public Task<IReadOnlyList<Preparation>> ListByParticipantAsync(TournamentId tournamentId,
+            ParticipantId ownParticipantId, CancellationToken ct = default) =>
+            store.ListByParticipantAsync(tournamentId, ownParticipantId, ct);
+        public Task SaveAsync(Preparation preparation, CancellationToken ct = default) => store.SaveAsync(preparation, ct);
+        public Task DeleteAsync(Preparation preparation, CancellationToken ct = default) =>
+            store.DeleteAsync(preparation, ct);
     }
 
     [Fact]

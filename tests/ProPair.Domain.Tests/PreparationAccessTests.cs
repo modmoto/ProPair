@@ -20,6 +20,18 @@ public class PreparationAccessTests
     private static Actor Admin(UserId user) => new(user, AccessLevel.Admin);
 
     [Fact]
+    public void A_team_without_players_cannot_be_prepared()
+    {
+        var empty = new Participant(ParticipantId.New(), "B", []);
+        var tournament = new Tournament(TournamentId.New(), "x", "Cup", "t9a", null, null, [empty]);
+
+        var refused = Assert.Throws<DomainException>(
+            () => Preparation.Start(ProPair.Domain.Teams.Team.Create("B"), tournament, empty.Id, Now, Starter));
+
+        Assert.Equal(Preparation.TeamWithoutPlayers, refused.Message);
+    }
+
+    [Fact]
     public void Whoever_starts_is_admin_and_there_is_no_link_yet()
     {
         var preparation = NewPreparation();

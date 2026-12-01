@@ -70,15 +70,38 @@ public sealed class SearchPeople(
     }
 }
 
-/// <summary>Adds a registered user, or makes a member admin or no admin any more.</summary>
+/// <summary>
+/// Adds a registered user, or makes a member admin or no admin any more. Somebody who prepares another team in the
+/// tournament is not added: one prepares one team per tournament, and they sort out among themselves which.
+/// </summary>
 public sealed class SetMemberAccess(
     IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users, IClock clock)
 {
+    public static string PreparesAnotherTeam(string name) =>
+        $"{name} already prepares another team in this tournament.";
+
     public async Task ExecuteAsync(PreparationRef at, UserId user, bool isAdmin, CancellationToken ct = default)
     {
-        _ = await users.GetAsync(user, ct) ?? throw new NotFoundException("User");
-        await Sharing.ChangeAsync(preparations, tournaments, at, clock,
-            (preparation, actor) => preparation.SetMember(user, isAdmin, actor, clock.Now), ct);
+        var added = await users.GetAsync(user, ct) ?? throw new NotFoundException("User");
+        await MembershipGate.RunAsync(user, async () =>
+        {
+            // admins first: nobody else gets to know what somebody prepares
+            var (preparation, _) = await Sharing.OpenAsync(preparations, tournaments, at, clock, ct);
+            if (preparation.AccessOf(user) == AccessLevel.None) await EnsureFreeAsync(preparation, added, ct);
+            await Sharing.ChangeAsync(preparations, tournaments, at, clock,
+                (current, actor) => current.SetMember(user, isAdmin, actor, clock.Now), ct);
+            return true;
+        }, ct);
+    }
+
+    private async Task EnsureFreeAsync(Preparation target, User user, CancellationToken ct)
+    {
+        var tournament = await tournaments.GetAsync(target.TournamentId, ct) ?? throw new NotFoundException("Tournament");
+        if (tournament.IsShowcase) return; // the demo teams belong to everybody
+        var elsewhere = (await preparations.ListByMemberAsync(user.Id, ct)).Any(other =>
+            other.TournamentId == target.TournamentId && other.OwnParticipantId != target.OwnParticipantId
+            && tournament.Participants.Any(p => p.Id == other.OwnParticipantId)); // a team that left does not count
+        if (elsewhere) throw new ConflictException(PreparesAnotherTeam(user.DisplayName));
     }
 }
 

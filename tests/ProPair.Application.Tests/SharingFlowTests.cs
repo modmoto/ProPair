@@ -71,6 +71,46 @@ public class SharingFlowTests
     }
 
     [Fact]
+    public async Task Somebody_who_prepares_another_team_of_the_tournament_is_not_added()
+    {
+        var (prep, jonas) = await SetUpAsync();
+        var mine = prep.Edit with { Key = null };
+        var tournament = (await _store.GetAsync(prep.Preparation.TournamentId))!;
+        var start = new StartPreparation(_store, _store, _store, _clock);
+        var theirs = await start.ExecuteAsync(tournament.Id, tournament.Participants[1].Id, jonas);
+
+        var refused = await Assert.ThrowsAsync<ConflictException>(() => SetMember.ExecuteAsync(mine, jonas.Id, false));
+
+        Assert.Equal(SetMemberAccess.PreparesAnotherTeam("Jonas Fischer"), refused.Message);
+        Assert.Equal(AccessLevel.None, prep.Preparation.AccessOf(jonas.Id));
+        Assert.Equal(AccessLevel.Admin, theirs.Preparation.AccessOf(jonas.Id)); // nothing is taken away
+
+        // a team elsewhere does not count
+        await new DeletePreparation(_store, _store, _store, _store, _store, _store, _clock)
+            .ExecuteAsync(new PreparationRef(tournament.Slug, theirs.Own.Slug, null, jonas));
+        var other = (await new ImportTournament(new FakeTournamentSource(), _store, _clock).ExecuteAsync("demo-stm-2026"))!;
+        await start.ExecuteAsync(other.Id, other.Participants[0].Id, jonas);
+
+        await SetMember.ExecuteAsync(mine, jonas.Id, false);
+
+        Assert.Equal(AccessLevel.Member, prep.Preparation.AccessOf(jonas.Id));
+    }
+
+    [Fact]
+    public async Task Whoever_is_in_already_can_be_made_admin_also_with_a_second_team()
+    {
+        var (prep, jonas) = await SetUpAsync();
+        var tournament = (await _store.GetAsync(prep.Preparation.TournamentId))!;
+        await new StartPreparation(_store, _store, _store, _clock)
+            .ExecuteAsync(tournament.Id, tournament.Participants[1].Id, jonas);
+        prep.Preparation.Join(jonas.Id, _clock.Now); // as data from before the rule may look
+
+        await SetMember.ExecuteAsync(prep.Edit with { Key = null }, jonas.Id, true);
+
+        Assert.Equal(AccessLevel.Admin, prep.Preparation.AccessOf(jonas.Id));
+    }
+
+    [Fact]
     public async Task People_are_found_by_three_letters_added_made_admin_and_removed()
     {
         var (prep, jonas) = await SetUpAsync();

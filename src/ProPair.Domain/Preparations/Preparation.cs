@@ -102,7 +102,8 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     private static Preparation New(Teams.Team team, Tournaments.Tournament tournament, ParticipantId ownParticipantId,
         DateTimeOffset now, UserId? creator)
     {
-        tournament.GetParticipant(ownParticipantId); // must exist
+        if (tournament.GetParticipant(ownParticipantId).Roster.Count == 0)
+            throw new DomainException(TeamWithoutPlayers);
         return new Preparation(PreparationId.New(), team.Id, tournament.Id, ownParticipantId,
             team.DefaultRatingScale, createdBy: creator, createdAt: now);
     }
@@ -184,6 +185,7 @@ public sealed class Preparation : AggregateRoot<PreparationId>
 
     public const string LastAdminStays = "The last admin stays – make somebody else admin first.";
     public const string AdminsOnly = "Only admins may do this.";
+    public const string TeamWithoutPlayers = "This team has no players yet.";
 
     private string? RefusalToRemove(UserId user, Actor by)
     {
