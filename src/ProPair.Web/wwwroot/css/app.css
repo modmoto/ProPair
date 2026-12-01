@@ -524,6 +524,7 @@ button { color: inherit; }
 .sync.pending::before { content: "● "; }
 .sync.offline { color: #9b231c; }
 .sync.offline::before { content: "○ "; }
+.matchup-line { margin: 0 0 .3rem; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-bottom: .3rem; }
 .viewbar .viewtabs { margin: 0; }
 .viewbar .sync { flex: 1; min-width: 9rem; margin: 0; }
@@ -861,11 +862,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .opp-icon .second { transition: opacity var(--motion), transform var(--motion); }
 .opp-icon .second.gone { opacity: 0; transform: translateX(4px); }
 
-.invite { margin-bottom: .6rem; padding: 0 .75rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
-.invite summary { display: flex; align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
-.invite input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; }
-.invite .actions { display: flex; gap: .5rem; margin-top: .5rem; }
-.invite .actions .btn { flex: 1; min-height: var(--tap); }
+.opp-status .invite-open { margin-left: auto; flex: none; display: flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); margin-right: -.4rem; margin-top: -.3rem; margin-bottom: -.3rem; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.opp-status .invite-open:hover, .opp-status .invite-open:focus-visible { background: rgba(0, 0, 0, .06); }
+.sheet.invite-flyout input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; margin-top: .6rem; }
+.sheet.invite-flyout .actions { display: flex; gap: .5rem; margin-top: .6rem; }
+.sheet.invite-flyout .actions .btn { flex: 1; min-height: var(--tap); }
 .signin-offer { margin-bottom: .8rem; }
 .signin-offer p { margin: 0 0 .5rem; font-size: .85rem; }
 .signin-offer .btn { min-height: var(--tap); }

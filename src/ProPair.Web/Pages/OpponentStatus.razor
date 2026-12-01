@@ -22,11 +22,15 @@
         </svg>
     </span>
     <span>@Text</span>
+    @Actions
 </div>
 
 @code {
     /// <summary>waiting | joined | lost</summary>
     [Parameter, EditorRequired] public string Connection { get; set; } = "waiting";
+
+    /// <summary>Buttons at the right end of the bar (the invite link of the host).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     private bool Joined => Connection == "joined";
 

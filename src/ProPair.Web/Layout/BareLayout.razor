@@ -1,6 +1,11 @@
 @inherits LayoutComponentBase
 
-@* Pages that bring their own header (matrix, pairing, demo): no brand bar, the header is the top bar. *@
+@* Matchup pages (matrix, pairing, online): the top bar with brand, language and account stays; the matchbar comes below it. *@
+<header class="topbar">
+    <a href="" class="brand">ProPair</a>
+    <LanguageSwitch />
+    <AccountButton />
+</header>
 <main class="content">
     @Body
 </main>

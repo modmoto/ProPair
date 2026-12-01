@@ -130,7 +130,16 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("InviteLink", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        internal static string Close {
+            get {
+                return ResourceManager.GetString("Close", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Copied ✓.
         /// </summary>

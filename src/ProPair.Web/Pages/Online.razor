@@ -66,16 +66,35 @@ else if (_session.Gone)
 }
 else
 {
-    <OpponentStatus Connection="@_session.State.Opponent" />
+    <OpponentStatus Connection="@_session.State.Opponent">
+        <Actions>
+            @if (IsHost)
+            {
+                @* Tabler "link" (MIT) *@
+                <button class="invite-open" aria-haspopup="dialog" title="@Texts.Online.InviteLink" aria-label="@Texts.Online.InviteLink"
+                        @onclick="() => _inviteOpen = true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" />
+                        <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" />
+                    </svg>
+                </button>
+            }
+        </Actions>
+    </OpponentStatus>
     @if (!_session.Reachable)
     {
         <p class="sync pending">@Texts.Online.NoConnectionTryingAgain</p>
     }
 
-    @if (IsHost)
+    @if (IsHost && _inviteOpen)
     {
-        <details class="invite" open="@_inviteOpen">
-            <summary @onclick="() => _inviteOpen = !_inviteOpen" @onclick:preventDefault>@string.Format(Texts.Online.InviteLinkForArg0, _session.Setup.Opponent.Name)</summary>
+        <div class="sheet-backdrop" @onclick="CloseInvite"></div>
+        <section class="sheet invite-flyout" role="dialog" aria-label="@Texts.Online.InviteLink">
+            <header>
+                <strong>@string.Format(Texts.Online.InviteLinkForArg0, _session.Setup.Opponent.Name)</strong>
+                <button class="x" aria-label="@Texts.Online.Close" @onclick="CloseInvite">✕</button>
+            </header>
             <input type="text" readonly value="@InviteUrl" aria-label="@Texts.Online.InviteLink" />
             <div class="actions">
                 <button class="btn primary" @onclick="CopyAsync">@(_copied ? Texts.Online.Copied : Texts.Online.CopyLink)</button>
@@ -83,7 +102,7 @@ else
                     @(_confirmRecreate ? Texts.Online.ReallyTheOldLinkStops : Texts.Online.RecreateLink)
                 </button>
             </div>
-        </details>
+        </section>
     }
 
     @if (_board is not null)
@@ -120,8 +139,7 @@ else
     private string? _error;
     private bool _noAccess;
     private bool _membersOnly;
-    private bool _inviteOpen = true;
-    private bool _wasWaiting = true;
+    private bool _inviteOpen;
     private bool _signedIn;
     private bool _copied;
     private bool _confirmRecreate;
@@ -248,23 +266,12 @@ else
     {
         _session = session;
         _session.Changed += OnChanged;
-        FollowInvite();
         _ = session.PollAsync();
     }
 
-    private void OnChanged() => _ = InvokeAsync(() =>
-    {
-        FollowInvite();
-        StateHasChanged();
-    });
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
-    /// <summary>The invite box folds away once the other team is there.</summary>
-    private void FollowInvite()
-    {
-        var waiting = _session?.State.Opponent == "waiting";
-        if (waiting != _wasWaiting) _inviteOpen = waiting;
-        _wasWaiting = waiting;
-    }
+    private void CloseInvite() => _inviteOpen = false;
 
     private async Task CopyAsync()
     {
@@ -299,8 +306,7 @@ else
         _error = null;
         _noAccess = false;
         _membersOnly = false;
-        _inviteOpen = true;
-        _wasWaiting = true;
+        _inviteOpen = false;
         _copied = false;
         _confirmRecreate = false;
     }

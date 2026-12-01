@@ -12,6 +12,7 @@
   <data name="NoConnectionTryingAgain" xml:space="preserve"><value>No connection – trying again…</value></data>
   <data name="InviteLinkForArg0" xml:space="preserve"><value>Invite link for {0}</value></data>
   <data name="InviteLink" xml:space="preserve"><value>Invite link</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied ✓</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Copy link</value></data>
   <data name="ReallyTheOldLinkStops" xml:space="preserve"><value>Really? The old link stops</value></data>
