@@ -174,8 +174,6 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 ## Open points
 
 - Reserve players: choose yourself who plays (currently the first lists count).
-- The client `pro-pair` must be registered at the production identity provider (the test one has it).
-- Refresh tokens (design #68) need the identity provider with `offline_access` for `pro-pair` and its grant store in Mongo: deploy it before this app.
 - Practice matrices, later: check with real matrices whether teams rate their own side positive in sum, and how both
   teams' views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent
   (today he sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
