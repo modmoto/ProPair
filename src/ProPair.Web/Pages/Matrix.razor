@@ -229,6 +229,8 @@ else
     private (Guid Own, Guid Opp)? _sheet;    // flyout of a tapped cell: rating, note, history
     private int _saved;                      // saved rating changes, refreshes an open history
     private readonly SemaphoreSlim _writeQueue = new(1, 1); // keep edits in order, one request at a time
+    private int _queued;                     // changes asked for and not yet saved
+    private bool _stale;                     // the server holds something the page does not show yet
 
     /// <summary>Signed in, your name; otherwise the chosen player of the own team is the author of every change.</summary>
     private string? Author => _matrix?.CallerName ?? _me?.Name ?? (_notPlaying ? WhoAmI.NotPlayingName : null);
@@ -330,13 +332,17 @@ else
         catch (HttpRequestException) { _error = Texts.Matrix.NoConnection; }
     }
 
-    private async Task LoadAsync()
+    /// <param name="refresh">Loading again after a change: dropped if another change is waiting by then.</param>
+    private async Task LoadAsync(bool refresh = false)
     {
         var source = _source;
         try
         {
             var matrix = await source.LoadAsync();
             if (source != _source) return; // another opponent was picked meanwhile
+            // the answer does not hold the waiting change yet and would take it off the screen
+            if (refresh && _queued > 0) return;
+            _stale = false;
             _matrix = matrix;
             Apply(matrix);
         }
@@ -389,35 +395,45 @@ else
     {
         var source = _source;
         var request = new SetNoteRequest(text, Author!);
-        await WriteAsync(() => source.SetCellNoteAsync(own, opp, request));
-        await LoadAsync();
+        await WriteAsync(() => source.SetCellNoteAsync(own, opp, request), refresh: true);
     }
 
     private async Task SavePlayerNoteAsync(Guid playerId, string text)
     {
         var source = _source;
         var request = new SetNoteRequest(text, Author!);
-        await WriteAsync(() => source.SetPlayerNoteAsync(playerId, request));
-        await LoadAsync();
+        await WriteAsync(() => source.SetPlayerNoteAsync(playerId, request), refresh: true);
     }
 
     private async Task SaveListMarkAsync(Guid playerId, (int LineIndex, string LineText, string? Color, string? Note) m)
     {
         var source = _source;
         var request = new SetListMarkRequest(m.LineText, m.Color, m.Note, Author!);
-        await WriteAsync(() => source.SetListMarkAsync(playerId, m.LineIndex, request));
-        await LoadAsync();
+        await WriteAsync(() => source.SetListMarkAsync(playerId, m.LineIndex, request), refresh: true);
     }
 
-    private async Task WriteAsync(Func<Task> write)
+    /// <param name="refresh">The page shows the change only after loading the matrix again.</param>
+    private async Task WriteAsync(Func<Task> write, bool refresh = false)
     {
         _error = null;
+        _queued++;
         await _writeQueue.WaitAsync();
-        try { await write(); }
-        catch (ApiException e)
+        try
         {
-            _error = e.Message;
-            await LoadAsync();
+            try
+            {
+                await write();
+                _stale |= refresh;
+            }
+            catch (ApiException e)
+            {
+                _error = e.Message;
+                _stale = true; // refused: show what is really stored
+            }
+            finally { _queued--; }
+
+            // once, after the last waiting change
+            if (_stale && _queued == 0) await LoadAsync(refresh: true);
         }
         finally { _writeQueue.Release(); }
     }
