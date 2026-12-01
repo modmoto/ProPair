@@ -21,6 +21,8 @@
   <data name="Database" xml:space="preserve"><value>Datenbank</value></data>
   <data name="DeletesEverythingAndSyncsAgain" xml:space="preserve"><value>Löscht alles Gespeicherte aller Nutzer: Teams, Bewertungen, Notizen, Pairings und Quiz-Antworten. Danach wird neu synchronisiert.</value></data>
   <data name="ResetDatabase" xml:space="preserve"><value>Datenbank zurücksetzen</value></data>
-  <data name="ResetTheDatabaseThisCannotBeUndone" xml:space="preserve"><value>Datenbank zurücksetzen? Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="AreYouSureYouWantToDeleteAllData" xml:space="preserve"><value>Bist du sicher, dass du alle Daten löschen willst? Das lässt sich nicht rückgängig machen.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Warning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="YesDefinitelyReset" xml:space="preserve"><value>Ja, auf jeden Fall zurücksetzen</value></data>
 </root>

@@ -213,11 +213,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reset the database? This cannot be undone..
+        ///   Looks up a localized string similar to Are you sure you want to delete all data? This cannot be undone..
         /// </summary>
-        internal static string ResetTheDatabaseThisCannotBeUndone {
+        internal static string AreYouSureYouWantToDeleteAllData {
             get {
-                return ResourceManager.GetString("ResetTheDatabaseThisCannotBeUndone", resourceCulture);
+                return ResourceManager.GetString("AreYouSureYouWantToDeleteAllData", resourceCulture);
             }
         }
         
@@ -227,6 +227,24 @@ namespace ProPair.Web.Texts {
         internal static string Cancel {
             get {
                 return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning.
+        /// </summary>
+        internal static string Warning {
+            get {
+                return ResourceManager.GetString("Warning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yes, definitely reset.
+        /// </summary>
+        internal static string YesDefinitelyReset {
+            get {
+                return ResourceManager.GetString("YesDefinitelyReset", resourceCulture);
             }
         }
     }

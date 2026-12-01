@@ -37,16 +37,15 @@ else
 
     <h2>@Texts.Admin.Database</h2>
     <p class="muted">@Texts.Admin.DeletesEverythingAndSyncsAgain</p>
-    @if (!_confirmReset)
+    @* the first button stays, so the second one never appears under the finger: a double tap deletes nothing *@
+    <button class="btn danger" disabled="@(_busy || _confirmReset)" @onclick="AskReset">@Texts.Admin.ResetDatabase</button>
+    @if (_confirmReset)
     {
-        <button class="btn danger" disabled="@_busy" @onclick="AskReset">@Texts.Admin.ResetDatabase</button>
-    }
-    else
-    {
-        <div class="confirm">
-            <span>@Texts.Admin.ResetTheDatabaseThisCannotBeUndone</span>
+        <div class="confirm warning" role="alert">
+            <strong>⚠ @Texts.Admin.Warning</strong>
+            <span>@Texts.Admin.AreYouSureYouWantToDeleteAllData</span>
             <div class="buttons">
-                <button class="btn danger" disabled="@_busy" @onclick="ResetAsync">@Texts.Admin.ResetDatabase</button>
+                <button class="btn danger solid" disabled="@_busy" @onclick="ResetAsync">@Texts.Admin.YesDefinitelyReset</button>
                 <button class="btn" disabled="@_busy" @onclick="() => _confirmReset = false">@Texts.Admin.Cancel</button>
             </div>
         </div>

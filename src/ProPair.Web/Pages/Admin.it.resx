@@ -21,6 +21,8 @@
   <data name="Database" xml:space="preserve"><value>Database</value></data>
   <data name="DeletesEverythingAndSyncsAgain" xml:space="preserve"><value>Elimina tutti i dati di tutti gli utenti: squadre, valutazioni, note, abbinamenti e risposte al quiz. Poi sincronizza di nuovo.</value></data>
   <data name="ResetDatabase" xml:space="preserve"><value>Reimposta database</value></data>
-  <data name="ResetTheDatabaseThisCannotBeUndone" xml:space="preserve"><value>Reimpostare il database? L’operazione non si può annullare.</value></data>
+  <data name="AreYouSureYouWantToDeleteAllData" xml:space="preserve"><value>Vuoi davvero eliminare tutti i dati? L’operazione non si può annullare.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Warning" xml:space="preserve"><value>Attenzione</value></data>
+  <data name="YesDefinitelyReset" xml:space="preserve"><value>Sì, reimposta davvero</value></data>
 </root>
