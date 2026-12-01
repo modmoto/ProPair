@@ -254,10 +254,12 @@ else
         var code = Code!.ToLowerInvariant();
         var invite = await Api.GetInviteAsync(code);
 
-        // the inviting team opening its own link would take the other team's seat
-        if (await Known.FindAsync(invite.TournamentSlug, invite.HostTeamSlug) is { } host)
+        // the inviting team opening its own link would take the other team's seat: its members are known to the
+        // server, its guests by the link token this device remembers
+        var host = await Known.FindAsync(invite.TournamentSlug, invite.HostTeamSlug);
+        if (invite.OwnLink || host is not null)
         {
-            var at = new PrepAddress(invite.TournamentSlug, invite.HostTeamSlug, host.Key);
+            var at = new PrepAddress(invite.TournamentSlug, invite.HostTeamSlug, invite.OwnLink ? null : host!.Key);
             (_ownInvite, _ownPage) = (invite, Routes.Online(at, invite.GuestTeamSlug));
             return;
         }

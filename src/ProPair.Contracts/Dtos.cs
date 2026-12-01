@@ -264,9 +264,10 @@ public sealed record OnlineDto(OnlineSetupDto Setup, OnlineStateDto State, strin
 
 /// <summary>Where an invite link leads.</summary>
 /// <param name="YourSeat">The signed-in caller claimed it before.</param>
+/// <param name="OwnLink">The signed-in caller is in the inviting team.</param>
 public sealed record OnlineInviteDto(
     string TournamentName, string TournamentSlug, string HostTeamName, string HostTeamSlug,
-    string GuestTeamName, string GuestTeamSlug, bool SeatTaken, bool YourSeat = false);
+    string GuestTeamName, string GuestTeamSlug, bool SeatTaken, bool YourSeat = false, bool OwnLink = false);
 
 /// <param name="SeatKey">The key from an earlier join of this device.</param>
 public sealed record JoinOnlineRequest(string? SeatKey);

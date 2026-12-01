@@ -175,7 +175,7 @@ internal static class DtoMapping
     private static SeatClaimDto ToDto(this SeatClaim claim) => new(claim.Name);
 
     public static OnlineInviteDto ToDto(this OnlineInvite i) => new(i.Tournament.Name, i.Tournament.Slug,
-        i.Host.Name, i.Host.Slug, i.Guest.Name, i.Guest.Slug, i.SeatTaken, i.YourSeat);
+        i.Host.Name, i.Host.Slug, i.Guest.Name, i.Guest.Slug, i.SeatTaken, i.YourSeat, i.OwnLink);
 
     private static MoveOptionDto ToDto(this Domain.Pairing.Advice.MoveOption o) =>
         new(Ids(o.Players), o.Expected, o.Worst, o.Probability, o.Average, o.Top);

@@ -30,7 +30,9 @@ public class OnlinePairingFlowTests
 
     private GetMatrix GetMatrix => new(_store, _store, _store, _clock);
     private HostOnlinePairing Host => new(GetMatrix, _store, _online, _presence);
-    private GuestOnlinePairing Guest => new(_store, _store, _store, _online, _clock);
+    private GuestOnlinePairing Guest => new(_store, _store, _store, _online, DemoTeam, _clock);
+    private OpenDemo Demo => new(new FakeTournamentSource(), _store, _clock);
+    private OpenDemoTeam DemoTeam => new(Demo, new DemoSeed(_store, _store, _store, _clock));
 
     private async Task<(Tournament Tournament, TestPreparation Prep, string Opp)> SetUpAsync()
     {
@@ -127,6 +129,49 @@ public class OnlinePairingFlowTests
 
         await Assert.ThrowsAsync<DomainException>(() => Guest.JoinAsync(host.Pairing.InviteCode.Value, null, null, user));
         Assert.False(host.Pairing.IsSeatTaken);
+    }
+
+    [Fact]
+    public async Task The_invite_tells_a_member_of_the_inviting_team_that_it_is_their_own()
+    {
+        var (_, prep, opp) = await SetUpAsync();
+        var code = (await Host.CreateAsync(prep.Edit, opp)).Pairing.InviteCode.Value;
+        var stranger = await new SignInUser(_store).ExecuteAsync("sub-2", "Franz");
+
+        Assert.True((await Guest.InviteAsync(code, prep.Captain)).OwnLink);
+        Assert.False((await Guest.InviteAsync(code, stranger)).OwnLink);
+        Assert.False((await Guest.InviteAsync(code)).OwnLink);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task In_the_demo_the_result_reaches_the_invited_team_without_link_or_account(bool openedBefore)
+    {
+        var demo = await Demo.ExecuteAsync();
+        var (germany, austria) = (demo.Participants[0], demo.Participants[1]);
+        await DemoTeam.ExecuteAsync(germany.Id);
+        if (openedBefore) await DemoTeam.ExecuteAsync(austria.Id);
+        var at = new PreparationRef(demo.Slug, germany.Slug, null);
+        var host = await Host.CreateAsync(at, austria.Slug);
+        var code = host.Pairing.InviteCode.Value;
+        var joined = await Guest.JoinAsync(code, null, null, null);
+
+        var pairing = host.Pairing;
+        while (pairing.State.Step != PairingStep.Done)
+        {
+            var step = pairing.Moves.Count;
+            var ours = pairing.OptionsFor(PairingSide.Host);
+            await Host.LockInAsync(at, austria.Slug, pairing.RunId, step, ours.Players.Take(ours.Count).ToList());
+            var theirs = pairing.OptionsFor(PairingSide.Guest);
+            await Guest.LockInAsync(code, joined.SeatKey, pairing.RunId, step, theirs.Players.Take(theirs.Count).ToList());
+        }
+
+        var copy = Assert.Single(await _store.ListByParticipantAsync(demo.Id, austria.Id));
+        IPairingSessionRepository sessions = _store;
+        var result = await sessions.FindAsync(copy.Id, germany.Id);
+        Assert.Equal(pairing.MovesFor(PairingSide.Guest), result!.Moves);
+        Assert.Empty(_store.Records); // demo pairings are not collected
     }
 
     [Fact]

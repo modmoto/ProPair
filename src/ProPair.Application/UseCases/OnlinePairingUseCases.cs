@@ -32,8 +32,9 @@ public sealed record OnlineView(
 
 /// <summary>What the invite link leads to, before joining.</summary>
 /// <param name="YourSeat">The signed-in caller took the seat before, perhaps on another device.</param>
+/// <param name="OwnLink">The signed-in caller is a member of the inviting team: the link is for the other one.</param>
 public sealed record OnlineInvite(
-    Tournament Tournament, Participant Host, Participant Guest, bool SeatTaken, bool YourSeat);
+    Tournament Tournament, Participant Host, Participant Guest, bool SeatTaken, bool YourSeat, bool OwnLink);
 
 /// <summary>
 /// Port: when each side of an online pairing was last heard of. Short lived and written every second or two, so it
@@ -257,7 +258,7 @@ public sealed record JoinedSeat(string SeatKey, OnlineView View);
 
 public sealed class GuestOnlinePairing(
     IOnlinePairingRepository pairings, IPreparationRepository preparations, ITournamentRepository tournaments,
-    OnlinePairings online, IClock clock)
+    OnlinePairings online, OpenDemoTeam demoTeam, IClock clock)
 {
     private async Task<OnlinePairing> FindAsync(string code, CancellationToken ct) =>
         await pairings.FindByCodeAsync(code.ToLowerInvariant(), ct) ?? throw OnlinePairings.SeatGone();
@@ -275,31 +276,45 @@ public sealed class GuestOnlinePairing(
         var tournament = await tournaments.GetAsync(pairing.TournamentId, ct) ?? throw new NotFoundException("Tournament");
         return new OnlineInvite(tournament, tournament.GetParticipant(pairing.HostParticipantId),
             tournament.GetParticipant(pairing.GuestParticipantId), pairing.IsSeatTaken,
-            caller is not null && pairing.IsSeatTaken && caller.Id == pairing.GuestUser);
+            caller is not null && pairing.IsSeatTaken && caller.Id == pairing.GuestUser,
+            caller is not null && IsMember(await preparations.GetAsync(pairing.HostPreparationId, ct), caller));
     }
+
+    private static bool IsMember(Preparation? preparation, Domain.Users.User user) =>
+        preparation is not null && preparation.AccessOf(user.Id) != AccessLevel.None;
 
     /// <summary>
     /// Takes the guest seat, or comes back to it. A <paramref name="preparationKey"/> or membership of the invited
     /// team's own preparation connects it: the result then reaches that team too. The invite code alone opens nothing
-    /// of that preparation.
+    /// of that preparation. In the demo the invited team's preparation is open to everybody and always connected.
     /// </summary>
     public async Task<JoinedSeat> JoinAsync(string code, string? seatKey, string? preparationKey, Domain.Users.User? caller,
         CancellationToken ct = default)
     {
         var invited = await FindAsync(code, ct);
         var host = await preparations.GetAsync(invited.HostPreparationId, ct) ?? throw OnlinePairings.SeatGone();
-        if (caller is not null && host.AccessOf(caller.Id) != AccessLevel.None)
+        if (caller is not null && IsMember(host, caller))
             throw new DomainException("This is your own invite link – send it to the other team.");
 
         var key = "";
         var pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => key = p.Join(seatKey, caller?.Id), ct);
 
-        var copies = await preparations.ListByParticipantAsync(pairing.TournamentId, pairing.GuestParticipantId, ct);
-        var own = copies.FirstOrDefault(p => p.AccessFor(preparationKey, clock.Now) != AccessLevel.None)
-                  ?? copies.FirstOrDefault(p => caller is not null && p.AccessOf(caller.Id) != AccessLevel.None);
+        var own = await GuestPreparationAsync(pairing, preparationKey, caller, ct);
         if (own is not null)
             pairing = await online.ChangeAsync(() => FindAsync(code, ct), p => p.AttachGuestPreparation(own.Id), ct);
         return new JoinedSeat(key, await online.ViewAsync(pairing, PairingSide.Guest, ct));
+    }
+
+    private async Task<Preparation?> GuestPreparationAsync(OnlinePairing pairing, string? preparationKey,
+        Domain.Users.User? caller, CancellationToken ct)
+    {
+        var tournament = await tournaments.GetAsync(pairing.TournamentId, ct) ?? throw new NotFoundException("Tournament");
+        if (tournament.IsShowcase) // opened now if nobody has been there yet, so the result has a place to go
+            await demoTeam.ExecuteAsync(pairing.GuestParticipantId, ct);
+        var copies = await preparations.ListByParticipantAsync(pairing.TournamentId, pairing.GuestParticipantId, ct);
+        return copies.FirstOrDefault(p => p.AccessFor(preparationKey, clock.Now) != AccessLevel.None)
+               ?? copies.FirstOrDefault(p => caller is not null && IsMember(p, caller))
+               ?? (tournament.IsShowcase ? copies.MinBy(p => p.CreatedAt) : null);
     }
 
     public async Task<OnlineView> GetAsync(string code, string? seatKey, CancellationToken ct = default) =>
