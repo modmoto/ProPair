@@ -1,10 +1,19 @@
 <Solution>
-  <Folder Name="/docs/">
+  <Folder Name="/Solution Files/">
+    <File Path=".dockerignore" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="azure-pipelines.yml" />
     <File Path="CLAUDE.md" />
+    <File Path="docker-compose.token.yml" />
+    <File Path="docker-entrypoint.sh" />
+    <File Path="Dockerfile" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Solution Files/Docs/">
     <File Path="docs/design.md" />
     <File Path="docs/pairing-algorithm.svg" />
     <File Path="docs/site-concept.md" />
-    <File Path="README.md" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProPair.Application.Tests/ProPair.Application.Tests.csproj" />
