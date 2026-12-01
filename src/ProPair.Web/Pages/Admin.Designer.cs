@@ -168,6 +168,42 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Practice pairings.
+        /// </summary>
+        internal static string PracticePairings {
+            get {
+                return ResourceManager.GetString("PracticePairings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Every finished practice pairing as a JSON file, without names..
+        /// </summary>
+        internal static string EveryFinishedPracticePairingAsJson {
+            get {
+                return ResourceManager.GetString("EveryFinishedPracticePairingAsJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Export practice pairings (JSON).
+        /// </summary>
+        internal static string ExportPracticePairingsJson {
+            get {
+                return ResourceManager.GetString("ExportPracticePairingsJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The browser did not save the file..
+        /// </summary>
+        internal static string TheBrowserDidNotSaveTheFile {
+            get {
+                return ResourceManager.GetString("TheBrowserDidNotSaveTheFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Queued..
         /// </summary>
         internal static string Queued {

@@ -156,11 +156,11 @@ the user so far (hypotheses, not verified):
 
 | | What | Effort | Data |
 |---|---|---|---|
-| A | **Practice games of the pros**: they play the trainer (or real pairings); finished pairings are **already saved** (decision 64, `pairingRecords`: matrix snapshot, both sides' steps, user, hints shown). Missing: an analysis view/export, optionally a one-line "why" per decision, and telling them it is recorded | small – storage exists | many decisions, real opponent noise; reasons only if they write them |
+| A | **Practice games of the pros**: they play the trainer (or real pairings); finished pairings are **already saved** (decision 64, `pairingRecords`: matrix snapshot, both sides' steps, user, hints shown) and practice ones can be **exported** (decision 83). Missing: optionally a one-line "why" per decision, and telling them it is recorded | small – storage and export exist | many decisions, real opponent noise; reasons only if they write them |
 | B | **Quiz mode**: fixed situations (matrix + state), "what would you pick and why?", answers stored, comparison view | medium – new page, scenario set, answer store | targeted (ties, penultimate round), with reasons; fewer decisions |
 | C | **Offline**: 10–15 situations as screenshots/PDF, answers by chat or form, analysed by hand | none | slow, error-prone, few data |
 
-Recommendation: start with **A** (storage exists, only analysis is missing), add **B** for situations A does not cover (e.g. the
+Recommendation: start with **A** (storage and export exist, only the analysis is missing), add **B** for situations A does not cover (e.g. the
 Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell the pros, and keep any export anonymous.
 
 **What to do with the data:**
@@ -174,16 +174,22 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 ## Open points
 
 - Reserve players: choose yourself who plays (currently the first lists count).
-- Practice matrices, later: check with real matrices whether teams rate their own side positive in sum, and how both
-  teams' views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent
-  (today he sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
 - Rules in the lists, later: bonuses of items used once or activated that the army books do not mark (design #75 leaves them out); ask the repository owner (`vflam`) to
   publish the French translation there instead of reading it from the website (design #73).
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
-- Pro captains' decisions: option A (analysis of saved practice pairings) is still open.
-- Practice: re-run the simulation with the tie-break; maybe the trainer's opponent strategy and noise as settings.
+- Practice: re-run the simulation with the tie-break.
 - Further open questions: design doc, section "Open questions".
+
+## After data collection
+
+The user collects the data and then hands it over.
+
+- Captain quiz: analyse the export (see "Captain quiz").
+- Practice pairings: analyse the export (Admin page → "Export practice pairings (JSON)", decision 83).
+- Practice matrices: check with real matrices whether teams rate their own side positive in sum, and how both teams'
+  views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent (today he
+  sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
 
 ## Pitfalls
 

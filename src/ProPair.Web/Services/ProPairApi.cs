@@ -74,6 +74,8 @@ public sealed class ProPairApi(HttpClient http)
     public async Task RequestDatabaseResetAsync() =>
         await EnsureAsync(await http.PostAsync("api/admin/reset-database", null));
 
+    public Task<(byte[] Content, string FileName)> ExportPracticePairingsAsync() => DownloadAsync("api/admin/practice/export");
+
     public async Task OpenDashboardSessionAsync() =>
         await EnsureAsync(await http.PostAsync("api/admin/dashboard-session", null));
 

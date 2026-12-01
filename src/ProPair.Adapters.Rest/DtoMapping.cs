@@ -226,6 +226,66 @@ public static class PracticeMapping
             v.Hints.Select(h => new PracticeHintDto(h.StepIndex, h.Mode.ToString().ToLowerInvariant(), Ids(h.Players))).ToList());
     }
 
+    // ----- export of the practice pairings -----
+
+    /// <summary>Everything an analysis needs, without names of people or teams.</summary>
+    public static PracticeExportDto ToExportDto(this IReadOnlyList<ExportedPairing> pairings, DateTimeOffset now) => new(now,
+        "Finished practice pairings against the computer, oldest first. Positions are 0-based in the own / opponent team. " +
+        "Matrix and Scores are the person's rating of every game (rows: own players, columns: opponent players); " +
+        "OpponentScores is the computer's rating of the same games from its side. In the choice step a pick is the attacker " +
+        "of the other team that is taken against the own defender. PlaySafe / BestAverage / AvoidMinus are the first options " +
+        "of the app's strategies on the person's matrix; Tied = more than one option of Play safe is equally good. " +
+        "Pairings with HintsShown saw these recommendations, so their picks are biased.",
+        pairings.Select(ToExportDto).ToList());
+
+    private static PracticeExportPairingDto ToExportDto(ExportedPairing exported)
+    {
+        var record = exported.Record;
+        var own = record.Own.Players.Select(p => p.Id).ToList();
+        var opponent = record.Opponent.Players.Select(p => p.Id).ToList();
+
+        static List<PracticeExportPlayerDto> Team(Domain.Pairing.Records.RecordedSide side) => side.Players
+            .Select((p, i) => new PracticeExportPlayerDto(i, GameSystem.NinthAge.FindArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
+        List<IReadOnlyList<T>> Grid<T>(Func<Domain.Common.PlayerId, Domain.Common.PlayerId, T> cell) =>
+            own.Select(o => (IReadOnlyList<T>)opponent.Select(p => cell(o, p)).ToList()).ToList();
+
+        var ratings = record.Own.Ratings.ToDictionary(r => (r.Own, r.Opponent));
+        var theirs = record.Opponent.Ratings.ToDictionary(r => (r.Own, r.Opponent));
+        var labels = record.Own.Scale.ToDictionary(l => l.Key, l => l.Label);
+
+        var decisions = exported.Decisions.Select(d =>
+        {
+            // our players, except in the choice step where each side takes an attacker of the other
+            var choice = d.Step == Domain.Pairing.PairingStep.Choices;
+            List<int> Mine(IEnumerable<Domain.Common.PlayerId> ids) => ids.Select(id => (choice ? opponent : own).IndexOf(id)).ToList();
+            var their = d.OpponentPick.Select(id => (choice ? own : opponent).IndexOf(id)).ToList();
+            Domain.Pairing.Records.StrategyPick Of(Domain.Pairing.Advice.AdviceMode mode) => d.Strategies.Single(s => s.Mode == mode);
+            bool Same(Domain.Pairing.Advice.AdviceMode mode) =>
+                Of(mode).Pick.Count == d.Pick.Count && Of(mode).Pick.All(d.Pick.Contains);
+
+            var safe = Of(Domain.Pairing.Advice.AdviceMode.Safe);
+            return new PracticeExportDecisionDto(d.Round, d.Step.ToString().ToLowerInvariant(), Mine(d.Pick), their,
+                Mine(safe.Pick), Mine(Of(Domain.Pairing.Advice.AdviceMode.Optimal).Pick),
+                Mine(Of(Domain.Pairing.Advice.AdviceMode.AvoidMinus).Pick),
+                safe.Top.Select(t => (IReadOnlyList<int>)Mine(t)).ToList(), safe.Top.Count > 1,
+                Same(Domain.Pairing.Advice.AdviceMode.Safe), Same(Domain.Pairing.Advice.AdviceMode.Optimal),
+                Same(Domain.Pairing.Advice.AdviceMode.AvoidMinus));
+        }).ToList();
+
+        var games = record.Games;
+        return new PracticeExportPairingDto(
+            record.Kind == Domain.Pairing.Records.PairingKind.PracticeRandom ? "random" : "matrix",
+            exported.Captain, record.Own.HintsShown, record.RecordedAt,
+            record.Own.Scale.Select(l => new RatingLevelDto(l.Key, l.Label, l.Color, l.Score)).ToList(),
+            Team(record.Own), Team(record.Opponent),
+            Grid((o, p) => ratings.TryGetValue((o, p), out var r) ? labels.GetValueOrDefault(r.LevelKey, r.LevelKey) : ""),
+            Grid((o, p) => (double)record.Score(o, p)),
+            Grid((o, p) => theirs.TryGetValue((p, o), out var r) ? (double)r.Score : 0),
+            decisions,
+            games.Select(g => new PracticeExportGameDto(own.IndexOf(g.Own), opponent.IndexOf(g.Opponent))).ToList(),
+            games.Sum(g => (double)record.Score(g.Own, g.Opponent)));
+    }
+
     // ----- captain quiz -----
 
     public static QuizInviteDto ToDto(this Domain.Pairing.Quiz.QuizInvite q) =>

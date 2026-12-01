@@ -213,6 +213,13 @@ internal static class Endpoints
             return Results.File(json, "application/json", $"captain-quiz-{clock.Now:yyyy-MM-dd}.json");
         });
 
+        // every finished practice pairing as JSON, without names
+        admin.MapGet("/practice/export", async (ExportPracticePairings uc, IClock clock, CancellationToken ct) =>
+        {
+            var json = JsonSerializer.SerializeToUtf8Bytes((await uc.ExecuteAsync(ct)).ToExportDto(clock.Now), ExportJson);
+            return Results.File(json, "application/json", $"practice-pairings-{clock.Now:yyyy-MM-dd}.json");
+        });
+
         // lets this browser open /hangfire for a while
         admin.MapPost("/dashboard-session", async (HttpContext context) =>
         {

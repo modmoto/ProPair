@@ -92,6 +92,9 @@ internal sealed class InMemoryStore : ITournamentRepository, ITeamRepository, IP
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<PairingRecord>> ListPracticeAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<PairingRecord>>(Records.Where(r => r.IsPractice).OrderBy(r => r.RecordedAt).ToList());
+
     public PairingRecorder Recorder => new(this, new FixedClock());
 
     private readonly List<OnlinePairing> _online = [];

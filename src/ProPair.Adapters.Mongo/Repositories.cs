@@ -196,6 +196,10 @@ internal sealed class PairingRecordRepository(MongoContext db) : IPairingRecordR
     public Task SaveAsync(PairingRecord record, CancellationToken ct = default) =>
         db.PairingRecords.ReplaceOneAsync(d => d.Id == record.Id, Mapping.ToDoc(record),
             new ReplaceOptions { IsUpsert = true }, ct);
+
+    public async Task<IReadOnlyList<PairingRecord>> ListPracticeAsync(CancellationToken ct = default) =>
+        (await db.PairingRecords.Find(d => d.IsPractice).SortBy(d => d.RecordedAt).ToListAsync(ct))
+        .Select(Mapping.ToDomain).ToList();
 }
 
 internal sealed class PairingSessionRepository(MongoContext db) : IPairingSessionRepository

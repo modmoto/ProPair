@@ -10,6 +10,26 @@ using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.UseCases;
 
+/// <param name="Captain">Who practised, numbered in the order they first appear (null: unknown) – the export names nobody.</param>
+public sealed record ExportedPairing(int? Captain, PairingRecord Record, IReadOnlyList<RecordedDecision> Decisions);
+
+/// <summary>
+/// Admin: every finished practice pairing, oldest first, with what the app's strategies would have picked at each step.
+/// </summary>
+public sealed class ExportPracticePairings(IPairingRecordRepository records)
+{
+    public async Task<IReadOnlyList<ExportedPairing>> ExecuteAsync(CancellationToken ct = default)
+    {
+        var all = await records.ListPracticeAsync(ct);
+        var captains = all.Select(r => r.Own.User).OfType<UserId>().Distinct()
+            .Select((user, i) => (user, Number: i + 1)).ToDictionary(x => x.user, x => x.Number);
+        // every pairing solves its own game trees: use all cores
+        return all.AsParallel().AsOrdered().WithCancellation(ct)
+            .Select(r => new ExportedPairing(r.Own.User is { } user ? captains[user] : null, r, r.Decisions()))
+            .ToList();
+    }
+}
+
 /// <summary>
 /// Keeps every finished pairing – practice and real – as a <see cref="PairingRecord"/>, to learn how people decide.
 /// The shared /demo preparation is left out: anybody clicks through it.

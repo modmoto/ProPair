@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<ListQuizInvites>();
         services.AddScoped<DeleteQuizInvite>();
         services.AddScoped<ExportQuiz>();
+        services.AddScoped<ExportPracticePairings>();
         services.AddScoped<GetQuiz>();
         services.AddScoped<AnswerQuiz>();
         services.AddScoped<AnnotateLists>();

@@ -365,6 +365,41 @@ public sealed record QuizExportInviteDto(string Name, DateTimeOffset CreatedAt, 
 public sealed record QuizExportDto(DateTimeOffset ExportedAt, string About, IReadOnlyList<RatingLevelDto> Scale,
     IReadOnlyList<QuizExportSituationDto> Situations, IReadOnlyList<QuizExportInviteDto> Invites);
 
+// ---------- export of the practice pairings ----------
+
+/// <summary>A player of a recorded pairing, without the name.</summary>
+public sealed record PracticeExportPlayerDto(int Position, string Army);
+
+public sealed record PracticeExportGameDto(int Own, int Opponent);
+
+/// <summary>One decision of the person. All picks are positions, in a choice step of the team whose attacker is taken.</summary>
+/// <param name="Step">defenders / attackers / choices.</param>
+/// <param name="Pick">What the person picked.</param>
+/// <param name="TheirPick">What the computer picked at the same time.</param>
+/// <param name="SafeTop">All options of "Play safe" that are equally good (more than one = tied).</param>
+/// <param name="AgreesPlaySafe">The person picked the first option of "Play safe".</param>
+public sealed record PracticeExportDecisionDto(
+    int Round, string Step, IReadOnlyList<int> Pick, IReadOnlyList<int> TheirPick,
+    IReadOnlyList<int> PlaySafe, IReadOnlyList<int> BestAverage, IReadOnlyList<int> AvoidMinus,
+    IReadOnlyList<IReadOnlyList<int>> SafeTop, bool Tied,
+    bool AgreesPlaySafe, bool AgreesBestAverage, bool AgreesAvoidMinus);
+
+/// <param name="Kind">"random" (invented teams and matrix) or "matrix" (a matrix of one of the person's teams).</param>
+/// <param name="Captain">The same number is the same person.</param>
+/// <param name="HintsShown">The person saw what the strategies recommend.</param>
+/// <param name="Scores">The person's rating of every game in points (rows: own players, columns: opponent players).</param>
+/// <param name="OpponentScores">The computer's rating of the same games from its side (same rows and columns).</param>
+/// <param name="Games">Every game paired, those that paired themselves at the end included.</param>
+/// <param name="Score">What these games bring on the person's matrix.</param>
+public sealed record PracticeExportPairingDto(
+    string Kind, int? Captain, bool? HintsShown, DateTimeOffset PlayedAt, IReadOnlyList<RatingLevelDto> Scale,
+    IReadOnlyList<PracticeExportPlayerDto> Own, IReadOnlyList<PracticeExportPlayerDto> Opponent,
+    IReadOnlyList<IReadOnlyList<string>> Matrix, IReadOnlyList<IReadOnlyList<double>> Scores,
+    IReadOnlyList<IReadOnlyList<double>> OpponentScores, IReadOnlyList<PracticeExportDecisionDto> Decisions,
+    IReadOnlyList<PracticeExportGameDto> Games, double Score);
+
+public sealed record PracticeExportDto(DateTimeOffset ExportedAt, string About, IReadOnlyList<PracticeExportPairingDto> Pairings);
+
 // ---------- rules of army lists ----------
 
 public sealed record ListToReadDto(string ArmyId, string ListText);

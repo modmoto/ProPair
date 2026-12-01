@@ -2,6 +2,7 @@
 @inject ProPairApi Api
 @inject Session Session
 @inject NavigationManager Nav
+@inject IJSRuntime Js
 @using ProPair.Web.Services
 
 <PageTitle>ProPair – @Texts.Admin.AdminText</PageTitle>
@@ -34,6 +35,10 @@ else
     <h2>@Texts.Admin.CaptainQuiz</h2>
     <p class="muted">@Texts.Admin.LinksForStrongCaptainsToAnswerPairingSituations</p>
     <a class="btn" href="@Routes.AdminQuiz">@Texts.Admin.OpenCaptainQuiz</a>
+
+    <h2>@Texts.Admin.PracticePairings</h2>
+    <p class="muted">@Texts.Admin.EveryFinishedPracticePairingAsJson</p>
+    <button class="btn" disabled="@_busy" @onclick="ExportPracticeAsync">@Texts.Admin.ExportPracticePairingsJson</button>
 
     <h2>@Texts.Admin.Database</h2>
     <p class="muted">@Texts.Admin.DeletesEverythingAndSyncsAgain</p>
@@ -97,6 +102,14 @@ else
     {
         await Api.OpenDashboardSessionAsync();
         Nav.NavigateTo("hangfire", forceLoad: true); // a server page, not part of the app
+    });
+
+    private Task ExportPracticeAsync() => RunAsync(async () =>
+    {
+        var (content, name) = await Api.ExportPracticePairingsAsync();
+        using var stream = new DotNetStreamReference(new MemoryStream(content));
+        try { await Js.InvokeVoidAsync("proPair.download", name, stream, "application/json"); }
+        catch (JSException) { _message = Texts.Admin.TheBrowserDidNotSaveTheFile; }
     });
 
     private async Task RunAsync(Func<Task> action)

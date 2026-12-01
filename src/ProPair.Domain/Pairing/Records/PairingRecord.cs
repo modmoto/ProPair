@@ -1,4 +1,6 @@
 using ProPair.Domain.Common;
+using ProPair.Domain.Pairing.Advice;
+using ProPair.Domain.Pairing.Practice;
 using ProPair.Domain.Ratings;
 
 namespace ProPair.Domain.Pairing.Records;
@@ -64,4 +66,48 @@ public sealed class PairingRecord : AggregateRoot<Guid>
         Moves = moves;
         RecordedAt = recordedAt;
     }
+
+    /// <summary>The games of the pairing, those that paired themselves at the end included.</summary>
+    public IReadOnlyList<Game> Games => Moves.Aggregate(Start(), (s, m) => s.Apply(m)).Games;
+
+    /// <summary>What <see cref="Own"/>'s matrix says about a game in points; 0 where it has no rating.</summary>
+    public decimal Score(PlayerId own, PlayerId opponent) =>
+        Own.Ratings.FirstOrDefault(r => r.Own == own && r.Opponent == opponent)?.Score ?? 0;
+
+    /// <summary>
+    /// Every step with what the app's strategies would have picked in its place, to compare people with them. Solves
+    /// the game tree once per strategy.
+    /// </summary>
+    public IReadOnlyList<RecordedDecision> Decisions()
+    {
+        var own = Own.Players.Select(p => p.Id).ToList();
+        var opponent = Opponent.Players.Select(p => p.Id).ToList();
+        var strategies = PracticeGame.HintModes
+            .Select(mode => (Mode: mode, Session: AdviceModes.Create(mode).Start(own, opponent, (o, p) => (double)Score(o, p))))
+            .ToList();
+
+        var state = Start();
+        var decisions = new List<RecordedDecision>();
+        foreach (var move in Moves)
+        {
+            var picks = strategies.Select(s =>
+            {
+                var options = s.Session.Advise(state, topPicks: 0).Own; // best first
+                return new StrategyPick(s.Mode, options[0].Players, options.Where(o => o.Top).Select(o => o.Players).ToList());
+            }).ToList();
+            var (mine, theirs) = move switch
+            {
+                DefendersMove d => (new[] { d.Own }, new[] { d.Opponent }),
+                AttackersMove a => (new[] { a.OwnA, a.OwnB }, new[] { a.OpponentA, a.OpponentB }),
+                ChoicesMove c => (new[] { c.OwnAccepts }, new[] { c.OpponentAccepts }),
+                _ => throw new InvalidOperationException(),
+            };
+            decisions.Add(new RecordedDecision(state.Round, state.Step, mine, theirs, picks));
+            state = state.Apply(move);
+        }
+        return decisions;
+    }
+
+    private PairingState Start() =>
+        PairingState.Start(Own.Players.Select(p => p.Id).ToList(), Opponent.Players.Select(p => p.Id).ToList());
 }

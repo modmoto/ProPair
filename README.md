@@ -204,6 +204,10 @@ matrices at that time and whether recommendations were shown. `IsPractice` tells
 db.pairingRecords.find({ IsPractice: false })
 ```
 
+Admin page → "Export practice pairings (JSON)" (`GET /api/admin/practice/export`) gives all finished practice pairings
+without any names: both views of the matrix, every decision with what the computer picked and what the three strategies
+would have picked, and whether hints were shown. Captains are only numbered.
+
 ## Offline: local-first pairing
 
 Internet connections at tournaments are often gone. Pairing must therefore never depend on the network:

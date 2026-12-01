@@ -89,6 +89,9 @@ public interface IPairingRecordRepository
 {
     /// <summary>Adds the record, or replaces the one with the same id.</summary>
     Task SaveAsync(PairingRecord record, CancellationToken ct = default);
+
+    /// <summary>The practice pairings, oldest first.</summary>
+    Task<IReadOnlyList<PairingRecord>> ListPracticeAsync(CancellationToken ct = default);
 }
 
 /// <summary>Links of the captain quiz with the answers given through them.</summary>

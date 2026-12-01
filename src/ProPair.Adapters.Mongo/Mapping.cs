@@ -197,6 +197,17 @@ internal static class Mapping
         HintsShown = s.HintsShown, UserId = s.User?.Value, PreparationId = s.Preparation?.Value,
     };
 
+    public static PairingRecord ToDomain(PairingRecordDoc d) => new(d.Id, Enum.Parse<PairingKind>(d.Kind),
+        d.TournamentId is { } t ? new TournamentId(t) : null, ToDomain(d.Own), ToDomain(d.Opponent),
+        d.Moves.Select(ToDomain).ToList(), new DateTimeOffset(DateTime.SpecifyKind(d.RecordedAt, DateTimeKind.Utc)));
+
+    private static RecordedSide ToDomain(RecordedSideDoc s) => new(s.TeamName,
+        s.Players.Select(p => new RecordedPlayer(new PlayerId(p.Id), p.Name, p.ArmyId)).ToList(),
+        s.Scale.Select(l => new RatingLevel(l.Key, l.Label, l.Color, l.Score)).ToList(),
+        s.Ratings.Select(c => new RecordedRating(new PlayerId(c.Own), new PlayerId(c.Opponent), c.Level, c.Score)).ToList(),
+        s.HintsShown, s.UserId is { } u ? new UserId(u) : null,
+        s.PreparationId is { } p ? new PreparationId(p) : null);
+
     private static PairingMoveDoc ToDoc(PairingMove m) => m switch
     {
         DefendersMove d => new() { Step = "defenders", Own = [d.Own.Value], Opponent = [d.Opponent.Value] },

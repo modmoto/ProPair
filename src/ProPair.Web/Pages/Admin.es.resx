@@ -16,6 +16,10 @@
   <data name="CaptainQuiz" xml:space="preserve"><value>Quiz de capitanes</value></data>
   <data name="LinksForStrongCaptainsToAnswerPairingSituations" xml:space="preserve"><value>Enlaces para que capitanes fuertes respondan situaciones de emparejamiento, y sus respuestas.</value></data>
   <data name="OpenCaptainQuiz" xml:space="preserve"><value>Abrir quiz de capitanes</value></data>
+  <data name="PracticePairings" xml:space="preserve"><value>Emparejamientos de práctica</value></data>
+  <data name="EveryFinishedPracticePairingAsJson" xml:space="preserve"><value>Todos los emparejamientos de práctica terminados en un archivo JSON, sin nombres.</value></data>
+  <data name="ExportPracticePairingsJson" xml:space="preserve"><value>Exportar emparejamientos de práctica (JSON)</value></data>
+  <data name="TheBrowserDidNotSaveTheFile" xml:space="preserve"><value>El navegador no ha guardado el archivo.</value></data>
   <data name="Queued" xml:space="preserve"><value>En cola.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Sin conexión.</value></data>
   <data name="Database" xml:space="preserve"><value>Base de datos</value></data>
