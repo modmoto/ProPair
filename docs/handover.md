@@ -177,7 +177,7 @@ Julian/Giulio tie, penultimate round). Privacy: records hold the user – tell t
 - Practice matrices, later: check with real matrices whether teams rate their own side positive in sum, and how both
   teams' views of the same games differ; then calibrate the random matrices (decision 62) and the computer opponent
   (today he sees the negation with noise, so he rates himself as much worse as we rate ourselves better).
-- Rules in the lists, later: bonuses of items used once or activated that the army books do not mark (design #75 leaves them out); clarify the licence of the rules texts (the repository has no licence file); ask the repository owner (`vflam`) to
+- Rules in the lists, later: bonuses of items used once or activated that the army books do not mark (design #75 leaves them out); ask the repository owner (`vflam`) to
   publish the French translation there instead of reading it from the website (design #73).
 - Later, not urgent: tournament day with New Recruit round pairings (#34).
 - Future: game systems (#36).
