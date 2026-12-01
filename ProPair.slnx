@@ -1,20 +1,25 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/ProPair.Adapters.Mongo/ProPair.Adapters.Mongo.csproj" />
-    <Project Path="src/ProPair.Adapters.NewRecruit/ProPair.Adapters.NewRecruit.csproj" />
-    <Project Path="src/ProPair.Adapters.Pdf/ProPair.Adapters.Pdf.csproj" />
-    <Project Path="src/ProPair.Adapters.Rest/ProPair.Adapters.Rest.csproj" />
-    <Project Path="src/ProPair.Adapters.Sync/ProPair.Adapters.Sync.csproj" />
-    <Project Path="src/ProPair.Application/ProPair.Application.csproj" />
-    <Project Path="src/ProPair.Contracts/ProPair.Contracts.csproj" />
-    <Project Path="src/ProPair.Domain/ProPair.Domain.csproj" />
-    <Project Path="src/ProPair.Web/ProPair.Web.csproj" />
-  </Folder>
-  <Folder Name="/tools/">
-    <Project Path="tools/ProPair.Simulation/ProPair.Simulation.csproj" />
+  <Folder Name="/docs/">
+    <File Path="CLAUDE.md" />
+    <File Path="docs/design.md" />
+    <File Path="docs/pairing-algorithm.svg" />
+    <File Path="docs/site-concept.md" />
+    <File Path="README.md" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProPair.Application.Tests/ProPair.Application.Tests.csproj" />
     <Project Path="tests/ProPair.Domain.Tests/ProPair.Domain.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ProPair.Simulation/ProPair.Simulation.csproj" />
+  </Folder>
+  <Project Path="src/ProPair.Adapters.Mongo/ProPair.Adapters.Mongo.csproj" />
+  <Project Path="src/ProPair.Adapters.NewRecruit/ProPair.Adapters.NewRecruit.csproj" />
+  <Project Path="src/ProPair.Adapters.Pdf/ProPair.Adapters.Pdf.csproj" />
+  <Project Path="src/ProPair.Adapters.Rest/ProPair.Adapters.Rest.csproj" />
+  <Project Path="src/ProPair.Adapters.Sync/ProPair.Adapters.Sync.csproj" />
+  <Project Path="src/ProPair.Application/ProPair.Application.csproj" />
+  <Project Path="src/ProPair.Contracts/ProPair.Contracts.csproj" />
+  <Project Path="src/ProPair.Domain/ProPair.Domain.csproj" />
+  <Project Path="src/ProPair.Web/ProPair.Web.csproj" />
 </Solution>
