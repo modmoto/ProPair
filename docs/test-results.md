@@ -1,7 +1,8 @@
 # Test results: access, claiming, invites, pairing
 
 Run on 1 Dec 2026 against `test.propair.modmoto.dev` (build `7086139`), plan: [test-plan.md](test-plan.md).
-Nothing is fixed yet.
+All bugs (B1–B14) were fixed the same day; commit and kind of check are in the table. W1, W2 and U1–U13 are open.
+The fixes are not checked on the test stage yet.
 
 ## How it was tested
 
@@ -13,24 +14,24 @@ Nothing is fixed yet.
 
 ## Bugs
 
-All reproduced on the test stage.
+All reproduced on the test stage. "What happens" describes the state before the fix.
 
-| # | Severity | Case | What happens | Where | Screenshot |
-|---|----------|------|--------------|-------|------------|
-| B1 | High | P10 | **Play safe shows a wrong worst case.** Three picks are ranked 1: one says "At least +1, 1× -, 1× 0/-", two say "At least 0, 1× -". All are worth the same, so the opponent can force the extra 0/- on those two too. The predicted path (matrix corners, "At least", worst case) is too optimistic. | `GameTreeAdvisor.MostLikelyPath` / `Outcome` take the opponent's columns from `PessimisticSolver.Solve`, which answer the solver's first best row, not the chosen one | [19](test-results/ux/19-play-safe-inconsistent-worst-case.jpg) |
-| B2 | High | P8 | **Live pairing loses moves on a slow network.** First save delayed, second one faster: the server keeps the older list, the device says "Saved", after a reload the step is gone. | `LocalPairing.SyncAsync` sends saves in parallel | – |
-| B3 | High | I3 | **Rating disappears from the matrix.** Type a note in the cell flyout, then tap a rating: the cell stays empty although the server has the rating. | `Matrix.razor` `SaveCellNoteAsync` reloads before the queued rating is saved | [09](test-results/ux/09-rating-missing-after-note.jpg) |
-| B4 | Medium | M4 | A removed member with unsent moves sees "Not saved yet – sent as soon as the network is back" for ever (403 every 10 s). Only a reload shows "No access". | `LocalPairing.SyncAsync` retries every `ApiException` | [13](test-results/ux/13-removed-member-not-saved-forever.jpg) |
-| B5 | Medium | M2 | An admin can add somebody who already prepares another team there: two teams in one tournament. Decide: refuse or switch. | `SetMemberAccess` has no one-team check | – |
-| B6 | Medium | C7 | Four parallel "That's us" calls of one account created up to four copies (4 of 5 rounds gave several). Needs two devices or retries; the button guards a double tap. | `StartPreparation` checks, then saves | – |
-| B7 | Medium | O9 | A member of the inviting team opening the own online link is offered "Join as {opponent}"; the tap ends in an error with a useless "Try again" and no way to the own side. | `Online.razor` only knows guest links, not memberships | [11](test-results/ux/11-own-team-offered-join-as-opponent.jpg) [12](test-results/ux/12-own-link-dead-end.jpg) |
-| B8 | Medium | C5 | "Already being prepared" names the creator who has left the copy: B was told "Ask Simon Test for the invite link" – B's own name. | `ListTeamClaims` uses `CreatedBy` | [18](test-results/ux/18-claim-hint-names-user-who-left.jpg) |
-| B9 | Medium | S2 | After A signed out, a guest on the same browser is A's player, and B's **account** got that player stored without picking. | Device choice is taken over (`Preparation.razor` `LoadAsync`), not cleared on sign out | [08](test-results/ux/08-guest-inherits-previous-who-am-i.jpg) [10](test-results/ux/10-account-b-got-player-of-previous-user.jpg) |
-| B10 | Medium | P10 | The green recommendation ring is invisible on "+" cells (same colour): of two recommended attackers only one looks marked. | `app.css`, class `rec` | [06](test-results/ux/06-recommendation-ring-invisible-on-plus.jpg) |
-| B11 | Low | P10 | Unrated cells count as 0 without any hint (the design says there is one). On an empty matrix every pick is ★ "100 %". | Pairing page | [17](test-results/ux/17-recommendations-on-empty-matrix.jpg) |
-| B12 | Low | D2 | Demo: the result of an online pairing does not reach the invited demo team unless it came with that team's link or membership. | `GuestOnlinePairing.JoinAsync` ignores the open showcase | – |
-| B13 | Low | X4 | HTTP 500 instead of 400: `pairing/moves` with `moves: null` or a move with `own: null`, practice with `picks: null`. | Endpoints, DTO mapping | – |
-| B14 | Low | C8 | The API accepts "That's us" for a team without players (the button is off); pairing then fails with "needs at least 3 players". | `StartPreparation` | – |
+| # | Severity | Case | What happens | Where | Screenshot | Fixed in | Checked |
+|---|----------|------|--------------|-------|------------|----------|---------|
+| B1 | High | P10 | **Play safe shows a wrong worst case.** Three picks are ranked 1: one says "At least +1, 1× -, 1× 0/-", two say "At least 0, 1× -". All are worth the same, so the opponent can force the extra 0/- on those two too. The predicted path (matrix corners, "At least", worst case) is too optimistic. | `GameTreeAdvisor.MostLikelyPath` / `Outcome` take the opponent's columns from `PessimisticSolver.Solve`, which answer the solver's first best row, not the chosen one | [19](test-results/ux/19-play-safe-inconsistent-worst-case.jpg) | `f9862b9` | test |
+| B2 | High | P8 | **Live pairing loses moves on a slow network.** First save delayed, second one faster: the server keeps the older list, the device says "Saved", after a reload the step is gone. | `LocalPairing.SyncAsync` sends saves in parallel | – | `cf2ca1e` | by hand: slow save simulated, also across a page change |
+| B3 | High | I3 | **Rating disappears from the matrix.** Type a note in the cell flyout, then tap a rating: the cell stays empty although the server has the rating. | `Matrix.razor` `SaveCellNoteAsync` reloads before the queued rating is saved | [09](test-results/ux/09-rating-missing-after-note.jpg) | `6234ad9` | by hand: note, list note and mark followed at once by a rating |
+| B4 | Medium | M4 | A removed member with unsent moves sees "Not saved yet – sent as soon as the network is back" for ever (403 every 10 s). Only a reload shows "No access". | `LocalPairing.SyncAsync` retries every `ApiException` | [13](test-results/ux/13-removed-member-not-saved-forever.jpg) | `cf2ca1e` | by hand: 403 simulated in the demo, one request, no retry |
+| B5 | Medium | M2 | An admin can add somebody who already prepares another team there: two teams in one tournament. Decide: refuse or switch. | `SetMemberAccess` has no one-team check | – | `0b0443e` | test |
+| B6 | Medium | C7 | Four parallel "That's us" calls of one account created up to four copies (4 of 5 rounds gave several). Needs two devices or retries; the button guards a double tap. | `StartPreparation` checks, then saves | – | `0b0443e` | test (fails with 4 copies without the lock) |
+| B7 | Medium | O9 | A member of the inviting team opening the own online link is offered "Join as {opponent}"; the tap ends in an error with a useless "Try again" and no way to the own side. | `Online.razor` only knows guest links, not memberships | [11](test-results/ux/11-own-team-offered-join-as-opponent.jpg) [12](test-results/ux/12-own-link-dead-end.jpg) | `f8387fe` | test (server); page by hand with a simulated member answer |
+| B8 | Medium | C5 | "Already being prepared" names the creator who has left the copy: B was told "Ask Simon Test for the invite link" – B's own name. | `ListTeamClaims` uses `CreatedBy` | [18](test-results/ux/18-claim-hint-names-user-who-left.jpg) | `0b0443e` | test |
+| B9 | Medium | S2 | After A signed out, a guest on the same browser is A's player, and B's **account** got that player stored without picking. | Device choice is taken over (`Preparation.razor` `LoadAsync`), not cleared on sign out | [08](test-results/ux/08-guest-inherits-previous-who-am-i.jpg) [10](test-results/ux/10-account-b-got-player-of-previous-user.jpg) | `0ade3f1` | by hand: a sign-in that is over; the Sign out button needs a login and was not tried |
+| B10 | Medium | P10 | The green recommendation ring is invisible on "+" cells (same colour): of two recommended attackers only one looks marked. | `app.css`, class `rec` | [06](test-results/ux/06-recommendation-ring-invisible-on-plus.jpg) | `07f31ea` | by hand at 375px: every rating colour, path corner, opponent view |
+| B11 | Low | P10 | Unrated cells count as 0 without any hint (the design says there is one). On an empty matrix every pick is ★ "100 %". | Pairing page | [17](test-results/ux/17-recommendations-on-empty-matrix.jpg) | `07f31ea` | by hand at 375px (German); the other languages were not looked at |
+| B12 | Low | D2 | Demo: the result of an online pairing does not reach the invited demo team unless it came with that team's link or membership. | `GuestOnlinePairing.JoinAsync` ignores the open showcase | – | `f8387fe` | test |
+| B13 | Low | X4 | HTTP 500 instead of 400: `pairing/moves` with `moves: null` or a move with `own: null`, practice with `picks: null`. | Endpoints, DTO mapping | – | `fde606e` | by hand with curl against the local API |
+| B14 | Low | C8 | The API accepts "That's us" for a team without players (the button is off); pairing then fails with "needs at least 3 players". | `StartPreparation` | – | `0b0443e` | test |
 
 ## To decide (works as built)
 
@@ -89,7 +90,19 @@ All reproduced on the test stage.
 | `A_team_in_another_tournament_does_not_stand_in_the_way` | C6 |
 | `Full_pairing_pairs_everyone_once` (now 3–8 players), `Session_undo_goes_back_step_by_step_from_the_end_to_the_start` | P1, P4 |
 
-Tests for the bugs come with their fixes. B1 was reproduced in the domain: 5v5, rows `[+2 +2 0 -2 -1] [-2 0 -1 0 -2]
+With the fixes 384 tests pass. Added for the bugs:
+
+| Test | Bug |
+|------|-----|
+| `Play_safe_path_ends_at_the_worst_case_of_its_option`, `Play_safe_paths_of_random_matrices_end_at_the_worst_case` | B1 |
+| `Somebody_who_prepares_another_team_of_the_tournament_is_not_added`, `Whoever_is_in_already_can_be_made_admin_also_with_a_second_team` | B5 |
+| `The_same_thats_us_sent_several_times_at_once_makes_one_copy` | B6 |
+| `The_invite_tells_a_member_of_the_inviting_team_that_it_is_their_own` | B7 |
+| `Claims_name_somebody_who_is_still_in_the_copy` | B8 |
+| `In_the_demo_the_result_reaches_the_invited_team_without_link_or_account` | B12 |
+| `A_team_without_players_cannot_be_prepared` | B14 |
+
+B1 was reproduced in the domain: 5v5, rows `[+2 +2 0 -2 -1] [-2 0 -1 0 -2]
 [+2 0 -2 -1 -1] [0 0 0 0 0] [+2 +2 +2 +2 +2]`, Play safe, first defender: three picks have a path worth −64
 (weighted) although the pick is worth −73.
 
