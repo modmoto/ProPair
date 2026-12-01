@@ -4,12 +4,14 @@ using ProPair.Contracts;
 namespace ProPair.Web.Services;
 
 /// <summary>
-/// Who is using this device, per own team (no login yet): the chosen player of the team, stored in the browser.
-/// Their name is the author of ratings, notes and marks.
+/// Who is using this device, per own team: the chosen player of the team, stored in the browser. Their name is the
+/// author of a guest's ratings, notes and marks; an account takes the choice over, so it is forgotten on sign out.
 /// </summary>
 public sealed class WhoAmI(IJSRuntime js)
 {
-    private static string Key(Guid teamId) => $"propair.me.{teamId}";
+    private const string Prefix = "propair.me.";
+
+    private static string Key(Guid teamId) => $"{Prefix}{teamId}";
 
     /// <summary>The stored choice of somebody who does not play: coach, NPC.</summary>
     public static readonly Guid NotPlaying = Guid.Empty;
@@ -34,6 +36,13 @@ public sealed class WhoAmI(IJSRuntime js)
             return moved.Id;
         }
         return stored;
+    }
+
+    /// <summary>All choices of this device: they were the user's who leaves, not the next one's.</summary>
+    public async Task ForgetAllAsync()
+    {
+        try { await js.InvokeVoidAsync("proPair.forgetKeys", Prefix); }
+        catch (JSException) { /* storage unavailable: nothing was kept */ }
     }
 
     public async Task SetAsync(Guid teamId, Guid playerId)

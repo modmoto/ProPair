@@ -3,6 +3,10 @@ window.proPair = window.proPair || {};
 
 window.proPair.online = () => navigator.onLine;
 
+window.proPair.forgetKeys = prefix => Object.keys(localStorage)
+    .filter(key => key.startsWith(prefix))
+    .forEach(key => localStorage.removeItem(key));
+
 // whether a server answers at all (the content is not read)
 window.proPair.reachable = async url => {
     try {

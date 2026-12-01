@@ -12,8 +12,8 @@ public enum TokenState { Available, SignedOut, Unreachable }
 /// Whether someone is signed in on this device. The login is optional, so nothing here may break or hold up the app
 /// when the identity provider cannot be reached (tournament venues often have no network).
 /// </summary>
-public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvider tokens, Preferences store, IJSRuntime js,
-    IOptionsSnapshot<RemoteAuthenticationOptions<OidcProviderOptions>> options)
+public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvider tokens, Preferences store, WhoAmI me,
+    IJSRuntime js, IOptionsSnapshot<RemoteAuthenticationOptions<OidcProviderOptions>> options)
 {
     private const string Flag = "signedIn";
 
@@ -40,8 +40,10 @@ public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvi
 
     public Task RememberAsync() => store.SetAsync(Flag, true);
 
+    /// <summary>Signed out: what the device remembers about who the user is goes with them.</summary>
     public async Task ForgetAsync()
     {
+        await me.ForgetAllAsync();
         await store.SetAsync(Flag, false);
         SignedOut?.Invoke();
     }
