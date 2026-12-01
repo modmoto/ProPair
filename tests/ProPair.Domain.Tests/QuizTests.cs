@@ -11,10 +11,10 @@ public class QuizSituationTests
     private static IReadOnlyList<QuizSituation> All => QuizSituations.All;
 
     [Fact]
-    public void There_are_twenty_situations_in_order()
+    public void There_are_eighteen_situations_in_order()
     {
-        Assert.Equal(20, All.Count);
-        Assert.Equal(Enumerable.Range(0, 20), All.Select(s => s.Index));
+        Assert.Equal(18, All.Count);
+        Assert.Equal(Enumerable.Range(0, 18), All.Select(s => s.Index));
     }
 
     [Fact]
@@ -48,21 +48,26 @@ public class QuizSituationTests
     }
 
     [Fact]
-    public void The_set_mixes_steps_rounds_ties_controls_and_disagreements()
+    public void Rounds_come_one_after_the_other_each_with_three_defender_and_three_attacker_decisions()
     {
-        var steps = All.GroupBy(s => s.State.Step).ToDictionary(g => g.Key, g => g.Count());
-        Assert.Equal(8, steps[PairingStep.Defenders]);
-        Assert.Equal(8, steps[PairingStep.Attackers]);
-        Assert.Equal(4, steps[PairingStep.Choices]);
+        Assert.Equal([1, 2, 3], All.Chunk(6).Select(c => c.Select(s => s.State.Round).Distinct().Single()));
+        Assert.All(All.Chunk(3).Select((c, i) => (c, i)), block =>
+            Assert.All(block.c, s => Assert.Equal(block.i % 2 == 0 ? PairingStep.Defenders : PairingStep.Attackers, s.State.Step)));
+    }
 
-        var rounds = All.GroupBy(s => s.State.Round).ToDictionary(g => g.Key, g => g.Count());
-        Assert.Equal([1, 2, 3], rounds.Keys.Order());
-        Assert.True(rounds[2] > rounds[1] && rounds[2] > rounds[3], "most decisions are in the penultimate round");
+    [Fact]
+    public void Every_situation_is_numbered_within_its_round()
+    {
+        Assert.Equal(Enumerable.Range(0, 18).Select(i => i % 6 + 1), All.Select(s => s.Example));
+        Assert.All(All, s => Assert.Equal(6, s.ExamplesInRound));
+    }
 
+    [Fact]
+    public void The_set_mixes_ties_controls_and_disagreements()
+    {
         Assert.Equal(3, All.Count(s => s.Tied));
-        var controls = All.Count(s => !s.Tied && AllAgree(s));
-        Assert.InRange(controls, 2, 3);
-        Assert.True(All.Count(s => !s.Tied && !AllAgree(s)) >= 12, "the rest is where the strategies disagree");
+        Assert.Equal(3, All.Count(s => !s.Tied && AllAgree(s)));
+        Assert.Equal(12, All.Count(s => !s.Tied && !AllAgree(s)));
     }
 
     private static bool AllAgree(QuizSituation s) =>
@@ -78,9 +83,6 @@ public class QuizSituationTests
         var free = attackers.State.RemainingOwn.Count - 1;
         Assert.Equal(free * (free - 1) / 2, attackers.Options().Count);
         Assert.All(attackers.Options(), o => Assert.Equal(2, o.Count));
-
-        var choice = All.First(s => s.State.Step == PairingStep.Choices);
-        Assert.Equal(2, choice.Options().Count);
     }
 
     [Fact]
@@ -164,7 +166,7 @@ public class QuizInviteTests
 
     [Theory]
     [InlineData(-1)]
-    [InlineData(20)]
+    [InlineData(18)]
     public void An_unknown_situation_is_refused(int index)
     {
         var (invite, first) = NewInvite();
@@ -181,12 +183,31 @@ public class QuizInviteTests
     }
 
     [Fact]
+    public void The_progress_is_counted_per_round()
+    {
+        var invite = QuizInvite.Create("Thomas", Now);
+        foreach (var index in new[] { 0, 1, 6 }) invite.Answer(index, QuizSituations.All[index].Options()[0], Now);
+
+        Assert.Equal([new(1, 2, 6), new(2, 1, 6), new QuizRoundProgress(3, 0, 6)], invite.Rounds);
+    }
+
+    [Fact]
+    public void Answers_to_an_earlier_set_of_situations_do_not_count()
+    {
+        var old = new QuizInvite(QuizInviteId.New(), ShareToken.New(), "Thomas", Now, [new QuizAnswer(0, [1], Now)],
+            QuizSituations.Set - 1);
+
+        Assert.Empty(old.Answers);
+        Assert.Equal(0, old.NextUnanswered);
+    }
+
+    [Fact]
     public void Answering_all_finishes_the_quiz_and_a_gap_is_found()
     {
         var invite = QuizInvite.Create("Thomas", Now);
         foreach (var s in QuizSituations.All.Where(s => s.Index != 5)) invite.Answer(s.Index, s.Options()[0], Now);
 
-        Assert.Equal(19, invite.AnsweredCount);
+        Assert.Equal(17, invite.AnsweredCount);
         Assert.Equal(5, invite.NextUnanswered);
         Assert.False(invite.IsFinished);
 

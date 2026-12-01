@@ -12,6 +12,9 @@ public readonly record struct QuizInviteId(Guid Value)
 /// <summary>What was picked in one situation: positions of the players, sorted.</summary>
 public sealed record QuizAnswer(int Index, IReadOnlyList<int> Picks, DateTimeOffset AnsweredAt);
 
+/// <summary>How far one round of the quiz is answered.</summary>
+public sealed record QuizRoundProgress(int Round, int Answered, int Total);
+
 /// <summary>
 /// A link for one person to answer the captain quiz (<see cref="QuizSituations"/>): "how would a strong captain decide?".
 /// The token opens the quiz without a sign-in; the answers stay with the invite, so the person can leave and come back.
@@ -22,13 +25,16 @@ public sealed class QuizInvite : AggregateRoot<QuizInviteId>
 
     private readonly List<QuizAnswer> _answers;
 
-    public QuizInvite(QuizInviteId id, ShareToken token, string name, DateTimeOffset createdAt, IEnumerable<QuizAnswer>? answers = null)
+    /// <param name="answeredSet">The set of situations the answers were given to (<see cref="QuizSituations.Set"/>).</param>
+    public QuizInvite(QuizInviteId id, ShareToken token, string name, DateTimeOffset createdAt, IEnumerable<QuizAnswer>? answers = null,
+        int answeredSet = QuizSituations.Set)
         : base(id)
     {
         Token = token;
         Name = name;
         CreatedAt = createdAt;
-        _answers = answers?.ToList() ?? [];
+        // answers belong to a position in the set: those of an earlier set would answer other situations
+        _answers = answeredSet == QuizSituations.Set ? answers?.ToList() ?? [] : [];
     }
 
     public ShareToken Token { get; }
@@ -50,6 +56,13 @@ public sealed class QuizInvite : AggregateRoot<QuizInviteId>
     public int Total => QuizSituations.All.Count;
     public int AnsweredCount => _answers.Count;
     public bool IsFinished => AnsweredCount >= Total;
+
+    /// <summary>The progress of every round, first round first.</summary>
+    public IReadOnlyList<QuizRoundProgress> Rounds => QuizSituations.All
+        .GroupBy(s => s.State.Round)
+        .OrderBy(g => g.Key)
+        .Select(g => new QuizRoundProgress(g.Key, g.Count(s => _answers.Any(a => a.Index == s.Index)), g.Count()))
+        .ToList();
 
     /// <summary>The first situation without an answer, null when all are answered.</summary>
     public int? NextUnanswered => Enumerable.Range(0, Total).Where(i => _answers.All(a => a.Index != i)).Select(i => (int?)i).FirstOrDefault();

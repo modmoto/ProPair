@@ -271,6 +271,8 @@ public sealed class QuizInviteDoc : IVersionedDocument
     public string Token { get; set; } = "";
     public string Name { get; set; } = "";
     public DateTime CreatedAt { get; set; }
+    /// <summary>The set of situations the answers belong to.</summary>
+    public int Set { get; set; }
     public List<QuizAnswerDoc> Answers { get; set; } = [];
 }
 

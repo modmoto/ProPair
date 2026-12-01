@@ -5,7 +5,7 @@ using ProPair.Domain.Preparations;
 
 namespace ProPair.Application.UseCases;
 
-// The captain quiz: strong pairing captains answer 20 fixed situations, to learn how they decide. Not part of the normal
+// The captain quiz: strong pairing captains answer fixed situations, to learn how they decide. Not part of the normal
 // workflow. The admin creates one link per person; the person needs no sign-in, the token is the key. Admin use cases
 // are guarded by the admin policy at the endpoint.
 

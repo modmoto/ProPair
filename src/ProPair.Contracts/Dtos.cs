@@ -299,28 +299,30 @@ public sealed record PracticeDto(
     IReadOnlyList<GameDto> Games, IReadOnlyList<PracticeStepDto> Steps, PracticeResultDto? Result,
     IReadOnlyList<PracticeHintDto>? Hints = null);
 
-// ----- Captain quiz: strong captains answer 20 fixed situations (not part of the normal workflow) -----
+// ----- Captain quiz: strong captains answer fixed situations (not part of the normal workflow) -----
 
 /// <summary>Our team and the opponent's are addressed by position (0-based) in <c>Own</c> / <c>Opponent</c>.</summary>
 public sealed record QuizGameDto(int Own, int Opponent);
 
-/// <param name="Step">defenders, attackers or choices (the decision to make).</param>
+/// <param name="Example">Number among the situations of its round (1-based), of <c>ExamplesInRound</c>.</param>
+/// <param name="Step">defenders or attackers (the decision to make).</param>
 /// <param name="Levels">Our rating of every game as an index into the scale, one row per own player.</param>
 public sealed record QuizSituationDto(
-    int Index, int Round, string Step, IReadOnlyList<PlayerDto> Own, IReadOnlyList<PlayerDto> Opponent,
-    IReadOnlyList<IReadOnlyList<int>> Levels, IReadOnlyList<int> RemainingOwn, IReadOnlyList<int> RemainingOpponent,
-    int? OwnDefender, int? OpponentDefender, IReadOnlyList<int> OwnAttackers, IReadOnlyList<int> OpponentAttackers,
-    IReadOnlyList<QuizGameDto> Games);
+    int Index, int Round, int Example, int ExamplesInRound, string Step, IReadOnlyList<PlayerDto> Own,
+    IReadOnlyList<PlayerDto> Opponent, IReadOnlyList<IReadOnlyList<int>> Levels, IReadOnlyList<int> RemainingOwn,
+    IReadOnlyList<int> RemainingOpponent, int? OwnDefender, int? OpponentDefender, IReadOnlyList<QuizGameDto> Games);
 
-/// <param name="Picks">Positions: the defender, the two attackers, or the opponent's attacker we take.</param>
+/// <param name="Picks">Positions: the defender or the two attackers.</param>
 public sealed record QuizAnswerDto(int Index, IReadOnlyList<int> Picks);
+
+public sealed record QuizRoundDto(int Round, int Answered, int Total);
 
 /// <param name="Next">The first situation without an answer (null: all answered).</param>
 public sealed record QuizDto(string Name, IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<QuizSituationDto> Situations,
-    IReadOnlyList<QuizAnswerDto> Answers, int Answered, int? Next);
+    IReadOnlyList<QuizAnswerDto> Answers, IReadOnlyList<QuizRoundDto> Rounds, int? Next);
 
 /// <summary>Where the person is after an answer.</summary>
-public sealed record QuizProgressDto(int Answered, int Total, int? Next);
+public sealed record QuizProgressDto(IReadOnlyList<QuizRoundDto> Rounds, int? Next);
 
 public sealed record AnswerQuizRequest(IReadOnlyList<int> Picks);
 

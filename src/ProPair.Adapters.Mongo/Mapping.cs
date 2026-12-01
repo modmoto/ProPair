@@ -171,6 +171,7 @@ internal static class Mapping
     public static QuizInviteDoc ToDoc(QuizInvite q) => new()
     {
         Id = q.Id.Value, Version = q.Version, Token = q.Token.Value, Name = q.Name, CreatedAt = q.CreatedAt.UtcDateTime,
+        Set = QuizSituations.Set,
         Answers = q.Answers.Select(a => new QuizAnswerDoc
             { Index = a.Index, Picks = a.Picks.ToList(), AnsweredAt = a.AnsweredAt.UtcDateTime }).ToList(),
     };
@@ -178,7 +179,7 @@ internal static class Mapping
     public static QuizInvite ToDomain(QuizInviteDoc d) => WithVersion(new QuizInvite(new QuizInviteId(d.Id),
         new ShareToken(d.Token), d.Name, new DateTimeOffset(DateTime.SpecifyKind(d.CreatedAt, DateTimeKind.Utc)),
         d.Answers.Select(a => new QuizAnswer(a.Index, a.Picks,
-            new DateTimeOffset(DateTime.SpecifyKind(a.AnsweredAt, DateTimeKind.Utc))))), d.Version);
+            new DateTimeOffset(DateTime.SpecifyKind(a.AnsweredAt, DateTimeKind.Utc)))), d.Set), d.Version);
 
     public static PairingRecordDoc ToDoc(PairingRecord r) => new()
     {

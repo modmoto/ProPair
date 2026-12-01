@@ -9,13 +9,13 @@
   <data name="ThisLinkDoesNotOpenAQuizPlease" xml:space="preserve"><value>This link does not open a quiz. Please check it with the person who sent it.</value></data>
   <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="HiArg0" xml:space="preserve"><value>Hi {0}</value></data>
-  <data name="PickWhatYouWouldPlayGreenIsGood" xml:space="preserve"><value>Pick what you would play. Green is good for you, red is bad; the opponent sees the same games the other way round.</value></data>
+  <data name="ExamplesForRounds" xml:space="preserve"><value>A few examples for rounds 1, 2 and 3: pick your defender or your attackers. Each example stands on its own, with its own matrix and teams.</value></data>
   <data name="ThankYouArg0" xml:space="preserve"><value>Thank you, {0}!</value></data>
-  <data name="YouAnsweredAllArg0SituationsNothingMoreTo" xml:space="preserve"><value>You answered all {0} situations. Nothing more to do.</value></data>
+  <data name="YouAnsweredAllArg0ExamplesNothingMoreTo" xml:space="preserve"><value>You answered all {0} examples. Nothing more to do.</value></data>
   <data name="ChangeAnAnswer" xml:space="preserve"><value>Change an answer</value></data>
-  <data name="PreviousSituation" xml:space="preserve"><value>Previous situation</value></data>
+  <data name="PreviousExample" xml:space="preserve"><value>Previous example</value></data>
   <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="RoundArg0Arg1" xml:space="preserve"><value>Round {0} · {1}</value></data>
+  <data name="RoundArg0ExampleArg1OfArg2" xml:space="preserve"><value>Round {0} · Example {1} of {2}</value></data>
   <data name="OnlyRemainingPlayers" xml:space="preserve"><value>Only remaining players</value></data>
   <data name="ShowFullMatrix" xml:space="preserve"><value>Show full matrix</value></data>
   <data name="Matchups" xml:space="preserve"><value>Matchups</value></data>
@@ -24,5 +24,5 @@
   <data name="PickYourDefender" xml:space="preserve"><value>Pick your defender</value></data>
   <data name="PickTwoAttackersAgainstArg0" xml:space="preserve"><value>Pick two attackers against {0}</value></data>
   <data name="OneMore" xml:space="preserve"><value>one more</value></data>
-  <data name="PickTheAttackerArg0Plays" xml:space="preserve"><value>Pick the attacker {0} plays</value></data>
+  <data name="RoundArg0" xml:space="preserve"><value>Round {0}</value></data>
 </root>

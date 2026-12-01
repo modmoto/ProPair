@@ -13,8 +13,8 @@ public sealed record QuizPlayer(string Name, string ArmyId);
 /// </summary>
 /// <remarks>
 /// Players are addressed by their position (0–7) in the own and the opponent team. Picks are sets of such positions:
-/// the defender (own), the two attackers (own) or – in the choice step – the opponent's attacker we take against
-/// our defender.
+/// the defender (own) or the two attackers (own). The choice of the opponent's attacker is never asked, it only occurs
+/// among the moves made before.
 /// </remarks>
 public sealed record QuizSituation
 {
@@ -22,6 +22,22 @@ public sealed record QuizSituation
 
     /// <summary>Position in <see cref="QuizSituations.All"/> (0-based).</summary>
     public int Index { get; init; }
+
+    /// <summary>Number of this situation among those of its round (1-based), and how many the round has.</summary>
+    public int Example { get; init; }
+    public int ExamplesInRound { get; init; }
+
+    /// <summary>The situations as they are asked: with their position and their number within the round.</summary>
+    public static IReadOnlyList<QuizSituation> Numbered(IReadOnlyList<QuizSituation> situations)
+    {
+        var rounds = situations.Select(s => s.State.Round).ToList();
+        return situations.Select((s, i) => s with
+        {
+            Index = i,
+            Example = rounds.Take(i + 1).Count(r => r == rounds[i]),
+            ExamplesInRound = rounds.Count(r => r == rounds[i]),
+        }).ToList();
+    }
 
     /// <summary>Our rating of every game as a level index of <see cref="Scale"/> (0 = best), row by row (own player, then opponent).</summary>
     public required string Matrix { get; init; }
@@ -96,8 +112,6 @@ public sealed record QuizSituation
                 return (from i in Enumerable.Range(0, free.Count)
                         from j in Enumerable.Range(i + 1, free.Count - i - 1)
                         select (IReadOnlyList<int>)[free[i], free[j]]).ToList();
-            case PairingStep.Choices:
-                return state.OpponentAttackers.Select(p => (IReadOnlyList<int>)[Position(p)]).ToList();
             default:
                 return [];
         }

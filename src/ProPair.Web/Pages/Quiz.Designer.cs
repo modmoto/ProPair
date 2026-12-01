@@ -105,11 +105,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pick what you would play. Green is good for you, red is bad; the opponent sees the same games the other way round..
+        ///   Looks up a localized string similar to A few examples for rounds 1, 2 and 3: pick your defender or your attackers. Each example stands on its own, with its own matrix and teams..
         /// </summary>
-        internal static string PickWhatYouWouldPlayGreenIsGood {
+        internal static string ExamplesForRounds {
             get {
-                return ResourceManager.GetString("PickWhatYouWouldPlayGreenIsGood", resourceCulture);
+                return ResourceManager.GetString("ExamplesForRounds", resourceCulture);
             }
         }
         
@@ -123,11 +123,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You answered all {0} situations. Nothing more to do..
+        ///   Looks up a localized string similar to You answered all {0} examples. Nothing more to do..
         /// </summary>
-        internal static string YouAnsweredAllArg0SituationsNothingMoreTo {
+        internal static string YouAnsweredAllArg0ExamplesNothingMoreTo {
             get {
-                return ResourceManager.GetString("YouAnsweredAllArg0SituationsNothingMoreTo", resourceCulture);
+                return ResourceManager.GetString("YouAnsweredAllArg0ExamplesNothingMoreTo", resourceCulture);
             }
         }
         
@@ -141,11 +141,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Previous situation.
+        ///   Looks up a localized string similar to Previous example.
         /// </summary>
-        internal static string PreviousSituation {
+        internal static string PreviousExample {
             get {
-                return ResourceManager.GetString("PreviousSituation", resourceCulture);
+                return ResourceManager.GetString("PreviousExample", resourceCulture);
             }
         }
         
@@ -159,11 +159,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Round {0} · {1}.
+        ///   Looks up a localized string similar to Round {0} · Example {1} of {2}.
         /// </summary>
-        internal static string RoundArg0Arg1 {
+        internal static string RoundArg0ExampleArg1OfArg2 {
             get {
-                return ResourceManager.GetString("RoundArg0Arg1", resourceCulture);
+                return ResourceManager.GetString("RoundArg0ExampleArg1OfArg2", resourceCulture);
             }
         }
         
@@ -240,11 +240,11 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pick the attacker {0} plays.
+        ///   Looks up a localized string similar to Round {0}.
         /// </summary>
-        internal static string PickTheAttackerArg0Plays {
+        internal static string RoundArg0 {
             get {
-                return ResourceManager.GetString("PickTheAttackerArg0Plays", resourceCulture);
+                return ResourceManager.GetString("RoundArg0", resourceCulture);
             }
         }
     }

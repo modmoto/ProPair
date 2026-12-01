@@ -38,7 +38,7 @@ public class QuizFlowTests
         Assert.True((await Get.ExecuteAsync(thomas.Token.Value)).IsFinished);
 
         var export = await new ExportQuiz(_store).ExecuteAsync();
-        Assert.Equal(20, Assert.Single(export).Answers.Count);
+        Assert.Equal(QuizSituations.All.Count, Assert.Single(export).Answers.Count);
 
         await new DeleteQuizInvite(_store).ExecuteAsync(thomas.Id);
         Assert.Empty((await List.ExecuteAsync()).Invites);

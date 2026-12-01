@@ -193,8 +193,8 @@ and all picks so far (`POST /api/me/practice/random`, `POST /api/preparations/{t
 ## Captain quiz
 
 To learn how strong captains pair: Admin page → "Captain quiz" makes one link per person (`/quiz/{token}`, no sign-in). The
-person answers 20 frozen situations (`QuizSituations`: 8v8 dummy matrices, earlier moves visible, defender / attackers /
-choice) on the practice board – no hints, no feedback – and can continue later from the same link. The admin sees the
+person answers 18 frozen situations (`QuizSituations`: 8v8 dummy matrices, earlier moves visible; round 1, 2 and 3, in each
+3 × own defender and 3 × own attackers) on the practice board – no hints, no feedback – and can continue later from the same link. The admin sees the
 progress per link and exports all answers as JSON (`GET /api/admin/quiz/export`), which includes what the three strategies
 would pick in each situation. Links and answers live in the collection `quizInvites`; the quiz is not part of the normal workflow.
 
