@@ -182,10 +182,16 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<PairingDto> UndoPairingAsync(PrepAddress at, string opponent, string? advice) =>
         await ReadAsync<PairingDto>(await http.PostAsync(PairingUrl(at, opponent, "/undo", advice), null));
 
-    public async Task<PairingDto> SyncMovesAsync(PrepAddress at, string opponent, IReadOnlyList<PairingMoveDto> moves,
-        bool hintsShown) =>
-        await ReadAsync<PairingDto>(await http.PutAsJsonAsync(PairingUrl(at, opponent, "/moves"),
-            new SyncMovesRequest(moves, hintsShown)));
+    /// <summary>Refused: the list was built on an older revision, Pairing is what the server holds.</summary>
+    public async Task<(PairingDto Pairing, bool Refused)> SyncMovesAsync(PrepAddress at, string opponent,
+        SyncMovesRequest request)
+    {
+        var response = await http.PutAsJsonAsync(PairingUrl(at, opponent, "/moves"), request);
+        if (response.StatusCode == System.Net.HttpStatusCode.Conflict
+            && await response.Content.ReadFromJsonAsync<PairingChangedDto>() is { Current: { } current })
+            return (current, true);
+        return (await ReadAsync<PairingDto>(response), false);
+    }
 
     public async Task<RoundValuesDto> GetRoundValuesAsync(PrepAddress at, string opponent, string mode) =>
         await ReadAsync<RoundValuesDto>(await http.GetAsync(
@@ -258,6 +264,9 @@ public sealed class ProPairApi(HttpClient http)
 public sealed class ApiException(string message, System.Net.HttpStatusCode? status = null, string? code = null)
     : Exception(message)
 {
+    /// <summary>The server answered and did nothing. Without it (no network, server error) a save may have arrived.</summary>
+    public bool IsRejected => status is >= System.Net.HttpStatusCode.BadRequest and < System.Net.HttpStatusCode.InternalServerError;
+
     /// <summary>The server refuses: when loading a preparation, this token (or none) does not open it.</summary>
     public bool IsNotFound => status == System.Net.HttpStatusCode.NotFound;
 

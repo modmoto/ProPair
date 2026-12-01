@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ThePairingWasChangedMeanwhile" xml:space="preserve"><value>L’appariement a été modifié entre-temps</value></data>
+  <data name="ItWasSavedFromElsewhere" xml:space="preserve"><value>Il a été enregistré depuis un autre endroit. Vos dernières étapes ne sont pas enregistrées. Que garder ?</value></data>
+  <data name="SameUpToStepArg0" xml:space="preserve"><value>Identique jusqu’à l’étape {0}.</value></data>
+  <data name="NewState" xml:space="preserve"><value>Nouvel état</value></data>
+  <data name="Yours" xml:space="preserve"><value>Le vôtre – non enregistré</value></data>
+  <data name="Arg0OfArg1Matchups" xml:space="preserve"><value>{0}/{1} matchs</value></data>
+  <data name="NoFurtherSteps" xml:space="preserve"><value>Aucune autre étape.</value></data>
+  <data name="YourStepsNoLongerFit" xml:space="preserve"><value>Vos étapes ne correspondent plus aux nouvelles listes et ne peuvent pas être enregistrées.</value></data>
+  <data name="TakeNewState" xml:space="preserve"><value>Prendre le nouvel état</value></data>
+  <data name="OverwriteWithMine" xml:space="preserve"><value>Écraser avec le mien</value></data>
+  <data name="TakingTheNewStateDropsYourSteps" xml:space="preserve"><value>Prendre le nouvel état supprime vos étapes non enregistrées.</value></data>
+</root>

@@ -131,7 +131,7 @@ internal static class DtoMapping
             v.FixedScore, v.Advice is { } advice ? advice.ToDto(v.Mode!.Value, scale) : null,
             v.UnratedCells, v.Session.Moves.Count, v.Session.Moves.Select(ToDto).ToList(),
             matrix.ListMarks, matrix.PlayerNotes, matrix.CellNotes, // lists and notes during the pairing, also offline
-            matrix.TournamentSlug, matrix.IsShowcase, matrix.PreparationId);
+            matrix.TournamentSlug, matrix.IsShowcase, matrix.PreparationId, v.Session.Revision);
     }
 
     public static PairingMoveDto ToDto(this Domain.Pairing.PairingMove move) => move switch

@@ -239,6 +239,11 @@ else
 
     @if (_error is not null) { <p class="error">@_error</p> }
 
+    @if (!IsOnline && _local?.Conflict is { } conflict)
+    {
+        <ConflictSheet Conflict="conflict" Busy="_busy" OnTake="TakeNewStateAsync" OnOverwrite="OverwriteAsync" />
+    }
+
     @if (_showAdvice && !Done)
     {
         <section class="advice settle">
@@ -679,6 +684,7 @@ else
     {
         SyncStatus.Pending => Texts.Pairing.NotSavedYetSentAsSoonAsThe,
         SyncStatus.Offline => Texts.Pairing.OfflineYouAreWorkingWithThisDeviceS,
+        SyncStatus.Conflict => Texts.ConflictSheet.ThePairingWasChangedMeanwhile,
         _ => Texts.Pairing.Saved,
     };
 
@@ -1017,6 +1023,12 @@ else
         await ChangeAsync(() => _local!.UndoAsync());
     }
 
+
+    // ---------- the pairing was changed meanwhile ----------
+
+    private Task TakeNewStateAsync() => ChangeAsync(() => _local!.TakeNewStateAsync());
+
+    private Task OverwriteAsync() => ChangeAsync(() => _local!.OverwriteAsync());
 
     /// <summary>Applies a local change and animates players that leave the matrix.</summary>
     private async Task ChangeAsync(Func<Task> change)

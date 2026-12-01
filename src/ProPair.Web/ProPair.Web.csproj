@@ -185,6 +185,26 @@
     <EmbeddedResource Update="Pages\CellHistory.pl.resx">
       <DependentUpon>CellHistory.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ConflictSheet.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.de.resx">
+      <DependentUpon>ConflictSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.fr.resx">
+      <DependentUpon>ConflictSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.it.resx">
+      <DependentUpon>ConflictSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.es.resx">
+      <DependentUpon>ConflictSheet.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\ConflictSheet.pl.resx">
+      <DependentUpon>ConflictSheet.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Demo.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Demo.Designer.cs</LastGenOutput>

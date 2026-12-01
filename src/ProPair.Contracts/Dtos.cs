@@ -140,9 +140,15 @@ public sealed record PairingAdviceDto(string Mode, IReadOnlyList<MinusFactorDto>
 /// <summary>Step: defenders | attackers | choices. Own/Opponent: defender (1), attackers (2) or the accepted one (1).</summary>
 public sealed record PairingMoveDto(string Step, IReadOnlyList<Guid> Own, IReadOnlyList<Guid> Opponent);
 
-/// <summary>Full move list from a device; replaces the stored one (one captain, last write wins).</summary>
+/// <summary>Full move list from a device; replaces the stored one if it was built on its revision.</summary>
+/// <param name="BasedOn">The <see cref="PairingDto.Revision"/> the device built the list on.</param>
 /// <param name="HintsShown">Recommendations were on screen while the moves were entered.</param>
-public sealed record SyncMovesRequest(IReadOnlyList<PairingMoveDto> Moves, bool HintsShown = false);
+public sealed record SyncMovesRequest(
+    IReadOnlyList<PairingMoveDto> Moves, [property: JsonRequired] int BasedOn, bool HintsShown = false);
+
+/// <summary>The answer (409) to a list built on an older revision: nothing was changed.</summary>
+/// <param name="Current">The stored pairing.</param>
+public sealed record PairingChangedDto(string Message, PairingDto Current);
 
 /// <summary>Precomputed round-start values for offline advice. Keys/Values are parallel arrays.</summary>
 public sealed record RoundValuesDto(string Mode, IReadOnlyList<Guid> OwnOrder, IReadOnlyList<Guid> OpponentOrder,
@@ -157,7 +163,7 @@ public sealed record PairingDto(
     int UnratedCells, int MoveCount, IReadOnlyList<PairingMoveDto> Moves,
     IReadOnlyList<ListMarkDto>? ListMarks = null, IReadOnlyList<PlayerNoteDto>? PlayerNotes = null,
     IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "", bool IsShowcase = false,
-    Guid PreparationId = default);
+    Guid PreparationId = default, int Revision = 0);
 
 public sealed record DefendersRequest(Guid Own, Guid Opponent);
 

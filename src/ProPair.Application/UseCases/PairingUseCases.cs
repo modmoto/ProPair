@@ -120,19 +120,41 @@ public sealed class RestartPairing(GetPairing getPairing, IPairingSessionReposit
     }
 }
 
-/// <summary>The device sends its whole move list (entered offline or online); replaces the stored one.</summary>
+/// <param name="Refused">The list was built on an older revision: nothing changed, <paramref name="View"/> is what is
+/// stored.</param>
+public sealed record SyncResult(PairingView View, bool Refused);
+
+/// <summary>
+/// The device sends its whole move list (entered offline or online); it replaces the stored one if it was built on the
+/// stored revision.
+/// </summary>
 public sealed class SyncPairingMoves(GetPairing getPairing, IPairingSessionRepository sessions, PairingRecorder recorder)
 {
+    /// <param name="basedOn">The revision of the stored pairing the device built the list on.</param>
     /// <param name="hintsShown">The device showed recommendations while these moves were entered.</param>
-    public async Task<PairingView> ExecuteAsync(PreparationRef at, string opponent, IReadOnlyList<PairingMove> moves,
-        bool hintsShown = false, CancellationToken ct = default)
+    public async Task<SyncResult> ExecuteAsync(PreparationRef at, string opponent, IReadOnlyList<PairingMove> moves,
+        int basedOn, bool hintsShown = false, CancellationToken ct = default)
+    {
+        try { return await SaveAsync(at, opponent, moves, basedOn, hintsShown, ct); }
+        // saved by somebody else this very moment: look again, now it is an older list like any other
+        catch (ConcurrencyException) { return await SaveAsync(at, opponent, moves, basedOn, hintsShown, ct); }
+    }
+
+    private async Task<SyncResult> SaveAsync(PreparationRef at, string opponent, IReadOnlyList<PairingMove> moves,
+        int basedOn, bool hintsShown, CancellationToken ct)
     {
         var (matrix, session) = await getPairing.LoadForEditAsync(at, opponent, ct);
-        session.ReplaceMoves(moves);
-        if (hintsShown && moves.Count > 0) session.NoteHintsShown();
+        // entered before one of our players got a new list: the moves follow that player like the stored ones
+        var replaced = matrix.Own.ReplacedIds;
+        var current = moves.Select(m => m.Renamed(id => replaced.GetValueOrDefault(id, id))).ToList();
+
+        if (!session.TryReplaceMoves(current, basedOn))
+            return new SyncResult(getPairing.Analyze(matrix, session, null), Refused: true);
+
+        if (hintsShown && current.Count > 0) session.NoteHintsShown();
         await sessions.SaveAsync(session, ct);
         await recorder.LiveAsync(matrix, session, at.Caller?.Id, ct);
-        return getPairing.Analyze(matrix, session, null);
+        return new SyncResult(getPairing.Analyze(matrix, session, null), Refused: false);
     }
 }
 

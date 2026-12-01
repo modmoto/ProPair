@@ -361,9 +361,16 @@ internal static class Endpoints
             (await uc.ExecuteAsync(at.Ref, opp, Mode(advice), ct)).ToDto());
 
         // local-first clients: send the whole move list whenever the network is there
+        // 409 with the stored pairing: the list was built on an older revision
         pairing.MapPut("/moves", async ([AsParameters] Address at, string opp, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(at.Ref, opp, Input.Each(req.Moves, "moves").Select(m => m.ToDomain()).ToList(),
-                req.HintsShown, ct)).ToDto());
+        {
+            var saved = await uc.ExecuteAsync(at.Ref, opp, Input.Each(req.Moves, "moves").Select(m => m.ToDomain()).ToList(),
+                req.BasedOn, req.HintsShown, ct);
+            return saved.Refused
+                ? Results.Json(new PairingChangedDto("The pairing was changed meanwhile.", saved.View.ToDto()),
+                    statusCode: StatusCodes.Status409Conflict)
+                : Results.Ok(saved.View.ToDto());
+        });
 
         // precomputed round values so the device can recommend offline (?mode=safe|optimal|avoidminus)
         pairing.MapGet("/values", async ([AsParameters] Address at, string opp, string? mode, GetRoundValues uc, CancellationToken ct) =>

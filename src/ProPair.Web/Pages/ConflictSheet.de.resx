@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ThePairingWasChangedMeanwhile" xml:space="preserve"><value>Die Paarung wurde inzwischen geändert</value></data>
+  <data name="ItWasSavedFromElsewhere" xml:space="preserve"><value>Sie wurde von anderer Stelle gespeichert. Deine letzten Schritte sind nicht gespeichert. Was soll gelten?</value></data>
+  <data name="SameUpToStepArg0" xml:space="preserve"><value>Bis Schritt {0} gleich.</value></data>
+  <data name="NewState" xml:space="preserve"><value>Neuer Stand</value></data>
+  <data name="Yours" xml:space="preserve"><value>Deiner – nicht gespeichert</value></data>
+  <data name="Arg0OfArg1Matchups" xml:space="preserve"><value>{0}/{1} Paarungen</value></data>
+  <data name="NoFurtherSteps" xml:space="preserve"><value>Keine weiteren Schritte.</value></data>
+  <data name="YourStepsNoLongerFit" xml:space="preserve"><value>Deine Schritte passen nicht mehr zu den neuen Listen und können nicht gespeichert werden.</value></data>
+  <data name="TakeNewState" xml:space="preserve"><value>Neuen Stand übernehmen</value></data>
+  <data name="OverwriteWithMine" xml:space="preserve"><value>Mit meinem überschreiben</value></data>
+  <data name="TakingTheNewStateDropsYourSteps" xml:space="preserve"><value>Beim Übernehmen werden deine nicht gespeicherten Schritte verworfen.</value></data>
+</root>

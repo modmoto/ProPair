@@ -140,7 +140,7 @@ internal static class Mapping
         OwnPlayerIds = s.OwnPlayerIds.Select(i => i.Value).ToList(),
         OpponentPlayerIds = s.OpponentPlayerIds.Select(i => i.Value).ToList(),
         Moves = s.Moves.Select(ToDoc).ToList(),
-        RunId = s.RunId, HintsShown = s.HintsShown, FromOnline = s.FromOnline,
+        RunId = s.RunId, HintsShown = s.HintsShown, FromOnline = s.FromOnline, Revision = s.Revision,
     };
 
     public static OnlinePairingDoc ToDoc(OnlinePairing p) => new()
@@ -221,7 +221,7 @@ internal static class Mapping
         new PairingSessionId(d.Id), new PreparationId(d.PreparationId), new ParticipantId(d.OpponentParticipantId),
         d.OwnPlayerIds.Select(i => new PlayerId(i)).ToList(),
         d.OpponentPlayerIds.Select(i => new PlayerId(i)).ToList(),
-        d.Moves.Select(ToDomain), d.RunId, d.HintsShown, d.FromOnline), d.Version);
+        d.Moves.Select(ToDomain), d.RunId, d.HintsShown, d.FromOnline, d.Revision), d.Version);
 
     private static PairingMove ToDomain(PairingMoveDoc m) => m.Step switch
     {

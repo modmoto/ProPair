@@ -10,12 +10,13 @@ namespace ProPair.Web.Services;
 /// Local-first pairing for one matchup. The device works without network:
 /// <list type="bullet">
 /// <item>moves are applied with the shared domain rules (<see cref="PairingState"/>) – no logic in the UI,</item>
-/// <item>the state and an outbox of moves live in the browser; they are sent whenever the network is there,</item>
+/// <item>the state and an outbox of moves (<see cref="PairingOutbox{TMove}"/>) live in the browser; they are sent
+///   whenever the network is there,</item>
 /// <item>recommendations run on the device with the shared domain advisor, fed by round values the backend
 ///   precomputed (the expensive part) – loaded once in the background and cached.</item>
 /// </list>
-/// One captain enters the pairing, so the device's move list simply replaces the stored one. That only holds if the
-/// lists arrive in order: never more than one save of a matchup is under way.
+/// The device sends its whole move list with the revision it built on, never more than one save of a matchup at a time.
+/// Whoever saves first wins: a refused save waits as a <see cref="Conflict"/> until the user chose.
 /// </summary>
 public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress at, string opponent)
 {
@@ -27,26 +28,47 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     private PairingState _state = default!;
     private readonly Dictionary<string, (string Key, IPairingAdviceSession Session)> _sessions = [];   // per mode
     private readonly Dictionary<string, PairingAdviceDto?> _adviceCache = [];                         // per mode + state
-    private static readonly Dictionary<string, Outbox> Outboxes = [];
-    private Timer? _retry;
+    private static readonly Dictionary<string, Matchup> Matchups = [];
     private bool _hintsShown;   // recommendations were on screen during this pairing – saved with the moves
+    private bool _offline;      // showing the device's copy, the server has not answered since
 
     public PairingDto View { get; private set; } = default!;
-    public SyncStatus Status { get; private set; } = SyncStatus.Saved;
     public event Action? Changed;
+
+    public SyncStatus Status =>
+        Shared.Theirs is not null ? SyncStatus.Conflict
+        : Shared.Outbox.HasUnsent ? SyncStatus.Pending
+        : _offline ? SyncStatus.Offline
+        : SyncStatus.Saved;
 
     /// <summary>Why the server no longer takes our moves (access lost); null as long as it does.</summary>
     public ApiException? Refusal { get; private set; }
 
-    /// <summary>What of one matchup has not reached the server yet. Shared by every visit of its page, so a save still
-    /// under way from the visit before is waited for as well.</summary>
-    private sealed class Outbox
+    /// <summary>Our save was refused because the pairing was changed meanwhile: the user has to choose.</summary>
+    public PairingConflict? Conflict =>
+        Shared.Theirs is { } theirs ? new(theirs, Replayed(theirs, Shared.Outbox.Unsent ?? [])) : null;
+
+    /// <summary>What the visits of one matchup's page share: a save under way from the visit before is waited for,
+    /// and what it brings reaches the page that is open now.</summary>
+    private sealed class Matchup
     {
         public readonly SemaphoreSlim Sending = new(1, 1);
-        public SyncMovesRequest? Unsent; // a new object with every change
+        public PairingOutbox<PairingMoveDto> Outbox = new();
+        public bool Restored;            // the outbox was read from the browser
+        public PairingDto? Theirs;       // the stored pairing our save was refused for
+        public required LocalPairing Latest; // the page open now
+        public Timer? Retry;
+        public bool Forgotten;
+
+        public void StopRetrying()
+        {
+            Retry?.Dispose();
+            Retry = null;
+        }
     }
 
-    private Outbox Box => Outboxes.TryGetValue(Key("outbox"), out var box) ? box : Outboxes[Key("outbox")] = new();
+    private Matchup Shared =>
+        Matchups.TryGetValue(Key("outbox"), out var m) ? m : Matchups[Key("outbox")] = new() { Latest = this };
 
     /// <summary>By page, not by token: another link to the same preparation finds the same copy.</summary>
     private string Key(string what) => Key(at, opponent, what);
@@ -57,7 +79,12 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     /// <summary>Drops the device's copy of one matchup, unsent moves included.</summary>
     public static async Task ForgetAsync(Preferences store, PrepAddress at, string opponent)
     {
-        if (Outboxes.TryGetValue(Key(at, opponent, "outbox"), out var box)) box.Unsent = null;
+        if (Matchups.Remove(Key(at, opponent, "outbox"), out var forgotten))
+        {
+            forgotten.Forgotten = true;
+            forgotten.StopRetrying();
+        }
+
         foreach (var what in new[] { "base", "outbox", "hints" })
             await store.RemoveAsync(Key(at, opponent, what));
     }
@@ -67,57 +94,50 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     /// <summary>Server first; without network the last cached copy plus the local outbox.</summary>
     public async Task<bool> LoadAsync()
     {
-        var outbox = Box.Unsent?.Moves ?? await ReadAsync<List<PairingMoveDto>>(Key("outbox"));
+        var kept = await ReadAsync<OutboxState<PairingMoveDto>>(Key("outbox"));
+        var shared = Adopt(kept);
         _hintsShown = await store.GetStringAsync(Key("hints")) is not null;
         try
         {
             var cached = await ReadAsync<PairingDto>(Key("base"));
-            _base = await api.GetPairingAsync(at, opponent, null);
+            var stored = await api.GetPairingAsync(at, opponent, null);
             // another copy of the team behind the same page: its unsent moves are not ours to send
-            if (cached is not null && cached.PreparationId != _base.PreparationId)
+            if (cached is not null && cached.PreparationId != stored.PreparationId)
             {
                 await ForgetAsync(store, at, opponent);
-                (outbox, _hintsShown) = (null, false);
+                (shared, _hintsShown) = (Adopt(null), false);
             }
+            // a save of this device came through while the answer was under way, which is therefore already old
+            else if (!shared.Outbox.HasUnsent && shared.Outbox.Revision > stored.Revision)
+                stored = await api.GetPairingAsync(at, opponent, null);
 
+            _base = stored;
             await WriteAsync(Key("base"), _base);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ApiException { IsNoAccess: false })
         {
             _base = await ReadAsync<PairingDto>(Key("base"))
                     ?? throw new ApiException("No connection and no data on this device yet.");
-            Status = SyncStatus.Offline;
+            _offline = true;
         }
 
-        _moves = outbox?.ToList() ?? _base.Moves.ToList();
+        shared.Outbox.Seen(_base.Revision);
+        if (shared.Theirs is not null && !_offline) shared.Theirs = _base; // still to decide: about what is stored now
+        // unsent moves from last time; if new lists make them unreadable, show what is stored and let the server decide
+        var unsent = shared.Outbox.Unsent;
+        _moves = unsent is not null && Replayed(_base, unsent) is not null ? unsent.ToList() : _base.Moves.ToList();
         Rebuild();
-        if (outbox is not null) // unsent moves from last time
-        {
-            Status = SyncStatus.Pending;
-            Box.Unsent ??= new(_moves.ToList(), _hintsShown);
-            _ = SyncAsync();
-        }
-
+        if (shared.Outbox.HasUnsent) _ = SyncAsync();
         return true;
     }
 
-    /// <summary>Read-only viewers: pick up what the captain entered (call now and then).</summary>
-    public async Task RefreshAsync()
+    /// <summary>This page is the one to tell from now on; the first visit brings the outbox kept in the browser.</summary>
+    private Matchup Adopt(OutboxState<PairingMoveDto>? kept)
     {
-        if (Status == SyncStatus.Pending) return;
-        try
-        {
-            _base = await api.GetPairingAsync(at, opponent, null);
-            await WriteAsync(Key("base"), _base);
-            _moves = _base.Moves.ToList();
-            Rebuild();
-            Status = SyncStatus.Saved;
-            Changed?.Invoke();
-        }
-        catch (Exception e) when (e is HttpRequestException or ApiException or TaskCanceledException)
-        {
-            Status = SyncStatus.Offline;
-        }
+        var shared = Shared;
+        shared.Latest = this;
+        if (!shared.Restored) (shared.Outbox, shared.Restored) = (new(kept), true);
+        return shared;
     }
 
     // ---------- following a pairing decided elsewhere ----------
@@ -163,8 +183,9 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     {
         if (_hintsShown) return;
         _hintsShown = true;
-        if (Box.Unsent is { Moves.Count: > 0 } unsent) Box.Unsent = unsent with { HintsShown = true };
+        Shared.Outbox.NoteHintsShown();
         await store.SetStringAsync(Key("hints"), "1");
+        await StoreOutboxAsync(Shared);
     }
 
     private async Task QueueAsync()
@@ -174,9 +195,10 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
             _hintsShown = false;
             await store.RemoveAsync(Key("hints"));
         }
-        Status = SyncStatus.Pending;
-        Box.Unsent = new(_moves.ToList(), _hintsShown);
-        await WriteAsync(Key("outbox"), _moves);
+
+        var shared = Shared;
+        shared.Outbox.Enter(_moves.ToList(), _hintsShown);
+        await StoreOutboxAsync(shared);
         _ = SyncAsync();
     }
 
@@ -187,42 +209,116 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     private async Task SyncAsync()
     {
         if (View.IsGuest || Refusal is not null) return;
-        var box = Box;
-        await box.Sending.WaitAsync();
+        var shared = Shared;
+        await shared.Sending.WaitAsync();
         try
         {
-            while (box.Unsent is { } unsent)
+            while (!shared.Forgotten && shared.Outbox.Next() is { } save)
             {
-                var saved = await api.SyncMovesAsync(at, opponent, unsent.Moves, unsent.HintsShown);
-                _base = saved with { Moves = unsent.Moves };
-                await WriteAsync(Key("base"), _base);
-                if (!ReferenceEquals(box.Unsent, unsent)) continue; // changed meanwhile: send the newer list
-                box.Unsent = null;
-                await store.RemoveAsync(Key("outbox"));
+                await StoreOutboxAsync(shared); // also what is under way: the app may be closed before the answer
+                var (stored, refused) = await api.SyncMovesAsync(at, opponent,
+                    new SyncMovesRequest(save.Moves, save.BasedOn, save.HintsShown));
+                if (shared.Forgotten) break;
+                if (refused)
+                {
+                    shared.Theirs = stored;
+                    shared.Outbox.Refused();
+                }
+                else
+                {
+                    shared.Outbox.Confirmed(stored.Revision);
+                    var page = shared.Latest;
+                    page._offline = false;
+                    if (!shared.Outbox.HasUnsent) await page.SavedAsync(stored);
+                }
+
+                await StoreOutboxAsync(shared);
             }
 
-            Status = SyncStatus.Saved;
-            StopRetrying();
+            shared.StopRetrying();
         }
         catch (ApiException e) when (e.IsNoAccess || e.IsMembersOnly)
         {
             Refusal = e; // asking again would not change the answer
-            StopRetrying();
+            shared.Outbox.NotTaken();
+            shared.StopRetrying();
         }
         catch (Exception e) when (e is HttpRequestException or ApiException or TaskCanceledException)
         {
-            Status = SyncStatus.Pending;
-            _retry ??= new Timer(_ => { StopRetrying(); _ = SyncAsync(); }, null, RetryMillis, Timeout.Infinite);
+            if (e is ApiException { IsRejected: true }) shared.Outbox.NotTaken();
+            if (!shared.Forgotten)
+                shared.Retry ??= new Timer(_ =>
+                {
+                    shared.StopRetrying();
+                    _ = shared.Latest.SyncAsync();
+                }, null, RetryMillis, Timeout.Infinite);
         }
-        finally { box.Sending.Release(); }
-        Changed?.Invoke();
+        finally { shared.Sending.Release(); }
+        shared.Latest.Changed?.Invoke();
     }
 
-    private void StopRetrying()
+    /// <summary>Everything is saved: the server's answer is the new copy of the device.</summary>
+    private async Task SavedAsync(PairingDto stored)
     {
-        _retry?.Dispose();
-        _retry = null;
+        var same = Same(stored.Moves, _moves);
+        _base = stored;
+        // the server moved our players on to their new lists
+        if (!same)
+        {
+            _moves = stored.Moves.ToList();
+            Rebuild();
+        }
+
+        await WriteAsync(Key("base"), _base);
     }
+
+    // ---------- after a refused save ----------
+
+    /// <summary>The user takes the stored pairing; what was not saved here is gone.</summary>
+    public async Task TakeNewStateAsync()
+    {
+        var shared = Shared;
+        if (shared.Theirs is not { } theirs) return;
+        shared.Theirs = null;
+        shared.Outbox.Drop(theirs.Revision);
+        _base = theirs;
+        _moves = theirs.Moves.ToList();
+        Rebuild();
+        await WriteAsync(Key("base"), _base);
+        await StoreOutboxAsync(shared);
+    }
+
+    /// <summary>The user keeps their own moves: sent again on top of the stored pairing they were shown.</summary>
+    public async Task OverwriteAsync()
+    {
+        var shared = Shared;
+        if (Conflict is not { Mine: { } mine } conflict) return;
+        shared.Theirs = null;
+        shared.Outbox.Overwrite(conflict.Theirs.Revision);
+        _base = conflict.Theirs;
+        _moves = mine.Moves.ToList();
+        Rebuild();
+        await WriteAsync(Key("base"), _base);
+        await StoreOutboxAsync(shared);
+        _ = SyncAsync();
+    }
+
+    private async Task StoreOutboxAsync(Matchup shared)
+    {
+        if (shared.Forgotten) return;
+        if (shared.Outbox.HasUnsent) await WriteAsync(Key("outbox"), shared.Outbox.State);
+        else await store.RemoveAsync(Key("outbox"));
+    }
+
+    /// <summary>The moves on this pairing's rosters; null if the domain rules do not allow them there.</summary>
+    private static PairingDto? Replayed(PairingDto data, IReadOnlyList<PairingMoveDto> moves)
+    {
+        try { return PairingProjection.Apply(data, moves).View; }
+        catch (DomainException) { return null; }
+    }
+
+    private static bool Same(IReadOnlyList<PairingMoveDto> a, IReadOnlyList<PairingMoveDto> b) =>
+        a.Count == b.Count && a.Zip(b).All(x => PairingProjection.Same(x.First, x.Second));
 
     // ---------- recommendations (on the device) ----------
 
@@ -322,4 +418,9 @@ public sealed class LocalPairing(ProPairApi api, Preferences store, PrepAddress 
     private Task WriteAsync<T>(string key, T value) => store.SetStringAsync(key, JsonSerializer.Serialize(value, Json));
 }
 
-public enum SyncStatus { Saved, Pending, Offline }
+public enum SyncStatus { Saved, Pending, Offline, Conflict }
+
+/// <summary>A save that was refused because the pairing was changed meanwhile.</summary>
+/// <param name="Theirs">The stored pairing.</param>
+/// <param name="Mine">Our unsaved moves on it; null if they do not fit its lists any more and cannot be saved.</param>
+public sealed record PairingConflict(PairingDto Theirs, PairingDto? Mine);

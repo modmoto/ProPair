@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ThePairingWasChangedMeanwhile" xml:space="preserve"><value>El emparejamiento ha cambiado entretanto</value></data>
+  <data name="ItWasSavedFromElsewhere" xml:space="preserve"><value>Se guardó desde otro sitio. Tus últimos pasos no están guardados. ¿Qué debe valer?</value></data>
+  <data name="SameUpToStepArg0" xml:space="preserve"><value>Igual hasta el paso {0}.</value></data>
+  <data name="NewState" xml:space="preserve"><value>Estado nuevo</value></data>
+  <data name="Yours" xml:space="preserve"><value>El tuyo – sin guardar</value></data>
+  <data name="Arg0OfArg1Matchups" xml:space="preserve"><value>{0}/{1} partidas</value></data>
+  <data name="NoFurtherSteps" xml:space="preserve"><value>No hay más pasos.</value></data>
+  <data name="YourStepsNoLongerFit" xml:space="preserve"><value>Tus pasos ya no encajan con las nuevas listas y no se pueden guardar.</value></data>
+  <data name="TakeNewState" xml:space="preserve"><value>Usar el estado nuevo</value></data>
+  <data name="OverwriteWithMine" xml:space="preserve"><value>Sobrescribir con el mío</value></data>
+  <data name="TakingTheNewStateDropsYourSteps" xml:space="preserve"><value>Al usar el estado nuevo se descartan tus pasos sin guardar.</value></data>
+</root>

@@ -1,0 +1,83 @@
+@* A save was refused because the pairing was changed meanwhile: take that state, or overwrite it with ours. Nothing
+   happens without one of the two. *@
+
+<div class="sheet-backdrop"></div>
+<div class="sheet conflict" role="alertdialog" aria-modal="true" aria-labelledby="conflict-title">
+    <h2 id="conflict-title">@Texts.ConflictSheet.ThePairingWasChangedMeanwhile</h2>
+    <p>@Texts.ConflictSheet.ItWasSavedFromElsewhere</p>
+    <div class="sides">
+        @if (SameSteps > 0)
+        {
+            <p class="muted">@string.Format(Texts.ConflictSheet.SameUpToStepArg0, SameSteps)</p>
+        }
+        @foreach (var (css, title, state) in Sides)
+        {
+            var steps = PairingProjection.Steps(state, state.Moves).Skip(SameSteps).ToList();
+            <section class="side @css">
+                <h3>
+                    <span>@title</span>
+                    <small>@string.Format(Texts.ConflictSheet.Arg0OfArg1Matchups, state.Games.Count, state.Own.Players.Count)</small>
+                </h3>
+                <ol>
+                    @foreach (var (round, move) in steps)
+                    {
+                        <li>
+                            <em>@string.Format(Texts.Pairing.RoundArg0, round) · @StepLabel(move.Step)</em>
+                            @if (move.Step == "choices")
+                            {
+                                @($"{Texts.Pairing.Us} {Names(state, move.Own)} · {Texts.Pairing.Them} {Names(state, move.Opponent)}")
+                            }
+                            else
+                            {
+                                @($"{Names(state, move.Own)} ↔ {Names(state, move.Opponent)}")
+                            }
+                        </li>
+                    }
+                    @if (steps.Count == 0)
+                    {
+                        <li class="muted">@Texts.ConflictSheet.NoFurtherSteps</li>
+                    }
+                </ol>
+            </section>
+        }
+        @if (Conflict.Mine is null)
+        {
+            <p class="error">@Texts.ConflictSheet.YourStepsNoLongerFit</p>
+        }
+    </div>
+    <div class="dialogbuttons">
+        <button class="btn primary" disabled="@Busy" @onclick="OnTake">@Texts.ConflictSheet.TakeNewState</button>
+        @if (Conflict.Mine is not null)
+        {
+            <button class="btn danger" disabled="@Busy" @onclick="OnOverwrite">@Texts.ConflictSheet.OverwriteWithMine</button>
+        }
+    </div>
+    <p class="muted">@Texts.ConflictSheet.TakingTheNewStateDropsYourSteps</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PairingConflict Conflict { get; set; } = null!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnTake { get; set; }
+    [Parameter] public EventCallback OnOverwrite { get; set; }
+
+    private IEnumerable<(string Css, string Title, PairingDto State)> Sides =>
+        Conflict.Mine is { } mine
+            ? [("theirs", Texts.ConflictSheet.NewState, Conflict.Theirs), ("mine", Texts.ConflictSheet.Yours, mine)]
+            : [("theirs", Texts.ConflictSheet.NewState, Conflict.Theirs)];
+
+    /// <summary>The steps both states start with: only what differs is listed.</summary>
+    private int SameSteps => Conflict.Mine is { } mine
+        ? Conflict.Theirs.Moves.Zip(mine.Moves).TakeWhile(x => PairingProjection.Same(x.First, x.Second)).Count()
+        : 0;
+
+    private static string Names(PairingDto state, IReadOnlyList<Guid> ids) =>
+        string.Join(" + ", ids.Select(id => state.Own.Players.Concat(state.Opponent.Players).First(p => p.Id == id).Name));
+
+    private static string StepLabel(string step) => step switch
+    {
+        "defenders" => Texts.Pairing.D,
+        "attackers" => Texts.Pairing.A,
+        _ => Texts.Pairing.Choice,
+    };
+}

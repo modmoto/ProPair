@@ -190,6 +190,7 @@ public sealed class PairingSessionDoc : IVersionedDocument
     public Guid? RunId { get; set; }
     public bool HintsShown { get; set; }
     public bool FromOnline { get; set; }
+    public int Revision { get; set; }
 }
 
 public sealed class OnlinePairingDoc : IVersionedDocument

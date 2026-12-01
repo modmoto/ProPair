@@ -628,10 +628,11 @@ public class AdviceSessionTests
         var opp = Enumerable.Range(0, 3).Select(_ => PlayerId.New()).ToList();
         var session = PairingSession.Start(PreparationId.New(), ParticipantId.New(), own, opp);
 
-        session.ReplaceMoves([new DefendersMove(own[0], opp[0]), new AttackersMove(own[1], own[2], opp[1], opp[2])]);
+        Assert.True(session.TryReplaceMoves(
+            [new DefendersMove(own[0], opp[0]), new AttackersMove(own[1], own[2], opp[1], opp[2])], basedOn: 0));
         Assert.Equal(PairingStep.Choices, session.State.Step);
 
-        Assert.Throws<DomainException>(() => session.ReplaceMoves([new ChoicesMove(opp[0], own[0])]));
+        Assert.Throws<DomainException>(() => session.TryReplaceMoves([new ChoicesMove(opp[0], own[0])], session.Revision));
         Assert.Equal(2, session.Moves.Count); // invalid list leaves the session untouched
     }
 }

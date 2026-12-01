@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ThePairingWasChangedMeanwhile" xml:space="preserve"><value>The pairing was changed meanwhile</value></data>
+  <data name="ItWasSavedFromElsewhere" xml:space="preserve"><value>It was saved from somewhere else. Your latest steps are not saved. What should happen?</value></data>
+  <data name="SameUpToStepArg0" xml:space="preserve"><value>Same up to step {0}.</value></data>
+  <data name="NewState" xml:space="preserve"><value>New state</value></data>
+  <data name="Yours" xml:space="preserve"><value>Yours – not saved</value></data>
+  <data name="Arg0OfArg1Matchups" xml:space="preserve"><value>{0}/{1} matchups</value></data>
+  <data name="NoFurtherSteps" xml:space="preserve"><value>No further steps.</value></data>
+  <data name="YourStepsNoLongerFit" xml:space="preserve"><value>Your steps do not fit the new lists any more and cannot be saved.</value></data>
+  <data name="TakeNewState" xml:space="preserve"><value>Take new state</value></data>
+  <data name="OverwriteWithMine" xml:space="preserve"><value>Overwrite with mine</value></data>
+  <data name="TakingTheNewStateDropsYourSteps" xml:space="preserve"><value>Taking the new state drops your unsaved steps.</value></data>
+</root>

@@ -228,8 +228,9 @@ public class OnlinePairingFlowTests
 
         // opening their own pairing afterwards does not record it a second time
         var getPairing = new GetPairing(GetMatrix, _store, new DefaultPairingAdvisorProvider());
-        await new SyncPairingMoves(getPairing, _store, _store.Recorder)
-            .ExecuteAsync(theirs.Edit, tournament.Participants[0].Slug, mirrored.Moves.ToList());
+        var saved = await new SyncPairingMoves(getPairing, _store, _store.Recorder)
+            .ExecuteAsync(theirs.Edit, tournament.Participants[0].Slug, mirrored.Moves.ToList(), mirrored.Revision);
+        Assert.False(saved.Refused);
         Assert.Single(_store.Records);
     }
 
@@ -302,6 +303,24 @@ public class OnlinePairingFlowTests
         var live = await getPairing.ExecuteAsync(prep.Edit, opp);
         Assert.Equal(host.Pairing.Moves, live.Session.Moves);
         Assert.True(live.Session.FromOnline);
+    }
+
+    [Fact]
+    public async Task A_list_entered_before_the_result_took_over_is_refused()
+    {
+        var (_, prep, opp) = await SetUpAsync();
+        var host = await Host.CreateAsync(prep.Edit, opp);
+        var code = host.Pairing.InviteCode.Value;
+        var getPairing = new GetPairing(GetMatrix, _store, new DefaultPairingAdvisorProvider());
+        var before = (await getPairing.ExecuteAsync(prep.Edit, opp)).Session.Revision;
+
+        var joined = await Guest.JoinAsync(code, null, null, null);
+        await PlayToTheEndAsync(prep, opp, code, joined.SeatKey);
+        var late = await new SyncPairingMoves(getPairing, _store, _store.Recorder).ExecuteAsync(prep.Edit, opp,
+            [new DefendersMove(host.Own.Roster[2].Id, host.Opponent.Roster[2].Id)], before);
+
+        Assert.True(late.Refused);
+        Assert.Equal(host.Pairing.Moves, late.View.Session.Moves);
     }
 
     [Fact]

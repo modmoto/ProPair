@@ -84,7 +84,7 @@ app, so ✅ means "the rule is tested", not "the screen is".
 | P6 | Reload, close and reopen mid pairing | Same state | ✗ |
 | P7 | Offline: play, undo, reload (PWA), back online | "Not saved yet" → "Saved", server matches | ✗ |
 | P8 | Fast taps on a slow network | Server ends with the last state | ✗ |
-| P9 | A and B of one team pair on two devices | Last list wins; what the other device sees | ◐ |
+| P9 | A and B of one team pair on two devices | The first save wins; the other device is asked (take the new state or overwrite) | ◐ |
 | P10 | Matrix complete / incomplete; eye, 3 modes, lists, opponent view, full matrix, switch opponent | Correct and fast, mode remembered | ◐ |
 | P11 | Change ratings, reopen pairing | Recommendations follow the new matrix | ✗ |
 

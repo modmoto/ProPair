@@ -35,6 +35,13 @@ public static class PairingProjection
         return (view, state);
     }
 
+    /// <summary>Every move with the round it belongs to.</summary>
+    public static IEnumerable<(int Round, PairingMoveDto Move)> Steps(PairingDto data, IReadOnlyList<PairingMoveDto> moves) =>
+        moves.Select((move, i) => (Apply(data, moves.Take(i).ToList()).State.Round, move));
+
+    public static bool Same(PairingMoveDto a, PairingMoveDto b) =>
+        a.Step == b.Step && a.Own.SequenceEqual(b.Own) && a.Opponent.SequenceEqual(b.Opponent);
+
     public static PairingMove ToDomain(PairingMoveDto m) => m.Step switch
     {
         "defenders" => new DefendersMove(new PlayerId(m.Own[0]), new PlayerId(m.Opponent[0])),

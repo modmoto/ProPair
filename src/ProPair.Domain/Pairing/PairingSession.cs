@@ -24,6 +24,12 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
     public PairingState State { get; private set; }
 
     /// <summary>
+    /// The version of the stored moves: it grows with every change of them. A device saving its own list says which
+    /// version it built on.
+    /// </summary>
+    public int Revision { get; private set; }
+
+    /// <summary>
     /// Identifies one pairing from its first move on, also while it is corrected with undo. A new run begins when
     /// everything is taken back, the first step changes or the pairing starts over.
     /// </summary>
@@ -37,8 +43,9 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
 
     public PairingSession(PairingSessionId id, PreparationId preparationId, ParticipantId opponentParticipantId,
         IReadOnlyList<PlayerId> ownPlayerIds, IReadOnlyList<PlayerId> opponentPlayerIds, IEnumerable<PairingMove> moves,
-        Guid? runId = null, bool hintsShown = false, bool fromOnline = false) : base(id)
+        Guid? runId = null, bool hintsShown = false, bool fromOnline = false, int revision = 0) : base(id)
     {
+        Revision = revision;
         RunId = runId ?? Guid.CreateVersion7();
         HintsShown = hintsShown;
         FromOnline = fromOnline;
@@ -58,6 +65,7 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
     {
         State = State.Apply(move);
         _moves.Add(move);
+        Revision++;
     }
 
     public void NoteHintsShown() => HintsShown = true;
@@ -68,18 +76,27 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         _moves.RemoveAt(_moves.Count - 1);
         State = Replay(OwnPlayerIds, OpponentPlayerIds, _moves);
         if (_moves.Count == 0) NewRun();
+        Revision++;
     }
 
     /// <summary>
     /// Takes over the moves entered on a device (possibly offline). The whole list is replayed through the rules,
-    /// so an invalid list is rejected as a whole. One captain enters the pairing – last write wins.
+    /// so an invalid list is rejected as a whole. Whoever saves first wins: a list built on an older revision does not
+    /// replace anything. A list that is stored already counts as saved, e.g. when only the answer to it got lost.
     /// </summary>
-    public void ReplaceMoves(IReadOnlyList<PairingMove> moves)
+    /// <param name="basedOn">The <see cref="Revision"/> the device built the list on.</param>
+    /// <returns>False: the pairing was changed meanwhile and stays as it is.</returns>
+    public bool TryReplaceMoves(IReadOnlyList<PairingMove> moves, int basedOn)
     {
+        if (moves.SequenceEqual(_moves)) return true;
+        if (basedOn != Revision) return false;
+
         State = Replay(OwnPlayerIds, OpponentPlayerIds, moves);
         if (_moves.Count > 0 && (moves.Count == 0 || !moves[0].Equals(_moves[0]))) NewRun();
         _moves.Clear();
         _moves.AddRange(moves);
+        Revision++;
+        return true;
     }
 
     /// <summary>The result of an online pairing between the two teams replaces whatever was entered here.</summary>
@@ -90,6 +107,7 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         _moves.AddRange(moves);
         RunId = runId;
         FromOnline = true;
+        Revision++;
     }
 
     /// <summary>A new list of one of our own players does not touch the pairing: it moves to their new id.</summary>
@@ -113,6 +131,7 @@ public sealed class PairingSession : AggregateRoot<PairingSessionId>
         _moves.Clear();
         State = PairingState.Start(own, opponent);
         NewRun();
+        Revision++;
     }
 
     private void NewRun()

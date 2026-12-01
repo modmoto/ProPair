@@ -535,6 +535,23 @@ button { color: inherit; }
 .sync.pending::before { content: "● "; }
 .sync.offline { color: #9b231c; }
 .sync.offline::before { content: "○ "; }
+.sync.conflict { color: #9b231c; }
+.sync.conflict::before { content: "! "; font-weight: 800; }
+
+/* a save was refused: the two states and the choice, buttons always in reach */
+.sheet.conflict { display: flex; flex-direction: column; overflow: hidden; }
+.sheet.conflict h2 { margin: 0; font-size: 1.05rem; }
+.sheet.conflict p { margin: .4rem 0 0; font-size: .85rem; }
+.sheet.conflict .sides { flex: 1; min-height: 0; overflow-y: auto; }
+.sheet.conflict .side { margin-top: .6rem; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; }
+.sheet.conflict .side.theirs { border: 2px solid var(--accent); }
+.sheet.conflict h3 { display: flex; justify-content: space-between; gap: .5rem; margin: 0; color: var(--fg); }
+.sheet.conflict h3 small { font-weight: 400; color: var(--muted); white-space: nowrap; }
+.sheet.conflict ol { list-style: none; margin: .3rem 0 0; padding: 0; font-size: .82rem; }
+.sheet.conflict li { padding: .15rem 0; }
+.sheet.conflict li em { display: block; font-style: normal; font-size: .72rem; color: var(--muted); }
+.sheet.conflict .dialogbuttons { flex-direction: column; margin-top: .7rem; }
+.sheet.conflict .dialogbuttons .btn { flex: none; min-height: var(--tap); }
 .viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-bottom: .3rem; }
 .viewbar .viewtabs { margin: 0; }
 .viewbar .sync { flex: 1; min-width: 9rem; margin: 0; }
