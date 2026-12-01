@@ -342,5 +342,3 @@ Tactical DDD after Evans/Vernon:
 ## Open questions
 
 - Idea "Safeguard": opponent sees our move, maximise worst case (`PessimisticSolver`). Dropped for now – too pessimistic for hidden moves.
-
-- With reserve players, let the user choose who plays (currently the first lists count).
