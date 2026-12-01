@@ -140,7 +140,7 @@ First visit:
 
 ### Preparation overview `/tournaments/{tour}/{team}`
 
-Today's preparation page, plus:
+Today's preparation page, plus (actions in the ☰ menu and progress bars: design.md, decision 82):
 
 - **Tournament day (future PBI):** opponent of the current round (from the NR round pairings) pinned on top → Pairing / Matrix, with a button *Update from New Recruit*. Not built for now; in the mockup the button is only a code comment.
 - No manual "set next opponent": if the sync has no pairing yet, you simply tap the opponent in the list.

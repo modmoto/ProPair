@@ -9,9 +9,6 @@
   <data name="Tournament" xml:space="preserve"><value>Torneo</value></data>
   <data name="Share" xml:space="preserve"><value>Condividi</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Esci dalla squadra</value></data>
-  <data name="Access" xml:space="preserve"><value>Accesso</value></data>
-  <data name="Manage" xml:space="preserve"><value>Gestisci</value></data>
-  <data name="Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Opponents" xml:space="preserve"><value>Avversari</value></data>
   <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Scegli sopra chi sei, poi puoi aprire gli avversari.</value></data>
   <data name="SearchOpponent" xml:space="preserve"><value>Cerca avversario</value></data>
@@ -19,11 +16,8 @@
   <data name="NoListsKnownYet" xml:space="preserve"><value>Nessuna lista ancora nota</value></data>
   <data name="Arg0Arg1Rated" xml:space="preserve"><value>{0} / {1} valutati</value></data>
   <data name="NoOpponentFound" xml:space="preserve"><value>Nessun avversario trovato.</value></data>
-  <data name="T1Person" xml:space="preserve"><value>1 persona</value></data>
-  <data name="Arg0People" xml:space="preserve"><value>{0} persone</value></data>
   <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – la panoramica richiede la rete.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
-  <data name="More" xml:space="preserve"><value>Altro</value></data>
   <data name="ChangeTeam" xml:space="preserve"><value>Cambia squadra</value></data>
   <data name="YouAreNowArg0" xml:space="preserve"><value>Ora sei {0}.</value></data>
   <data name="WrongTeam" xml:space="preserve"><value>Squadra sbagliata?</value></data>
@@ -31,4 +25,10 @@
   <data name="Guest" xml:space="preserve"><value>ospite</value></data>
   <data name="YouAreHereAsAGuest" xml:space="preserve"><value>Sei qui come ospite. Con un account puoi fare gli abbinamenti e ritrovare la squadra su ogni dispositivo.</value></data>
   <data name="AcceptInvite" xml:space="preserve"><value>Accetta l'invito</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="WhoAmI" xml:space="preserve"><value>Chi sono</value></data>
+  <data name="You" xml:space="preserve"><value>Tu</value></data>
+  <data name="Team" xml:space="preserve"><value>Squadra</value></data>
+  <data name="Arg0Left" xml:space="preserve"><value>Mancano {0}</value></data>
+  <data name="Done" xml:space="preserve"><value>Fatto ✓</value></data>
 </root>

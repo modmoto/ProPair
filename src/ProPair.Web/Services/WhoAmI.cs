@@ -33,7 +33,8 @@ public sealed class WhoAmI(IJSRuntime js)
             await SetAsync(own.Id, moved.Id);
             return moved.Id;
         }
-        if (!isDemo || own.Players.Any(p => p.Id == stored) || own.Players.FirstOrDefault() is not { } first) return stored;
+        if (!isDemo || stored == NotPlaying || own.Players.Any(p => p.Id == stored)
+            || own.Players.FirstOrDefault() is not { } first) return stored;
         await SetAsync(own.Id, first.Id);
         return first.Id;
     }

@@ -40,9 +40,8 @@ public sealed record PreparationStatus(RatingProgress Team, RatingProgress? Mine
 
         IReadOnlyCollection<CellKey> Cells(Participant p) => rated.GetValueOrDefault(p.Id) ?? [];
 
-        RatingProgress Sum(IReadOnlyCollection<PlayerId> rows) => opponents
-            .Select(o => RatingProgress.Of(Cells(o), rows, o.Roster.Select(p => p.Id).ToList()))
-            .Aggregate(new RatingProgress(0, 0), (a, b) => new(a.Rated + b.Rated, a.Total + b.Total));
+        RatingProgress Sum(IReadOnlyCollection<PlayerId> rows) => RatingProgress.Sum(opponents
+            .Select(o => RatingProgress.Of(Cells(o), rows, o.Roster.Select(p => p.Id).ToList())));
 
         var todos = new List<ToDo>();
         if (me is null && plays) todos.Add(new ToDo(ToDoKind.PickPlayer));

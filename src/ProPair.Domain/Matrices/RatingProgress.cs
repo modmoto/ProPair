@@ -13,4 +13,8 @@ public readonly record struct RatingProgress(int Rated, int Total)
         IReadOnlyCollection<PlayerId> opponents) =>
         new(ratedCells.Count(c => own.Contains(c.OwnPlayerId) && opponents.Contains(c.OpponentPlayerId)),
             own.Count * opponents.Count);
+
+    /// <summary>Several sets together, e.g. the progress against all opponents.</summary>
+    public static RatingProgress Sum(IEnumerable<RatingProgress> parts) =>
+        parts.Aggregate(new RatingProgress(0, 0), (a, b) => new(a.Rated + b.Rated, a.Total + b.Total));
 }

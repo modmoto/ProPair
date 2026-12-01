@@ -62,13 +62,16 @@ public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, P
 /// <param name="MemberCount">For admins; 0 otherwise.</param>
 /// <param name="CanLeave">False for the last admin.</param>
 /// <param name="NotPlaying">The signed-in caller said they don't play: coach, NPC.</param>
+/// <param name="TeamProgress">The whole team against all opponents.</param>
+/// <param name="MyProgress">The asking player's rows against all opponents; null without ?me=.</param>
 public sealed record PreparationDto(
     string TournamentName, int TeamSize, string Role,
     ParticipantDto Own, IReadOnlyList<OpponentDto> Opponents, IReadOnlyList<RatingLevelDto> Scale,
     Guid TournamentId = default, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
     int MemberCount = 0, bool IsShowcase = false,
-    Guid PreparationId = default, bool CanDelete = false, bool CanLeave = false, bool NotPlaying = false)
+    Guid PreparationId = default, bool CanDelete = false, bool CanLeave = false, bool NotPlaying = false,
+    ProgressDto? TeamProgress = null, ProgressDto? MyProgress = null)
 {
     [JsonIgnore] public bool IsGuest => Role == AccessRoles.Guest;
     [JsonIgnore] public bool IsAdmin => Role == AccessRoles.Admin;

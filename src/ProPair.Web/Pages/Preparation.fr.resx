@@ -9,9 +9,6 @@
   <data name="Tournament" xml:space="preserve"><value>Tournoi</value></data>
   <data name="Share" xml:space="preserve"><value>Partager</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Quitter l'équipe</value></data>
-  <data name="Access" xml:space="preserve"><value>Accès</value></data>
-  <data name="Manage" xml:space="preserve"><value>Gérer</value></data>
-  <data name="Offline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="Opponents" xml:space="preserve"><value>Adversaires</value></data>
   <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Choisis ci-dessus qui tu es, puis tu peux ouvrir les adversaires.</value></data>
   <data name="SearchOpponent" xml:space="preserve"><value>Chercher un adversaire</value></data>
@@ -19,11 +16,8 @@
   <data name="NoListsKnownYet" xml:space="preserve"><value>Aucune liste connue pour l'instant</value></data>
   <data name="Arg0Arg1Rated" xml:space="preserve"><value>{0} / {1} évalués</value></data>
   <data name="NoOpponentFound" xml:space="preserve"><value>Aucun adversaire trouvé.</value></data>
-  <data name="T1Person" xml:space="preserve"><value>1 personne</value></data>
-  <data name="Arg0People" xml:space="preserve"><value>{0} personnes</value></data>
   <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>Pas de connexion – l'aperçu a besoin du réseau.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Pas de connexion.</value></data>
-  <data name="More" xml:space="preserve"><value>Plus</value></data>
   <data name="ChangeTeam" xml:space="preserve"><value>Changer d'équipe</value></data>
   <data name="YouAreNowArg0" xml:space="preserve"><value>Tu es maintenant {0}.</value></data>
   <data name="WrongTeam" xml:space="preserve"><value>Mauvaise équipe ?</value></data>
@@ -31,4 +25,10 @@
   <data name="Guest" xml:space="preserve"><value>invité</value></data>
   <data name="YouAreHereAsAGuest" xml:space="preserve"><value>Tu es ici en invité. Avec un compte, tu peux apparier et retrouver cette équipe sur tous tes appareils.</value></data>
   <data name="AcceptInvite" xml:space="preserve"><value>Accepter l'invitation</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="WhoAmI" xml:space="preserve"><value>Qui suis-je</value></data>
+  <data name="You" xml:space="preserve"><value>Toi</value></data>
+  <data name="Team" xml:space="preserve"><value>Équipe</value></data>
+  <data name="Arg0Left" xml:space="preserve"><value>Reste {0}</value></data>
+  <data name="Done" xml:space="preserve"><value>Fait ✓</value></data>
 </root>

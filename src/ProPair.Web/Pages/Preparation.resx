@@ -9,9 +9,6 @@
   <data name="Tournament" xml:space="preserve"><value>Tournament</value></data>
   <data name="Share" xml:space="preserve"><value>Share</value></data>
   <data name="LeaveTeam" xml:space="preserve"><value>Leave team</value></data>
-  <data name="Access" xml:space="preserve"><value>Access</value></data>
-  <data name="Manage" xml:space="preserve"><value>Manage</value></data>
-  <data name="Offline" xml:space="preserve"><value>Offline</value></data>
   <data name="Opponents" xml:space="preserve"><value>Opponents</value></data>
   <data name="PickWhoYouAreAboveThenYouCan" xml:space="preserve"><value>Pick who you are above, then you can open the opponents.</value></data>
   <data name="SearchOpponent" xml:space="preserve"><value>Search opponent</value></data>
@@ -19,11 +16,8 @@
   <data name="NoListsKnownYet" xml:space="preserve"><value>No lists known yet</value></data>
   <data name="Arg0Arg1Rated" xml:space="preserve"><value>{0} / {1} rated</value></data>
   <data name="NoOpponentFound" xml:space="preserve"><value>No opponent found.</value></data>
-  <data name="T1Person" xml:space="preserve"><value>1 person</value></data>
-  <data name="Arg0People" xml:space="preserve"><value>{0} people</value></data>
   <data name="NoConnectionTheOverviewNeedsTheNetwork" xml:space="preserve"><value>No connection – the overview needs the network.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>No connection.</value></data>
-  <data name="More" xml:space="preserve"><value>More</value></data>
   <data name="ChangeTeam" xml:space="preserve"><value>Change team</value></data>
   <data name="YouAreNowArg0" xml:space="preserve"><value>You are now {0}.</value></data>
   <data name="WrongTeam" xml:space="preserve"><value>Wrong team?</value></data>
@@ -31,4 +25,10 @@
   <data name="Guest" xml:space="preserve"><value>guest</value></data>
   <data name="YouAreHereAsAGuest" xml:space="preserve"><value>You are here as a guest. With an account you can pair and find this team on every device.</value></data>
   <data name="AcceptInvite" xml:space="preserve"><value>Accept invite</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="WhoAmI" xml:space="preserve"><value>Who am I</value></data>
+  <data name="You" xml:space="preserve"><value>You</value></data>
+  <data name="Team" xml:space="preserve"><value>Team</value></data>
+  <data name="Arg0Left" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Done" xml:space="preserve"><value>Done ✓</value></data>
 </root>

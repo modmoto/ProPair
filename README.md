@@ -72,7 +72,7 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 
 ## PDF export
 
-`GET /api/preparations/{tournament}/{team}/export.pdf?k={token}` (optional `&opponent={id}`, repeatable, and `&summary=true` without the list pages) – in the app: overview page → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
+`GET /api/preparations/{tournament}/{team}/export.pdf?k={token}` (optional `&opponent={id}`, repeatable, and `&summary=true` without the list pages) – in the app: overview page → menu ☰ → "PDF export". Rendered by `ProPair.Adapters.Pdf` with [QuestPDF](https://www.questpdf.com/license) (Community licence).
 
 ## New Recruit sync
 
@@ -119,7 +119,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
 - `/demo`: preparation of Germany at ETC 2026 (real teams and lists, players by nickname, invented ratings), shared by all visitors, with matrix, pairing and PDF export (not linked anywhere).
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
-- One team per tournament and account: the tournament then opens it directly. "⋯ → Change team" gets out again.
+- One team per tournament and account: the tournament then opens it directly. "☰ → Change team" gets out again.
 - Start page: tournament search; signed in the next tournament with progress and the to-dos over all teams, otherwise the preparations visited as a guest.
 - URLs: `/tournaments/{tournament}/{team}/{opponent}[/pairing[/lists]]`; members open them as they are, guests with `?k={token}`.
 - Access (design #77): whoever starts a team is its admin; admins manage people and the one invite link `/invite/{token}` (generate, reset, optional end). The link page offers "Accept invite" (sign in, become a member) or "Continue as guest".

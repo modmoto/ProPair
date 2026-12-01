@@ -7,7 +7,6 @@
   <data name="WhoAreYou" xml:space="preserve"><value>Wer bist du?</value></data>
   <data name="PickToRate" xml:space="preserve"><value>Zum Bewerten wählen</value></data>
   <data name="HighlightsYourRow" xml:space="preserve"><value>Hebt deine Zeile hervor</value></data>
-  <data name="IAm" xml:space="preserve"><value>Ich bin</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="NotPlaying" xml:space="preserve"><value>spielt nicht</value></data>
 </root>

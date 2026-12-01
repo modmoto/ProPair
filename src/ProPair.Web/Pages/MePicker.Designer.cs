@@ -87,15 +87,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to I am.
-        /// </summary>
-        internal static string IAm {
-            get {
-                return ResourceManager.GetString("IAm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
         internal static string Close {

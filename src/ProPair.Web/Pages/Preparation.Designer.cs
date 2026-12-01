@@ -105,33 +105,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Access.
-        /// </summary>
-        internal static string Access {
-            get {
-                return ResourceManager.GetString("Access", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Manage.
-        /// </summary>
-        internal static string Manage {
-            get {
-                return ResourceManager.GetString("Manage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Offline.
-        /// </summary>
-        internal static string Offline {
-            get {
-                return ResourceManager.GetString("Offline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Opponents.
         /// </summary>
         internal static string Opponents {
@@ -195,24 +168,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 person.
-        /// </summary>
-        internal static string T1Person {
-            get {
-                return ResourceManager.GetString("T1Person", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} people.
-        /// </summary>
-        internal static string Arg0People {
-            get {
-                return ResourceManager.GetString("Arg0People", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No connection – the overview needs the network..
         /// </summary>
         internal static string NoConnectionTheOverviewNeedsTheNetwork {
@@ -227,14 +182,6 @@ namespace ProPair.Web.Texts {
         internal static string NoConnection {
             get {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to More.
-        /// </summary>
-        internal static string More {
-            get {
-                return ResourceManager.GetString("More", resourceCulture);
             }
         }
 
@@ -298,6 +245,60 @@ namespace ProPair.Web.Texts {
         internal static string AcceptInvite {
             get {
                 return ResourceManager.GetString("AcceptInvite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Menu.
+        /// </summary>
+        internal static string Menu {
+            get {
+                return ResourceManager.GetString("Menu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Who am I.
+        /// </summary>
+        internal static string WhoAmI {
+            get {
+                return ResourceManager.GetString("WhoAmI", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You.
+        /// </summary>
+        internal static string You {
+            get {
+                return ResourceManager.GetString("You", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Team.
+        /// </summary>
+        internal static string Team {
+            get {
+                return ResourceManager.GetString("Team", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} left.
+        /// </summary>
+        internal static string Arg0Left {
+            get {
+                return ResourceManager.GetString("Arg0Left", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Done ✓.
+        /// </summary>
+        internal static string Done {
+            get {
+                return ResourceManager.GetString("Done", resourceCulture);
             }
         }
     }

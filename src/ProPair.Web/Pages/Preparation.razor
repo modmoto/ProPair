@@ -33,28 +33,37 @@ else
         {
             <a class="link" href="@Routes.Tournament(_prep.TournamentSlug)">← @Texts.Preparation.Tournament</a>
         }
-        <span class="headactions">
-        @if (_prep.IsAdmin)
-        {
-            <button class="btn primary sharebutton" @onclick="() => _sharing = true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" />
-                    <path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
-                </svg>
-                @Texts.Preparation.Share
-            </button>
-        }
-        @if (!_prep.IsShowcase)
-        {
-            <button class="btn morebutton" aria-label="@Texts.Preparation.More" aria-expanded="@(_menu ? "true" : "false")"
-                    @onclick="() => _menu = !_menu">⋯</button>
-        }
-        </span>
+        <button class="btn menubutton" aria-label="@Texts.Preparation.Menu" aria-haspopup="true" aria-expanded="@(_menu ? "true" : "false")"
+                @onclick="() => _menu = !_menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
         @if (_menu)
         {
             <div class="menubackdrop" @onclick="() => _menu = false"></div>
             <div class="menu">
-                <button @onclick="OpenLeave">@(_prep.IsGuest ? Texts.Preparation.LeaveTeam : Texts.Preparation.ChangeTeam)</button>
+                <button @onclick="OpenMe">
+                    @Texts.Preparation.WhoAmI
+                    @if (_me is not null || _notPlaying)
+                    {
+                        <small>@(_me?.Name ?? WhoAmI.NotPlayingName)</small>
+                    }
+                </button>
+                @if (_prep.IsAdmin)
+                {
+                    <button @onclick="OpenSharing">@Texts.Preparation.Share</button>
+                }
+                <button disabled="@(ExportTeams().Count == 0)" @onclick="OpenExport">
+                    @Texts.PdfExport.PDFExport
+                    @if (ExportTeams().Count == 0)
+                    {
+                        <small>@Texts.PdfExport.PossibleAsSoonAsOpponentListsAreKnown</small>
+                    }
+                </button>
+                @if (!_prep.IsShowcase)
+                {
+                    <button class="apart" @onclick="OpenLeave">@(_prep.IsGuest ? Texts.Preparation.LeaveTeam : Texts.Preparation.ChangeTeam)</button>
+                }
             </div>
         }
     </div>
@@ -85,19 +94,19 @@ else
     {
         <DemoBanner />
     }
-    <MePicker Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
+    <MePicker @ref="_picker" Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
               NotPlaying="_notPlaying" OnNotPlaying="SelectNotPlayingAsync" />
 
-    @if (_prep.IsAdmin)
+    @if (_prep.TeamProgress is { Total: > 0 } team)
     {
-        <button class="accessrow" @onclick="() => _sharing = true">
-            <span>@Texts.Preparation.Access: <strong>@(_prep.MemberCount == 1 ? Texts.Preparation.T1Person : string.Format(Texts.Preparation.Arg0People, _prep.MemberCount))</strong></span>
-            <span class="manage">@Texts.Preparation.Manage</span>
-        </button>
+        <div class="overall">
+            @if (_me is not null && _prep.MyProgress is { } own)
+            {
+                <OverallBar Label="@($"{Texts.Preparation.You} · {_me.Name}")" Progress="own" />
+            }
+            <OverallBar Label="@Texts.Preparation.Team" Progress="team" />
+        </div>
     }
-
-    <h2>@Texts.Preparation.Offline</h2>
-    <PdfExport At="_at" Teams="_prep.Opponents.Select(o => o.Participant).Where(p => p.Players.Count > 0).ToList()" />
 
     <h2>@Texts.Preparation.Opponents</h2>
     @if (Locked)
@@ -151,6 +160,10 @@ else
 {
     <ShareSheet At="_at" Title="@($"{_prep.TournamentName} · {_prep.Own.Name}")" OnClose="CloseSharingAsync" />
 }
+@if (_exporting && _prep is not null)
+{
+    <PdfExport At="_at" Teams="ExportTeams()" OnClose="() => _exporting = false" />
+}
 
 @code {
     [Parameter] public string Tour { get; set; } = "";
@@ -168,10 +181,26 @@ else
     private bool _menu;
     private bool _claimed;          // "That's us" was just tapped
     private bool _notPlaying;
+    private bool _exporting;
+    private MePicker? _picker;
 
     private void OpenLeave() => (_menu, _leaving) = (false, true);
 
-    /// <summary>The counts changed – or our own way in did.</summary>
+    private void OpenSharing() => (_menu, _sharing) = (false, true);
+
+    private void OpenExport() => (_menu, _exporting) = (false, true);
+
+    private void OpenMe()
+    {
+        _menu = false;
+        _picker?.Open();
+    }
+
+    /// <summary>Opponents with at least one list: what a PDF can be made of.</summary>
+    private List<ProPair.Contracts.ParticipantDto> ExportTeams() =>
+        _prep!.Opponents.Select(o => o.Participant).Where(p => p.Players.Count > 0).ToList();
+
+    /// <summary>Our own way in may have changed.</summary>
     private async Task CloseSharingAsync()
     {
         _sharing = false;
@@ -191,7 +220,7 @@ else
         if (at == _at) return;
         _at = at;
         (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
-        (_menu, _claimed, _notPlaying) = (false, Switch.TakeClaimed(at), false);
+        (_menu, _claimed, _notPlaying, _exporting) = (false, Switch.TakeClaimed(at), false, false);
         await LoadAsync();
     }
 

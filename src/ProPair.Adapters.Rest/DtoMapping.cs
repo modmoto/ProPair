@@ -60,7 +60,8 @@ internal static class DtoMapping
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug,
             v.Caller?.Name, v.Caller?.Player?.Value,
             v.Access == AccessLevel.Admin ? v.Preparation.Members.Count : 0, t.IsShowcase,
-            v.Preparation.Id.Value, v.Exit.CanDelete, v.Exit.CanLeave, v.Caller?.NonPlaying ?? false);
+            v.Preparation.Id.Value, v.Exit.CanDelete, v.Exit.CanLeave, v.Caller?.NonPlaying ?? false,
+            v.Team.ToDto(), v.Mine?.ToDto());
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);

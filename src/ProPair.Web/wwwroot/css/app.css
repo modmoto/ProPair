@@ -639,7 +639,6 @@ button { color: inherit; }
 .pdf-foot .btn { display: flex; align-items: center; justify-content: center; width: 100%; font-weight: 600; text-decoration: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:disabled { opacity: .45; cursor: default; }
-.pdf-trigger:disabled { opacity: .45; cursor: default; }
 
 /* ---- header of a matchup: back, opponent switcher, matrix | pairing ---- */
 .matchbar {
@@ -690,6 +689,13 @@ button { color: inherit; }
 .progresslabel.done { color: #2e7d3c; }
 .hit { font-size: .8rem; }
 
+/* progress over all opponents: mine and the team's */
+.overall { display: flex; flex-direction: column; gap: .8rem; margin: .6rem 0; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.overallbar { display: flex; flex-direction: column; gap: .35rem; }
+.overallbar strong { min-width: 0; overflow-wrap: anywhere; }
+.overallbar .progress { height: 8px; border-radius: 4px; }
+.overallbar .muted { font-size: .8rem; }
+
 /* team on the tournament page: info left, "That's us" / "Open" right */
 .card.team { flex-direction: row; flex-wrap: wrap; align-items: center; cursor: default; }
 .card.team:hover, .card.team:active { border-color: var(--line); }
@@ -733,19 +739,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---- sharing ---- */
 .prephead { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.headactions { display: flex; gap: .4rem; margin-left: auto; }
-.morebutton { min-width: var(--tap); font-size: 1.3rem; line-height: 1; }
+.menubutton { flex: none; display: grid; place-items: center; width: var(--tap); padding: 0; margin-left: auto; }
 .menubackdrop { position: fixed; inset: 0; z-index: 20; }
 .menu { position: absolute; top: calc(100% + .3rem); right: 0; z-index: 21; display: flex; flex-direction: column; min-width: 12rem; padding: .3rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .15); }
 .menu button { min-height: var(--tap); padding: 0 .8rem; border: none; border-radius: 6px; background: transparent; text-align: left; font-weight: 600; cursor: pointer; }
 .menu button:hover { background: #f2f4f8; }
-.sharebutton { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
-.accessrow {
-    display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap);
-    margin: .6rem 0; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff;
-    color: inherit; text-align: left; cursor: pointer;
-}
-.accessrow .manage { color: var(--accent); font-weight: 600; }
+.menu button small { display: block; font-weight: 400; color: var(--muted); }
+.menu button:disabled { color: var(--muted); background: transparent; cursor: default; }
+.menu button.apart { border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; }
 .sheet.share { max-height: 92vh; }
 .sharetabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: .6rem 0; padding: 3px; border-radius: 10px; background: #eceef1; }
 .sharetabs button { min-height: 2.4rem; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }

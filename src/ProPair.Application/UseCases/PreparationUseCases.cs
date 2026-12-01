@@ -102,7 +102,16 @@ public sealed record CallerView(string Name, PlayerId? Player, bool NonPlaying =
 
 public sealed record PreparationView(
     Preparation Preparation, AccessLevel Access, Tournament Tournament, Participant Own,
-    IReadOnlyList<OpponentView> Opponents, ExitOptions Exit, CallerView? Caller = null);
+    IReadOnlyList<OpponentView> Opponents, ExitOptions Exit, CallerView? Caller = null)
+{
+    /// <summary>The whole team against all opponents.</summary>
+    public RatingProgress Team => RatingProgress.Sum(Opponents.Select(o => o.Team));
+
+    /// <summary>One player's row against all opponents; null when we don't know who is asking.</summary>
+    public RatingProgress? Mine => Opponents.Any(o => o.Mine is not null)
+        ? RatingProgress.Sum(Opponents.Select(o => o.Mine.GetValueOrDefault()))
+        : null;
+}
 
 /// <summary>The ways out of a team for whoever is looking at it.</summary>
 /// <param name="CanDelete">Discard this copy of the preparation, with everybody in it.</param>

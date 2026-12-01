@@ -1,0 +1,17 @@
+@* Progress over all opponents with what is still to rate. *@
+
+<div class="overallbar">
+    <span class="cardhead">
+        <strong>@Label</strong>
+        <span class="progresslabel @(Progress.Complete ? "done" : "")">@(Progress.Complete ? Texts.Preparation.Done : string.Format(Texts.Preparation.Arg0Left, Progress.Total - Progress.Rated))</span>
+    </span>
+    <span class="progress"><span style="width:@(100 * Progress.Rated / Progress.Total)%"></span></span>
+    <span class="muted">@string.Format(Texts.Preparation.Arg0Arg1Rated, Progress.Rated, Progress.Total)</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>With at least one matchup.</summary>
+    [Parameter, EditorRequired] public ProgressDto Progress { get; set; } = default!;
+}

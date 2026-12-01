@@ -31,5 +31,12 @@ public class OverviewTests
         Assert.Equal(new RatingProgress(0, first.Roster.Count), mine.Opponents[0].Mine);
         Assert.Equal(first.Id, team.Opponents[0].Participant.Id);
         Assert.Null(team.Opponents[0].Mine);
+        // overall: one full row against one opponent
+        var size = first.Roster.Count;
+        var others = tournament.Participants.Skip(1).Sum(p => p.Roster.Count);
+        Assert.Equal(new RatingProgress(size, others), mine.Mine);
+        Assert.Equal(new RatingProgress(size, others * own.Roster.Count), mine.Team);
+        Assert.Null(team.Mine);
+        Assert.Equal(mine.Team, team.Team);
     }
 }
