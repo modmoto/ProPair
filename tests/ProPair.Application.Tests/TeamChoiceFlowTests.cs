@@ -138,7 +138,7 @@ public class TeamChoiceFlowTests
         try { await Task.WhenAll(calls); }
         catch (ConflictException) { /* the later ones are told they have a team */ }
 
-        Assert.Single(calls, c => c.IsCompletedSuccessfully);
+        _ = Assert.Single(calls, c => c.IsCompletedSuccessfully);
         Assert.All(calls.Where(c => c.IsFaulted),
             c => Assert.Equal(StartPreparation.AlreadyInATeam, c.Exception!.InnerException!.Message));
         Assert.Single(await _store.ListByMemberAsync(user.Id));

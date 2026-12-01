@@ -60,7 +60,7 @@ internal static class Endpoints
 
         // what can be opened in army lists; the lists travel along, so it fits every view that shows one
         api.MapPost("/rules/lists", async (ListRulesRequest req, AnnotateLists uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(req.Lists.Select(l => new ListRequest(l.ArmyId, l.ListText)).ToList(), ct))
+            (await uc.ExecuteAsync(Input.Each(req.Lists, "lists").Select(l => new ListRequest(l.ArmyId, l.ListText)).ToList(), ct))
             .Select(l => l.ToDto()));
 
         api.MapGet("/tournaments", async (ListTournaments uc, CancellationToken ct) =>
@@ -349,7 +349,7 @@ internal static class Endpoints
 
         pairing.MapPost("/attackers", ([AsParameters] Address at, string opp, string? advice, AttackersRequest req, PlayPairingMove uc, CancellationToken ct) =>
         {
-            if (req.Own.Count != 2 || req.Opponent.Count != 2) throw new DomainException("Two attackers per team are required.");
+            if (req.Own?.Count != 2 || req.Opponent?.Count != 2) throw new DomainException("Two attackers per team are required.");
             return Play(uc, at.Ref, opp, new AttackersMove(new PlayerId(req.Own[0]), new PlayerId(req.Own[1]),
                 new PlayerId(req.Opponent[0]), new PlayerId(req.Opponent[1])), Mode(advice), ct);
         });
@@ -362,7 +362,8 @@ internal static class Endpoints
 
         // local-first clients: send the whole move list whenever the network is there
         pairing.MapPut("/moves", async ([AsParameters] Address at, string opp, SyncMovesRequest req, SyncPairingMoves uc, CancellationToken ct) =>
-            (await uc.ExecuteAsync(at.Ref, opp, req.Moves.Select(m => m.ToDomain()).ToList(), req.HintsShown, ct)).ToDto());
+            (await uc.ExecuteAsync(at.Ref, opp, Input.Each(req.Moves, "moves").Select(m => m.ToDomain()).ToList(),
+                req.HintsShown, ct)).ToDto());
 
         // precomputed round values so the device can recommend offline (?mode=safe|optimal|avoidminus)
         pairing.MapGet("/values", async ([AsParameters] Address at, string opp, string? mode, GetRoundValues uc, CancellationToken ct) =>
@@ -423,7 +424,8 @@ internal static class Endpoints
 
     private const string SeatHeader = "X-Seat";
 
-    private static List<PlayerId> Players(LockInRequest req) => req.Players.Select(p => new PlayerId(p)).ToList();
+    private static List<PlayerId> Players(LockInRequest req) =>
+        Input.Required(req.Players, "players").Select(p => new PlayerId(p)).ToList();
 
     /// <summary>Route and query of every preparation call.</summary>
     private sealed record Address(string Tour, string Team, string? K, Caller Caller)
@@ -436,7 +438,8 @@ internal static class Endpoints
         (await uc.ExecuteAsync(at, opponent, move, mode, ct)).ToDto();
 
     private static IReadOnlyList<IReadOnlyList<PlayerId>> Picks(PracticeRequest req) =>
-        req.Picks.Select(p => (IReadOnlyList<PlayerId>)p.Select(id => new PlayerId(id)).ToList()).ToList();
+        Input.Each(req.Picks, "picks").Select(p => (IReadOnlyList<PlayerId>)p.Select(id => new PlayerId(id)).ToList())
+            .ToList();
 
     /// <summary>?advice=safe|optimal|avoidminus (true = optimal); missing = no recommendations.</summary>
     private static AdviceMode? Mode(string? advice) => advice?.ToLowerInvariant() switch

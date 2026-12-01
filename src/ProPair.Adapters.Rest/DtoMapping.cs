@@ -145,6 +145,8 @@ internal static class DtoMapping
     public static Domain.Pairing.PairingMove ToDomain(this PairingMoveDto m)
     {
         static Domain.Common.PlayerId P(Guid g) => new(g);
+        Input.Required(m.Own, "own");
+        Input.Required(m.Opponent, "opponent");
         return m.Step switch
         {
             "defenders" when m.Own.Count == 1 && m.Opponent.Count == 1 => new Domain.Pairing.DefendersMove(P(m.Own[0]), P(m.Opponent[0])),
