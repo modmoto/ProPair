@@ -34,7 +34,7 @@
 {
     @if (_error is not null) { <p class="error">@_error</p> } else { <p>@Texts.Pairing.Loading</p> }
 }
-else if (_p.IsGuest && !IsOnline)
+else if ((_p.IsGuest || _local?.Refusal is { IsMembersOnly: true }) && !IsOnline)
 {
     <MembersOnly InviteToken="@Key" />
 }
@@ -519,6 +519,7 @@ else
         _p = _local.View;
         if (_listView) ShowLists();
         PrefetchRules();
+        if (local.Refusal is not null) { await ShowRefusalAsync(local.Refusal); return; }
 
         var current = at with { Tournament = _p.TournamentSlug.Length > 0 ? _p.TournamentSlug : Tour };
         if (!_p.IsShowcase)
@@ -630,13 +631,28 @@ else
         ResetPicks();
     }
 
-    private void OnLocalChanged() => _ = InvokeAsync(() =>
+    private void OnLocalChanged() => _ = InvokeAsync(async () =>
     {
+        if (_local?.Refusal is { } refusal)
+        {
+            await ShowRefusalAsync(refusal);
+            StateHasChanged();
+            return;
+        }
         var moved = _p is not null && !_p.Moves.SequenceEqual(_local!.View.Moves);
         _p = _local!.View;
         if (moved) { ResetPicks(); _ = RecomputeAdviceAsync(); }
         StateHasChanged();
     });
+
+    /// <summary>A save was refused, the access is gone: shows what opening the page now would show. When the link
+    /// still lets in as a guest, that is the "pairing needs an account" panel above.</summary>
+    private async Task ShowRefusalAsync(ApiException refusal)
+    {
+        if (refusal.IsMembersOnly) return;
+        _noAccess = true;
+        await Known.ForgetAsync(_at!);
+    }
 
     public void Dispose()
     {
