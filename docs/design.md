@@ -385,10 +385,13 @@ Tactical DDD after Evans/Vernon:
 | 99 | Join page buttons | Not signed in, **Sign in first** is the primary button over the full width and **Join as {team}** the secondary one below; after signing in one is back on the page and taps **Join as**. Signed in there is only **Join as** (primary). Changes 87. |
 | 100 | Leaving icon | **Change team** and **Leave team** share the Tabler icon `door-exit`; the swap arrows looked like the opponent view of the pairing. |
 | 101 | Small wording and layout fixes | Share sheet: "**Whoever** opens it joins the team" (the other languages said that already). Profile: "vs {team}" of a practice matrix stays on one line. Practice: the back link looks like the other back links. Browser tab: matrix, pairing and overview are just "ProPair" while nothing is loaded or without access. |
+| 102 | Pairing tabs and long lists | Stay as they are: the two controls called "Matrix" in the pairing (U3 of the manual test round) and the attacker lists pushing the recommendation down (U4). |
 
 ## Open points
 
-- UX findings of the manual test round: [test-results.md](test-results.md) (plan: [test-plan.md](test-plan.md)).
+- Check the fixes and decisions of the manual test round on the test stage: [test-results.md](test-results.md)
+  (plan: [test-plan.md](test-plan.md)).
+- The back link of the captain quiz admin page ("‹ Profile") still looks unlike the other back links.
 - French rules names (73): ask the owner of the rules repository (`vflam`) to publish the French translation there
   instead of reading it from the New Recruit website. The user checks the translation first.
 - Later: further game systems (36), live sync with SignalR.

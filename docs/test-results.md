@@ -1,8 +1,8 @@
 # Test results: access, claiming, invites, pairing
 
 Run on 1 Dec 2026 against `test.propair.modmoto.dev` (build `7086139`), plan: [test-plan.md](test-plan.md).
-All bugs (B1–B14) were fixed the same day; commit and kind of check are in the table. W1, W2 and U1–U13 are open.
-The fixes are not checked on the test stage yet.
+All bugs (B1–B14) were fixed the same day, W1, W2 and U1–U13 are decided and done; commit and kind of check are in the
+tables. Nothing of it is checked on the test stage yet.
 
 ## How it was tested
 
@@ -33,30 +33,30 @@ All reproduced on the test stage. "What happens" describes the state before the 
 | B13 | Low | X4 | HTTP 500 instead of 400: `pairing/moves` with `moves: null` or a move with `own: null`, practice with `picks: null`. | Endpoints, DTO mapping | – | `fde606e` | by hand with curl against the local API |
 | B14 | Low | C8 | The API accepts "That's us" for a team without players (the button is off); pairing then fails with "needs at least 3 players". | `StartPreparation` | – | `0b0443e` | test |
 
-## To decide (works as built)
+## To decide (decided)
 
-| # | Case | Observation |
-|---|------|-------------|
-| W1 | P9 | A second device of the same team never updates while open and shows "Saved"; its next move silently replaces the other's. `LocalPairing.RefreshAsync` is never called. |
-| W2 | O10 | Anyone with the online link can take the seat anonymously, also a guest of the host team on another browser (decision 87). |
+| # | Case | Observation | Decision | Done in | Checked |
+|---|------|-------------|----------|---------|---------|
+| W1 | P9 | A second device of the same team never updates while open and shows "Saved"; its next move silently replaces the other's. `LocalPairing.RefreshAsync` is never called. | Whoever saves first wins; the other is asked: take the new state or overwrite (92) | `df42cac`, `8295dcf` | tests; by hand at 375px in the demo (English, German): refused, refused again, reload, offline, lost answer, both choices. Not tried: steps that no longer fit new lists, an online result taking over in the UI, offline reload (PWA) |
+| W2 | O10 | Anyone with the online link can take the seat anonymously, also a guest of the host team on another browser (decision 87). | Stays as it is (87, 93) | – | – |
 
 ## UX findings (your call)
 
-| # | Finding | Screenshot |
-|---|---------|------------|
-| U1 | ★ / % badges cover our players' names in the pairing; in later rounds only "A", "La", "Ta" stay readable. | [01](test-results/ux/01-pairing-tips-cover-names.jpg) [03](test-results/ux/03-pairing-tip-hides-name-after-round-1.jpg) [05](test-results/ux/05-round-3-names-unreadable.jpg) |
-| U2 | Overview: all opponents locked until "Who are you?" is answered (also in the demo, just to look). | [02](test-results/ux/02-overview-locked-until-who-am-i.jpg) |
-| U3 | Pairing has two tabs called "Matrix": Matrix · Pairing · Online and Matrix · Lists below. | [01](test-results/ux/01-pairing-tips-cover-names.jpg) |
-| U4 | Once their attackers are known, two long lists push the recommendation far down. | [04](test-results/ux/04-attacker-lists-push-recommendation-down.jpg) |
-| U5 | Online: the confirm bar does not name the current selection before the final "Confirm"; tournament and matchup are cut off. | [14](test-results/ux/14-confirm-bar-without-selection-title-truncated.jpg) |
-| U6 | Online without matrix: the bottom bar sits in mid screen when the content is short. | [20](test-results/ux/20-simple-view-bar-not-at-bottom.jpg) |
-| U7 | A dead online link shows only the message, no button to go on. | [23](test-results/ux/23-dead-online-link-no-way-on.jpg) |
-| U8 | Join page: "Join as …" and "Sign in" are equally prominent. | [22](test-results/ux/22-join-page-two-primary-buttons.jpg) |
-| U9 | "Change team" (deletes) is a swap icon, much like the opponent-view button of the pairing. | [10](test-results/ux/10-account-b-got-player-of-previous-user.jpg) |
-| U10 | Share sheet wording: "Who opens it joins the team" → "Whoever opens it …". | [21](test-results/ux/21-share-sheet-wording.jpg) |
-| U11 | Profile: "vs" of a practice matrix is on a line of its own. | [07](test-results/ux/07-profile-practice-vs-on-own-line.jpg) |
-| U12 | Practice: "‹ Profile" looks unlike the other back links. | [16](test-results/ux/16-practice-back-link-style.jpg) |
-| U13 | Browser tab title is "Pairing – vs" on "No access". | – |
+| # | Finding | Screenshot | Decision | Done in | Checked |
+|---|---------|------------|----------|---------|---------|
+| U1 | ★ / % badges cover our players' names in the pairing; in later rounds only "A", "La", "Ta" stay readable. | [01](test-results/ux/01-pairing-tips-cover-names.jpg) [03](test-results/ux/03-pairing-tip-hides-name-after-round-1.jpg) [05](test-results/ux/05-round-3-names-unreadable.jpg) | Top right, percentage only, small ★ where there is none (94) | `e7b2568` | by hand at 375px: demo 8v8 down to the last choice, Avoid minus and Play safe |
+| U2 | Overview: all opponents locked until "Who are you?" is answered (also in the demo, just to look). | [02](test-results/ux/02-overview-locked-until-who-am-i.jpg) | Never locked; "Who are you?" also below the matrix (95) | `1d872e0` | by hand at 375px in the demo, not signed in; signed in not tried |
+| U3 | Pairing has two tabs called "Matrix": Matrix · Pairing · Online and Matrix · Lists below. | [01](test-results/ux/01-pairing-tips-cover-names.jpg) | Stays as it is (102) | – | – |
+| U4 | Once their attackers are known, two long lists push the recommendation far down. | [04](test-results/ux/04-attacker-lists-push-recommendation-down.jpg) | Stays as it is (102) | – | – |
+| U5 | Online: the confirm bar does not name the current selection before the final "Confirm"; tournament and matchup are cut off. | [14](test-results/ux/14-confirm-bar-without-selection-title-truncated.jpg) | The confirm button names the selection (96); the cut-off title stays | `ad2077a` | by hand at 375px: defender, two attackers with a long name |
+| U6 | Online without matrix: the bottom bar sits in mid screen when the content is short. | [20](test-results/ux/20-simple-view-bar-not-at-bottom.jpg) | On phones the bar sits at the bottom of the screen (97) | `0f76f21` | by hand at 375px with short and long content; desktop unchanged |
+| U7 | A dead online link shows only the message, no button to go on. | [23](test-results/ux/23-dead-online-link-no-way-on.jpg) | Back to overview / To the start page (98) | `9c832e5` | by hand at 375px: link recreated while open, old link opened again, unknown code |
+| U8 | Join page: "Join as …" and "Sign in" are equally prominent. | [22](test-results/ux/22-join-page-two-primary-buttons.jpg) | Sign in first (primary), Join as (secondary) (99) | `e9631b1` | by hand at 375px, not signed in; signed in not tried |
+| U9 | "Change team" (deletes) is a swap icon, much like the opponent-view button of the pairing. | [10](test-results/ux/10-account-b-got-player-of-previous-user.jpg) | Tabler `door-exit` (100) | `a678384` | icon only looked at by putting its shapes into a demo page (the buttons need a sign-in) |
+| U10 | Share sheet wording: "Who opens it joins the team" → "Whoever opens it …". | [21](test-results/ux/21-share-sheet-wording.jpg) | "Whoever opens it …"; the other languages said that already (101) | `626ab81` | text change, not looked at |
+| U11 | Profile: "vs" of a practice matrix is on a line of its own. | [07](test-results/ux/07-profile-practice-vs-on-own-line.jpg) | One line (101) | `334ea00` | by hand at 375px, made-up profile data, sign-in check lifted locally |
+| U12 | Practice: "‹ Profile" looks unlike the other back links. | [16](test-results/ux/16-practice-back-link-style.jpg) | Like the other back links (101) | `ec7c9f4` | by hand at 375px, signed out |
+| U13 | Browser tab title is "Pairing – vs" on "No access". | – | "ProPair" while nothing is loaded or without access (101) | `122f7e0` | by hand: No access on matrix and pairing, loaded pages |
 
 ## Result per case
 
@@ -106,10 +106,15 @@ B1 was reproduced in the domain: 5v5, rows `[+2 +2 0 -2 -1] [-2 0 -1 0 -2]
 [+2 0 -2 -1 -1] [0 0 0 0 0] [+2 +2 +2 +2 +2]`, Play safe, first defender: three picks have a path worth −64
 (weighted) although the pick is worth −73.
 
+With W1 398 tests pass. `The_list_sent_last_replaces_what_another_device_entered` became
+`Whoever_saves_first_wins_and_the_other_gets_the_stored_pairing`; further new tests in `PairingFlowTests`,
+`OnlinePairingFlowTests` and `PairingOutboxTests`.
+
 Gaps that need new test infrastructure:
 
 - **REST layer** (status codes, B13, what a response reveals such as the hidden pick, `X-Seat`): no tests.
-- **Web logic** (`LocalPairing` B2/B4, `OnlineSession`, page logic B3/B7/B9): no tests.
+- **Web logic** (`LocalPairing` B2/B4/W1 – the outbox rules themselves are tested in the domain –, `OnlineSession`, page
+  logic B3/B7/B9 and U1–U13): no tests.
 - **Concurrency** (B6, O17): the in-memory repositories do not check versions.
 
 ## Left on the test stage
