@@ -27,5 +27,4 @@
   <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Tu as rejoint sur un autre appareil en étant connecté ? Connecte-toi ici aussi.</value></data>
   <data name="LinkClaimed" xml:space="preserve"><value>Lien pris (sans connexion)</value></data>
   <data name="LinkClaimedByArg0" xml:space="preserve"><value>Lien pris par {0}</value></data>
-  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Personne d’autre ne peut rejoindre avec.</value></data>
 </root>

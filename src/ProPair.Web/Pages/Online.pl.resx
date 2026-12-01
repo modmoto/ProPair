@@ -27,5 +27,4 @@
   <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Dołączyłeś na innym urządzeniu po zalogowaniu? Zaloguj się także tutaj.</value></data>
   <data name="LinkClaimed" xml:space="preserve"><value>Link zajęty (bez logowania)</value></data>
   <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link zajęty przez: {0}</value></data>
-  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Nikt inny nie może z nim dołączyć.</value></data>
 </root>

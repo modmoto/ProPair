@@ -866,8 +866,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.invite-flyout input { width: 100%; box-sizing: border-box; min-height: var(--tap); font-size: 16px; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 8px; margin-top: .6rem; }
 .sheet.invite-flyout .actions { display: flex; gap: .5rem; margin-top: .6rem; }
 .sheet.invite-flyout .actions .btn { flex: 1; min-height: var(--tap); }
-.sheet.invite-flyout .claim { margin: .8rem 0 .2rem; }
-.sheet.invite-flyout .claim + .muted { margin: 0 0 .2rem; font-size: .85rem; }
+.sheet.invite-flyout .claim { margin: .8rem 0 0; }
 .join .btn { min-height: var(--tap); }
 .join .btn.wide { width: 100%; font-weight: 700; }
 .join .muted { font-size: .85rem; }

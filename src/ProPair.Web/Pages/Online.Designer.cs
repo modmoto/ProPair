@@ -265,14 +265,5 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("LinkClaimedByArg0", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nobody else can join with it..
-        /// </summary>
-        internal static string NobodyElseCanJoinWithIt {
-            get {
-                return ResourceManager.GetString("NobodyElseCanJoinWithIt", resourceCulture);
-            }
-        }
     }
 }

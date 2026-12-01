@@ -27,5 +27,4 @@
   <data name="ClaimedItYourselfElsewhereSignIn" xml:space="preserve"><value>Selbst angemeldet auf einem anderen Gerät beigetreten? Dann melde dich auch hier an.</value></data>
   <data name="LinkClaimed" xml:space="preserve"><value>Link vergeben (ohne Anmeldung)</value></data>
   <data name="LinkClaimedByArg0" xml:space="preserve"><value>Link vergeben an {0}</value></data>
-  <data name="NobodyElseCanJoinWithIt" xml:space="preserve"><value>Niemand sonst kann damit beitreten.</value></data>
 </root>
