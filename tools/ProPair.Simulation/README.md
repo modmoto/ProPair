@@ -7,7 +7,8 @@ each result with a hidden "true" matrix. Not part of the app or the Docker image
 dotnet run -c Release --project tools/ProPair.Simulation -- 2000 0,0.25,0.5 1
 ```
 
-Arguments: number of random matrices per noise level, noise levels, seed.
+Arguments: number of random matrices per noise level, noise levels, seed. The same arguments give the same matrices in
+every run, so two versions of a strategy can be compared on the same games.
 
 ## Model
 
@@ -26,23 +27,41 @@ the difference to *Best average*).
 Strategies: *Play safe*, *Best average*, *Avoid minus* (the app's modes), *Safe R1 / R1-2, then average* (play safe in
 the first rounds, best average afterwards), *Random* (baseline).
 
-## Results (30 Nov 2026, 2000 matrices per noise level)
+## Results (1 Dec 2026, 2000 matrices per noise level, with the tie-break)
 
-Full tables: [results-2026-11-30.md](results-2026-11-30.md). Averaged over all four opponent strategies:
+Full tables: [results-2026-12-01.md](results-2026-12-01.md). Averaged over all four opponent strategies:
 
 | Our strategy | Noise 0: points / "-" / "0/-" | Noise 0.25 | Noise 0.5 |
 |---|---|---|---|
-| Play safe | +0.46 / 0.13 / 1.90 | +0.61 / 0.16 / 2.02 | +0.65 / 0.15 / 2.14 |
-| Best average | **+1.54** / 0.38 / 1.38 | **+1.43** / 0.39 / 1.57 | **+1.20** / 0.37 / 1.72 |
-| Avoid minus | +1.42 / 0.22 / 1.48 | +1.36 / 0.27 / 1.68 | **+1.20** / 0.27 / 1.82 |
-| Safe R1, then average | +0.99 / 0.31 / 1.62 | +1.03 / 0.30 / 1.76 | +0.89 / 0.31 / 1.92 |
-| Safe R1-2, then average | +0.56 / 0.22 / 1.82 | +0.65 / 0.24 / 1.94 | +0.64 / 0.23 / 2.07 |
-| Random | −3.69 / 1.56 / 2.39 | −3.30 / 1.55 / 2.24 | −3.01 / 1.55 / 2.08 |
+| Play safe | +0.42 / 0.11 / 1.94 | +0.37 / 0.16 / 2.10 | +0.57 / 0.16 / 2.15 |
+| Best average | **+1.68** / 0.34 / 1.39 | **+1.39** / 0.38 / 1.59 | +1.21 / 0.36 / 1.73 |
+| Avoid minus | +1.60 / 0.19 / 1.45 | +1.28 / 0.28 / 1.67 | **+1.25** / 0.26 / 1.80 |
+| Safe R1, then average | +1.06 / 0.25 / 1.64 | +0.87 / 0.28 / 1.83 | +0.85 / 0.27 / 1.95 |
+| Safe R1-2, then average | +0.55 / 0.18 / 1.88 | +0.47 / 0.22 / 2.01 | +0.57 / 0.21 / 2.11 |
+| Random | −3.56 / 1.52 / 2.36 | −3.34 / 1.57 / 2.21 | −3.03 / 1.55 / 2.09 |
 
-- *Best average* brings the most points at every noise level; the lead shrinks as the matrices differ more.
-- *Play safe* has the fewest `-` games (about 0.15 instead of 0.38) but pays with more `0/-` and fewer plus games:
-  about 1 point less per pairing (0.6 at noise 0.5).
-- *Avoid minus* keeps almost all points and has about 30 % fewer `-` games; at noise 0.5 it is as good as
+- *Best average* brings the most points at noise 0 and 0.25; the lead shrinks as the matrices differ more.
+- *Play safe* has the fewest `-` games (0.11–0.16 instead of 0.34–0.38) but pays with more `0/-` and fewer plus games:
+  about 1.3 / 1.0 / 0.6 points less per pairing.
+- *Avoid minus* gives up at most about 0.1 points and has 26–44 % fewer `-` games; at noise 0.5 it is level with
   *Best average* in points.
 - Caveat: points are the plain rating sum. If a `-` costs more than twice a `0/-` in real game points, the safer
   strategies look better than here.
+
+### Effect of the tie-break (decision 15b)
+
+Same matrices, once with the advisor before the tie-break. Points / "-" games, without → with:
+
+| Our strategy | Noise 0 | Noise 0.25 | Noise 0.5 |
+|---|---|---|---|
+| Play safe | +0.54 → +0.42 / 0.12 → 0.11 | +0.51 → +0.37 / 0.16 → 0.16 | +0.63 → +0.57 / 0.17 → 0.16 |
+| Best average | +1.64 → +1.68 / 0.36 → 0.34 | +1.37 → +1.39 / 0.39 → 0.38 | +1.23 → +1.21 / 0.37 → 0.36 |
+| Avoid minus | +1.53 → +1.60 / 0.21 → 0.19 | +1.29 → +1.28 / 0.28 → 0.28 | +1.21 → +1.25 / 0.28 → 0.26 |
+
+- *Best average* and *Avoid minus*: points change by less than 0.1, `-` games stay or get slightly fewer.
+- *Play safe*: 0.06–0.14 points less with practically the same `-` games. Likely reason (not tested on its own): among
+  equally safe options the minus left over now ranks before the best-average value, which ordered them before.
+- Both teams use the same version within a run, so the opponent changes too. No standard error was computed for the
+  differences between the two runs.
+
+The earlier run of 30 Nov 2026 ([results-2026-11-30.md](results-2026-11-30.md)) used other matrices.

@@ -52,15 +52,24 @@ foreach (var noise in noises)
     var done = 0;
     Parallel.For(0, samples, i =>
     {
-        var world = World.Create(players, noise, new Random(HashCode.Combine(seed, i, noise)));
+        var world = World.Create(players, noise, new Random(Seed(seed, i, BitConverter.DoubleToInt64Bits(noise))));
         var cache = new SessionCache(world);
         for (var a = 0; a < ours.Length; a++)
         for (var b = 0; b < theirs.Length; b++)
-            results[i, a, b] = world.Play(ours[a], theirs[b], cache, new Random(HashCode.Combine(seed, i, a, b)));
+            results[i, a, b] = world.Play(ours[a], theirs[b], cache, new Random(Seed(seed, i, a, b)));
         var n = Interlocked.Increment(ref done);
         if (n % 25 == 0) Console.Error.WriteLine($"  noise {noise}: {n}/{samples} ({watch.Elapsed:mm\\:ss})");
     });
     Report.Print(noise, samples, ours, theirs, results, watch.Elapsed);
+}
+
+// the same arguments give the same matrices in every run (HashCode.Combine differs from process to process), so two
+// versions of a strategy can be compared on the same games
+static int Seed(params long[] parts)
+{
+    var hash = 14695981039346656037UL; // FNV-1a
+    foreach (var part in parts) hash = unchecked((hash ^ (ulong)part) * 1099511628211UL);
+    return unchecked((int)(hash ^ (hash >> 32)));
 }
 
 /// <summary>One pairing's outcome, in true ratings.</summary>
