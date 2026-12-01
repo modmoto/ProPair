@@ -39,6 +39,11 @@ internal static class VersionedSave
     }
 }
 
+internal sealed class DatabaseReset(MongoContext db) : IDatabaseReset
+{
+    public Task WipeAsync(CancellationToken ct = default) => db.WipeAsync(ct);
+}
+
 internal sealed class TeamRepository(MongoContext db) : ITeamRepository
 {
     public async Task<Team?> GetAsync(TeamId id, CancellationToken ct = default) =>

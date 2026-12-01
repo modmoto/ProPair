@@ -11,10 +11,12 @@ namespace ProPair.Adapters.Mongo.Jobs;
 /// <summary>Hangfire jobs live in our Mongo database (collections prefixed "hangfire"). API and sync process share it.</summary>
 public static class ProPairJobStorage
 {
+    internal const string Prefix = "hangfire";
+
     public static MongoStorage Create(MongoOptions options) =>
         new(new MongoClient(options.ConnectionString), options.Database, new MongoStorageOptions
         {
-            Prefix = "hangfire",
+            Prefix = Prefix,
             MigrationOptions = new MongoMigrationOptions
             {
                 MigrationStrategy = new StartOverMigrationStrategy(),
@@ -32,4 +34,14 @@ internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
         jobs.Enqueue<TournamentSyncJob>(j => j.SyncOneAsync(externalId));
 
     public void RequestUpcomingSync() => jobs.Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync());
+
+    public void RequestFullSync()
+    {
+        // rules first: quick, and there is only one worker
+        jobs.Enqueue<RulesSyncJob>(j => j.SyncAsync());
+        jobs.Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync());
+        RequestUpcomingSync();
+    }
+
+    public void RequestDatabaseReset() => jobs.Enqueue<ResetDatabaseJob>(j => j.RunAsync());
 }

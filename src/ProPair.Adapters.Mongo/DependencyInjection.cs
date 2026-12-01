@@ -11,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddSingleton(options);
         services.AddSingleton<MongoContext>();
+        services.AddScoped<IDatabaseReset, DatabaseReset>();
         services.AddScoped<ITeamRepository, TeamRepository>();
         services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<IPreparationRepository, PreparationRepository>();

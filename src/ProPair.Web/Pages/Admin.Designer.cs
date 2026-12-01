@@ -184,5 +184,50 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Database.
+        /// </summary>
+        internal static string Database {
+            get {
+                return ResourceManager.GetString("Database", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deletes everything stored, for all users: teams, ratings, notes, pairings and quiz answers. Then syncs again..
+        /// </summary>
+        internal static string DeletesEverythingAndSyncsAgain {
+            get {
+                return ResourceManager.GetString("DeletesEverythingAndSyncsAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset database.
+        /// </summary>
+        internal static string ResetDatabase {
+            get {
+                return ResourceManager.GetString("ResetDatabase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset the database? This cannot be undone..
+        /// </summary>
+        internal static string ResetTheDatabaseThisCannotBeUndone {
+            get {
+                return ResourceManager.GetString("ResetTheDatabaseThisCannotBeUndone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string Cancel {
+            get {
+                return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
     }
 }

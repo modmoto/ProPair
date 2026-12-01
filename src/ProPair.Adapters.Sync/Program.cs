@@ -1,9 +1,11 @@
 using Hangfire;
 using ProPair.Adapters.Mongo;
+using ProPair.Adapters.Mongo.Jobs;
 using ProPair.Adapters.NewRecruit;
 using ProPair.Adapters.NewRecruit.Api;
 using ProPair.Adapters.Sync;
 using ProPair.Application;
+using ProPair.Application.Ports;
 using ProPair.Application.UseCases;
 
 // Separate process: pulls New Recruit into our database with Hangfire. The API only enqueues.
@@ -49,16 +51,14 @@ app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rules", j => j.SyncAsync(), Cron.Daily(4));
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rule-names", j => j.SyncForeignNamesAsync(), Cron.Daily(4));
+// never by itself: listed so it can be triggered in the dashboard (and on /admin)
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<ResetDatabaseJob>("reset-database", j => j.RunAsync(), Cron.Never());
 
 // and once right after a deployment, so a new or wiped database has data at once
 // (not while developing: New Recruit logs every call)
 if (!app.Environment.IsDevelopment())
-{
-    // rules first: quick, and there is only one worker
-    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<RulesSyncJob>(j => j.SyncAsync());
-    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync());
-    app.Services.GetRequiredService<IBackgroundJobClient>().Enqueue<TournamentSyncJob>(j => j.SyncUpcomingAsync());
-}
+    app.Services.GetRequiredService<ISyncQueue>().RequestFullSync();
 
 // Dashboard: local requests only (Hangfire default) – an admin UI with login comes later.
 app.MapHangfireDashboard("/hangfire");

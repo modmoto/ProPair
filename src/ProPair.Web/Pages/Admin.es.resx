@@ -18,4 +18,9 @@
   <data name="OpenCaptainQuiz" xml:space="preserve"><value>Abrir quiz de capitanes</value></data>
   <data name="Queued" xml:space="preserve"><value>En cola.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Sin conexión.</value></data>
+  <data name="Database" xml:space="preserve"><value>Base de datos</value></data>
+  <data name="DeletesEverythingAndSyncsAgain" xml:space="preserve"><value>Borra todos los datos de todos los usuarios: equipos, valoraciones, notas, emparejamientos y respuestas del quiz. Después vuelve a sincronizar.</value></data>
+  <data name="ResetDatabase" xml:space="preserve"><value>Restablecer base de datos</value></data>
+  <data name="ResetTheDatabaseThisCannotBeUndone" xml:space="preserve"><value>¿Restablecer la base de datos? No se puede deshacer.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

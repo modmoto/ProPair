@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 using ProPair.Adapters.Mongo.Documents;
+using ProPair.Adapters.Mongo.Jobs;
 
 namespace ProPair.Adapters.Mongo;
 
@@ -20,9 +21,11 @@ internal sealed class MongoContext
         BsonSerializer.TryRegisterSerializer(new DecimalSerializer(BsonType.Decimal128));
     }
 
+    private readonly IMongoDatabase _db;
+
     public MongoContext(MongoOptions options)
     {
-        var db = new MongoClient(options.ConnectionString).GetDatabase(options.Database);
+        var db = _db = new MongoClient(options.ConnectionString).GetDatabase(options.Database);
         Teams = db.GetCollection<TeamDoc>("teams");
         Tournaments = db.GetCollection<TournamentDoc>("tournaments");
         Preparations = db.GetCollection<PreparationDoc>("preparations");
@@ -47,6 +50,19 @@ internal sealed class MongoContext
     public IMongoCollection<QuizInviteDoc> QuizInvites { get; }
     public IMongoCollection<RulesDoc> Rules { get; }
     public IMongoCollection<ForeignNamesDoc> ForeignNames { get; }
+
+    /// <summary>
+    /// Drops every collection, also those of earlier versions, and sets up the indexes again. The job storage stays
+    /// (dropping the database would take the running job with it).
+    /// </summary>
+    public async Task WipeAsync(CancellationToken ct = default)
+    {
+        var names = await (await _db.ListCollectionNamesAsync(cancellationToken: ct)).ToListAsync(ct);
+        foreach (var name in names.Where(n => !n.StartsWith(ProPairJobStorage.Prefix + ".", StringComparison.Ordinal)
+                                              && !n.StartsWith("system.", StringComparison.Ordinal)))
+            await _db.DropCollectionAsync(name, ct);
+        await EnsureIndexesAsync();
+    }
 
     /// <summary>Databases from before decision 76 still allow only one preparation per team and tournament.</summary>
     private async Task DropOneCopyPerTeamAsync()

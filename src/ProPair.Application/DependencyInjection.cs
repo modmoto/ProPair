@@ -43,6 +43,8 @@ public static class DependencyInjection
         services.AddScoped<GetStartPage>();
         services.AddScoped<PinTournament>();
         services.AddScoped<RequestUpcomingSync>();
+        services.AddScoped<RequestDatabaseReset>();
+        services.AddScoped<ResetDatabase>();
         services.AddScoped<SetCellNote>();
         services.AddScoped<GetCellHistory>();
         services.AddScoped<SetPlayerNote>();

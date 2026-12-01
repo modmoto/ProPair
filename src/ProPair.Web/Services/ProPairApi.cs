@@ -71,6 +71,9 @@ public sealed class ProPairApi(HttpClient http)
 
     public async Task RequestUpcomingSyncAsync() => await EnsureAsync(await http.PostAsync("api/admin/sync", null));
 
+    public async Task RequestDatabaseResetAsync() =>
+        await EnsureAsync(await http.PostAsync("api/admin/reset-database", null));
+
     public async Task OpenDashboardSessionAsync() =>
         await EnsureAsync(await http.PostAsync("api/admin/dashboard-session", null));
 

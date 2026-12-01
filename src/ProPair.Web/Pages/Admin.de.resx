@@ -18,4 +18,9 @@
   <data name="OpenCaptainQuiz" xml:space="preserve"><value>Kapitän-Quiz öffnen</value></data>
   <data name="Queued" xml:space="preserve"><value>In die Warteschlange gestellt.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
+  <data name="Database" xml:space="preserve"><value>Datenbank</value></data>
+  <data name="DeletesEverythingAndSyncsAgain" xml:space="preserve"><value>Löscht alles Gespeicherte aller Nutzer: Teams, Bewertungen, Notizen, Pairings und Quiz-Antworten. Danach wird neu synchronisiert.</value></data>
+  <data name="ResetDatabase" xml:space="preserve"><value>Datenbank zurücksetzen</value></data>
+  <data name="ResetTheDatabaseThisCannotBeUndone" xml:space="preserve"><value>Datenbank zurücksetzen? Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
 </root>

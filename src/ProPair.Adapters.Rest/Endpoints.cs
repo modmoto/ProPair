@@ -187,6 +187,13 @@ internal static class Endpoints
             return Results.Accepted();
         });
 
+        // everything stored is thrown away, then synced again
+        admin.MapPost("/reset-database", (RequestDatabaseReset uc) =>
+        {
+            uc.Execute();
+            return Results.Accepted();
+        });
+
         // captain quiz links: one per person, with progress; export of all answers as JSON
         admin.MapPost("/quiz", async (CreateQuizInviteRequest req, CreateQuizInvite uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(req.Name, ct)).ToDto());

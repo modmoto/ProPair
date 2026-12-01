@@ -34,6 +34,23 @@ else
     <h2>@Texts.Admin.CaptainQuiz</h2>
     <p class="muted">@Texts.Admin.LinksForStrongCaptainsToAnswerPairingSituations</p>
     <a class="btn" href="@Routes.AdminQuiz">@Texts.Admin.OpenCaptainQuiz</a>
+
+    <h2>@Texts.Admin.Database</h2>
+    <p class="muted">@Texts.Admin.DeletesEverythingAndSyncsAgain</p>
+    @if (!_confirmReset)
+    {
+        <button class="btn danger" disabled="@_busy" @onclick="AskReset">@Texts.Admin.ResetDatabase</button>
+    }
+    else
+    {
+        <div class="confirm">
+            <span>@Texts.Admin.ResetTheDatabaseThisCannotBeUndone</span>
+            <div class="buttons">
+                <button class="btn danger" disabled="@_busy" @onclick="ResetAsync">@Texts.Admin.ResetDatabase</button>
+                <button class="btn" disabled="@_busy" @onclick="() => _confirmReset = false">@Texts.Admin.Cancel</button>
+            </div>
+        </div>
+    }
 }
 
 @if (_message is not null)
@@ -47,6 +64,7 @@ else
     private bool _admin;
     private bool _busy;
     private string? _message;
+    private bool _confirmReset;
 
 
     protected override async Task OnInitializedAsync()
@@ -60,6 +78,19 @@ else
     private Task SyncAsync() => RunAsync(async () =>
     {
         await Api.RequestUpcomingSyncAsync();
+        _message = Texts.Admin.Queued;
+    });
+
+    private void AskReset()
+    {
+        _message = null;
+        _confirmReset = true;
+    }
+
+    private Task ResetAsync() => RunAsync(async () =>
+    {
+        await Api.RequestDatabaseResetAsync();
+        _confirmReset = false;
         _message = Texts.Admin.Queued;
     });
 

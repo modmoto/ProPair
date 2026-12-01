@@ -158,6 +158,8 @@ public class SyncTournamentsTests
         public List<string> Requested { get; } = [];
         public void RequestTournamentSync(string externalId) => Requested.Add(externalId);
         public void RequestUpcomingSync() => Requested.Add("*");
+        public void RequestFullSync() => Requested.Add("full");
+        public void RequestDatabaseReset() => Requested.Add("reset");
     }
 
     private static SourcePlayer Member(string name, string list) =>
