@@ -77,7 +77,7 @@ else
             @foreach (var own in _matrix.Own.Players)
             {
                 var isMe = own.Id == _me?.Id;
-                <tr class="@(isMe ? "me" : "") @(_shown == own ? "line-on" : "")">
+                <tr class="@(isMe ? "me" : "")">
                     <th class="row">
                         <button class="@(_shown == own ? "active" : "") @(HasPlayerNote(own.Id) ? "has-note" : "")"
                                 title="@Texts.Matrix.ListNote" @onclick="() => ShowOwn(own)">
@@ -91,7 +91,7 @@ else
                         var open = _sheet == (own.Id, opp.Id);
                         var current = isMe && _shown is null && CurrentOpp == opp;
                         <td style="background:@(level?.Color ?? "transparent")"
-                            class="@(_cellNotes.ContainsKey((own.Id, opp.Id)) ? "has-note" : "") @(open ? "sheet-open" : "") @(current ? "current" : "") @(_shown is null && CurrentOpp == opp ? "col-on" : "")">
+                            class="@(_cellNotes.ContainsKey((own.Id, opp.Id)) ? "has-note" : "") @(open ? "sheet-open" : "") @(current ? "current" : "")">
                             <button class="cellbtn" aria-label="@(HasAuthor ? Texts.Matrix.Rate : Texts.Matrix.Show) @own.Name @Texts.Matrix.Vs @opp.Name"
                                     @onclick="() => _sheet = (own.Id, opp.Id)">@level?.Label</button>
                         </td>
