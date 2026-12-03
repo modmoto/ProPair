@@ -2,7 +2,7 @@
 
 <section class="featured">
     <div class="featured-head">
-        <small>@(Featured.IsPinned ? Texts.FeaturedTeam.PINNED : Texts.FeaturedTeam.NEXTUPMOSTURGENT)</small>
+        <small>@(Featured.IsPinned ? Texts.FeaturedTeam.PinnedBadge : Texts.FeaturedTeam.NEXTUPMOSTURGENT)</small>
         <button class="pin @(Featured.IsPinned ? "on" : "")" aria-pressed="@Featured.IsPinned" disabled="@Busy" @onclick="OnTogglePin">
             <PinIcon /> @(Featured.IsPinned ? Texts.FeaturedTeam.Pinned : Texts.FeaturedTeam.Pin)
         </button>

@@ -62,9 +62,9 @@ namespace ProPair.Web.Texts {
         /// <summary>
         ///   Looks up a localized string similar to PINNED.
         /// </summary>
-        internal static string PINNED {
+        internal static string PinnedBadge {
             get {
-                return ResourceManager.GetString("PINNED", resourceCulture);
+                return ResourceManager.GetString("PinnedBadge", resourceCulture);
             }
         }
         
