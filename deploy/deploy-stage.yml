@@ -1,0 +1,60 @@
+parameters:
+  - name: name
+    type: string
+  - name: environment
+    type: string
+  - name: envFile
+    type: string
+  - name: groups
+    type: object
+    default: []
+  - name: condition
+    type: string
+    default: succeeded()
+
+stages:
+  - stage: Deploy_${{ parameters.name }}
+    displayName: Deploy ${{ parameters.name }}
+    condition: ${{ parameters.condition }}
+    variables:
+      - ${{ each group in parameters.groups }}:
+        - group: ${{ group }}
+      - name: TARGET_FOLDER
+        value: /usr/local/release-compose/pro-pair/${{ parameters.name }}
+    jobs:
+      - deployment: deploy
+        pool:
+          vmImage: "ubuntu-latest"
+        environment: ${{ parameters.environment }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: CopyFilesOverSSH@0
+                  displayName: 'Copy compose and env files'
+                  inputs:
+                    sshEndpoint: HetziPrivate
+                    sourceFolder: '$(Pipeline.Workspace)/docker-compose'
+                    contents: '**'
+                    targetFolder: '$(TARGET_FOLDER)'
+                    overwrite: true
+                    flattenFolders: true
+
+                - task: SSH@0
+                  displayName: 'docker-compose pull and up'
+                  inputs:
+                    sshEndpoint: HetziPrivate
+                    runOptions: inline
+                    failOnStdErr: false
+                    inline: |
+                      set -e
+                      exec 2>&1
+                      cd $(TARGET_FOLDER)
+                      set -a
+                      . ./${{ parameters.envFile }}
+                      set +a
+                      export TAG='$(Build.BuildId)'
+                      export DB_SECRET='$(DB_SECRET)'
+                      export NEW_RECRUIT_PASSWORD='$(NEW_RECRUIT_PASSWORD)'
+                      docker-compose pull
+                      docker-compose up -d

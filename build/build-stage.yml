@@ -1,0 +1,55 @@
+stages:
+  - stage: Build
+    jobs:
+      - job: build_and_test
+        pool:
+          vmImage: "ubuntu-latest"
+
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              packageType: 'sdk'
+              version: '11.0.x'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'restore'
+            inputs:
+              command: 'restore'
+              feedsToUse: 'select'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'build'
+            inputs:
+              command: 'build'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'unit tests'
+            inputs:
+              command: 'test'
+              projects: '**/*Tests.csproj'
+
+          - task: Docker@2
+            displayName: 'docker build and push'
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+            inputs:
+              containerRegistry: 'official-docker-modmoto'
+              repository: 'modmoto/pro-pair'
+              command: 'buildAndPush'
+              Dockerfile: '**/Dockerfile'
+              buildContext: '.'
+              tags: |
+                $(Build.BuildID)
+                latest
+
+          - task: CopyFiles@2
+            displayName: publish docker-compose and env files
+            inputs:
+              contents: |
+                **/*docker-compose.yml
+                deploy/*.env
+              targetFolder: $(Build.ArtifactStagingDirectory)
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)
+              artifact: 'docker-compose'
