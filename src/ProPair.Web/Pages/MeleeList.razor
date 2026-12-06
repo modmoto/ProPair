@@ -47,7 +47,7 @@ else
                 <button class="btn" @onclick="() => _step = Step.Opponent">@Texts.MeleeCompare.Back</button>
                 break;
             case Step.Own:
-                <button class="btn" @onclick="() => _step = Step.PickOwn">@Texts.MeleeCompare.Back</button>
+                <button class="btn" @onclick="BackFromOwn">@Texts.MeleeCompare.Back</button>
                 <span>@Texts.MeleeCompare.Mine: @string.Format(Texts.MeleeCompare.SelectedArg0, _ownLines.Count)</span>
                 <button class="btn primary" disabled="@(_ownLines.Count == 0)" @onclick="ShowAsync">@Texts.MeleeCompare.ShowResult</button>
                 break;
@@ -126,10 +126,13 @@ else
         else _step = Step.PickOwn;
     }
 
+    // the list is only asked for when it is not clear who I am
+    private void BackFromOwn() => _step = _own?.Id == Me?.Id ? Step.Opponent : Step.PickOwn;
+
     private void ChooseOwn(PlayerDto player)
     {
+        if (_own?.Id != player.Id) _ownLines.Clear();
         _own = player;
-        _ownLines.Clear();
         _step = Step.Own;
     }
 
