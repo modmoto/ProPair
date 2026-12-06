@@ -114,15 +114,15 @@
     private MeleeResult Result()
     {
         _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u))).ToList(),
-            _charge == Charge.Mine);
+            _charge == Charge.Mine, _charge == Charge.None);
         _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u))).ToList(),
-            _charge == Charge.Theirs);
+            _charge == Charge.Theirs, _charge == Charge.None);
         return MeleeSimulation.Run(_mine, _theirs);
     }
 
     private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
 
-    private int WidthOf(SideUnit unit) => unit.Width ?? Tables.FullRankWidth(unit.Unit.Height);
+    private int WidthOf(SideUnit unit) => unit.Width ?? unit.Unit.DefaultWidth;
 
     private void SetWidth(SideUnit unit, string? text)
     {

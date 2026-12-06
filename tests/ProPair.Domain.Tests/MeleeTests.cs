@@ -170,6 +170,20 @@ public class MeleeTests
     }
 
     [Fact]
+    public void LanceUnitsStandThreeWideAndLaterRoundsLoseFirstRoundBonuses()
+    {
+        var lance = new MeleeAttackRow("A", 1, 4, 4, 0, 3, [RuleToken.Parse("Lance"), RuleToken.Parse("First Strike")]);
+        var rider = Unit("A", 12) with { Attacks = [lance], Rules = [RuleToken.Parse("Lance")], Height = 3 };
+        Assert.Equal(3, rider.DefaultWidth);
+        var first = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(rider)), Side("B", false, new SideUnit(Unit("B", 5))));
+        var later = MeleeSimulation.Run(
+            new MeleeSide("A", [new SideUnit(rider)], true, true), new MeleeSide("B", [new SideUnit(Unit("B", 5))], false, true));
+        Assert.True(first.A.HpDealt > later.A.HpDealt);
+        Assert.DoesNotContain(later.A.Static, i => i.Label == "Charge");
+    }
+
+    [Fact]
     public void RanksStandardAndChargeMakeTheStaticScore()
     {
         var standard = Unit("A", 20, rules: "Standard Bearer");

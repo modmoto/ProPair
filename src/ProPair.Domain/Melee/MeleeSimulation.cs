@@ -6,7 +6,7 @@ namespace ProPair.Domain.Melee;
 public sealed record SideUnit(MeleeUnit Unit, int? Width = null);
 
 /// <summary>Units and characters of one side. Characters join the first unit of the side.</summary>
-public sealed record MeleeSide(string Name, IReadOnlyList<SideUnit> Units, bool Charging);
+public sealed record MeleeSide(string Name, IReadOnlyList<SideUnit> Units, bool Charging, bool LaterRound = false);
 
 /// <summary>What one source (a unit's attack row, a special attack) did at one Agility Step, over all targets.</summary>
 /// <param name="Wounds">Wounds before saves; Unsaved after armour and special saves; HpLost after Multiple Wounds.</param>
@@ -43,7 +43,7 @@ public static class MeleeSimulation
     [
         "Average values; models and wounds are fractions.",
         "Every unit is in contact with the whole front of the enemy; attacks are split by frontage.",
-        "Only the first Round of Combat: First Strike counts, no pursuit, no terrain, no flank or rear.",
+        "One Round of Combat (the first, or a later one without charge, Impact Hits and First Strike): First Strike counts in the first only, no pursuit, no terrain, no flank or rear.",
         "Impact Hits and Stomp Attack are made by the models of the front rank.",
         "Break Test: 2D6 at most Discipline minus the score difference.",
     ];
@@ -122,7 +122,7 @@ public static class MeleeSimulation
                 {
                     Name = u.Unit.Name,
                     RankAndFile = new Pool(u.Unit, u.Unit.Models),
-                    Width = u.Width ?? Tables.FullRankWidth(u.Unit.Height),
+                    Width = u.Width ?? u.Unit.DefaultWidth,
                 });
 
             if (bodies.Count == 0)
@@ -183,9 +183,9 @@ public static class MeleeSimulation
 
     private sealed record Effective(int Att, int Off, int Str, int AP, int Agi, bool Hatred, bool Zeal, bool Fury,
         bool Poison, bool Lethal, bool Divine, bool Flaming, bool Magical, bool Toxic, double MultipleWounds, double Impact,
-        double Stomp, bool ExtraRank);
+        double Stomp, int ExtraRanks);
 
-    private static Effective Effect(MeleeUnit unit, MeleeAttackRow row, bool charging)
+    private static Effective Effect(MeleeUnit unit, MeleeAttackRow row, bool charging, bool firstRound)
     {
         var tokens = row.Rules.Concat(unit.ModelRules).ToList();
         int att = row.Att, off = row.Off, str = row.Str, ap = row.AP, agi = row.Agi + (charging ? 1 : 0);
@@ -211,7 +211,7 @@ public static class MeleeSimulation
         {
             if (charging && token.Is("Devastating Charge")) Apply(token);
             if (charging && RuleEffects.WeaponCharge(token) is { } charge) Apply(charge);
-            if (token.Is("First Strike")) Apply(token);
+            if (firstRound && token.Is("First Strike")) Apply(token);
         }
 
         bool Has(string name) => rules.Any(r => r.Is(name) && !r.Conditional);
@@ -221,8 +221,13 @@ public static class MeleeSimulation
         return new Effective(Math.Max(0, att), Math.Clamp(off, 0, 10), Math.Clamp(str, 0, 10), Math.Clamp(ap, 0, 10),
             Math.Clamp(agi, 0, 10), Has("Hatred"), Has("Zeal"), Has("Fury"), Has("Poison Attacks"), Has("Lethal Strike"),
             Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"), Value("Multiple Wounds"),
-            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), Has("Fight in Extra Rank") || Has("Spear"));
+            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), ExtraRanks(unit, rules));
     }
+
+    /// <summary>Extra ranks that fight: Fight in Extra Rank (X), Spear 1, Lance Formation 2.</summary>
+    private static int ExtraRanks(MeleeUnit unit, List<RuleToken> rules) => (int)Math.Max(
+        rules.Where(r => r.Is("Fight in Extra Rank")).Select(r => r.Average() ?? 1).DefaultIfEmpty(0).Max(),
+        Math.Max(rules.Any(r => r.Is("Spear")) ? 1 : 0, unit.LanceFormation ? 2 : 0));
 
     /// <summary>Highest Agility Step first: Impact Hits at 10, Stomp Attack at 0.</summary>
     private static IEnumerable<int> Agilities() => Enumerable.Range(0, ImpactStep + 1).Reverse();
@@ -240,7 +245,7 @@ public static class MeleeSimulation
                 var front = isRankAndFile ? FrontModels(formation, 0) : Math.Min(1, pool.Models);
                 foreach (var row in unit.Attacks)
                 {
-                    var e = Effect(unit, row, side.Charging);
+                    var e = Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
                     var source = row.Name.Length > 0 ? row.Name : unit.Name;
                     if (e.Agi == agility && e.Att > 0)
                     {
@@ -266,7 +271,7 @@ public static class MeleeSimulation
     private static double SupportingAttacks(Formation formation, MeleeUnit unit, Effective e)
     {
         var each = Math.Min(e.Att, Tables.RestrictedAttacks(unit.Height));
-        var ranks = e.ExtraRank ? 2 : 1;
+        var ranks = 1 + e.ExtraRanks;
         return Enumerable.Range(1, ranks).Sum(rank => FrontModels(formation, rank)) * each;
     }
 
@@ -362,7 +367,7 @@ public static class MeleeSimulation
     private static Points Score(MeleeSide side, List<Body> own, List<Body> enemy)
     {
         var fixedScore = new List<ScoreItem>();
-        if (side.Charging) fixedScore.Add(new ScoreItem("Charge", 1));
+        if (side.Charging && !side.LaterRound) fixedScore.Add(new ScoreItem("Charge", 1));
         var ranks = Math.Min(MaxRankBonus, own.Max(b => b.StartRanks));
         if (ranks > 0) fixedScore.Add(new ScoreItem("Ranks", ranks));
         var standards = own.Count(b => b.RankAndFile is not null && b.RankAndFile.Unit.Has("Standard Bearer"));

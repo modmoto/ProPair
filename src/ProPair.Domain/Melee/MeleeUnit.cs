@@ -39,6 +39,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 {
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
+    /// <summary>Lance Formation: models with a Lance stand three wide and fight in two extra ranks.</summary>
+    public bool LanceFormation => Has("Lance");
+
+    public int DefaultWidth => LanceFormation ? 3 : Tables.FullRankWidth(Height);
+
     /// <summary>The best Special Save of this name against an attack with these attributes, 7 if none.</summary>
     public int Save(string name, bool magical = false, bool flaming = false) => Rules
         .Where(r => r.Is(name) && r.SaveValue() is not null && RuleEffects.Applies(r.Against(), magical, flaming))
