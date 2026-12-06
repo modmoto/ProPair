@@ -304,6 +304,17 @@ public class MeleeTests
     }
 
     [Fact]
+    public void AWoundedCharacterStillMakesAllItsAttacks()
+    {
+        var hero = Unit("Hero", 1, att: 3, hp: 3, agi: 1, character: true);
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10)), new SideUnit(hero)),
+            Side("B", false, new SideUnit(Unit("B", 20, agi: 5))));
+        Assert.True(result.A.Units[0].HpLost > 0);
+        Assert.Equal(3, result.Steps.SelectMany(step => step.Lines).Single(l => l.Source == "Hero").Attacks);
+    }
+
+    [Fact]
     public void AnAegisAgainstMeleeAttacksCountsButOneAgainstMagicalAttacksOnlyForThose()
     {
         var melee = MeleeSimulation.Run(

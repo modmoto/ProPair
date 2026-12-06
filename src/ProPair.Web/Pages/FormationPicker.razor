@@ -48,6 +48,6 @@
     {
         if (row >= Formation.Ranks.Count) return "";
         var rank = Formation.Ranks[row];
-        return column < rank.Characters ? "hero" : column < rank.Characters + rank.Models ? "model" : "";
+        return column < rank.Characters ? "joined" : column < rank.Characters + rank.Models ? "model" : "";
     }
 }

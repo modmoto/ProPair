@@ -217,7 +217,7 @@ public static class MeleeSimulation
             if (RankAndFile is { Alive: true } && Form.RankAndFilePerRank.Count > 0)
                 yield return (RankAndFile, Form.RankAndFilePerRank[0]);
             foreach (var c in Characters.Where(c => c.Alive))
-                yield return (c, (c.InFormation ? c.Files : 1) * Math.Min(1, c.Models));
+                yield return (c, c.InFormation ? c.Files : 1);
         }
     }
 
@@ -284,7 +284,7 @@ public static class MeleeSimulation
             {
                 var unit = pool.Unit;
                 var isRankAndFile = ReferenceEquals(pool, body.RankAndFile);
-                var front = isRankAndFile ? FrontModels(formation, 0) : Math.Min(1, pool.Models);
+                var front = isRankAndFile ? FrontModels(formation, 0) : 1;
                 foreach (var row in unit.Attacks)
                 {
                     var e = Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
@@ -336,7 +336,7 @@ public static class MeleeSimulation
         ReferenceEquals(pool, body.RankAndFile)
             ? FrontModels(body.Form, 0) * e.Att
                 + SupportingAttacks(body.Form, pool, row, e, body.Lance && body.Width == 3 ? 2 : 0)
-            : Math.Min(1, pool.Models) * e.Att;
+            : pool.Alive ? e.Att : 0;
 
     private static double SupportingAttacks(Formation formation, Pool pool, MeleeAttackRow row, Effective e, int lanceRanks) =>
         Enumerable.Range(1, 1 + e.ExtraRanks + lanceRanks).Sum(rank => FrontModels(formation, rank))
