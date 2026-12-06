@@ -17,7 +17,6 @@
   <data name="Title" xml:space="preserve"><value>Nahkampf, eine Kampfrunde</value></data>
   <data name="WeCharge" xml:space="preserve"><value>Wir greifen an</value></data>
   <data name="TheyCharge" xml:space="preserve"><value>Sie greifen an</value></data>
-  <data name="FirstRound" xml:space="preserve"><value>1. Runde</value></data>
   <data name="SecondRound" xml:space="preserve"><value>2. Runde</value></data>
   <data name="Ranks" xml:space="preserve"><value>Ränge</value></data>
   <data name="Attacks" xml:space="preserve"><value>Attacken</value></data>
