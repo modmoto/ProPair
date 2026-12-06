@@ -213,6 +213,28 @@ public class MeleeTests
         Assert.Equal(12, result.Steps.SelectMany(s => s.Lines).Where(l => l.Side == "A").Sum(l => l.Attacks), 3);
     }
 
+    [Theory]
+    [InlineData("Shield", true, true)]
+    [InlineData("Spear and Shield", true, false)]
+    [InlineData("Great Weapon,Shield", false, false)]
+    [InlineData("Halberd and Shield", false, false)]
+    public void ShieldAndParryFollowTheWeapon(string rules, bool shield, bool parry)
+    {
+        var unit = Unit("A", 5) with { Rules = rules.Split(',').Select(RuleToken.Parse).ToList() };
+        Assert.Equal(shield, unit.UsesShield);
+        Assert.Equal(parry, unit.Parry);
+    }
+
+    [Fact]
+    public void TheFormationPreviewShowsRanksAndAttacks()
+    {
+        var unit = Unit("A", 29);
+        var side = Side("A", false, new SideUnit(unit, 6));
+        var preview = MeleeSimulation.Preview(side, Side("B", false, new SideUnit(Unit("B", 5))), unit)!;
+        Assert.Equal([6, 6, 6, 6, 5], preview.Ranks.Select(r => r.Models));
+        Assert.Equal(12, preview.Attacks);
+    }
+
     [Fact]
     public void RanksStandardAndChargeMakeTheStaticScore()
     {

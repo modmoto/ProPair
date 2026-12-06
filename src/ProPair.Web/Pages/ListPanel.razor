@@ -37,7 +37,7 @@
                 @if (pick)
                 {
                     var on = Chosen.Contains(index);
-                    <button class="ck @(on ? "on" : "")" role="checkbox" aria-checked="@on" aria-label="@line"
+                    <button class="ck @(on ? "on" : "")" role="checkbox" aria-checked="@(on ? "true" : "false")" aria-label="@line"
                             @onclick="() => OnPick.InvokeAsync(index)" @onclick:stopPropagation="true">@(on ? "✓" : "")</button>
                 }
                 <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>

@@ -18,24 +18,21 @@
   <data name="WeCharge" xml:space="preserve"><value>Cargamos</value></data>
   <data name="TheyCharge" xml:space="preserve"><value>Cargan</value></data>
   <data name="NoCharge" xml:space="preserve"><value>2.ª ronda</value></data>
-  <data name="Width" xml:space="preserve"><value>Anchura</value></data>
-  <data name="Models" xml:space="preserve"><value>modelos</value></data>
   <data name="Ranks" xml:space="preserve"><value>filas</value></data>
   <data name="Attacks" xml:space="preserve"><value>Ataques</value></data>
   <data name="Hits" xml:space="preserve"><value>Impactos</value></data>
   <data name="Wounds" xml:space="preserve"><value>Heridas</value></data>
   <data name="Unsaved" xml:space="preserve"><value>Sin salvar</value></data>
   <data name="Agility" xml:space="preserve"><value>Agility {0}</value></data>
-  <data name="CombatScore" xml:space="preserve"><value>Resultado del combate</value></data>
   <data name="Static" xml:space="preserve"><value>Estático</value></data>
   <data name="Casualties" xml:space="preserve"><value>Bajas</value></data>
   <data name="WinsArg0" xml:space="preserve"><value>{0} gana la ronda</value></data>
   <data name="Draw" xml:space="preserve"><value>Empate – ganan ambos</value></data>
   <data name="BreakChance" xml:space="preserve"><value>Probabilidad de romper</value></data>
   <data name="Left" xml:space="preserve"><value>quedan</value></data>
-  <data name="NotConsidered" xml:space="preserve"><value>No considerado</value></data>
-  <data name="Assumptions" xml:space="preserve"><value>Supuestos</value></data>
   <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
   <data name="NeedUnits" xml:space="preserve"><value>Marca al menos una unidad en cada lado.</value></data>
   <data name="Start" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Formation" xml:space="preserve"><value>Formación</value></data>
+  <data name="Details" xml:space="preserve"><value>Detalles</value></data>
 </root>

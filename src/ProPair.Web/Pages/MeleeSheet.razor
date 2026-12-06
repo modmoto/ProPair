@@ -1,7 +1,8 @@
 @using ProPair.Domain.Melee
 @using ProPair.Web.Services
 
-@* The comparison of two groups in close combat: one Round of Combat, step by step. Calculated here, in the browser. *@
+@* The comparison of two groups in close combat: the score first, then the formations, then every Agility Step.
+   Calculated here, in the browser. The headings of the score are the terms of the rules, English in every language. *@
 
 <div class="sheet-backdrop" @onclick="OnClose"></div>
 <section class="sheet melee" role="dialog" aria-label="@Texts.MeleeCompare.Title">
@@ -18,34 +19,64 @@
 
     @{ var r = Result(); }
 
+    <div class="scoretop">
+        <div class="@(r.Winner == "B" ? "" : "lead")"><small>@Texts.MeleeCompare.Mine</small><b>@Fmt(r.A.Score)</b></div>
+        <span>:</span>
+        <div class="@(r.Winner == "A" ? "" : "lead")"><small>@Texts.MeleeCompare.Opponent</small><b>@Fmt(r.B.Score)</b></div>
+    </div>
+    <p class="verdict">@(r.Winner == "Draw" ? Texts.MeleeCompare.Draw : string.Format(Texts.MeleeCompare.WinsArg0, r.Winner == "A" ? Texts.MeleeCompare.Mine : Texts.MeleeCompare.Opponent))</p>
+    <table class="scoretable">
+        @foreach (var (title, mine, theirs) in new[] { ("Static Combat Score", r.A.Static, r.B.Static), ("Casualty-based Combat Score", r.A.Casualty, r.B.Casualty) })
+        {
+            <tbody>
+                <tr class="part">
+                    <th scope="row">@title</th>
+                    <td>@Fmt(mine.Sum(i => i.Points))</td>
+                    <td>@Fmt(theirs.Sum(i => i.Points))</td>
+                </tr>
+                @if (_details)
+                {
+                    @foreach (var (item, other) in mine.Zip(theirs).Where(p => p.First.Points != 0 || p.Second.Points != 0))
+                    {
+                        <tr>
+                            <th scope="row">@item.Label</th>
+                            <td>+@Fmt(item.Points)</td>
+                            <td>+@Fmt(other.Points)</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        }
+    </table>
+    <button class="details" aria-expanded="@_details" @onclick="() => _details = !_details">@Texts.MeleeCompare.Details @(_details ? "▴" : "▾")</button>
+    @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+    {
+        @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
+        {
+            <p class="muted small">@name, @u.Name: @u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
+        }
+    }
+
     <div class="sides">
-        @foreach (var (name, units, side) in new[] { (Texts.MeleeCompare.Mine, Mine, r.A), (Texts.MeleeCompare.Opponent, Theirs, r.B) })
+        @foreach (var (name, units, side, own) in new[] { (Texts.MeleeCompare.Mine, Mine, r.A, true), (Texts.MeleeCompare.Opponent, Theirs, r.B, false) })
         {
             <div class="sidebox">
                 <h3>@name</h3>
                 @foreach (var unit in units)
                 {
-                    <p class="unitline">
+                    <div class="unitline">
                         <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
+                        @if (Preview(unit, own) is { } formation)
+                        {
+                            <button class="formation-btn" aria-label="@Texts.MeleeCompare.Formation @unit.Name" @onclick="() => _editing = (unit, own)">@formation.Width × @formation.Ranks.Count</button>
+                        }
                         @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
                         {
-                            <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left · @u.ProperRanks @Texts.MeleeCompare.Ranks</span>
+                            <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left</span>
                         }
-                    </p>
+                    </div>
                 }
             </div>
-        }
-    </div>
-
-    <div class="widths">
-        @foreach (var (own, u) in AllUnits().Where(x => !x.Unit.Unit.Character))
-        {
-            var unit = u;
-            <label>
-                <span>@unit.Unit.Name (@unit.Unit.Models @Texts.MeleeCompare.Models) – @Texts.MeleeCompare.Width</span>
-                <input type="number" min="1" max="@unit.Unit.Models" value="@WidthOf(unit)"
-                       @onchange="e => SetWidth(unit, e.Value?.ToString())" />
-            </label>
         }
     </div>
 
@@ -64,62 +95,12 @@
             }
         </ul>
     }
-
-    @* the headings and lines are the terms of the rules, in English in every language *@
-    <table class="scoretable">
-        <thead>
-            <tr>
-                <th scope="col">Combat Score</th>
-                <th scope="col">@Texts.MeleeCompare.Mine</th>
-                <th scope="col">@Texts.MeleeCompare.Opponent</th>
-            </tr>
-        </thead>
-        @foreach (var (title, mine, theirs) in new[] { ("Static Combat Score", r.A.Static, r.B.Static), ("Casualty-based Combat Score", r.A.Casualty, r.B.Casualty) })
-        {
-            <tbody>
-                <tr class="part">
-                    <th scope="row">@title</th>
-                    <td>@mine.Sum(i => i.Points)</td>
-                    <td>@theirs.Sum(i => i.Points)</td>
-                </tr>
-                @foreach (var (item, other) in mine.Zip(theirs).Where(p => p.First.Points != 0 || p.Second.Points != 0))
-                {
-                    <tr>
-                        <th scope="row">@item.Label</th>
-                        <td>+@item.Points</td>
-                        <td>+@other.Points</td>
-                    </tr>
-                }
-            </tbody>
-        }
-        <tfoot>
-            <tr>
-                <th scope="row">Combat Score</th>
-                <td>@r.A.Score</td>
-                <td>@r.B.Score</td>
-            </tr>
-        </tfoot>
-    </table>
-    @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
-    {
-        @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
-        {
-            <p class="muted small">@name, @u.Name: @u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
-        }
-    }
-    <p class="verdict">@(r.Winner == "Draw" ? Texts.MeleeCompare.Draw : string.Format(Texts.MeleeCompare.WinsArg0, r.Winner == "A" ? Texts.MeleeCompare.Mine : Texts.MeleeCompare.Opponent))</p>
-
-    @if (r.NotConsidered.Count > 0)
-    {
-        <h3>@Texts.MeleeCompare.NotConsidered</h3>
-        <p class="muted small">@string.Join(", ", r.NotConsidered)</p>
-    }
-
-    <h3>@Texts.MeleeCompare.Assumptions</h3>
-    <ul class="muted small assumptions">
-        @foreach (var a in r.Assumptions) { <li>@a</li> }
-    </ul>
 </section>
+
+@if (_editing is { } edited && Preview(edited.Unit, edited.Own) is { } shown)
+{
+    <FormationPicker Unit="edited.Unit" Formation="shown" OnWidth="w => SetWidth(edited.Unit, w)" OnClose="() => _editing = null" />
+}
 
 @code {
     private enum Charge { Mine, Theirs, None }
@@ -130,12 +111,10 @@
     [Parameter] public EventCallback OnClose { get; set; }
 
     private Charge _charge = Charge.Mine;
-    private readonly Dictionary<MeleeUnit, int> _widths = [];
+    private bool _details;
+    private (MeleeUnit Unit, bool Own)? _editing;
+    private readonly Dictionary<MeleeUnit, int> _widths = new(ReferenceEqualityComparer.Instance);
     private MeleeSide _mine = new("", [], false);
-
-    private IEnumerable<(bool Own, SideUnit Unit)> AllUnits() =>
-        _mine.Units.Select(u => (true, u)).Concat(_theirs.Units.Select(u => (false, u)));
-
     private MeleeSide _theirs = new("", [], false);
 
     private MeleeResult Result()
@@ -147,14 +126,12 @@
         return MeleeSimulation.Run(_mine, _theirs);
     }
 
+    private FormationPreview? Preview(MeleeUnit unit, bool own) =>
+        MeleeSimulation.Preview(own ? _mine : _theirs, own ? _theirs : _mine, unit);
+
     private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
 
-    private int WidthOf(SideUnit unit) => unit.Width ?? unit.Unit.DefaultWidth;
-
-    private void SetWidth(SideUnit unit, string? text)
-    {
-        if (int.TryParse(text, out var width) && width >= 1) _widths[unit.Unit] = Math.Min(width, Math.Max(1, unit.Unit.Models));
-    }
+    private void SetWidth(MeleeUnit unit, int width) => _widths[unit] = Math.Clamp(width, 1, Math.Max(1, unit.Models));
 
     private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
 }

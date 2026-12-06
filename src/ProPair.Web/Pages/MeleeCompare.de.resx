@@ -18,24 +18,21 @@
   <data name="WeCharge" xml:space="preserve"><value>Wir greifen an</value></data>
   <data name="TheyCharge" xml:space="preserve"><value>Sie greifen an</value></data>
   <data name="NoCharge" xml:space="preserve"><value>2. Runde</value></data>
-  <data name="Width" xml:space="preserve"><value>Breite</value></data>
-  <data name="Models" xml:space="preserve"><value>Modelle</value></data>
   <data name="Ranks" xml:space="preserve"><value>Ränge</value></data>
   <data name="Attacks" xml:space="preserve"><value>Attacken</value></data>
   <data name="Hits" xml:space="preserve"><value>Treffer</value></data>
   <data name="Wounds" xml:space="preserve"><value>Wunden</value></data>
   <data name="Unsaved" xml:space="preserve"><value>Ungerettet</value></data>
   <data name="Agility" xml:space="preserve"><value>Agility {0}</value></data>
-  <data name="CombatScore" xml:space="preserve"><value>Kampfergebnis</value></data>
   <data name="Static" xml:space="preserve"><value>Statisch</value></data>
   <data name="Casualties" xml:space="preserve"><value>Verluste</value></data>
   <data name="WinsArg0" xml:space="preserve"><value>{0} gewinnt die Runde</value></data>
   <data name="Draw" xml:space="preserve"><value>Unentschieden – beide Seiten gewinnen</value></data>
   <data name="BreakChance" xml:space="preserve"><value>Chance zu brechen</value></data>
   <data name="Left" xml:space="preserve"><value>übrig</value></data>
-  <data name="NotConsidered" xml:space="preserve"><value>Nicht berücksichtigt</value></data>
-  <data name="Assumptions" xml:space="preserve"><value>Annahmen</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="NeedUnits" xml:space="preserve"><value>Hake auf jeder Seite mindestens eine Einheit an.</value></data>
   <data name="Start" xml:space="preserve"><value>Beginn</value></data>
+  <data name="Formation" xml:space="preserve"><value>Formation</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
 </root>

@@ -44,6 +44,19 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 
     public int DefaultWidth => LanceFormation ? 3 : Tables.FullRankWidth(Height);
 
+    /// <summary>"Shield", also written together with the weapon: "Spear and Shield".</summary>
+    public bool HasShield => Has("Shield") || Rules.Any(r => r.Name.EndsWith(" and Shield", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>No Shield against Melee Attacks with a Two-Handed weapon.</summary>
+    public bool UsesShield => HasShield && (Has("Hand-and-a-Half") || !Wields("Great Weapon", "Halberd", "Paired Weapons"));
+
+    /// <summary>Parry: by rule, or a Hand Weapon with a Shield at Height 1–3.</summary>
+    public bool Parry => Has("Parry") || (UsesShield && Height is >= 1 and <= 3
+        && !Wields("Great Weapon", "Halberd", "Paired Weapons", "Spear", "Lance", "Light Lance"));
+
+    private bool Wields(params string[] weapons) => Rules.Any(r => !r.Is("Lance Formation")
+        && weapons.Any(w => r.Is(w) || r.Name.StartsWith(w + " and ", StringComparison.OrdinalIgnoreCase)));
+
     /// <summary>The best Special Save of this name against an attack with these attributes, 7 if none.</summary>
     public int Save(string name, bool magical = false, bool flaming = false) => Rules
         .Where(r => r.Is(name) && r.SaveValue() is not null && RuleEffects.Applies(r.Against(), magical, flaming))
@@ -75,9 +88,13 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
         var rules = modelRules.Concat(attacks.SelectMany(a => a.Rules)).ToList();
         var height = global is null ? 1 : Number(global.Rows, "Hgt");
 
-        return new MeleeUnit(card.Name, facts.Character, Math.Max(1, facts.Models), height,
+        var unit = new MeleeUnit(card.Name, facts.Character, Math.Max(1, facts.Models), height,
             ModelBase.Parse(facts.Base), Math.Max(1, Number(defensive.Rows, "HP")), Number(defensive.Rows, "Def"),
             Number(defensive.Rows, "Res"), Number(defensive.Rows, "Arm"),
             global is null ? 0 : Number(global.Rows, "Dis"), attacks, modelRules, rules, unmodelled);
+        // the army books mark the +1 of a Shield as conditional, so it is not in the value yet
+        var shield = unit.UsesShield
+            && defensive.Rows.SelectMany(r => r.Cells).Any(c => c.Label == "Arm" && c.Conditional is not null);
+        return shield ? unit with { Arm = unit.Arm + 1 } : unit;
     }
 }

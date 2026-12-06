@@ -149,6 +149,18 @@ namespace ProPair.Web.Texts {
             }
         }
         
+        internal static string Formation {
+            get {
+                return ResourceManager.GetString("Formation", resourceCulture);
+            }
+        }
+        
+        internal static string Details {
+            get {
+                return ResourceManager.GetString("Details", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Melee, one Round of Combat.
         /// </summary>
@@ -182,24 +194,6 @@ namespace ProPair.Web.Texts {
         internal static string NoCharge {
             get {
                 return ResourceManager.GetString("NoCharge", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Width.
-        /// </summary>
-        internal static string Width {
-            get {
-                return ResourceManager.GetString("Width", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to models.
-        /// </summary>
-        internal static string Models {
-            get {
-                return ResourceManager.GetString("Models", resourceCulture);
             }
         }
         
@@ -258,15 +252,6 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Combat Score.
-        /// </summary>
-        internal static string CombatScore {
-            get {
-                return ResourceManager.GetString("CombatScore", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Static.
         /// </summary>
         internal static string Static {
@@ -317,24 +302,6 @@ namespace ProPair.Web.Texts {
         internal static string Left {
             get {
                 return ResourceManager.GetString("Left", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Not considered.
-        /// </summary>
-        internal static string NotConsidered {
-            get {
-                return ResourceManager.GetString("NotConsidered", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Assumptions.
-        /// </summary>
-        internal static string Assumptions {
-            get {
-                return ResourceManager.GetString("Assumptions", resourceCulture);
             }
         }
         
