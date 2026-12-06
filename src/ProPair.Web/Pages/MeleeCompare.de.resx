@@ -26,13 +26,11 @@
   <data name="Agility" xml:space="preserve"><value>Agility {0}</value></data>
   <data name="Static" xml:space="preserve"><value>Statisch</value></data>
   <data name="Casualties" xml:space="preserve"><value>Verluste</value></data>
-  <data name="WinsArg0" xml:space="preserve"><value>{0} gewinnt die Runde</value></data>
-  <data name="Draw" xml:space="preserve"><value>Unentschieden – beide Seiten gewinnen</value></data>
-  <data name="BreakChance" xml:space="preserve"><value>Chance zu brechen</value></data>
   <data name="Left" xml:space="preserve"><value>übrig</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="NeedUnits" xml:space="preserve"><value>Hake auf jeder Seite mindestens eine Einheit an.</value></data>
   <data name="Start" xml:space="preserve"><value>Beginn</value></data>
   <data name="Formation" xml:space="preserve"><value>Formation</value></data>
-  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Holds" xml:space="preserve"><value>hält</value></data>
+  <data name="LostByArg0" xml:space="preserve"><value>Verloren um {0}</value></data>
 </root>

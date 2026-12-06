@@ -149,15 +149,21 @@ namespace ProPair.Web.Texts {
             }
         }
         
-        internal static string Formation {
+        internal static string Holds {
             get {
-                return ResourceManager.GetString("Formation", resourceCulture);
+                return ResourceManager.GetString("Holds", resourceCulture);
             }
         }
         
-        internal static string Details {
+        internal static string LostByArg0 {
             get {
-                return ResourceManager.GetString("Details", resourceCulture);
+                return ResourceManager.GetString("LostByArg0", resourceCulture);
+            }
+        }
+        
+        internal static string Formation {
+            get {
+                return ResourceManager.GetString("Formation", resourceCulture);
             }
         }
         
@@ -266,33 +272,6 @@ namespace ProPair.Web.Texts {
         internal static string Casualties {
             get {
                 return ResourceManager.GetString("Casualties", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} wins the round.
-        /// </summary>
-        internal static string WinsArg0 {
-            get {
-                return ResourceManager.GetString("WinsArg0", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Draw – both sides win.
-        /// </summary>
-        internal static string Draw {
-            get {
-                return ResourceManager.GetString("Draw", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Chance to break.
-        /// </summary>
-        internal static string BreakChance {
-            get {
-                return ResourceManager.GetString("BreakChance", resourceCulture);
             }
         }
         

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace ProPair.Domain.Melee;
 
 /// <param name="Width">Models side by side; null: a full rank for the unit's Height. Not used for characters.</param>
@@ -22,7 +20,16 @@ public sealed record FormationPreview(int Width, IReadOnlyList<FormationRank> Ra
 public sealed record StepResult(int Agility, IReadOnlyList<AttackLine> Lines);
 
 public sealed record UnitOutcome(string Name, double ModelsStart, double ModelsLeft, double HpLost, int ProperRanks,
-    bool Wiped, double BreakChance, string Note, MeleeUnit Lead);
+    bool Wiped, double BreakChance, BreakTest? Test, MeleeUnit Lead);
+
+/// <param name="Difference">By how much the Combat was lost.</param>
+/// <param name="Penalty">What of it is left as modifier to the Discipline after the rules.</param>
+/// <param name="Rules">The rules that count here, as the rules name them.</param>
+/// <param name="HealthPointLosses">Unstable: lost instead of taking the test; null otherwise.</param>
+public sealed record BreakRule(string Name, string Effect);
+
+public sealed record BreakTest(int Discipline, int Difference, int Penalty, IReadOnlyList<BreakRule> Rules, bool Reroll,
+    double Passes, int? HealthPointLosses);
 
 public sealed record ScoreItem(string Label, double Points);
 
@@ -450,42 +457,72 @@ public static class MeleeSimulation
     {
         // a Break Test takes whole numbers
         var difference = (int)Math.Round(theirs.Total - mine.Total, MidpointRounding.AwayFromZero);
-        var units = own.Select(b => Unit(b, enemy, lost ? difference : 0, lost)).ToList();
+        var units = own.Select(b => Unit(b, own, enemy, difference, lost)).ToList();
         var breaks = 1 - units.Aggregate(1.0, (all, u) => all * (1 - u.BreakChance));
         return new SideOutcome(side.Name, units, mine.Static, mine.Casualty, mine.Total, mine.HpDealt, breaks);
     }
 
-    private static UnitOutcome Unit(Body body, List<Body> enemy, int difference, bool lost)
+    private static UnitOutcome Unit(Body body, List<Body> own, List<Body> enemy, int difference, bool lost)
     {
-        var rf = body.RankAndFile;
         var start = body.Pools.Sum(p => p.Start);
         var left = body.Pools.Sum(p => p.Models);
         var hpLost = body.Pools.Sum(p => p.HpLost);
-        var chance = 0.0;
-        var note = "";
-        if (lost && !body.Wiped)
-        {
-            var lead = body.Lead;
-            var modifier = difference;
-            var steady = body.StartRanks > enemy.Max(e => e.StartRanks);
-            var solid = body.StartRanks >= Tables.SolidRanks(lead.Height);
-            if (steady) modifier = Math.Min(modifier, 2);
-            if (steady && solid && body.StartRanks > 0) modifier = 0;
-            if (lead.Has("Stubborn")) modifier = (modifier + 1) / 2;
+        var test = lost && !body.Wiped ? TakeBreakTest(body, own, enemy, difference) : null;
+        var breaks = test is null || test.HealthPointLosses is not null ? 0 : 1 - test.Passes;
+        return new UnitOutcome(body.Name, start, left, hpLost, body.StartRanks, body.Wiped, breaks, test, body.Lead);
+    }
 
-            if (lead.Has("Unstable"))
-            {
-                note = $"Unstable: loses {modifier.ToString(CultureInfo.InvariantCulture)} wounds instead of a Break Test";
-            }
-            else
-            {
-                var pass = Tables.TwoDiceAtMost(lead.Dis - modifier);
-                if (lead.Has("Courageous")) pass = Tables.Reroll(pass);
-                chance = 1 - pass;
-                note = $"Break Test: Discipline {lead.Dis}, modifier -{modifier}";
-            }
+    /// <summary>
+    /// The rules of the Break Test. Ranks count as they are at the end of the Round of Combat. The units of one side
+    /// in the comparison are taken to be in range of each other (Commanding Presence, Beacon of Courage).
+    /// </summary>
+    private static BreakTest TakeBreakTest(Body body, List<Body> own, List<Body> enemy, int difference)
+    {
+        var unit = body.Pools.Where(p => p.Alive).Select(p => p.Unit).ToList();
+        var side = own.SelectMany(b => b.Pools).Where(p => p.Alive).Select(p => p.Unit).ToList();
+        var rules = new List<BreakRule>();
+
+        // "Any reference to a unit's Discipline means the highest Discipline among the unit's models."
+        var discipline = unit.Max(u => u.Dis);
+        var presence = side.Where(u => u.Has("Commanding Presence")).Select(u => u.Dis).DefaultIfEmpty(0).Max();
+        if (presence > discipline)
+        {
+            discipline = presence;
+            rules.Add(new BreakRule("Commanding Presence", "its Discipline is used"));
         }
 
-        return new UnitOutcome(body.Name, start, left, hpLost, body.StartRanks, body.Wiped, chance, note, body.Lead);
+        var ranks = body.Form.ProperRanks;
+        var steady = ranks > enemy.Where(e => !e.Wiped).Select(e => e.Form.ProperRanks).DefaultIfEmpty(0).Max();
+        var solid = ranks >= Tables.SolidRanks(body.Lead.Height);
+        var bodyguard = ranks > 0 && body.Characters.Any(c => c.Alive) && unit.Any(u => u.Has("Bodyguard"));
+        var steadfast = (steady && solid) || bodyguard;
+        var stubborn = unit.Any(u => u.Has("Stubborn"));
+        if (bodyguard) rules.Add(new BreakRule("Bodyguard", "counts as Steadfast"));
+        if (steadfast) rules.Add(new BreakRule("Steadfast", "no modifier"));
+        else if (steady) rules.Add(new BreakRule("Steady", "modifier at most −2"));
+
+        var penalty = steadfast ? 0 : steady ? Math.Min(difference, 2) : difference;
+        if (stubborn)
+        {
+            rules.Add(new BreakRule("Stubborn", "modifier halved"));
+            penalty = (penalty + 1) / 2;
+        }
+
+        // "a unit containing Courageous must reroll failed Courage Tests"
+        var courage = new[] { "Courageous", "Battle Fever" }.Where(r => unit.Any(u => u.Has(r))).ToList();
+        if (side.Any(u => u.Has("Beacon of Courage") || u.Has("Battle Standard Bearer"))) courage.Add("Beacon of Courage");
+
+        if (unit.All(u => u.Has("Unstable")))
+        {
+            var losses = stubborn ? (difference + 1) / 2 : difference;
+            if (courage.Contains("Beacon of Courage")) losses -= 1 + (steady ? 1 : 0) + (solid ? 1 : 0);
+            rules.Add(new BreakRule("Unstable", "no test, loses Health Points"));
+            return new BreakTest(discipline, difference, penalty, rules, false, 1, Math.Max(0, losses));
+        }
+
+        rules.AddRange(courage.Select(c => new BreakRule(c, "reroll if failed")));
+        var passes = Tables.TwoDiceAtMost(discipline - penalty);
+        if (courage.Count > 0) passes = Tables.Reroll(passes);
+        return new BreakTest(discipline, difference, penalty, rules, courage.Count > 0, passes, null);
     }
 }

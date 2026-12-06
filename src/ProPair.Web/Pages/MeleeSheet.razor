@@ -24,61 +24,86 @@
         <span>:</span>
         <div class="@(r.Winner == "A" ? "" : "lead")"><small>@Texts.MeleeCompare.Opponent</small><b>@Fmt(r.B.Score)</b></div>
     </div>
-    <p class="verdict">@(r.Winner == "Draw" ? Texts.MeleeCompare.Draw : string.Format(Texts.MeleeCompare.WinsArg0, r.Winner == "A" ? Texts.MeleeCompare.Mine : Texts.MeleeCompare.Opponent))</p>
     <table class="scoretable">
-        @foreach (var (title, mine, theirs) in new[] { ("Static Combat Score", r.A.Static, r.B.Static), ("Casualty-based Combat Score", r.A.Casualty, r.B.Casualty) })
-        {
-            <tbody>
-                <tr class="part">
-                    <th scope="row">@title</th>
-                    <td>@Fmt(mine.Sum(i => i.Points))</td>
-                    <td>@Fmt(theirs.Sum(i => i.Points))</td>
-                </tr>
-                @if (_details)
+        <tbody>
+            <tr class="part">
+                <th scope="row">
+                    <button class="expand" aria-expanded="@_details" @onclick="() => _details = !_details">Static Combat Score <span>@(_details ? "▾" : "▸")</span></button>
+                </th>
+                <td>@Fmt(r.A.Static.Sum(i => i.Points))</td>
+                <td>@Fmt(r.B.Static.Sum(i => i.Points))</td>
+            </tr>
+            @if (_details)
+            {
+                @foreach (var (item, other) in r.A.Static.Zip(r.B.Static).Where(p => p.First.Points != 0 || p.Second.Points != 0))
                 {
-                    @foreach (var (item, other) in mine.Zip(theirs).Where(p => p.First.Points != 0 || p.Second.Points != 0))
-                    {
-                        <tr>
-                            <th scope="row">@item.Label</th>
-                            <td>+@Fmt(item.Points)</td>
-                            <td>+@Fmt(other.Points)</td>
-                        </tr>
-                    }
+                    <tr class="bonus">
+                        <th scope="row">@item.Label</th>
+                        <td>+@Fmt(item.Points)</td>
+                        <td>+@Fmt(other.Points)</td>
+                    </tr>
                 }
-            </tbody>
-        }
+            }
+            <tr class="part">
+                <th scope="row">Casualty-based Combat Score</th>
+                <td>@Fmt(r.A.Casualty.Sum(i => i.Points))</td>
+                <td>@Fmt(r.B.Casualty.Sum(i => i.Points))</td>
+            </tr>
+        </tbody>
     </table>
-    <button class="details" aria-expanded="@_details" @onclick="() => _details = !_details">@Texts.MeleeCompare.Details @(_details ? "▴" : "▾")</button>
-    @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
-    {
-        @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
-        {
-            <p class="muted small">@name, @u.Name: @u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
-        }
-    }
 
-    <div class="sides">
-        @foreach (var (name, units, side, own) in new[] { (Texts.MeleeCompare.Mine, Mine, r.A, true), (Texts.MeleeCompare.Opponent, Theirs, r.B, false) })
-        {
-            <div class="sidebox">
-                <h3>@name</h3>
-                @foreach (var unit in units)
+    @{ var tested = r.A.Units.Concat(r.B.Units).Where(u => u.Test is not null).ToList(); }
+    @foreach (var u in tested)
+    {
+        var test = u.Test!;
+        var unstable = test.HealthPointLosses is not null;
+        <div class="breaktest @(unstable || test.Passes < .4 ? "bad" : test.Passes < .7 ? "mid" : "good")">
+            <div class="chance">
+                @if (unstable)
                 {
-                    <div class="unitline">
-                        <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
-                        @if (Preview(unit, own) is { } formation)
-                        {
-                            <button class="formation-btn" aria-label="@Texts.MeleeCompare.Formation @unit.Name" @onclick="() => _editing = (unit, own)">@formation.Width × @formation.Ranks.Count</button>
-                        }
-                        @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
-                        {
-                            <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left</span>
-                        }
-                    </div>
+                    <b>−@test.HealthPointLosses</b><span>Health Points</span>
+                }
+                else
+                {
+                    <b>@Format.Percent(test.Passes)</b><span>@Texts.MeleeCompare.Holds</span>
                 }
             </div>
+            <div class="why">
+                <strong>Break Test@(tested.Count > 1 ? " · " + u.Name : "")</strong>
+                <span>@string.Format(Texts.MeleeCompare.LostByArg0, test.Difference)@(unstable ? "" : $" → −{test.Penalty}")</span>
+                @if (!unstable)
+                {
+                    <span>Discipline @test.Discipline − @test.Penalty = <b>@(test.Discipline - test.Penalty)</b></span>
+                }
+                <ul>
+                    @foreach (var rule in test.Rules)
+                    {
+                        <li><b>@rule.Name</b> @rule.Effect</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    <ul class="units">
+        @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })
+        {
+            @foreach (var unit in units)
+            {
+                <li class="@(own ? "mine" : "theirs")">
+                    <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
+                    @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
+                    {
+                        <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
+                    }
+                    @if (Preview(unit, own) is { } formation)
+                    {
+                        <button class="formation-link" aria-label="@Texts.MeleeCompare.Formation @unit.Name" @onclick="() => _editing = (unit, own)">@formation.Width×@formation.Ranks.Count</button>
+                    }
+                </li>
+            }
         }
-    </div>
+    </ul>
 
     @foreach (var step in r.Steps)
     {

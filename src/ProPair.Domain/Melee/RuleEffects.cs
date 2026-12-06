@@ -14,7 +14,7 @@ public static partial class RuleEffects
         "Hatred", "Zeal", "Fury", "Poison Attacks", "Lethal Strike", "Multiple Wounds", "Divine Attacks",
         "Flaming Attacks", "Toxic Attacks", "Impact Hits", "Stomp Attack", "Devastating Charge",
         "First Strike", "Lance", "Light Lance", "Lance Formation", "Shield", "Spear and Shield", "Parry", "Aegis", "Regeneration", "Standard Bearer", "Battle Standard Bearer",
-        "Stubborn", "Unstable", "Light Troops", "Fight in Extra Rank", "Spear", "Distracting", "Courageous",
+        "Stubborn", "Unstable", "Light Troops", "Fight in Extra Rank", "Spear", "Distracting", "Courageous", "Battle Fever", "Beacon of Courage", "Commanding Presence", "Bodyguard",
         
     };
 

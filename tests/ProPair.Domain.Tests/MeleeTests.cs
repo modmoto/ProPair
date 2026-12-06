@@ -236,6 +236,22 @@ public class MeleeTests
     }
 
     [Fact]
+    public void ABreakTestUsesTheHighestDisciplineSteadfastAndTheReroll()
+    {
+        var levies = Unit("B", 40, rules: "Courageous");
+        var hero = Unit("Hero", 1) with { Character = true, Dis = 9, Hp = 20 };
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 10, rules: "Standard Bearer") with { Attacks = [new MeleeAttackRow("A", 2, 6, 6, 6, 5, [])] })),
+            Side("B", false, new SideUnit(levies), new SideUnit(hero)));
+        var test = result.B.Units[0].Test!;
+        Assert.Equal(9, test.Discipline);
+        Assert.Contains(test.Rules, r => r.Name == "Steadfast");
+        Assert.Equal(0, test.Penalty);
+        Assert.True(test.Reroll);
+        Assert.Equal(Tables.Reroll(Tables.TwoDiceAtMost(9)), test.Passes, 3);
+    }
+
+    [Fact]
     public void RanksStandardAndChargeMakeTheStaticScore()
     {
         var standard = Unit("A", 20, rules: "Standard Bearer");
@@ -264,7 +280,7 @@ public class MeleeTests
         Assert.Equal("A", result.Winner);
         var b = result.B.Units[0];
         Assert.InRange(b.BreakChance, 0.01, 1);
-        Assert.Contains("Discipline 7", b.Note);
+        Assert.Equal(7, b.Test!.Discipline);
     }
 
     [Fact]
