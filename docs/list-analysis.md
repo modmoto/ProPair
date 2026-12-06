@@ -146,6 +146,30 @@ Adapters/
   - List marks (decision 14): findings can point at list lines ("this line kills your dragon").
   - Ratings stay human. The engine never changes the matrix by itself.
 
+## Update Dec 2026: scope decisions and what the rules data offers
+
+- **Settled by the owner:** legal questions (CC BY-ND, NR consent) are clear, use everything. **No PRO gating** – the
+  feature is built for everyone; drop `IEntitlements`, PRO policy and the PRO open questions.
+- **Compare units** takes **several units and heroes per side**: a hero joined to a unit changes the numbers (bonus
+  rules, auras, own attacks), so each side is a group (units + heroes), not one unit.
+- **What `vflam/t9a` (BattleScribe catalogues, JSON) gives (checked):**
+  - Stats as numbers per model part: Adv, Mar, Dis, HP, Def, Res, Arm, Aeg, Att, Off, Str, AP, Agi, base, size.
+    Enough for the core math (hit, wound, saves, combat score).
+  - **Attack attributes** as named profiles with prose (42: Fury, Hatred, Lethal Strike, Poison Attacks, Divine
+    Attacks, Multiple Wounds, Flaming Attacks, Magical Attacks, Impact Hits, ...) and **rules** (~360 shared + more per
+    army, ~700 names in unit profiles, with parameters like `Hard Target (1)`, `Aegis (5+)`, `Regeneration (5+)`).
+  - **Only prose, no machine-readable effects.** `modifiers` in the files (3,251) are list-building logic (option
+    changes), not game effects. Hero auras (e.g. Commanding Presence: "set Discipline of units within 12\"") and
+    "can only be wounded on X" style rules are text, as are item and spell effects.
+- **So the formalisation is hand-coded, once per rule name:** `RuleEffects` = table `rule name (+ parameter) → effect`
+  on defined hooks (to-hit mod, to-wound mod/cap, auto-wound on a 6, extra hits on a 6, AP set, save blocked,
+  extra save, Discipline set/mod, ...). Each entry stores a **hash of the rule text** it was written for, so a patch
+  that changes the prose marks the entry stale (no silent wrong math). Order by frequency: ~60 core rules and attack
+  attributes cover most units; the long tail (unique items, named characters) is **flagged "not considered"**, never
+  guessed. An LLM may *draft* the effect entries from the prose for review, never compute at runtime.
+- **First step is a spike:** take 3 armies, list which rules of their units are in the effect table, and report the
+  share of units that are fully computable.
+
 ## Two layers, precomputed and stored (owner decision, Dec 2026)
 
 - **Layer 1 – base:** the normal matchup calculation of the rules engine (this document, phases 1–3). Always shown.
