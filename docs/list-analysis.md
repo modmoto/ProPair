@@ -205,6 +205,35 @@ Adapters/
   prose (grammar + hand-coded exceptions), weapon rules (by name). Coverage per army is reported by a test so that
   "not considered" stays visible.
 
+### Scope: melee only (owner decision, Dec 2026)
+
+- **First version: close combat only.** No shooting, no magic phase. Later stage (idea): focused shooting on a unit –
+  how many wounds does it take, does the unit still arrive after 1–2 rounds or is the army dead by then.
+- **Compare units = a melee simulation of one Round of Combat** (later several rounds) between two **groups**
+  (units + attached heroes/characters per side), expected values first, distribution later:
+  1. **Set-up:** per side the models, ranks and frontage (input, default 5 wide: 20 models = 4 ranks; the list does
+     not give the formation), charging or not, flank/rear, Standard Bearer, Battle Standard Bearer.
+  2. **Agility order:** all attacks are resolved by Agility, highest first; **charging gives +1 Agility** (rule text
+     "Determine Agility Order"). Per Agility step: attacks = models alive (and rank support: Fight in Extra Rank,
+     supporting attacks) × Att; hit by Off vs Def table, wound by Str vs Res table, armour save with AP, then Aegis,
+     Regeneration; rule effects on top (Fury, Hatred, Lethal Strike, Poison, Multiple Wounds, Devastating Charge ...).
+     The result is **expected wounds per step**; casualties of the target are removed after the step, so a side that
+     strikes first leaves the enemy **fewer attacking models** in the later steps (to verify against the Melee Phase
+     rule text: casualties per step, simultaneous attacks in one step). Models are removed as averages.
+  3. **Output as a readable sequence:** e.g. "Hero: 3.1 wounds → rats: 6.0 → High Elf great weapons: 4.2 → unit loses
+     9.3 HP / 7 models", with the numbers behind every line (to-hit, to-wound, saves).
+  4. **Combat Score** (rule text): static bonuses at the start – Charge +1 per side with a charging unit, Flank/Rear
+     +2 per enemy facing, Rank bonus = Proper Ranks of the best unit (max +4), Standard Bearer +1 each, Battle
+     Standard Bearer +1, other modifiers (rules, items); casualty-based bonuses after the attacks – +1 per Health
+     Point lost by the enemy, +1 per wiped enemy unit. Higher total wins, tie = both win.
+  5. **Break Test:** losing side tests Courage with a modifier of the score difference (Stubborn, Steady etc. change
+     it); probability of passing from 2D6 vs Discipline (to verify), so the output includes the **chance that the loser
+     breaks**. Not modelled in v1: pursuit, overrun, terrain, magic, order of Break Tests, player choices
+     (targeting, who is in contact) – shown as stated assumptions.
+- **Impact on the plan:** step 2 is "melee math" only (no shooting), step 3 "Compare units" = the melee simulation
+  above for two groups, step 4 lint is melee-oriented (e.g. "no answer to a high-Resilience unit in melee"). Weapon
+  rules and rules that matter in melee come first in the effect table; shooting-only rules get "known, no effect".
+
 ## Two layers, precomputed and stored (owner decision, Dec 2026)
 
 - **Layer 1 – base:** the normal matchup calculation of the rules engine (this document, phases 1–3). Always shown.
