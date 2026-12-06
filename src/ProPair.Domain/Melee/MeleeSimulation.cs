@@ -17,7 +17,7 @@ public sealed record AttackLine(string Side, string Source, string Kind, double 
 public sealed record StepResult(int Agility, IReadOnlyList<AttackLine> Lines);
 
 public sealed record UnitOutcome(string Name, double ModelsStart, double ModelsLeft, double HpLost, int ProperRanks,
-    bool Wiped, double BreakChance, string Note);
+    bool Wiped, double BreakChance, string Note, MeleeUnit Lead);
 
 public sealed record ScoreItem(string Label, int Points);
 
@@ -53,6 +53,9 @@ public static class MeleeSimulation
         var sideA = Body.Build(a);
         var sideB = Body.Build(b);
         var steps = new List<StepResult>();
+        foreach (var body in sideA.Concat(sideB)) body.Reform();
+        ChooseSupport(a, sideA, sideB);
+        ChooseSupport(b, sideB, sideA);
 
         foreach (var agility in Agilities())
         {
@@ -98,6 +101,9 @@ public static class MeleeSimulation
         public bool InFormation { get; set; }
         public int Files { get; set; } = 1;
         public int Ranks { get; set; } = 1;
+
+        /// <summary>Attacks one model in a supporting rank makes with each of its parts.</summary>
+        public Dictionary<MeleeAttackRow, int> Support { get; } = new(ReferenceEqualityComparer.Instance);
     }
 
     private sealed class Body
@@ -112,6 +118,12 @@ public static class MeleeSimulation
         public bool Wiped => Pools.All(p => !p.Alive);
         public double HpLeft => Pools.Sum(p => p.HpLeft);
         public MeleeUnit Lead => (RankAndFile ?? Characters[0]).Unit;
+
+        /// <summary>"A unit entirely with Lance Formation."</summary>
+        public bool Lance => RankAndFile is not null && Pools.All(p => p.Unit.LanceFormation);
+
+        /// <summary>Lance Formation never counts more than one Proper Rank for Rank Bonus.</summary>
+        public int BonusRanks => Lance ? Math.Min(1, StartRanks) : StartRanks;
 
         public static List<Body> Build(MeleeSide side)
         {
@@ -166,7 +178,7 @@ public static class MeleeSimulation
             var beside = Characters.Count(c => c.Alive && !c.InFormation);
             var rf = RankAndFile.Unit;
             Form = Formation.Of(Width, rf.Height, rf.Base, (int)Math.Round(RankAndFile.Models), inside, beside,
-                rf.Has("Light Troops"));
+                rf.Has("Light Troops"), Lance ? 3 : null);
         }
 
         /// <summary>How much of the enemy's attacks this part of the body takes: its share of the front.</summary>
@@ -221,13 +233,13 @@ public static class MeleeSimulation
         return new Effective(Math.Max(0, att), Math.Clamp(off, 0, 10), Math.Clamp(str, 0, 10), Math.Clamp(ap, 0, 10),
             Math.Clamp(agi, 0, 10), Has("Hatred"), Has("Zeal"), Has("Fury"), Has("Poison Attacks"), Has("Lethal Strike"),
             Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"), Value("Multiple Wounds"),
-            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), ExtraRanks(unit, rules));
+            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), ExtraRanks(rules));
     }
 
-    /// <summary>Extra ranks that fight: Fight in Extra Rank (X), Spear 1, Lance Formation 2.</summary>
-    private static int ExtraRanks(MeleeUnit unit, List<RuleToken> rules) => (int)Math.Max(
+    /// <summary>Extra ranks that fight: Fight in Extra Rank (X), Spear 1.</summary>
+    private static int ExtraRanks(List<RuleToken> rules) => (int)Math.Max(
         rules.Where(r => r.Is("Fight in Extra Rank")).Select(r => r.Average() ?? 1).DefaultIfEmpty(0).Max(),
-        Math.Max(rules.Any(r => r.Is("Spear")) ? 1 : 0, unit.LanceFormation ? 2 : 0));
+        rules.Any(r => r.Is("Spear")) ? 1 : 0);
 
     /// <summary>Highest Agility Step first: Impact Hits at 10, Stomp Attack at 0.</summary>
     private static IEnumerable<int> Agilities() => Enumerable.Range(0, ImpactStep + 1).Reverse();
@@ -249,7 +261,7 @@ public static class MeleeSimulation
                     var source = row.Name.Length > 0 ? row.Name : unit.Name;
                     if (e.Agi == agility && e.Att > 0)
                     {
-                        var supporting = isRankAndFile ? SupportingAttacks(formation, unit, e) : 0;
+                        var supporting = isRankAndFile ? SupportingAttacks(formation, pool, row, e, body.Lance && body.Width == 3 ? 2 : 0) : 0;
                         var attacks = front * e.Att + supporting;
                         if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines);
                     }
@@ -267,13 +279,33 @@ public static class MeleeSimulation
     private static double FrontModels(Formation formation, int rank) =>
         rank < formation.RankAndFilePerRank.Count ? formation.RankAndFilePerRank[rank] : 0;
 
-    /// <summary>Models of the second rank (and third with Fight in Extra Rank) make a limited number of attacks.</summary>
-    private static double SupportingAttacks(Formation formation, MeleeUnit unit, Effective e)
+    /// <summary>
+    /// A model in a supporting rank makes at most its Restricted Attacks: they are taken from the parts of the model
+    /// (rider, mount) that hurt the enemy most.
+    /// </summary>
+    private static void ChooseSupport(MeleeSide side, List<Body> own, List<Body> enemy)
     {
-        var each = Math.Min(e.Att, Tables.RestrictedAttacks(unit.Height));
-        var ranks = 1 + e.ExtraRanks;
-        return Enumerable.Range(1, ranks).Sum(rank => FrontModels(formation, rank)) * each;
+        var targets = enemy.SelectMany(b => b.Targets()).ToList();
+        var total = targets.Sum(t => t.Weight);
+        foreach (var pool in own.Select(b => b.RankAndFile).OfType<Pool>())
+        {
+            var left = Tables.RestrictedAttacks(pool.Unit.Height);
+            var best = pool.Unit.Attacks
+                .Select(row => (Row: row, E: Effect(pool.Unit, row, side.Charging && !side.LaterRound, !side.LaterRound)))
+                .OrderByDescending(x => total <= 0 ? 0 : targets.Sum(t => Hit(x.E, t.Weight, t.Pool.Unit, false).HpLost))
+                .ThenByDescending(x => x.E.Str).ThenByDescending(x => x.E.AP);
+            foreach (var (row, e) in best)
+            {
+                var attacks = Math.Min(e.Att, left);
+                pool.Support[row] = attacks;
+                left -= attacks;
+            }
+        }
     }
+
+    private static double SupportingAttacks(Formation formation, Pool pool, MeleeAttackRow row, Effective e, int lanceRanks) =>
+        Enumerable.Range(1, 1 + e.ExtraRanks + lanceRanks).Sum(rank => FrontModels(formation, rank))
+        * pool.Support.GetValueOrDefault(row);
 
     private static void Resolve(string side, string source, string kind, Effective e, double attacks, bool automatic,
         List<Body> enemy, List<(Pool, double)> losses, List<AttackLine> lines, bool onlySmall = false)
@@ -366,19 +398,22 @@ public static class MeleeSimulation
 
     private static Points Score(MeleeSide side, List<Body> own, List<Body> enemy)
     {
-        var fixedScore = new List<ScoreItem>();
-        if (side.Charging && !side.LaterRound) fixedScore.Add(new ScoreItem("Charge", 1));
-        var ranks = Math.Min(MaxRankBonus, own.Max(b => b.StartRanks));
-        if (ranks > 0) fixedScore.Add(new ScoreItem("Ranks", ranks));
         var standards = own.Count(b => b.RankAndFile is not null && b.RankAndFile.Unit.Has("Standard Bearer"));
-        if (standards > 0) fixedScore.Add(new ScoreItem("Standard Bearer", standards));
-        if (own.SelectMany(b => b.Characters).Any(c => c.Unit.Has("Battle Standard Bearer")))
-            fixedScore.Add(new ScoreItem("Battle Standard Bearer", 1));
+        var battleStandard = own.SelectMany(b => b.Characters).Any(c => c.Unit.Has("Battle Standard Bearer"));
+        List<ScoreItem> fixedScore =
+        [
+            new("Charge", side.Charging && !side.LaterRound ? 1 : 0),
+            new("Rank Bonus", Math.Min(MaxRankBonus, own.Max(b => b.BonusRanks))),
+            new("Standard Bearer", standards),
+            new("Battle Standard Bearer", battleStandard ? 1 : 0),
+        ];
 
         var dealt = enemy.SelectMany(b => b.Pools).Sum(p => p.HpLost);
-        var wiped = enemy.Count(b => b.Wiped);
-        var casualty = new List<ScoreItem> { new("Wounds caused", (int)Math.Round(dealt)) };
-        if (wiped > 0) casualty.Add(new ScoreItem("Wiped units", wiped));
+        List<ScoreItem> casualty =
+        [
+            new("Health Point losses caused on enemy units", (int)Math.Round(dealt)),
+            new("Wiped enemy unit", enemy.Count(b => b.Wiped)),
+        ];
         return new Points(fixedScore, casualty, dealt);
     }
 
@@ -422,6 +457,6 @@ public static class MeleeSimulation
             }
         }
 
-        return new UnitOutcome(body.Name, start, left, hpLost, body.StartRanks, body.Wiped, chance, note);
+        return new UnitOutcome(body.Name, start, left, hpLost, body.StartRanks, body.Wiped, chance, note, body.Lead);
     }
 }

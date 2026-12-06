@@ -382,7 +382,8 @@ button { color: inherit; }
 @keyframes settle-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes settle-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.settle { animation: settle-in var(--motion) both; }
+/* backwards, not both: a transform that stays would trap fixed sheets inside */
+.settle { animation: settle-in var(--motion) backwards; }
 .matrix .leaving { animation: settle-out var(--motion) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1118,12 +1119,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .amount small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }
 .sheet.melee .what { font-size: .82rem; min-width: 0; }
 .sheet.melee .what small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.35; }
-.sheet.melee .scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.sheet.melee .scorebox { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .6rem; font-size: .8rem; }
-.sheet.melee .scorebox.lead { border-color: var(--fg); }
-.sheet.melee .scorebox b { font-size: 1.6rem; margin-right: .3rem; }
-.sheet.melee .scorebox ul { list-style: none; margin: .3rem 0 0; padding: 0; }
-.sheet.melee .scorebox li { display: flex; justify-content: space-between; }
+.sheet.melee .scoretable { width: 100%; border-collapse: collapse; margin-top: .9rem; font-size: .8rem; }
+.sheet.melee .scoretable th, .sheet.melee .scoretable td { padding: .2rem .3rem; text-align: left; font-weight: 400; }
+.sheet.melee .scoretable td, .sheet.melee .scoretable thead th + th { text-align: right; width: 4.5rem; }
+.sheet.melee .scoretable thead th { color: var(--muted); font-weight: 600; }
+.sheet.melee .scoretable .part { border-top: 1px solid var(--line); }
+.sheet.melee .scoretable .part th, .sheet.melee .scoretable .part td { font-weight: 700; }
+.sheet.melee .scoretable tbody tr:not(.part) th { padding-left: .9rem; }
+.sheet.melee .scoretable tfoot { border-top: 2px solid var(--fg); }
+.sheet.melee .scoretable tfoot th, .sheet.melee .scoretable tfoot td { font-weight: 700; font-size: 1.1rem; }
+.sheet.melee .unitname { display: block; min-height: 2.2rem; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-weight: 700; color: inherit; text-decoration: underline dotted; cursor: pointer; }
 .sheet.melee .verdict { font-weight: 700; margin: .6rem 0 0; }
 .sheet.melee .small { font-size: .75rem; }
 .sheet.melee .assumptions { padding-left: 1.1rem; margin: 0; }

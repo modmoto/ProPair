@@ -106,7 +106,7 @@ public class MeleeTests
         Assert.Equal(1.25, result.A.HpDealt, 3);
         // 5 - 1.25 = 3.75 models are left: 4 attacks
         Assert.Equal(1.0, result.B.HpDealt, 3);
-        Assert.Contains(result.A.Static, i => i.Label == "Charge");
+        Assert.Contains(result.A.Static, i => i.Label == "Charge" && i.Points == 1);
     }
 
     [Fact]
@@ -181,7 +181,36 @@ public class MeleeTests
         var later = MeleeSimulation.Run(
             new MeleeSide("A", [new SideUnit(rider)], true, true), new MeleeSide("B", [new SideUnit(Unit("B", 5))], false, true));
         Assert.True(first.A.HpDealt > later.A.HpDealt);
-        Assert.DoesNotContain(later.A.Static, i => i.Label == "Charge");
+        Assert.Contains(later.A.Static, i => i.Label == "Charge" && i.Points == 0);
+    }
+
+    [Theory]
+    [InlineData(3, 5)]
+    [InlineData(5, 3)]
+    public void SupportingRanksUseTheBetterPartOfTheModelUpToItsRestrictedAttacks(int riderStr, int mountStr)
+    {
+        var rider = new MeleeAttackRow("Rider", 2, 4, riderStr, 0, 3, []);
+        var mount = new MeleeAttackRow("Mount", 2, 4, mountStr, 0, 3, []);
+        var unit = Unit("A", 10) with { Attacks = [rider, mount], Height = 2 };
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(unit)), Side("B", false, new SideUnit(Unit("B", 20))));
+        var attacks = result.Steps.SelectMany(s => s.Lines).Where(l => l.Side == "A")
+            .ToDictionary(l => l.Source, l => l.Attacks);
+        var (better, worse) = riderStr > mountStr ? ("Rider", "Mount") : ("Mount", "Rider");
+        Assert.Equal(20, attacks[better]);
+        Assert.Equal(10, attacks[worse]);
+    }
+
+    [Fact]
+    public void LanceFormationHasProperRanksThreeWideButARankBonusOfOne()
+    {
+        var knights = Unit("A", 12, rules: "Lance Formation") with { Height = 2 };
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(knights)), Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Equal(4, result.A.Units[0].ProperRanks);
+        Assert.Contains(result.A.Static, i => i.Label == "Rank Bonus" && i.Points == 1);
+        // 3 in front, 3 supporting ranks of 3
+        Assert.Equal(12, result.Steps.SelectMany(s => s.Lines).Where(l => l.Side == "A").Sum(l => l.Attacks), 3);
     }
 
     [Fact]
@@ -201,7 +230,7 @@ public class MeleeTests
         var result = MeleeSimulation.Run(
             Side("A", false, new SideUnit(strong)), Side("B", false, new SideUnit(Unit("B", 1, hp: 1))));
         Assert.Equal("A", result.Winner);
-        Assert.Contains(result.A.Casualty, i => i.Label == "Wiped units" && i.Points == 1);
+        Assert.Contains(result.A.Casualty, i => i.Label == "Wiped enemy unit" && i.Points == 1);
     }
 
     [Fact]

@@ -11,7 +11,7 @@ public sealed record Formation(int Width, IReadOnlyList<int> RankAndFilePerRank,
     /// <param name="matching">Characters on a matching base: files they cover, ranks they cover.</param>
     /// <param name="mismatching">Characters beside the unit (at most one per side counts).</param>
     public static Formation Of(int width, int height, ModelBase rankAndFileBase, int rankAndFile,
-        IReadOnlyList<(int Files, int Ranks)> matching, int mismatching, bool noProperRanks)
+        IReadOnlyList<(int Files, int Ranks)> matching, int mismatching, bool noProperRanks, int? filesForRank = null)
     {
         width = Math.Max(1, width);
         var cells = rankAndFile + matching.Sum(c => c.Files * c.Ranks);
@@ -29,7 +29,7 @@ public sealed record Formation(int Width, IReadOnlyList<int> RankAndFilePerRank,
             excess -= cut;
         }
 
-        var needed = Tables.FullRankWidth(height);
+        var needed = filesForRank ?? Tables.FullRankWidth(height);
         var proper = noProperRanks || rankAndFile == 0 ? 0 : sizes.Count(s => s >= needed);
         var front = (sizes.Count > 0 ? sizes[0] : 0) + Math.Min(2, mismatching);
         return new Formation(width, perRank, proper, front);

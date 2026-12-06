@@ -19,15 +19,18 @@
     @{ var r = Result(); }
 
     <div class="sides">
-        @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+        @foreach (var (name, units, side) in new[] { (Texts.MeleeCompare.Mine, Mine, r.A), (Texts.MeleeCompare.Opponent, Theirs, r.B) })
         {
             <div class="sidebox">
                 <h3>@name</h3>
-                @foreach (var u in side.Units)
+                @foreach (var unit in units)
                 {
                     <p class="unitline">
-                        <strong>@u.Name</strong><br />
-                        <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left · @u.ProperRanks @Texts.MeleeCompare.Ranks</span>
+                        <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
+                        @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
+                        {
+                            <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left · @u.ProperRanks @Texts.MeleeCompare.Ranks</span>
+                        }
                     </p>
                 }
             </div>
@@ -62,25 +65,48 @@
         </ul>
     }
 
-    <h3>@Texts.MeleeCompare.CombatScore</h3>
-    <div class="scores">
-        @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+    @* the headings and lines are the terms of the rules, in English in every language *@
+    <table class="scoretable">
+        <thead>
+            <tr>
+                <th scope="col">Combat Score</th>
+                <th scope="col">@Texts.MeleeCompare.Mine</th>
+                <th scope="col">@Texts.MeleeCompare.Opponent</th>
+            </tr>
+        </thead>
+        @foreach (var (title, mine, theirs) in new[] { ("Static Combat Score", r.A.Static, r.B.Static), ("Casualty-based Combat Score", r.A.Casualty, r.B.Casualty) })
         {
-            <div class="scorebox @(side.Score >= (side == r.A ? r.B.Score : r.A.Score) ? "lead" : "")">
-                <b>@side.Score</b> <span>@name</span>
-                <ul>
-                    @foreach (var item in side.Static.Concat(side.Casualty).Where(i => i.Points != 0))
-                    {
-                        <li><span>@item.Label</span><span>+@item.Points</span></li>
-                    }
-                </ul>
-                @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
+            <tbody>
+                <tr class="part">
+                    <th scope="row">@title</th>
+                    <td>@mine.Sum(i => i.Points)</td>
+                    <td>@theirs.Sum(i => i.Points)</td>
+                </tr>
+                @foreach (var (item, other) in mine.Zip(theirs).Where(p => p.First.Points != 0 || p.Second.Points != 0))
                 {
-                    <p class="muted">@u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
+                    <tr>
+                        <th scope="row">@item.Label</th>
+                        <td>+@item.Points</td>
+                        <td>+@other.Points</td>
+                    </tr>
                 }
-            </div>
+            </tbody>
         }
-    </div>
+        <tfoot>
+            <tr>
+                <th scope="row">Combat Score</th>
+                <td>@r.A.Score</td>
+                <td>@r.B.Score</td>
+            </tr>
+        </tfoot>
+    </table>
+    @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+    {
+        @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
+        {
+            <p class="muted small">@name, @u.Name: @u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
+        }
+    }
     <p class="verdict">@(r.Winner == "Draw" ? Texts.MeleeCompare.Draw : string.Format(Texts.MeleeCompare.WinsArg0, r.Winner == "A" ? Texts.MeleeCompare.Mine : Texts.MeleeCompare.Opponent))</p>
 
     @if (r.NotConsidered.Count > 0)
@@ -100,6 +126,7 @@
 
     [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Mine { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Theirs { get; set; } = [];
+    [Parameter] public EventCallback<MeleeUnit> OnShow { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
     private Charge _charge = Charge.Mine;

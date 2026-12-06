@@ -12,10 +12,12 @@ public static class MeleeInput
         .Where(l => l.Terms.Any(t => Unit(rules, t.Card) is not null))
         .Select(l => l.Index) ?? [];
 
-    public static MeleeUnit? Unit(ListRulesDto rules, int line)
+    /// <summary>The unit of a line and the card that shows its profile.</summary>
+    public static (MeleeUnit Unit, string Card)? Find(ListRulesDto rules, int line)
     {
-        var term = rules.Lines.FirstOrDefault(l => l.Index == line)?.Terms.FirstOrDefault(t => Unit(rules, t.Card) is not null);
-        return term is null ? null : Unit(rules, term.Card);
+        foreach (var term in rules.Lines.FirstOrDefault(l => l.Index == line)?.Terms ?? [])
+            if (Unit(rules, term.Card) is { } unit) return (unit, term.Card);
+        return null;
     }
 
     private static MeleeUnit? Unit(ListRulesDto rules, string card) =>
