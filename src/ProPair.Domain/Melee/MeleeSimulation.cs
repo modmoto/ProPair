@@ -68,7 +68,8 @@ public static class MeleeSimulation
         var steps = Strike(a, b, sideA, sideB);
         var scoreA = Score(a, sideA, sideB);
         var scoreB = Score(b, sideB, sideA);
-        var winner = Math.Abs(scoreA.Total - scoreB.Total) < 0.05 ? "Draw" : scoreA.Total > scoreB.Total ? "A" : "B";
+        // less than half a point apart is a draw: nobody tests
+        var winner = Math.Abs(scoreA.Total - scoreB.Total) < 0.5 ? "Draw" : scoreA.Total > scoreB.Total ? "A" : "B";
         var outcomeA = Outcome(a, sideA, sideB, scoreA, scoreB, winner != "A" && winner != "Draw");
         var outcomeB = Outcome(b, sideB, sideA, scoreB, scoreA, winner != "B" && winner != "Draw");
         var notConsidered = a.Units.Concat(b.Units).SelectMany(u => RuleEffects.NotConsidered(u.Unit))

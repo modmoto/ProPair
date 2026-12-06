@@ -341,6 +341,16 @@ public class MeleeTests
     }
 
     [Fact]
+    public void LessThanHalfAPointApartIsADrawWithoutBreakTest()
+    {
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10))), Side("B", false, new SideUnit(Unit("B", 10, arm: 1))));
+        Assert.InRange(Math.Abs(result.A.Score - result.B.Score), 0.05, 0.49);
+        Assert.Equal("Draw", result.Winner);
+        Assert.All(result.A.Units.Concat(result.B.Units), u => Assert.Null(u.Test));
+    }
+
+    [Fact]
     public void AnAegisAgainstMeleeAttacksCountsButOneAgainstMagicalAttacksOnlyForThose()
     {
         var melee = MeleeSimulation.Run(
