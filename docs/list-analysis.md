@@ -170,6 +170,22 @@ Adapters/
 - **First step is a spike:** take 3 armies, list which rules of their units are in the effect table, and report the
   share of units that are fully computable.
 
+### Spike result (Dec 2026, 3 armies)
+
+- **Scope:** base profiles of units and characters in Dwarven Holds (22 entries), Beast Herds (24) and Undying Dynasties
+  (24): which rule names occur, how many entries a "top N rules" effect table would cover fully. Not yet checked:
+  options, items, spells, mounts as separate entries.
+- **Result:** 51 / 58 / 62 distinct rule names per army. The 60 most frequent rules (across the army) cover 22/22,
+  24/24 and 22/24 entries fully; top 40: 17/22, 17/24, 13/24; top 20: about one third. So **a table of ~60–80 rules
+  gets nearly all base units**; the long tail is unique rules (e.g. Petrifying Gaze, Death is Only the Beginning).
+- **Most frequent:** Fearless, Unstable, Light Troops, Strider, Undead, Swiftstride, Devastating Charge, Solitary,
+  Primal Instinct, Shield, Disciplined, Aegis, Unruly, Stomp Attack, Impact Hits, Lethal Strike. Many of these (Fearless,
+  Light Troops, Swiftstride, Strider, Solitary) are **not combat math** and only need a "known, no effect" entry.
+- **Gap:** weapon rules such as Great Weapon, Paired Weapons, Lance, Halberd, Bow have **no shared definition** in the
+  catalogues' rule profiles (they come with items/weapon entries); they must be coded by name too.
+- **Conclusion:** the approach is feasible; the work is a few dozen math-relevant entries plus weapon rules, then
+  options/items/spells as the long tail. Next: step 1 (`ArmyList`) and the effect table with the first ~40 rules.
+
 ## Two layers, precomputed and stored (owner decision, Dec 2026)
 
 - **Layer 1 – base:** the normal matchup calculation of the rules engine (this document, phases 1–3). Always shown.
