@@ -211,13 +211,21 @@ public static class MeleeSimulation
                 rf.Has("Light Troops"), Lance ? 3 : null);
         }
 
-        /// <summary>How much of the enemy's attacks this part of the body takes: its share of the front.</summary>
+        /// <summary>
+        /// Who takes the enemy's attacks. Characters in a unit are assumed to survive, so everything goes into the rank
+        /// and file; characters on their own are the target themselves.
+        /// </summary>
         public IEnumerable<(Pool Pool, double Weight)> Targets()
         {
-            if (RankAndFile is { Alive: true } && Form.RankAndFilePerRank.Count > 0)
-                yield return (RankAndFile, Form.RankAndFilePerRank[0]);
+            if (RankAndFile is not null)
+            {
+                if (RankAndFile.Alive && Form.RankAndFilePerRank.Count > 0)
+                    yield return (RankAndFile, Math.Max(1, Form.RankAndFilePerRank[0]));
+                yield break;
+            }
+
             foreach (var c in Characters.Where(c => c.Alive))
-                yield return (c, c.InFormation ? c.Files : 1);
+                yield return (c, 1);
         }
     }
 

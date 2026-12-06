@@ -304,13 +304,15 @@ public class MeleeTests
     }
 
     [Fact]
-    public void AWoundedCharacterStillMakesAllItsAttacks()
+    public void ACharacterInAUnitTakesNoLossesAndMakesAllItsAttacks()
     {
         var hero = Unit("Hero", 1, att: 3, hp: 3, agi: 1, character: true);
         var result = MeleeSimulation.Run(
             Side("A", false, new SideUnit(Unit("A", 10)), new SideUnit(hero)),
             Side("B", false, new SideUnit(Unit("B", 20, agi: 5))));
-        Assert.True(result.A.Units[0].HpLost > 0);
+        var alone = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10))), Side("B", false, new SideUnit(Unit("B", 20, agi: 5))));
+        Assert.Equal(alone.A.Units[0].HpLost, result.A.Units[0].HpLost, 3);
         Assert.Equal(3, result.Steps.SelectMany(step => step.Lines).Single(l => l.Source == "Hero").Attacks);
     }
 
