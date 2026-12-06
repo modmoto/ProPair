@@ -24,14 +24,31 @@
                     </svg>
                 </button>
             }
+            @if (OnCompareToggle.HasDelegate)
+            {
+                <button class="compare-btn @(Comparing ? "on" : "")" aria-pressed="@Comparing" @onclick="OnCompareToggle">
+                    @(Comparing ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
+                </button>
+            }
         </header>
+    }
+    @{ var selectable = Comparing ? MeleeInput.Selectable(_rules).ToHashSet() : new HashSet<int>(); }
+    @if (Comparing)
+    {
+        <p class="muted compare-hint">@Texts.MeleeCompare.TickUnits</p>
     }
     <div class="armylist">
         @foreach (var (line, index) in Player.ListText.Split('\n').Select((l, i) => (l, i)))
         {
             var mark = Marks.FirstOrDefault(m => m.LineIndex == index);
             @* hiding notes also hides the mark colours: a plain list *@
-            <div class="listline @(mark is null || !ShowNotes ? "" : $"mark-{mark.Color}")">
+            <div class="listline @(mark is null || !ShowNotes ? "" : $"mark-{mark.Color}") @(Comparing && selectable.Contains(index) ? "pick" : "")">
+                @if (Comparing && selectable.Contains(index))
+                {
+                    var on = Chosen.Contains(index);
+                    <button class="ck @(on ? "on" : "")" role="checkbox" aria-checked="@on" aria-label="@line"
+                            @onclick="() => OnPick.InvokeAsync(index)">@(on ? "✓" : "")</button>
+                }
                 <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>
                 @if (ShowNotes && !string.IsNullOrEmpty(mark?.Note))
                 {
@@ -69,6 +86,12 @@
 
     /// <summary>Already paired: shown with "(picked)" behind the army.</summary>
     [Parameter] public bool Taken { get; set; }
+
+    /// <summary>The comparison: the button in the header, checkboxes on the lines of units, and the chosen lines.</summary>
+    [Parameter] public EventCallback OnCompareToggle { get; set; }
+    [Parameter] public bool Comparing { get; set; }
+    [Parameter] public IReadOnlySet<int> Chosen { get; set; } = new HashSet<int>();
+    [Parameter] public EventCallback<int> OnPick { get; set; }
 
     private bool HasNotes => Note is not null || MatchupNotes.Count > 0 || Marks.Count > 0;
 

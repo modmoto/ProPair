@@ -39,8 +39,9 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 {
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
-    /// <summary>The best unconditional Special Save of this name, 7 if none.</summary>
-    public int Save(string name) => Rules.Where(r => r.Is(name) && !r.Conditional && r.SaveValue() is not null)
+    /// <summary>The best Special Save of this name against an attack with these attributes, 7 if none.</summary>
+    public int Save(string name, bool magical = false, bool flaming = false) => Rules
+        .Where(r => r.Is(name) && r.SaveValue() is not null && RuleEffects.Applies(r.Against(), magical, flaming))
         .Select(r => r.SaveValue()!.Value).DefaultIfEmpty(7).Min();
 
     /// <summary>Builds the melee view from the card of a list line. Null: the card has no fighting profile.</summary>

@@ -1,0 +1,138 @@
+@using ProPair.Domain.Melee
+@using ProPair.Web.Services
+@inject ListRulesStore RulesStore
+
+@* The army list of an opponent with the comparison: tick units and characters, choose my side, see the result. *@
+
+@if (_own is not null && _step is Step.Own)
+{
+    <div class="owncompare">
+        <ArmyList Player="_own" ShowNotes="false" Comparing="true" Chosen="_ownLines" OnPick="PickOwn" />
+    </div>
+}
+else if (_step is Step.PickOwn)
+{
+    <div class="owncompare">
+        <p class="muted">@Texts.MeleeCompare.PickMyPlayer</p>
+        <div class="ownpick">
+            @foreach (var p in OwnPlayers.Where(p => p.ListText.Length > 0))
+            {
+                var player = p;
+                <button class="btn" @onclick="() => ChooseOwn(player)"><ArmyIcon Player="player" /> @player.Name</button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <ArmyList Player="Player" Marks="Marks" Note="Note" MatchupNotes="MatchupNotes" Taken="Taken"
+              ShowNotes="ShowNotes" OnToggleNotes="OnToggleNotes"
+              OnCompareToggle="Toggle" Comparing="_step is Step.Opponent" Chosen="_oppLines" OnPick="PickOpponent" />
+}
+
+@if (_step != Step.Off)
+{
+    <div class="comparebar">
+        @switch (_step)
+        {
+            case Step.Opponent:
+                <span>@Texts.MeleeCompare.Opponent: @string.Format(Texts.MeleeCompare.SelectedArg0, _oppLines.Count)</span>
+                <button class="btn primary" disabled="@(_oppLines.Count == 0)" @onclick="() => _step = Step.PickOwn">@Texts.MeleeCompare.ChooseMySide</button>
+                break;
+            case Step.PickOwn:
+                <button class="btn" @onclick="() => _step = Step.Opponent">@Texts.MeleeCompare.Back</button>
+                break;
+            case Step.Own:
+                <button class="btn" @onclick="() => _step = Step.PickOwn">@Texts.MeleeCompare.Back</button>
+                <span>@Texts.MeleeCompare.Mine: @string.Format(Texts.MeleeCompare.SelectedArg0, _ownLines.Count)</span>
+                <button class="btn primary" disabled="@(_ownLines.Count == 0)" @onclick="ShowAsync">@Texts.MeleeCompare.ShowResult</button>
+                break;
+            case Step.Result:
+                break;
+        }
+    </div>
+}
+
+@if (_step is Step.Result)
+{
+    <MeleeSheet Mine="_mine" Theirs="_theirs" OnClose="() => _step = Step.Own" />
+}
+
+@code {
+    private enum Step { Off, Opponent, PickOwn, Own, Result }
+
+    [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
+    [Parameter] public IReadOnlyList<PlayerDto> OwnPlayers { get; set; } = [];
+    [Parameter] public IReadOnlyList<ListMarkDto> Marks { get; set; } = [];
+    [Parameter] public NoteDto? Note { get; set; }
+    [Parameter] public IReadOnlyList<(string Against, NoteDto Note)> MatchupNotes { get; set; } = [];
+    [Parameter] public bool Taken { get; set; }
+    [Parameter] public bool ShowNotes { get; set; } = true;
+    [Parameter] public EventCallback OnToggleNotes { get; set; }
+
+    private Step _step;
+    private readonly HashSet<int> _oppLines = [];
+    private readonly HashSet<int> _ownLines = [];
+    private PlayerDto? _own;
+    private IReadOnlyList<MeleeUnit> _mine = [];
+    private IReadOnlyList<MeleeUnit> _theirs = [];
+
+    protected override void OnParametersSet()
+    {
+        // another opponent: start over
+        if (_oppFor != Player.Id)
+        {
+            _oppFor = Player.Id;
+            Reset();
+        }
+    }
+
+    private Guid _oppFor;
+
+    private void Reset()
+    {
+        _step = Step.Off;
+        _oppLines.Clear();
+        _ownLines.Clear();
+        _own = null;
+    }
+
+    private void Toggle()
+    {
+        if (_step == Step.Off) _step = Step.Opponent;
+        else Reset();
+    }
+
+    private void PickOpponent(int line) => Flip(_oppLines, line);
+
+    private void PickOwn(int line) => Flip(_ownLines, line);
+
+    private static void Flip(HashSet<int> set, int line)
+    {
+        if (!set.Remove(line)) set.Add(line);
+    }
+
+    private void ChooseOwn(PlayerDto player)
+    {
+        _own = player;
+        _ownLines.Clear();
+        _step = Step.Own;
+    }
+
+    private async Task ShowAsync()
+    {
+        var theirs = await UnitsAsync(Player, _oppLines);
+        var mine = await UnitsAsync(_own!, _ownLines);
+        if (theirs.Count == 0 || mine.Count == 0) return;
+        (_theirs, _mine) = (theirs, mine);
+        _step = Step.Result;
+    }
+
+    private async Task<List<MeleeUnit>> UnitsAsync(PlayerDto player, IEnumerable<int> lines)
+    {
+        var rules = await RulesStore.GetAsync(player);
+        return rules is null
+            ? []
+            : lines.Order().Select(l => MeleeInput.Unit(rules, l)).OfType<MeleeUnit>().ToList();
+    }
+}

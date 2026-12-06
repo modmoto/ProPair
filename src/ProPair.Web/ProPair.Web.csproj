@@ -145,6 +145,26 @@
     <EmbeddedResource Update="Pages\ArmyList.pl.resx">
       <DependentUpon>ArmyList.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>MeleeCompare.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.de.resx">
+      <DependentUpon>MeleeCompare.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.fr.resx">
+      <DependentUpon>MeleeCompare.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.it.resx">
+      <DependentUpon>MeleeCompare.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.es.resx">
+      <DependentUpon>MeleeCompare.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MeleeCompare.pl.resx">
+      <DependentUpon>MeleeCompare.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Authentication.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Authentication.Designer.cs</LastGenOutput>

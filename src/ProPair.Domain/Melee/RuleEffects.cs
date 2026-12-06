@@ -27,14 +27,30 @@ public static partial class RuleEffects
         "Feigned Flight", "Hit and Run", "Ghost Step", "Autonomous", "General", "Attached", "Supernal", "Communal Bond",
         "Ambush", "Accurate", "Quick to Fire", "Stand and Shoot", "March and Shoot", "Wizard Apprentice",
         "Wizard Adept", "Wizard Master", "Mount", "Musician", "Champion", "War Platform", "Unmodifiable", "Bow",
-        "Crossbow", "Sling", "Throwing Weapons", "Press of Ranks", "Shoot in Extra Rank", "Artillery", "Psychic Attacks",
+        "Crossbow", "Sling", "Shield", "Spiked Shield", "Innate Weapons", "Spear and Shield", "Longbow", "Sylvan Bow", "Throwing Weapons", "Press of Ranks", "Shoot in Extra Rank", "Artillery", "Psychic Attacks",
+    };
+
+    /// <summary>Conditions of a Special Save the calculation can read.</summary>
+    public static bool Understands(string against) => against.Length == 0 || against.ToLowerInvariant() is
+        "melee attacks" or "magical attacks" or "non-magical attacks" or "flaming attacks" or "non-flaming attacks";
+
+    /// <summary>Does a Special Save with this condition work against an attack with these attributes?</summary>
+    public static bool Applies(string against, bool magical, bool flaming) => against.ToLowerInvariant() switch
+    {
+        "" or "melee attacks" => true,
+        "magical attacks" => magical,
+        "non-magical attacks" => !magical,
+        "flaming attacks" => flaming,
+        "non-flaming attacks" => !flaming,
+        _ => false,
     };
 
     public static bool IsKnown(string name) => Modelled.Contains(name) || WithoutEffect.Contains(name);
 
     /// <summary>Rules of the unit that the calculation does not consider (unknown, or with a condition it does not read).</summary>
     public static IReadOnlyList<string> NotConsidered(MeleeUnit unit) => unit.Rules
-        .Where(r => !IsKnown(r.Name) || (r.Conditional && Modelled.Contains(r.Name)))
+        .Where(r => !IsKnown(r.Name) || (r.Conditional && !(r.Is("Aegis") || r.Is("Regeneration")) && Modelled.Contains(r.Name))
+            || ((r.Is("Aegis") || r.Is("Regeneration")) && !Understands(r.Against())))
         .Select(r => r.Args.Length == 0 ? r.Name : $"{r.Name} ({r.Args})")
         .Concat(unit.Unmodelled)
         .Distinct(StringComparer.OrdinalIgnoreCase)

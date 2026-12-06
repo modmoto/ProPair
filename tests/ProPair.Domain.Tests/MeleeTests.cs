@@ -220,4 +220,24 @@ public class MeleeTests
         Assert.Single(joined.A.Units);
         Assert.True(joined.A.HpDealt > alone.A.HpDealt);
     }
+
+    [Fact]
+    public void AnAegisAgainstMeleeAttacksCountsButOneAgainstMagicalAttacksOnlyForThose()
+    {
+        var melee = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 5))),
+            Side("B", false, new SideUnit(Unit("B", 5, rules: "Aegis (5+, against Melee Attacks)"))));
+        var magicalOnly = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 5))),
+            Side("B", false, new SideUnit(Unit("B", 5, rules: "Aegis (5+, against Magical Attacks)"))));
+        Assert.Equal(1.25 * (2 / 3.0), melee.A.HpDealt, 3);
+        Assert.Equal(1.25, magicalOnly.A.HpDealt, 3);
+    }
+
+    [Fact]
+    public void ModelBasesAreReadFromTheArmyBook()
+    {
+        Assert.Equal(new ModelBase(25, 50), ModelBase.Parse("25×50"));
+        Assert.False(ModelBase.Parse("").Known);
+    }
 }

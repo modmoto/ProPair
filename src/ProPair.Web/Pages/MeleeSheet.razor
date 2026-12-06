@@ -1,0 +1,133 @@
+@using ProPair.Domain.Melee
+@using ProPair.Web.Services
+
+@* The comparison of two groups in close combat: one Round of Combat, step by step. Calculated here, in the browser. *@
+
+<div class="sheet-backdrop" @onclick="OnClose"></div>
+<section class="sheet melee" role="dialog" aria-label="@Texts.MeleeCompare.Title">
+    <header>
+        <strong>@Texts.MeleeCompare.Title</strong>
+        <button class="x" aria-label="@Texts.MeleeCompare.Close" @onclick="OnClose">✕</button>
+    </header>
+
+    <div class="chargepick" role="radiogroup">
+        <button role="radio" aria-checked="@(_charge == Charge.Mine)" class="@(_charge == Charge.Mine ? "on" : "")" @onclick="() => _charge = Charge.Mine">@Texts.MeleeCompare.WeCharge</button>
+        <button role="radio" aria-checked="@(_charge == Charge.Theirs)" class="@(_charge == Charge.Theirs ? "on" : "")" @onclick="() => _charge = Charge.Theirs">@Texts.MeleeCompare.TheyCharge</button>
+        <button role="radio" aria-checked="@(_charge == Charge.None)" class="@(_charge == Charge.None ? "on" : "")" @onclick="() => _charge = Charge.None">@Texts.MeleeCompare.NoCharge</button>
+    </div>
+
+    @{ var r = Result(); }
+
+    <div class="sides">
+        @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+        {
+            <div class="sidebox">
+                <h3>@name</h3>
+                @foreach (var u in side.Units)
+                {
+                    <p class="unitline">
+                        <strong>@u.Name</strong><br />
+                        <span class="muted">@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left · @u.ProperRanks @Texts.MeleeCompare.Ranks</span>
+                    </p>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="widths">
+        @foreach (var (own, u) in AllUnits().Where(x => !x.Unit.Unit.Character))
+        {
+            var unit = u;
+            <label>
+                <span>@unit.Unit.Name (@unit.Unit.Models @Texts.MeleeCompare.Models) – @Texts.MeleeCompare.Width</span>
+                <input type="number" min="1" max="@unit.Unit.Models" value="@WidthOf(unit)"
+                       @onchange="e => SetWidth(unit, e.Value?.ToString())" />
+            </label>
+        }
+    </div>
+
+    @foreach (var step in r.Steps)
+    {
+        <h3>@string.Format(Texts.MeleeCompare.Agility, step.Agility)</h3>
+        <ul class="steplines">
+            @foreach (var line in step.Lines)
+            {
+                <li class="@(line.Side == _mine.Name ? "mine" : "theirs")">
+                    <span class="amount">@Fmt(line.HpLost) <small>@Texts.MeleeCompare.Wounds</small></span>
+                    <span class="what"><strong>@line.Source</strong>
+                        @if (line.Kind != "Attacks") { <em> · @line.Kind</em> }
+                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved<br />@line.Detail</small></span>
+                </li>
+            }
+        </ul>
+    }
+
+    <h3>@Texts.MeleeCompare.CombatScore</h3>
+    <div class="scores">
+        @foreach (var (name, side) in new[] { (Texts.MeleeCompare.Mine, r.A), (Texts.MeleeCompare.Opponent, r.B) })
+        {
+            <div class="scorebox @(side.Score >= (side == r.A ? r.B.Score : r.A.Score) ? "lead" : "")">
+                <b>@side.Score</b> <span>@name</span>
+                <ul>
+                    @foreach (var item in side.Static.Concat(side.Casualty).Where(i => i.Points != 0))
+                    {
+                        <li><span>@item.Label</span><span>+@item.Points</span></li>
+                    }
+                </ul>
+                @foreach (var u in side.Units.Where(u => u.Note.Length > 0))
+                {
+                    <p class="muted">@u.Note · @Texts.MeleeCompare.BreakChance @Format.Percent(u.BreakChance)</p>
+                }
+            </div>
+        }
+    </div>
+    <p class="verdict">@(r.Winner == "Draw" ? Texts.MeleeCompare.Draw : string.Format(Texts.MeleeCompare.WinsArg0, r.Winner == "A" ? Texts.MeleeCompare.Mine : Texts.MeleeCompare.Opponent))</p>
+
+    @if (r.NotConsidered.Count > 0)
+    {
+        <h3>@Texts.MeleeCompare.NotConsidered</h3>
+        <p class="muted small">@string.Join(", ", r.NotConsidered)</p>
+    }
+
+    <h3>@Texts.MeleeCompare.Assumptions</h3>
+    <ul class="muted small assumptions">
+        @foreach (var a in r.Assumptions) { <li>@a</li> }
+    </ul>
+</section>
+
+@code {
+    private enum Charge { Mine, Theirs, None }
+
+    [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Mine { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Theirs { get; set; } = [];
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private Charge _charge = Charge.Mine;
+    private readonly Dictionary<MeleeUnit, int> _widths = [];
+    private MeleeSide _mine = new("", [], false);
+
+    private IEnumerable<(bool Own, SideUnit Unit)> AllUnits() =>
+        _mine.Units.Select(u => (true, u)).Concat(_theirs.Units.Select(u => (false, u)));
+
+    private MeleeSide _theirs = new("", [], false);
+
+    private MeleeResult Result()
+    {
+        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u))).ToList(),
+            _charge == Charge.Mine);
+        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u))).ToList(),
+            _charge == Charge.Theirs);
+        return MeleeSimulation.Run(_mine, _theirs);
+    }
+
+    private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
+
+    private int WidthOf(SideUnit unit) => unit.Width ?? Tables.FullRankWidth(unit.Unit.Height);
+
+    private void SetWidth(SideUnit unit, string? text)
+    {
+        if (int.TryParse(text, out var width) && width >= 1) _widths[unit.Unit] = Math.Min(width, Math.Max(1, unit.Unit.Models));
+    }
+
+    private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Compare" xml:space="preserve"><value>Comparer</value></data>
+  <data name="Done" xml:space="preserve"><value>Terminé</value></data>
+  <data name="TickUnits" xml:space="preserve"><value>Cochez les unités et personnages qui combattent.</value></data>
+  <data name="ChooseMySide" xml:space="preserve"><value>Choisir mon camp</value></data>
+  <data name="SelectedArg0" xml:space="preserve"><value>{0} choisi(s)</value></data>
+  <data name="Opponent" xml:space="preserve"><value>Adversaire</value></data>
+  <data name="Mine" xml:space="preserve"><value>Mon camp</value></data>
+  <data name="PickMyPlayer" xml:space="preserve"><value>Quelle liste combat pour vous ?</value></data>
+  <data name="Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="ShowResult" xml:space="preserve"><value>Voir le résultat</value></data>
+  <data name="Title" xml:space="preserve"><value>Corps à corps, un round</value></data>
+  <data name="WeCharge" xml:space="preserve"><value>Nous chargeons</value></data>
+  <data name="TheyCharge" xml:space="preserve"><value>Ils chargent</value></data>
+  <data name="NoCharge" xml:space="preserve"><value>Personne</value></data>
+  <data name="Width" xml:space="preserve"><value>Largeur</value></data>
+  <data name="Models" xml:space="preserve"><value>figurines</value></data>
+  <data name="Ranks" xml:space="preserve"><value>rangs</value></data>
+  <data name="Attacks" xml:space="preserve"><value>Attaques</value></data>
+  <data name="Hits" xml:space="preserve"><value>Touches</value></data>
+  <data name="Wounds" xml:space="preserve"><value>Blessures</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Non sauvées</value></data>
+  <data name="Agility" xml:space="preserve"><value>Agility {0}</value></data>
+  <data name="CombatScore" xml:space="preserve"><value>Résultat du combat</value></data>
+  <data name="Static" xml:space="preserve"><value>Statique</value></data>
+  <data name="Casualties" xml:space="preserve"><value>Pertes</value></data>
+  <data name="WinsArg0" xml:space="preserve"><value>{0} gagne le round</value></data>
+  <data name="Draw" xml:space="preserve"><value>Égalité – les deux camps gagnent</value></data>
+  <data name="BreakChance" xml:space="preserve"><value>Chance de rompre</value></data>
+  <data name="Left" xml:space="preserve"><value>restants</value></data>
+  <data name="NotConsidered" xml:space="preserve"><value>Non pris en compte</value></data>
+  <data name="Assumptions" xml:space="preserve"><value>Hypothèses</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="NeedUnits" xml:space="preserve"><value>Cochez au moins une unité de chaque côté.</value></data>
+  <data name="Start" xml:space="preserve"><value>Début</value></data>
+</root>

@@ -26,7 +26,7 @@ namespace ProPair.Adapters.NewRecruit.Acl;
 public static partial class RulesTranslator
 {
     /// <summary>Raise it when the translation changes: stored rules are then built again.</summary>
-    public const int Version = 5;
+    public const int Version = 6;
 
     private const int MaxDepth = 8;
 
@@ -112,7 +112,8 @@ public static partial class RulesTranslator
         private UnitRules Unit(JsonElement entry)
         {
             var models = Models(entry, [], null);
-            return new UnitRules(Text(entry, "name"), models, Options(entry, []), Text(entry, "type") == "model");
+            return new UnitRules(Text(entry, "name"), models, Options(entry, []),
+                Items(Resolve(entry), "categoryLinks").Any(l => Text(l, "name") == "⟨Character⟩"));
         }
 
         private List<UnitOption> Options(JsonElement entry, HashSet<string> path)

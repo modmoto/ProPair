@@ -151,7 +151,8 @@ public static partial class ListRules
                 .ToList();
             var written = Entry().Match(line).Groups["count"].Value.Trim().TrimEnd('x');
             var count = int.TryParse(written, out var models) ? models : 1;
-            var bases = riders.SelectMany(m => m.Lines).Where(l => l.Kind == "Size")
+            // the base of a mounted model is the mount's
+            var bases = mounts.SelectMany(m => m.Models).Concat(riders).SelectMany(m => m.Lines).Where(l => l.Kind == "Size")
                 .Select(l => l.Stats.FirstOrDefault(s => s.Label == "Base")?.Value).FirstOrDefault(v => !string.IsNullOrEmpty(v));
             used[key] = new ListCard(_unit.Name, [], UnitProfile.Build(riders, mounts, _taken),
                 new UnitFacts(_unit.Character, count, bases ?? ""));

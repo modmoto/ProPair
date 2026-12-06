@@ -182,7 +182,7 @@ public static class MeleeSimulation
     // ---- attacks ---------------------------------------------------------------------------------------------
 
     private sealed record Effective(int Att, int Off, int Str, int AP, int Agi, bool Hatred, bool Zeal, bool Fury,
-        bool Poison, bool Lethal, bool Divine, bool Flaming, bool Toxic, double MultipleWounds, double Impact,
+        bool Poison, bool Lethal, bool Divine, bool Flaming, bool Magical, bool Toxic, double MultipleWounds, double Impact,
         double Stomp, bool ExtraRank);
 
     private static Effective Effect(MeleeUnit unit, MeleeAttackRow row, bool charging)
@@ -220,7 +220,7 @@ public static class MeleeSimulation
         if (Has("Toxic Attacks")) (str, ap) = (3, 10);
         return new Effective(Math.Max(0, att), Math.Clamp(off, 0, 10), Math.Clamp(str, 0, 10), Math.Clamp(ap, 0, 10),
             Math.Clamp(agi, 0, 10), Has("Hatred"), Has("Zeal"), Has("Fury"), Has("Poison Attacks"), Has("Lethal Strike"),
-            Has("Divine Attacks"), Has("Flaming Attacks"), Has("Toxic Attacks"), Value("Multiple Wounds"),
+            Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"), Value("Multiple Wounds"),
             charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), Has("Fight in Extra Rank") || Has("Spear"));
     }
 
@@ -336,16 +336,16 @@ public static class MeleeSimulation
         var wounds = autoWounds + rolled * pWound;
 
         var armour = Tables.SaveChance(Tables.ArmourSave(target.Arm, e.AP));
-        var aegis = Tables.SpecialSaveChance(e.Divine ? 7 : target.Save("Aegis"));
-        var regeneration = Tables.SpecialSaveChance(e.Flaming ? 7 : target.Save("Regeneration"));
+        var aegis = Tables.SpecialSaveChance(e.Divine ? 7 : target.Save("Aegis", e.Magical, e.Flaming));
+        var regeneration = Tables.SpecialSaveChance(e.Flaming ? 7 : target.Save("Regeneration", e.Magical, e.Flaming));
         // only one Special Save per attack: the better one
         var special = Math.Max(aegis, regeneration);
         var unsaved = (wounds - lethal) * (1 - armour) * (1 - special) + lethal * (1 - aegis);
         var multiple = e.MultipleWounds > 0 ? Math.Min(e.MultipleWounds, target.Hp) : 1;
 
         var saves = $"armour {Format(Tables.ArmourSave(target.Arm, e.AP))}";
-        if (target.Save("Aegis") < 7 && !e.Divine) saves += $", aegis {target.Save("Aegis")}+";
-        if (target.Save("Regeneration") < 7 && !e.Flaming) saves += $", regeneration {target.Save("Regeneration")}+";
+        if (target.Save("Aegis", e.Magical, e.Flaming) < 7 && !e.Divine) saves += $", aegis {target.Save("Aegis", e.Magical, e.Flaming)}+";
+        if (target.Save("Regeneration", e.Magical, e.Flaming) < 7 && !e.Flaming) saves += $", regeneration {target.Save("Regeneration", e.Magical, e.Flaming)}+";
         var detail = $"{hitText}, wound {needWound}+, {saves}";
         return new Shot(hits, wounds, unsaved, unsaved * multiple, detail);
     }

@@ -223,6 +223,26 @@ Adapters/
     smaller combined unit.
   - Needs the base size per model (Size profile in the data, e.g. 20×20, 25×50) and the base of the unit's models.
 
+### Built (Dec 2026): first version of the melee comparison
+
+- **Scope as decided later:** no flank or rear (only who charges: +1 Agility and +1 Combat Score), no shooting, no
+  magic. **Press of Ranks is not modelled** (removed from the rules next patch). Items, mounts and options come with
+  the unit profile (`UnitProfile`, decisions 72/75), so their stat changes count; their special rules go through the
+  effect table.
+- **Code:** `Domain/Melee` (`Tables`, `Formation`, `RuleToken`, `RuleEffects`, `MeleeUnit`, `MeleeSimulation`),
+  fed by `ListCard.Unit` (`UnitFacts`: character, model count of the line, base) which the rules API now sends;
+  UI: `MeleeList` (compare mode in the pairing list: button, checkboxes, choose my side) and `MeleeSheet` (result).
+  Checked against the 2,791 unit lines of the ETC demo: every line reads as a unit.
+- **Effect table so far:** Hatred, Zeal, Fury, Poison Attacks, Lethal Strike, Multiple Wounds, Divine/Flaming/Toxic
+  Attacks, Impact Hits, Stomp Attack, Devastating Charge (also Lance, Light Lance), First Strike, Aegis and
+  Regeneration (also with "against Melee/Magical/Flaming Attacks"), Distracting, Standard Bearer, Battle Standard
+  Bearer, Stubborn, Unstable, Courageous, Light Troops, Fight in Extra Rank. Everything else is listed as "not
+  considered" in the sheet.
+- **Known gaps:** rows with a crew count ("Chosen Crew (2)") count one model; Grind/Sweeping Attack, Parry, Weapon
+  Master, Frenzy, Lightning Attacks (needs the target's Metal Armour), conditional Hatred and the like are not
+  modelled; hits are split by frontage, not chosen by the attacker; the Break Test roll (2D6 at most Discipline minus
+  modifier) and the Restricted Attacks per Height (Height 0: 3) still need a check against the rules text.
+
 ### Effect table: in code, not in the DB (owner decision, Dec 2026)
 
 Versioned file in the repo, embedded in the domain; rolls out with every deploy, no data seed. Each entry: rule name + parameter, effect at the calculation hooks, hash of the rule text it was written for. The DB holds synced rules (prose + hash) and stored results; a hash mismatch marks the effect stale and the unit "not considered".

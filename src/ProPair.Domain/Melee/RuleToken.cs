@@ -37,6 +37,13 @@ public sealed partial record RuleToken(string Name, string Args)
         || Args.Contains(" if ", StringComparison.OrdinalIgnoreCase)
         || Args.StartsWith("if ", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>"Aegis (5+, against Flaming Attacks)" → "Flaming Attacks"; empty without a condition.</summary>
+    public string Against()
+    {
+        var at = Args.IndexOf("against", StringComparison.OrdinalIgnoreCase);
+        return at < 0 ? "" : Args[(at + 7)..].Trim().TrimEnd(')').Trim();
+    }
+
     /// <summary>"5+" → 5.</summary>
     public int? SaveValue()
     {

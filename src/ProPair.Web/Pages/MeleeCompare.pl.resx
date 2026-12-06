@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Compare" xml:space="preserve"><value>Porównaj</value></data>
+  <data name="Done" xml:space="preserve"><value>Gotowe</value></data>
+  <data name="TickUnits" xml:space="preserve"><value>Zaznacz jednostki i postacie, które walczą.</value></data>
+  <data name="ChooseMySide" xml:space="preserve"><value>Wybierz moją stronę</value></data>
+  <data name="SelectedArg0" xml:space="preserve"><value>Wybrano: {0}</value></data>
+  <data name="Opponent" xml:space="preserve"><value>Przeciwnik</value></data>
+  <data name="Mine" xml:space="preserve"><value>Moja</value></data>
+  <data name="PickMyPlayer" xml:space="preserve"><value>Czyja lista walczy po Twojej stronie?</value></data>
+  <data name="Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="ShowResult" xml:space="preserve"><value>Pokaż wynik</value></data>
+  <data name="Title" xml:space="preserve"><value>Walka wręcz, jedna runda</value></data>
+  <data name="WeCharge" xml:space="preserve"><value>Szarżujemy</value></data>
+  <data name="TheyCharge" xml:space="preserve"><value>Szarżują</value></data>
+  <data name="NoCharge" xml:space="preserve"><value>Nikt</value></data>
+  <data name="Width" xml:space="preserve"><value>Szerokość</value></data>
+  <data name="Models" xml:space="preserve"><value>modele</value></data>
+  <data name="Ranks" xml:space="preserve"><value>szeregi</value></data>
+  <data name="Attacks" xml:space="preserve"><value>Ataki</value></data>
+  <data name="Hits" xml:space="preserve"><value>Trafienia</value></data>
+  <data name="Wounds" xml:space="preserve"><value>Rany</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Niezapisane</value></data>
+  <data name="Agility" xml:space="preserve"><value>Agility {0}</value></data>
+  <data name="CombatScore" xml:space="preserve"><value>Wynik walki</value></data>
+  <data name="Static" xml:space="preserve"><value>Statyczny</value></data>
+  <data name="Casualties" xml:space="preserve"><value>Straty</value></data>
+  <data name="WinsArg0" xml:space="preserve"><value>{0} wygrywa rundę</value></data>
+  <data name="Draw" xml:space="preserve"><value>Remis – wygrywają obie strony</value></data>
+  <data name="BreakChance" xml:space="preserve"><value>Szansa na złamanie</value></data>
+  <data name="Left" xml:space="preserve"><value>zostało</value></data>
+  <data name="NotConsidered" xml:space="preserve"><value>Nieuwzględnione</value></data>
+  <data name="Assumptions" xml:space="preserve"><value>Założenia</value></data>
+  <data name="Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="NeedUnits" xml:space="preserve"><value>Zaznacz co najmniej jedną jednostkę po każdej stronie.</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+</root>
