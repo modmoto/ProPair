@@ -205,6 +205,24 @@ Adapters/
   prose (grammar + hand-coded exceptions), weapon rules (by name). Coverage per army is reported by a test so that
   "not considered" stays visible.
 
+### UI and formation rules (owner decisions, Dec 2026)
+
+- **Entry only in the list** (the army list shown in the pairing while advising, not on the matrix cell): a **Compare**
+  button top right of the list turns on checkboxes per line; pick units and heroes of this list, then **Choose my
+  side** (same on our own list). The result opens in a sheet. Health is called **Wounds** (not "HP").
+- **Frontage ("Width") is an input, default = a full rank.** Required width for a Proper Rank by unit Height (rules
+  text "Model Height"): Height 0–2: 5 models, Height 3–4: 3 models, Height 5: 1 model. The unit's Height is that of
+  the largest group of models with the same Height; on a tie the smallest. Ranks = models / width (full ranks only).
+  Rules that depend on ranks: Rank bonus (max +4), Steady, Solid (4/4/3/2/2/2 ranks for Height 0–5), Steadfast,
+  Surrounded, Press of Ranks, Fight in Extra Rank, Lance Formation. Wider than the default can be chosen.
+- **Characters displace models (detail mode):** an Attachable Model joins the front rank.
+  - **Matching Base** (same size as the rank-and-file base, or a multiple of it): placed inside the formation, displaces
+    the models it covers, counts as occupying all ranks its base covers for Proper Ranks.
+  - **Mismatching Base:** placed beside the unit in the front rank, at most one per side, **not** counted for ranks.
+  - A model cannot join a unit narrower than its base. When all rank-and-file models are dead, the characters form a
+    smaller combined unit.
+  - Needs the base size per model (Size profile in the data, e.g. 20×20, 25×50) and the base of the unit's models.
+
 ### Effect table: in code, not in the DB (owner decision, Dec 2026)
 
 Versioned file in the repo, embedded in the domain; rolls out with every deploy, no data seed. Each entry: rule name + parameter, effect at the calculation hooks, hash of the rule text it was written for. The DB holds synced rules (prose + hash) and stored results; a hash mismatch marks the effect stale and the unit "not considered".
