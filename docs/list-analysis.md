@@ -1,0 +1,206 @@
+# List analysis (PRO feature) – feasibility and recommendation
+
+Status: research, nothing decided. Date: 6 Dec 2026. Claims marked **(unverified)** could not be checked.
+
+Idea: given our list and (optionally) the opponent's list, ProPair says how good the matchup is and **why**
+("your 2 cannons can kill his unprotected dragon hero", "his hero has Aegis and Fly and can hide from the cannons"),
+flags red flags in lists, compares units/blocks, and feeds this into the matrix and the pairing. Later beyond T9A.
+
+## Summary and recommendation
+
+1. **Yes, but not as one algorithm.** The useful part ("with reasons") is a **deterministic analysis engine** over the
+   structured rules data ProPair already has (decision 72/75: list text → matched units, upgrades, computed profiles).
+   It computes *facts* (expected kills, who can hurt whom, ranges, speeds, defensive layers) and *findings* (threats,
+   answers, red flags). That is explainable by construction, cheap, runs in the browser and offline.
+2. **No trained custom model first.** ProPair has no results data today (the NR sync imports lists, not results; see
+   "Data") and T9A is a small community. A list → result model needs thousands to tens of thousands of games, is
+   dominated by player skill, dice and missions, and explains nothing. Use statistics later only for **calibration**
+   (army-vs-army priors, weights of findings), not as the main engine.
+3. **LLM only as narrator, not as judge.** An LLM that reasons about T9A rules on its own will hallucinate (niche game,
+   models mix it up with Warhammer Fantasy). An LLM that turns *computed findings* into a readable paragraph is safe,
+   cheap and optional. Templates can do the same at first.
+4. **Best source of labels we already own: the teams' matrices.** Every rated cell is a captain's judgement of a
+   list-vs-list matchup. Agreement between the engine's suggestion and team ratings is the cheapest quality metric –
+   subject to consent (ratings are private strategy).
+5. **Recommended path:** hybrid, built in this order: (1) list lint / red flags, (2) unit-vs-unit math, (3) matchup
+   summary with suggested rating, (4) calibration with data, (5) LLM narration, (6) further game systems.
+
+## What ProPair already has (relevant)
+
+| Asset | Where | Use for list analysis |
+|---|---|---|
+| Army rules as structured data, synced daily from `vflam/t9a` (BattleScribe JSON) | `Domain/Rules/ArmyRules.cs`, collection `rules` | Units, options, profiles, special rules per army |
+| List → units/upgrades matching (99 % units, 96 % upgrades on 1,948 lists) | `Domain/Rules/ListRules.cs` | Turns list text into structured units |
+| Computed unit profile incl. mount, equipment, conditional bonuses | `Domain/Rules/UnitProfile.cs` (decision 75) | Input stats for damage math |
+| Not modelled: unit size / model count semantics, points per unit, army-wide conditions, special rule *effects* (only texts) | – | Must be added |
+| Domain runs in the browser, offline, cached rules per matchup | decision 16, 72 | Engine can run locally like the solver |
+| Matrices with 5-level ratings + history; `PairingRecord` snapshots | `Matrix`, `Pairing/Records` | Labels / validation data |
+| No results data (wins, scores) | NR adapter syncs upcoming tournaments only | Needs a new sync |
+| No PRO / subscription concept | – | Needs a product decision |
+
+## Data
+
+- **New Recruit:** `tournament` gives teams, players and list *text*; `reports` gives structured lists after games
+  (README, verified). Whether NR exposes **per-game results and scores** by API is **unverified**; decision 34 dropped
+  round pairings. The API is used with credentials and logs every call; using it for bulk historical data needs NR's
+  consent (**ask them**). Internal interfaces (like decision 73) can break without notice.
+- **What results would contain:** who played whom, win/loss, score (team events use a 20–0 style margin
+  **(unverified per event)**). Nothing about what happened in the game.
+- **Volume:** ETC 2026 = 208 lists, ~ 7 rounds × 104 games ≈ 700 games **(estimate)**. All T9A team events on NR per
+  year: likely a few thousand games **(unverified)**. For comparison, 40k analytics sites work with tens of thousands of
+  games per quarter.
+- **What that supports:**
+  - Army vs army (16 armies, 136 pairs): ±10 pp at 95 % needs ~100 games per pair ≈ 13,600 games. Not reachable for
+    T9A in one rules version; only pooled army strength (Bradley-Terry with player strength) is.
+  - Unit-level features (hundreds of units/options, interactions): with ~1,000s of noisy games only a heavily
+    regularised model with a handful of aggregate features (e.g. "shooting output", "number of fliers") is estimable.
+    Unit-vs-unit interactions are not.
+  - Noise: player skill (largest factor, explicitly ignored at first – which makes it worse, since strong players pick
+    strong lists), dice, mission/deployment, terrain, balance patches resetting the data.
+- **Captain matrices (ours):** every cell = expert label on a concrete list pair. A team of 8 rating 25 opponents gives
+  1,600 labels per tournament; noisy and biased (teams rate themselves positive, see "Open points" in design.md), but
+  far denser than results and exactly the question asked. Needs consent and anonymisation (like decision 83).
+
+## Options compared
+
+| | (a) Rules engine (deterministic) | (b) Statistical model on results | (c) LLM with rules (RAG/prompt) | (d) Hybrid: (a) + calibration from (b) + LLM narration |
+|---|---|---|---|---|
+| Feasibility | High for unit-vs-unit math (shooting, melee, magic damage). Low for whole games (movement, terrain, magic phase, missions). | Low for T9A unit level; medium for army strength priors. | Easy to build, hard to make correct. | High, incremental. |
+| Data needed | Rules data (have it) + hand-coded effects of special rules | Thousands+ of games with lists and results (don't have) | Rules text + list | (a) now; (b) when data exists |
+| "With reasons" | Yes, every finding is traceable to numbers | No (coefficients, at best "armies with X win 3 % more") | Yes, but reasons may be invented | Yes, from (a) |
+| Correctness risk | Bugs and missing rules; testable | Spurious correlations, skill confound | Hallucination of rules and numbers (high for a niche game) | Low; LLM only rephrases verified facts |
+| Cost / latency | ~0; ms in browser | Training offline; inference ~0 | ~0.1–4 cents per matchup **(see costs)**, seconds | ~0 without LLM; LLM optional |
+| Local-first / offline | Yes, in the domain assembly | Yes, if coefficients ship as reference data | No (server + network), unless pre-generated and cached | Yes for (a)/(b); LLM text pre-generated when lists arrive |
+| Rule/balance patches | Rules data follows automatically; hand-coded rule effects need review per patch | Retrain; old data partly invalid | Re-index rules; model knowledge stays stale | Same as (a) |
+| Other games (40k …) | One rules kernel per system (40k math is simpler and well known; BSData has the data) | Works better for 40k (much more data) | Same prompt approach | Port per system, statistics more useful for 40k |
+| Legal | T9A content CC BY-ND 4.0 (legal notice); `vflam/t9a` without licence (accepted in decision 72); computing from rules is fine, *publishing adapted rule text* is not covered by ND | NR results: ToS / consent needed | Sending rules text to an LLM provider = reproduction, likely fine (not shared); GW IP for 40k stricter | As (a); LLM only gets our findings |
+
+Notes on (a):
+- T9A melee/shooting math is mechanical: to-hit (Off vs Def / Aim), to-wound (Str vs Res), armour (AP vs Arm), Aegis,
+  Health Points, Multiple Wounds, rerolls, attack count from ranks and frontage, combat score (wounds, ranks, standard,
+  charge, flank) and break test vs Discipline. Exact probabilities by convolution or a quick Monte Carlo (10k runs in ms)
+  are feasible in C# in the browser.
+- Cost driver: special rules are text today. Each universal rule that changes math (Lightning Reflexes, Divine Attacks,
+  Battle Focus, Poison, Fearless, Fly, Ambush, Towering Presence, …) must be coded once; army-specific rules on demand.
+  Estimate: 60–120 universal rules cover most damage **(estimate)**. Unknown rules must be shown as "not considered",
+  never silently ignored.
+- Out of reach deterministically: movement and terrain play, magic phase choices, scenario and secondary objectives,
+  hidden information. These stay "factors to check", not numbers.
+
+Notes on (c):
+- Without grounding an LLM will mix T9A 3rd edition with Warhammer Fantasy 8th or older T9A versions. RAG on rules text
+  helps for lookups, not for arithmetic over many rules.
+- Fine-tuning: no training data of "matchup → expert explanation" exists; not worth it.
+- Good uses: rephrase findings, answer "why" follow-ups constrained to the findings, summarise a list for the captain,
+  draft a matchup note the team can edit. LLM-as-judge on rules is a **review tool for us** (spot missing rules in the
+  engine), not a product feature.
+
+## Recommended architecture
+
+Hexagonal, as the rest of ProPair:
+
+```
+Domain/ListAnalysis/               no dependencies, runs in the browser
+  ArmyList (value object)          units with size, options, profile, points – built from AnnotatedList
+  Combat/                          ICombatMath: to-hit, to-wound, saves, combat score, break (per game system)
+  RuleEffects/                     coded effects of special rules, keyed by rule card; unknown = flagged
+  Findings/                        Finding(kind, severity, subject units, numbers, evidence)
+  ListLint                         red flags of one list
+  MatchupAnalysis                  findings for list A vs list B + suggested rating with confidence
+  IGameSystemAnalysis              one implementation per system (T9A first)
+Application/
+  AnalyseMatchup, AnalyseList      use cases; PRO check here (policy), not in the UI
+  Ports: IFindingsNarrator         LLM adapter (optional), IAnalysisCalibration (weights from data)
+Adapters/
+  Narration.Claude                 server only; output cached per (list ids, findings hash, language)
+  Sync: results import             later, if NR allows it
+```
+
+- **Offline:** engine and findings in the domain, rules already cached per matchup (decision 72). Narration text is
+  generated on the server when lists become known (sync) or on first open, stored, and cached on the device like the
+  rules. Without network: findings with template text, no narration.
+- **PRO gating:** an application policy (`IEntitlements`) checked in the use case and in the API; the UI only hides.
+  Domain code shipped to the browser is not secret – gating protects server work (narration, calibration data), not
+  the math. Accept that, or keep the engine server-side for PRO and lose offline (not recommended).
+- **Pairing/rating integration:**
+  - Matrix: per cell a **suggested rating** with 2–3 top reasons, never written into the cell; one tap accepts it
+    (author "ProPair", history as usual). Default off, like recommendations (decision 13 – no unconscious guidance).
+  - Solver: unrated cells count as 0 today; option "use suggestions for unrated cells" with a visible hint.
+  - Lists view in the pairing: findings per opponent list (threats to us, answers we have).
+  - List marks (decision 14): findings can point at list lines ("this line kills your dragon").
+  - Ratings stay human. The engine never changes the matrix by itself.
+
+## Roadmap
+
+| Phase | Scope | Value | Effort | Data needed |
+|---|---|---|---|---|
+| 0 | Parse lists fully: unit size, points, model counts into `ArmyList`; list of rules the engine does not know | Foundation | S–M | have |
+| 1 – MVP | **List lint and profile:** red flags and characteristics of one list (no shooting answer to fliers, few Aegis/armour layers, low Discipline, single points of failure, counts of fliers/war machines/magic missiles, list "shape"). Rule-based, templates, explainable. | Useful for every opponent, low risk | M | have |
+| 2 – MVP | **Unit vs unit:** pick our unit and theirs → expected wounds/kills for shooting and melee (both charging), chance to win combat and break, with the numbers behind it. Like a mathhammer, but from the lists. | Concrete, verifiable, captains love checkable numbers | M–L | have |
+| 3 | **Matchup summary:** for list A vs B, the key threats and answers (who can kill their biggest threat, what of ours is exposed), aggregated into a suggested rating with confidence and top reasons | The actual feature | L | have; tuned with matrices |
+| 4 | **Calibration and validation:** compare suggestions with team ratings (consented, anonymised), later with results; fit a few weights per finding (logistic/ordinal, as planned for captain data in design.md) | Turns heuristics into evidence | M | matrices; results if NR allows |
+| 5 | **LLM narration** (optional, PRO): paragraph per matchup from findings, in the user's language, "why" follow-ups restricted to findings | Readability, i18n | S–M | none |
+| 6 | Other systems: `IGameSystemAnalysis` per system; for 40k statistics (more data) become more important | Market | L per system | per system |
+
+Defer: whole-game simulation, movement/terrain, magic phase, fine-tuning, any unit-level model trained on results,
+LLM judging matchups on its own.
+
+## Validation
+
+- **Engine correctness:** unit tests against hand-calculated examples; cross-check a sample with existing community
+  calculators or forum math; LLM-as-reviewer on rules texts to find effects the engine misses (offline, by us).
+- **Matchup quality:** agreement with team matrices (exact level and within one level), per army pair; blind expert
+  review (3–5 strong players rate 30 matchups, compare with engine + reasons, also rate the reasons as right/wrong).
+- **Backtest (only with results):** Brier score / log loss of suggested ratings vs game outcomes against baselines
+  "army strength only" and "always 0"; expect weak signal, because skill dominates.
+- **In use:** acceptance rate of suggestions, how often a team overrides them and in which direction.
+
+## Costs (LLM narration, Claude API prices as of Nov 2026)
+
+Assumption: ~8k input tokens (two lists, findings, instructions) and ~600 output tokens per matchup.
+
+| Model | $/1M in / out | Per matchup | One team, 25 opponents × 8 × 8 = 1,600 matchups |
+|---|---|---|---|
+| Claude Haiku 5.5 | 0.10 / 0.50 | ~0.1 ct | ~$1.80 |
+| Claude Sonnet 5.5 | 2 / 10 | ~2.2 ct | ~$35 |
+| Claude Opus 5.5 | 4 / 20 | ~4.4 ct | ~$70 |
+
+Batch API halves this; prompt caching of the instructions cuts input cost further. Generating all cells up front is
+expensive with larger models – generate on demand (first open) and cache, or narrate only the own row.
+
+## Risks
+
+- **False confidence:** a number from partial rules looks precise; the analysis ignores skill, movement, terrain,
+  missions. Mitigation: confidence, "not considered" list, ratings stay human, default off.
+- **Effort of rule effects:** many special rules, per-army quirks, patches every few months. Mitigation: only rules that
+  change math, flag unknown ones, tests per patch.
+- **Data access:** NR results may not be available by API or not allowed; internal NR interfaces may break.
+- **Privacy:** using team matrices for calibration exposes strategy; needs explicit consent and anonymisation.
+- **Licence:** CC BY-ND 4.0 forbids sharing adapted material – rule text paraphrased by an LLM and shown to users may
+  count as adaptation **(legal question)**; computed numbers likely not. `vflam/t9a` has no licence file.
+- **Community reception:** T9A players may see automated list judgement as unwelcome or as "netlisting" help; the
+  T9A project may have a view on it **(ask them)**.
+- **Offline vs PRO:** the engine runs in the browser, so gating it is soft.
+- **Multi-game:** each system needs its own rules kernel; 40k data/IP (Games Workshop) is stricter than T9A.
+
+## Open questions for the product owner
+
+1. What is the first user-visible promise: list lint, unit-vs-unit numbers, or a suggested rating per cell?
+2. May suggested ratings appear in the matrix at all, and with which default (decision 13 keeps recommendations off)?
+3. PRO model: what is free (lint?), what is paid (matchup summary, narration)? Is soft gating of browser code acceptable?
+4. Can we ask New Recruit for results data (and permission to use it) – and the T9A project for its view on
+   automated list analysis and on showing paraphrased rules?
+5. May we use teams' matrices (anonymised, opt-in) to calibrate and validate? Opt-in per team or per user?
+6. Is an LLM provider acceptable for list data (lists are public on NR once shown; notes and ratings are not – never
+   send those)?
+7. Which game system comes second, and does it change the order (40k favours statistics)?
+8. Who reviews the rule effects per T9A patch?
+
+## Proposed MVP scope
+
+- Phase 0 + 1 + 2, T9A only, no LLM, no results data.
+- In the list panel (matrix and pairing): a **"Profile & red flags"** block per list, and a **"Compare units"** sheet:
+  pick one of our units and one of theirs → shooting and melee numbers both ways with the steps shown.
+- Runs in the domain, offline, behind a PRO policy in the application layer.
+- Shipped with a visible list of rules the engine does not consider.
+- Success measure: 3–5 strong captains find the numbers correct on 30 checked unit pairs and use the block when rating.
