@@ -24,12 +24,6 @@
                     </svg>
                 </button>
             }
-            @if (OnCompareToggle.HasDelegate)
-            {
-                <button class="compare-btn @(Comparing ? "on" : "")" aria-pressed="@Comparing" @onclick="OnCompareToggle">
-                    @(Comparing ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
-                </button>
-            }
         </header>
     }
     @{ var selectable = Comparing ? MeleeInput.Selectable(_rules).ToHashSet() : new HashSet<int>(); }
@@ -87,8 +81,7 @@
     /// <summary>Already paired: shown with "(picked)" behind the army.</summary>
     [Parameter] public bool Taken { get; set; }
 
-    /// <summary>The comparison: the button in the header, checkboxes on the lines of units, and the chosen lines.</summary>
-    [Parameter] public EventCallback OnCompareToggle { get; set; }
+    /// <summary>The comparison (own side): checkboxes on the lines of units, and the chosen lines.</summary>
     [Parameter] public bool Comparing { get; set; }
     [Parameter] public IReadOnlySet<int> Chosen { get; set; } = new HashSet<int>();
     [Parameter] public EventCallback<int> OnPick { get; set; }

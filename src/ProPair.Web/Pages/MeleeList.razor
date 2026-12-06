@@ -25,9 +25,12 @@ else if (_step is Step.PickOwn)
 }
 else
 {
-    <ArmyList Player="Player" Marks="Marks" Note="Note" MatchupNotes="MatchupNotes" Taken="Taken"
-              ShowNotes="ShowNotes" OnToggleNotes="OnToggleNotes"
-              OnCompareToggle="Toggle" Comparing="_step is Step.Opponent" Chosen="_oppLines" OnPick="PickOpponent" />
+    <div class="comparetoggle">
+        <button class="compare-btn @(_step is Step.Opponent ? "on" : "")" aria-pressed="@(_step is Step.Opponent)" @onclick="Toggle">
+            @(_step is Step.Opponent ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
+        </button>
+    </div>
+    @ChildContent?.Invoke(new MeleeView(_step is Step.Opponent, _oppLines, PickOpponent))
 }
 
 @if (_step != Step.Off)
@@ -37,7 +40,7 @@ else
         {
             case Step.Opponent:
                 <span>@Texts.MeleeCompare.Opponent: @string.Format(Texts.MeleeCompare.SelectedArg0, _oppLines.Count)</span>
-                <button class="btn primary" disabled="@(_oppLines.Count == 0)" @onclick="() => _step = Step.PickOwn">@Texts.MeleeCompare.ChooseMySide</button>
+                <button class="btn primary" disabled="@(_oppLines.Count == 0)" @onclick="ChooseSide">@Texts.MeleeCompare.ChooseMySide</button>
                 break;
             case Step.PickOwn:
                 <button class="btn" @onclick="() => _step = Step.Opponent">@Texts.MeleeCompare.Back</button>
@@ -63,12 +66,15 @@ else
 
     [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
     [Parameter] public IReadOnlyList<PlayerDto> OwnPlayers { get; set; } = [];
-    [Parameter] public IReadOnlyList<ListMarkDto> Marks { get; set; } = [];
-    [Parameter] public NoteDto? Note { get; set; }
-    [Parameter] public IReadOnlyList<(string Against, NoteDto Note)> MatchupNotes { get; set; } = [];
-    [Parameter] public bool Taken { get; set; }
-    [Parameter] public bool ShowNotes { get; set; } = true;
-    [Parameter] public EventCallback OnToggleNotes { get; set; }
+
+    /// <summary>The player who rates; the own side starts with their list.</summary>
+    [Parameter] public PlayerDto? Me { get; set; }
+
+    /// <summary>The list of the opponent: gets what it needs to show the checkboxes.</summary>
+    [Parameter] public RenderFragment<MeleeView>? ChildContent { get; set; }
+
+    /// <param name="Comparing">Show checkboxes on the lines of units.</param>
+    public sealed record MeleeView(bool Comparing, IReadOnlySet<int> Chosen, Action<int> OnPick);
 
     private Step _step;
     private readonly HashSet<int> _oppLines = [];
@@ -110,6 +116,12 @@ else
     private static void Flip(HashSet<int> set, int line)
     {
         if (!set.Remove(line)) set.Add(line);
+    }
+
+    private void ChooseSide()
+    {
+        if (Me is { ListText.Length: > 0 } me) ChooseOwn(me);
+        else _step = Step.PickOwn;
     }
 
     private void ChooseOwn(PlayerDto player)

@@ -5,6 +5,7 @@
     Units and upgrades open their rules; a tap beside them marks the line.
 *@
 @inject ListRulesStore RulesStore
+@using ProPair.Web.Services
 
 <section class="listpanel @(OnClose.HasDelegate ? "settle" : "embedded")">
     @if (OnClose.HasDelegate)
@@ -20,13 +21,25 @@
         <p class="muted">@Texts.ListPanel.PlaceholderPlayerOrListIsMissingInNew</p>
     }
 
+    @{ var selectable = Comparing ? MeleeInput.Selectable(_rules).ToHashSet() : new HashSet<int>(); }
+    @if (Comparing)
+    {
+        <p class="muted compare-hint">@Texts.MeleeCompare.TickUnits</p>
+    }
     <div class="armylist">
         @foreach (var (line, index) in Lines)
         {
             var mark = MarkAt(index);
             var editing = _editLine == index;
-            <div class="listline @(mark is null ? "" : $"mark-{mark.Color}") @(editing ? "editing" : "") @(IsUnit(line) ? "tappable" : "")"
-                 @onclick="() => StartEdit(index, line)">
+            var pick = Comparing && selectable.Contains(index);
+            <div class="listline @(mark is null ? "" : $"mark-{mark.Color}") @(editing ? "editing" : "") @(IsUnit(line) && !Comparing ? "tappable" : "") @(pick ? "pick" : "")"
+                 @onclick="() => { if (Comparing) { if (pick) OnPick.InvokeAsync(index); } else StartEdit(index, line); }">
+                @if (pick)
+                {
+                    var on = Chosen.Contains(index);
+                    <button class="ck @(on ? "on" : "")" role="checkbox" aria-checked="@on" aria-label="@line"
+                            @onclick="() => OnPick.InvokeAsync(index)" @onclick:stopPropagation="true">@(on ? "✓" : "")</button>
+                }
                 <span class="text"><ListLineText Line="@line" Index="index" Rules="_rules" /></span>
                 @if (!string.IsNullOrEmpty(mark?.Note))
                 {
@@ -70,6 +83,11 @@
     [Parameter] public NoteDto? Note { get; set; }
     [Parameter] public bool HasAuthor { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>The comparison: checkboxes on the lines of units instead of marking, and the chosen lines.</summary>
+    [Parameter] public bool Comparing { get; set; }
+    [Parameter] public IReadOnlySet<int> Chosen { get; set; } = new HashSet<int>();
+    [Parameter] public EventCallback<int> OnPick { get; set; }
 
     /// <summary>Shown below the notes.</summary>
     [Parameter] public RenderFragment? Footer { get; set; }

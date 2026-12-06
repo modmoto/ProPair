@@ -130,9 +130,9 @@ else
             @if (current is not null)
             {
                 <div class="settle" @key="current.Id">
-                    <MeleeList Player="current" OwnPlayers="_p!.Own.Players" Marks="MarksOf(current.Id)" Note="NoteOf(current.Id)"
-                               MatchupNotes="MatchupNotesOf(current.Id)" Taken="@(!Remaining(current.Id, false))"
-                               ShowNotes="_showNotes" OnToggleNotes="ToggleNotesAsync" />
+                    <ArmyList Player="current" Marks="MarksOf(current.Id)" Note="NoteOf(current.Id)"
+                              MatchupNotes="MatchupNotesOf(current.Id)" Taken="@(!Remaining(current.Id, false))"
+                              ShowNotes="_showNotes" OnToggleNotes="ToggleNotesAsync" />
                 </div>
             }
         </section>

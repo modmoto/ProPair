@@ -231,7 +231,7 @@ Adapters/
   effect table.
 - **Code:** `Domain/Melee` (`Tables`, `Formation`, `RuleToken`, `RuleEffects`, `MeleeUnit`, `MeleeSimulation`),
   fed by `ListCard.Unit` (`UnitFacts`: character, model count of the line, base) which the rules API now sends;
-  UI: `MeleeList` (compare mode in the pairing list: button, checkboxes, choose my side) and `MeleeSheet` (result).
+  UI: `MeleeList` (compare mode in the rating (Matrix) list panel only: button, checkboxes, choose my side) and `MeleeSheet` (result).
   Checked against the 2,791 unit lines of the ETC demo: every line reads as a unit.
 - **Effect table so far:** Hatred, Zeal, Fury, Poison Attacks, Lethal Strike, Multiple Wounds, Divine/Flaming/Toxic
   Attacks, Impact Hits, Stomp Attack, Devastating Charge (also Lance, Light Lance), First Strike, Aegis and

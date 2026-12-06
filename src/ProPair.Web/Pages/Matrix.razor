@@ -159,18 +159,21 @@ else
                     </div>
                     <p class="subtle">@string.Format(Texts.Matrix.YourRatingArg0VsArg1, me.Name, opp.Name)</p>
                 }
-                <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
-                           HasAuthor="HasAuthor"
-                           OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
-                           OnMark="m => SaveListMarkAsync(opp.Id, m)">
-                    <Footer>
-                        @if (_me is not null)
-                        {
-                            <CellHistory @key="(_me.Id, opp.Id)" Source="_source" Own="_me.Id" Opponent="opp.Id"
-                                         Scale="_matrix.Scale" Version="_saved" />
-                        }
-                    </Footer>
-                </ListPanel>
+                <MeleeList Player="opp" OwnPlayers="_matrix.Own.Players" Me="_me">
+                    <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
+                               HasAuthor="HasAuthor" Comparing="context.Comparing" Chosen="context.Chosen"
+                               OnPick="i => context.OnPick(i)"
+                               OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
+                               OnMark="m => SaveListMarkAsync(opp.Id, m)">
+                        <Footer>
+                            @if (_me is not null)
+                            {
+                                <CellHistory @key="(_me.Id, opp.Id)" Source="_source" Own="_me.Id" Opponent="opp.Id"
+                                             Scale="_matrix.Scale" Version="_saved" />
+                            }
+                        </Footer>
+                    </ListPanel>
+                </MeleeList>
             </div>
         </section>
     }
