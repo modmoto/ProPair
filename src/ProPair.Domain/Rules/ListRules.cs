@@ -16,7 +16,14 @@ public sealed record AnnotatedLine(int Index, IReadOnlyList<ListTerm> Terms);
 public sealed record ListTerm(int Start, int Length, string Card);
 
 /// <param name="Profile">Of a unit or mount: its characteristics, rules and upgrades.</param>
-public sealed record ListCard(string Name, IReadOnlyList<RuleSection> Sections, IReadOnlyList<ProfileSection> Profile);
+/// <param name="Unit">Only for the unit of a list line: what the melee comparison needs besides the profile.</param>
+public sealed record ListCard(string Name, IReadOnlyList<RuleSection> Sections, IReadOnlyList<ProfileSection> Profile,
+    UnitFacts? Unit = null);
+
+/// <param name="Character">An attachable model: it joins another unit.</param>
+/// <param name="Models">Number of models as the list line writes it (1 if it names none).</param>
+/// <param name="Base">Base of the rank-and-file model, as printed ("25×25", front width × side length), or empty.</param>
+public sealed record UnitFacts(bool Character, int Models, string Base);
 
 /// <summary>
 /// Finds units and upgrades of a list in the rules of its army. Lines read "480 - 10 Unit, Option, Option (Sub, Sub)".
@@ -142,7 +149,12 @@ public static partial class ListRules
                 .Concat(_mounts)
                 .DistinctBy(m => m.Ref.Name)
                 .ToList();
-            used[key] = new ListCard(_unit.Name, [], UnitProfile.Build(riders, mounts, _taken));
+            var written = Entry().Match(line).Groups["count"].Value.Trim().TrimEnd('x');
+            var count = int.TryParse(written, out var models) ? models : 1;
+            var bases = riders.SelectMany(m => m.Lines).Where(l => l.Kind == "Size")
+                .Select(l => l.Stats.FirstOrDefault(s => s.Label == "Base")?.Value).FirstOrDefault(v => !string.IsNullOrEmpty(v));
+            used[key] = new ListCard(_unit.Name, [], UnitProfile.Build(riders, mounts, _taken),
+                new UnitFacts(_unit.Character, count, bases ?? ""));
             _terms.Add(new ListTerm(unitName.Item1, unitName.Item2 - unitName.Item1, key));
             return _terms.OrderBy(t => t.Start).ToList();
         }
@@ -314,7 +326,7 @@ public static partial class ListRules
     }
 
     /// <summary>The start of a unit line: its points, and the number of models if there is one.</summary>
-    [GeneratedRegex(@"^\s*\d{2,4}(\s*[-–—]\s*|\s+)(\d{1,3}x?\s+)?")]
+    [GeneratedRegex(@"^\s*\d{2,4}(\s*[-–—]\s*|\s+)(?<count>\d{1,3}x?\s+)?")]
     private static partial Regex Entry();
 
     [GeneratedRegex(@"^\d{1,3}x?\s+")]

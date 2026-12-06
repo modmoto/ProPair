@@ -1,0 +1,223 @@
+using ProPair.Domain.Melee;
+
+namespace ProPair.Domain.Tests;
+
+public class MeleeTests
+{
+    private static MeleeUnit Unit(string name, int models, int att = 1, int off = 4, int str = 4, int ap = 0, int agi = 3,
+        int hp = 1, int def = 4, int res = 4, int arm = 0, int dis = 8, int height = 1, bool character = false,
+        string baseSize = "25×25", params string[] rules) =>
+        new(name, character, models, height, ModelBase.Parse(baseSize), hp, def, res, arm, dis,
+            [new MeleeAttackRow(name, att, off, str, ap, agi, [])], rules.Select(RuleToken.Parse).ToList(),
+            rules.Select(RuleToken.Parse).ToList(), []);
+
+    private static MeleeSide Side(string name, bool charging, params SideUnit[] units) => new(name, units, charging);
+
+    [Theory]
+    [InlineData(4, 4, 4)]
+    [InlineData(5, 4, 3)]
+    [InlineData(8, 4, 2)]
+    [InlineData(3, 4, 4)]
+    [InlineData(1, 5, 5)]
+    public void ToHit(int off, int def, int needed) => Assert.Equal(needed, Tables.ToHit(off, def));
+
+    [Theory]
+    [InlineData(4, 4, 4)]
+    [InlineData(3, 4, 5)]
+    [InlineData(6, 4, 2)]
+    [InlineData(1, 5, 6)]
+    public void ToWound(int str, int res, int needed) => Assert.Equal(needed, Tables.ToWound(str, res));
+
+    [Theory]
+    [InlineData(3, 0, 4)]
+    [InlineData(3, 2, 6)]
+    [InlineData(3, 3, 7)]
+    [InlineData(6, 0, 2)]
+    public void ArmourSave(int armour, int ap, int needed) => Assert.Equal(needed, Tables.ArmourSave(armour, ap));
+
+    [Fact]
+    public void FullRankWidthAndSolidRanksFollowTheHeightTable()
+    {
+        Assert.Equal([5, 5, 5, 3, 3, 1], Enumerable.Range(0, 6).Select(Tables.FullRankWidth));
+        Assert.Equal([4, 4, 3, 2, 2, 2], Enumerable.Range(0, 6).Select(Tables.SolidRanks));
+    }
+
+    [Fact]
+    public void TwentyModelsFiveWideAreFourRanks()
+    {
+        var f = Formation.Of(5, 1, new ModelBase(25, 25), 20, [], 0, false);
+        Assert.Equal(4, f.ProperRanks);
+        Assert.Equal([5, 5, 5, 5], f.RankAndFilePerRank);
+    }
+
+    [Fact]
+    public void AnIncompleteRearRankIsNotAProperRank()
+    {
+        var f = Formation.Of(5, 1, new ModelBase(25, 25), 18, [], 0, false);
+        Assert.Equal(3, f.ProperRanks);
+    }
+
+    [Fact]
+    public void ACharacterOnAMatchingBaseDisplacesModelsToTheRear()
+    {
+        // 50x25 base in a unit of 25x25: two files wide, one rank
+        var f = Formation.Of(5, 1, new ModelBase(25, 25), 15, [(2, 1)], 0, false);
+        Assert.Equal(3, f.RankAndFilePerRank[0]);
+        Assert.Equal(3, f.ProperRanks);
+        Assert.Equal(15, f.RankAndFilePerRank.Sum());
+    }
+
+    [Fact]
+    public void ACharacterOnAMismatchingBaseStandsBesideAndCountsForNoRank()
+    {
+        var character = ModelBase.Parse("40×40");
+        Assert.False(character.Matches(ModelBase.Parse("25×50")));
+        var f = Formation.Of(5, 1, new ModelBase(25, 50), 20, [], 1, false);
+        Assert.Equal(4, f.ProperRanks);
+        Assert.Equal(6, f.FrontFiles);
+    }
+
+    [Fact]
+    public void ABaseThatIsAMultipleMatches() =>
+        Assert.True(ModelBase.Parse("40×40").Matches(ModelBase.Parse("20×20")));
+
+    [Fact]
+    public void LightTroopsHaveNoProperRanks() =>
+        Assert.Equal(0, Formation.Of(5, 1, new ModelBase(25, 25), 20, [], 0, true).ProperRanks);
+
+    [Fact]
+    public void EqualUnitsDealTheSameAndTheScoreIsADraw()
+    {
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 5))), Side("B", false, new SideUnit(Unit("B", 5))));
+        // 5 attacks, 4+ to hit and 4+ to wound, no armour: 5 * 1/2 * 1/2
+        Assert.Equal(1.25, result.A.HpDealt, 3);
+        Assert.Equal(1.25, result.B.HpDealt, 3);
+        Assert.Equal("Draw", result.Winner);
+    }
+
+    [Fact]
+    public void TheChargerStrikesFirstAndTheEnemyHasFewerAttacksAfterwards()
+    {
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 5))), Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Equal(2, result.Steps.Count);
+        Assert.Equal(4, result.Steps[0].Agility);
+        Assert.Equal(1.25, result.A.HpDealt, 3);
+        // 5 - 1.25 = 3.75 models are left: 4 attacks
+        Assert.Equal(1.0, result.B.HpDealt, 3);
+        Assert.Contains(result.A.Static, i => i.Label == "Charge");
+    }
+
+    [Fact]
+    public void SimultaneousAttacksOfOneStepDoNotReduceEachOther()
+    {
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 5))), Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Single(result.Steps);
+        Assert.Equal(2, result.Steps[0].Lines.Count);
+    }
+
+    [Fact]
+    public void ArmourAndSpecialSavesReduceTheWounds()
+    {
+        var plain = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 5))), Side("B", false, new SideUnit(Unit("B", 5))));
+        var armoured = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 5))),
+            Side("B", false, new SideUnit(Unit("B", 5, arm: 3, rules: "Aegis (5+)"))));
+        // armour 3 saves on 4+ (1/2), aegis 5+ saves 1/3: 1.25 * 1/2 * 2/3
+        Assert.Equal(1.25 * 0.5 * (2 / 3.0), armoured.A.HpDealt, 3);
+        Assert.True(armoured.A.HpDealt < plain.A.HpDealt);
+    }
+
+    [Fact]
+    public void LethalStrikeIgnoresArmourOnASixToWound()
+    {
+        var lethal = Unit("A", 5, rules: "Lethal Strike");
+        var attacker = lethal with { Attacks = [new MeleeAttackRow("A", 1, 4, 4, 0, 3, [RuleToken.Parse("Lethal Strike")])] };
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(attacker)), Side("B", false, new SideUnit(Unit("B", 5, arm: 6))));
+        // 5 front attacks, 1/2 hit, wounds 1/2 of which 1/6 lethal
+        var hits = 5 * 0.5;
+        var lethalWounds = hits / 6;
+        var normal = hits * 0.5 - lethalWounds;
+        // armour 6 saves on 2+ (5/6)
+        Assert.Equal(normal * (1 - 5 / 6.0) + lethalWounds, result.A.HpDealt, 3);
+    }
+
+    [Fact]
+    public void FuryAddsAHitOnASix()
+    {
+        var attacker = Unit("A", 5) with { Attacks = [new MeleeAttackRow("A", 1, 4, 4, 0, 3, [RuleToken.Parse("Fury")])] };
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(attacker)), Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Equal(5 * (0.5 + 1 / 6.0) * 0.5, result.A.HpDealt, 3);
+    }
+
+    [Fact]
+    public void ADevastatingChargeCountsOnlyWhenCharging()
+    {
+        var lance = new MeleeAttackRow("A", 1, 4, 4, 0, 3, [RuleToken.Parse("Lance")]);
+        var rider = Unit("A", 5) with { Attacks = [lance] };
+        var charging = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(rider)), Side("B", false, new SideUnit(Unit("B", 5))));
+        var standing = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(rider)), Side("B", false, new SideUnit(Unit("B", 5))));
+        // charging: Str 6 wounds on 2+ (5/6) instead of 4+
+        Assert.Equal(5 * 0.5 * (5 / 6.0), charging.A.HpDealt, 3);
+        Assert.Equal(5 * 0.5 * 0.5, standing.A.HpDealt, 3);
+    }
+
+    [Fact]
+    public void RanksStandardAndChargeMakeTheStaticScore()
+    {
+        var standard = Unit("A", 20, rules: "Standard Bearer");
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(standard)), Side("B", false, new SideUnit(Unit("B", 10))));
+        Assert.Equal(1 + 4 + 1, result.A.Static.Sum(i => i.Points));
+        Assert.Equal(2, result.B.Static.Sum(i => i.Points));
+    }
+
+    [Fact]
+    public void WoundsCausedAndWipedUnitsCountForTheScore()
+    {
+        var strong = Unit("A", 5, att: 10, off: 8, str: 8, agi: 5);
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(strong)), Side("B", false, new SideUnit(Unit("B", 1, hp: 1))));
+        Assert.Equal("A", result.Winner);
+        Assert.Contains(result.A.Casualty, i => i.Label == "Wiped units" && i.Points == 1);
+    }
+
+    [Fact]
+    public void ABreakTestUsesTheScoreDifferenceAsModifier()
+    {
+        var strong = Unit("A", 20, att: 3, off: 7, str: 6, agi: 5);
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(strong)), Side("B", false, new SideUnit(Unit("B", 20, dis: 7))));
+        Assert.Equal("A", result.Winner);
+        var b = result.B.Units[0];
+        Assert.InRange(b.BreakChance, 0.01, 1);
+        Assert.Contains("Discipline 7", b.Note);
+    }
+
+    [Fact]
+    public void UnknownRulesAreListedAsNotConsidered()
+    {
+        var unit = Unit("A", 5, rules: ["Fearless", "Weird Rule (3)"]);
+        var result = MeleeSimulation.Run(Side("A", false, new SideUnit(unit)), Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Equal(["Weird Rule (3)"], result.NotConsidered);
+    }
+
+    [Fact]
+    public void ACharacterJoinsTheFirstUnitAndAttacksWithIt()
+    {
+        var hero = Unit("Hero", 1, att: 3, off: 6, str: 5, hp: 3, character: true, baseSize: "25×25");
+        var alone = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10))), Side("B", false, new SideUnit(Unit("B", 10))));
+        var joined = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10)), new SideUnit(hero)), Side("B", false, new SideUnit(Unit("B", 10))));
+        Assert.Single(joined.A.Units);
+        Assert.True(joined.A.HpDealt > alone.A.HpDealt);
+    }
+}

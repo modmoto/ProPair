@@ -37,7 +37,8 @@ internal static class DtoMapping
             c.Value.Sections.Select(s => new RuleSectionDto(s.Title, s.Kind,
                 s.Fields.Select(f => new RuleFieldDto(f.Label,
                     f.Text.Select(r => new TextRunDto(r.Text, r.Bold, r.Italic, r.Card)).ToList())).ToList())).ToList(),
-            c.Value.Profile.Select(ToDto).ToList())));
+            c.Value.Profile.Select(ToDto).ToList(),
+            c.Value.Unit is { } u ? new UnitFactsDto(u.Character, u.Models, u.Base) : null)));
 
     private static ProfileSectionDto ToDto(this ProfileSection s) => new(s.Kind,
         s.Rows.Select(r => new ProfileRowDto(r.Name,

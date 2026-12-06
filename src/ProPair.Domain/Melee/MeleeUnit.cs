@@ -1,0 +1,77 @@
+using System.Globalization;
+using ProPair.Domain.Rules;
+
+namespace ProPair.Domain.Melee;
+
+/// <param name="Width">Front width × side length in mm.</param>
+public readonly record struct ModelBase(int Width, int Length)
+{
+    public bool Known => Width > 0 && Length > 0;
+
+    /// <summary>"25×25", "25x50"; anything else is unknown.</summary>
+    public static ModelBase Parse(string text)
+    {
+        var parts = text.Split('×', 'x', 'X');
+        return parts.Length == 2
+            && int.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var w)
+            && int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var l)
+            ? new ModelBase(w, l)
+            : default;
+    }
+
+    /// <summary>Same size or a multiple of the rank-and-file base (rules text "Matching Bases").</summary>
+    public bool Matches(ModelBase rankAndFile) =>
+        !Known || !rankAndFile.Known || (Width % rankAndFile.Width == 0 && Length % rankAndFile.Length == 0);
+}
+
+/// <summary>One attacking part of a model: a rider, a mount, a weapon row.</summary>
+public sealed record MeleeAttackRow(string Name, int Att, int Off, int Str, int AP, int Agi,
+    IReadOnlyList<RuleToken> Rules);
+
+/// <summary>What the melee needs of a unit or character of an army list, as the list makes it.</summary>
+/// <param name="Models">Number of models (a character: 1).</param>
+/// <param name="ModelRules">Rules of the whole model (blocks Global, Defensive, Offensive); attack rules sit at their row.</param>
+/// <param name="Rules">Every rule of the model, including those of the attack rows.</param>
+/// <param name="Unmodelled">Rules and values that are not considered in the calculation.</param>
+public sealed record MeleeUnit(string Name, bool Character, int Models, int Height, ModelBase Base, int Hp, int Def,
+    int Res, int Arm, int Dis, IReadOnlyList<MeleeAttackRow> Attacks, IReadOnlyList<RuleToken> ModelRules,
+    IReadOnlyList<RuleToken> Rules, IReadOnlyList<string> Unmodelled)
+{
+    public bool Has(string rule) => Rules.Any(r => r.Is(rule));
+
+    /// <summary>The best unconditional Special Save of this name, 7 if none.</summary>
+    public int Save(string name) => Rules.Where(r => r.Is(name) && !r.Conditional && r.SaveValue() is not null)
+        .Select(r => r.SaveValue()!.Value).DefaultIfEmpty(7).Min();
+
+    /// <summary>Builds the melee view from the card of a list line. Null: the card has no fighting profile.</summary>
+    public static MeleeUnit? From(ListCard card)
+    {
+        if (card.Unit is not { } facts) return null;
+        var global = card.Profile.FirstOrDefault(s => s.Kind == "Global");
+        var defensive = card.Profile.FirstOrDefault(s => s.Kind == "Defensive");
+        var offensive = card.Profile.FirstOrDefault(s => s.Kind == "Offensive");
+        if (defensive?.Rows.Count is not > 0 || offensive?.Rows.Count is not > 0) return null;
+
+        var unmodelled = new List<string>();
+        int Number(IEnumerable<ProfileRow> rows, string label)
+        {
+            var cell = rows.SelectMany(r => r.Cells).FirstOrDefault(c => c.Label == label);
+            var text = cell is null ? "" : cell.Now ?? cell.Value;
+            if (int.TryParse(text.TrimEnd('"'), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)) return n;
+            if (text.Length > 0 && text != "-" && text != "–") unmodelled.Add($"{label} {text}");
+            return 0;
+        }
+
+        var attacks = offensive.Rows.Select(r => new MeleeAttackRow(r.Name,
+            Number([r], "Att"), Number([r], "Off"), Number([r], "Str"), Number([r], "AP"), Number([r], "Agi"),
+            r.Rules.Select(x => RuleToken.Parse(x.Name)).ToList())).ToList();
+        var modelRules = card.Profile.SelectMany(s => s.Rules).Select(r => RuleToken.Parse(r.Name)).ToList();
+        var rules = modelRules.Concat(attacks.SelectMany(a => a.Rules)).ToList();
+        var height = global is null ? 1 : Number(global.Rows, "Hgt");
+
+        return new MeleeUnit(card.Name, facts.Character, Math.Max(1, facts.Models), height,
+            ModelBase.Parse(facts.Base), Math.Max(1, Number(defensive.Rows, "HP")), Number(defensive.Rows, "Def"),
+            Number(defensive.Rows, "Res"), Number(defensive.Rows, "Arm"),
+            global is null ? 0 : Number(global.Rows, "Dis"), attacks, modelRules, rules, unmodelled);
+    }
+}

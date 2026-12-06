@@ -432,7 +432,11 @@ public sealed record RuleTermDto(int Start, int Length, string Card);
 
 /// <param name="Profile">Of a unit or mount: its characteristics, rules and upgrades.</param>
 public sealed record RuleCardDto(string Name, IReadOnlyList<RuleSectionDto> Sections,
-    IReadOnlyList<ProfileSectionDto> Profile);
+    IReadOnlyList<ProfileSectionDto> Profile, UnitFactsDto? Unit = null);
+
+/// <param name="Models">As the list line writes it (1 if it names none).</param>
+/// <param name="Base">Of the rank-and-file model, "25×25", or empty.</param>
+public sealed record UnitFactsDto(bool Character, int Models, string Base);
 
 public sealed record RuleSectionDto(string Title, string Kind, IReadOnlyList<RuleFieldDto> Fields);
 

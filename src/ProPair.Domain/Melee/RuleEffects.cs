@@ -1,0 +1,73 @@
+using System.Text.RegularExpressions;
+
+namespace ProPair.Domain.Melee;
+
+/// <summary>
+/// What the melee calculation knows about rules, by name. A rule is <b>modelled</b> (the calculation changes with it),
+/// <b>without effect</b> in one round of melee, or unknown – unknown rules are listed as "not considered" and never
+/// guessed. Written for the rules text of the current T9A edition.
+/// </summary>
+public static partial class RuleEffects
+{
+    private static readonly HashSet<string> Modelled = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Hatred", "Zeal", "Fury", "Poison Attacks", "Lethal Strike", "Multiple Wounds", "Divine Attacks",
+        "Flaming Attacks", "Toxic Attacks", "Impact Hits", "Stomp Attack", "Devastating Charge",
+        "First Strike", "Lance", "Light Lance", "Aegis", "Regeneration", "Standard Bearer", "Battle Standard Bearer",
+        "Stubborn", "Unstable", "Light Troops", "Fight in Extra Rank", "Spear", "Distracting", "Courageous",
+        
+    };
+
+    /// <summary>Rules that have no effect on the numbers of one round of melee (movement, shooting, magic, panic, …).</summary>
+    private static readonly HashSet<string> WithoutEffect = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Fearless", "Swiftstride", "Strider", "Solitary", "Undead", "Disciplined", "Terror", "Horror", "Fly",
+        "Vanguard", "Scout", "Skirmisher", "Insignificant", "Unruly", "Magical Attacks", "Great Weapon", "Hand Weapon",
+        "Paired Weapons", "Halberd", "Two-Handed", "Hand-and-a-Half", "Hard Target", "Primal Instinct", "Pack Tactics",
+        "Feigned Flight", "Hit and Run", "Ghost Step", "Autonomous", "General", "Attached", "Supernal", "Communal Bond",
+        "Ambush", "Accurate", "Quick to Fire", "Stand and Shoot", "March and Shoot", "Wizard Apprentice",
+        "Wizard Adept", "Wizard Master", "Mount", "Musician", "Champion", "War Platform", "Unmodifiable", "Bow",
+        "Crossbow", "Sling", "Throwing Weapons", "Press of Ranks", "Shoot in Extra Rank", "Artillery", "Psychic Attacks",
+    };
+
+    public static bool IsKnown(string name) => Modelled.Contains(name) || WithoutEffect.Contains(name);
+
+    /// <summary>Rules of the unit that the calculation does not consider (unknown, or with a condition it does not read).</summary>
+    public static IReadOnlyList<string> NotConsidered(MeleeUnit unit) => unit.Rules
+        .Where(r => !IsKnown(r.Name) || (r.Conditional && Modelled.Contains(r.Name)))
+        .Select(r => r.Args.Length == 0 ? r.Name : $"{r.Name} ({r.Args})")
+        .Concat(unit.Unmodelled)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    /// <summary>Characteristic changes in a bracket: "+2 Str, +2 AP, +1 Agi" or "1 St, 1 AP"; plain rule names are returned as rules.</summary>
+    public static (IReadOnlyList<(string Stat, int By)> Changes, IReadOnlyList<RuleToken> Rules) Granted(RuleToken token)
+    {
+        var changes = new List<(string, int)>();
+        var rules = new List<RuleToken>();
+        foreach (var part in token.Parts())
+        {
+            if (Change().Match(part) is { Success: true } m)
+            {
+                var stat = m.Groups[2].Value switch { "St" => "Str", var other => other };
+                changes.Add((stat, int.Parse(m.Groups[1].Value.Replace("−", "-").Replace("+", "").Replace(" ", ""))));
+            }
+            else
+                rules.Add(RuleToken.Parse(part));
+        }
+
+        return (changes, rules);
+    }
+
+    /// <summary>What a charging weapon gives, where the weapon's own text calls it Devastating Charge.</summary>
+    public static RuleToken? WeaponCharge(RuleToken weapon) => weapon.Name.ToLowerInvariant() switch
+    {
+        "lance" => new RuleToken("Devastating Charge", "+2 Str, +2 AP, +1 Agi"),
+        "light lance" => new RuleToken("Devastating Charge", "+1 Str, +1 AP"),
+        _ => null,
+    };
+
+    [GeneratedRegex(@"^([+\-−]?\s*\d+)\s*(Str|St|AP|Agi|Att|Off)$", RegexOptions.IgnoreCase)]
+    private static partial Regex Change();
+}

@@ -1,0 +1,64 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace ProPair.Domain.Melee;
+
+/// <summary>A rule as an army list writes it: "Aegis (5+, against Flaming Attacks)" → name and bracket.</summary>
+public sealed partial record RuleToken(string Name, string Args)
+{
+    public static RuleToken Parse(string text)
+    {
+        var open = text.IndexOf('(');
+        if (open < 0) return new RuleToken(text.Trim(), "");
+        var close = text.LastIndexOf(')');
+        return new RuleToken(text[..open].Trim(), text[(open + 1)..(close > open ? close : text.Length)].Trim());
+    }
+
+    public bool Is(string name) => string.Equals(Name, name, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Bracket parts split at commas outside inner brackets.</summary>
+    public IEnumerable<string> Parts()
+    {
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i <= Args.Length; i++)
+        {
+            if (i < Args.Length && Args[i] == '(') depth++;
+            if (i < Args.Length && Args[i] == ')') depth--;
+            if (i < Args.Length && (Args[i] != ',' || depth > 0)) continue;
+            var part = Args[start..i].Trim();
+            if (part.Length > 0) yield return part;
+            start = i + 1;
+        }
+    }
+
+    /// <summary>The bracket has a condition ("against …", "if …") that is not evaluated.</summary>
+    public bool Conditional => Args.Contains("against", StringComparison.OrdinalIgnoreCase)
+        || Args.Contains(" if ", StringComparison.OrdinalIgnoreCase)
+        || Args.StartsWith("if ", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"5+" → 5.</summary>
+    public int? SaveValue()
+    {
+        var m = Save().Match(Args);
+        return m.Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : null;
+    }
+
+    /// <summary>The average of a number or dice in brackets: "2", "D3", "D6", "D6+1", "2D6".</summary>
+    public double? Average()
+    {
+        var m = Dice().Match(Args.Split(',')[0].Trim());
+        if (!m.Success) return null;
+        var count = m.Groups[1].Length == 0 ? 1 : int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        if (m.Groups[2].Length == 0) return count;
+        var sides = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+        var plus = m.Groups[3].Length == 0 ? 0 : int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
+        return count * (sides + 1) / 2.0 + plus;
+    }
+
+    [GeneratedRegex(@"^(\d+)\+")]
+    private static partial Regex Save();
+
+    [GeneratedRegex(@"^(\d*)(?:D(\d+))?(?:\s*\+\s*(\d+))?$", RegexOptions.IgnoreCase)]
+    private static partial Regex Dice();
+}

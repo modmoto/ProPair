@@ -11,11 +11,13 @@ public sealed record ArmyRules(
     IReadOnlyDictionary<string, string> Names,
     int Format = 0)
 {
-    public const int CurrentFormat = 2;
+    public const int CurrentFormat = 3;
 }
 
 /// <param name="Models">Profiles the unit always has; mounts and the like come with their option.</param>
-public sealed record UnitRules(string Name, IReadOnlyList<ModelProfile> Models, IReadOnlyList<UnitOption> Options);
+/// <param name="Character">An attachable model (character): it joins other units.</param>
+public sealed record UnitRules(string Name, IReadOnlyList<ModelProfile> Models, IReadOnlyList<UnitOption> Options,
+    bool Character = false);
 
 /// <summary>Something a unit can be given. Options below it belong to it ("Standard Bearer (Rending Banner)").</summary>
 /// <param name="Card">Null: nothing to read, e.g. a group of spells.</param>
