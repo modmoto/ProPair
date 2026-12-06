@@ -205,6 +205,10 @@ Adapters/
   prose (grammar + hand-coded exceptions), weapon rules (by name). Coverage per army is reported by a test so that
   "not considered" stays visible.
 
+### Effect table: in code, not in the DB (owner decision, Dec 2026)
+
+Versioned file in the repo, embedded in the domain; rolls out with every deploy, no data seed. Each entry: rule name + parameter, effect at the calculation hooks, hash of the rule text it was written for. The DB holds synced rules (prose + hash) and stored results; a hash mismatch marks the effect stale and the unit "not considered".
+
 ### Scope: melee only (owner decision, Dec 2026)
 
 - **First version: close combat only.** No shooting, no magic phase. Later stage (idea): focused shooting on a unit –
