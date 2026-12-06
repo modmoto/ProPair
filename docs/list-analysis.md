@@ -12,8 +12,8 @@ flags red flags in lists, compares units/blocks, and feeds this into the matrix 
    structured rules data ProPair already has (decision 72/75: list text → matched units, upgrades, computed profiles).
    It computes *facts* (expected kills, who can hurt whom, ranges, speeds, defensive layers) and *findings* (threats,
    answers, red flags). That is explainable by construction, cheap, runs in the browser and offline.
-2. **No trained custom model first.** ProPair has no results data today (the NR sync imports lists, not results; see
-   "Data") and T9A is a small community. A list → result model needs thousands to tens of thousands of games, is
+2. **No trained custom model first.** NR does deliver results (verified, see "Data"), but ProPair does not import them
+   yet, they carry no rules version, and T9A is a small community. A list → result model needs thousands to tens of thousands of games, is
    dominated by player skill, dice and missions, and explains nothing. Use statistics later only for **calibration**
    (army-vs-army priors, weights of findings), not as the main engine.
 3. **LLM only as narrator, not as judge.** An LLM that reasons about T9A rules on its own will hallucinate (niche game,
@@ -35,17 +35,31 @@ flags red flags in lists, compares units/blocks, and feeds this into the matrix 
 | Not modelled: unit size / model count semantics, points per unit, army-wide conditions, special rule *effects* (only texts) | – | Must be added |
 | Domain runs in the browser, offline, cached rules per matchup | decision 16, 72 | Engine can run locally like the solver |
 | Matrices with 5-level ratings + history; `PairingRecord` snapshots | `Matrix`, `Pairing/Records` | Labels / validation data |
-| No results data (wins, scores) | NR adapter syncs upcoming tournaments only | Needs a new sync |
+| No results data (wins, scores) | NR adapter syncs upcoming tournaments only; `reports` delivers results but is unused | Needs a new sync |
 | No PRO / subscription concept | – | Needs a product decision |
 
 ## Data
 
 - **New Recruit:** `tournament` gives teams, players and list *text*; `reports` gives structured lists after games
-  (README, verified). Whether NR exposes **per-game results and scores** by API is **unverified**; decision 34 dropped
-  round pairings. The API is used with credentials and logs every call; using it for bulk historical data needs NR's
+  (README, verified). **Per-game results are available (verified Dec 2026):** `reports {id_tournament}` returns one
+  record per game, for team and single events. Checked on 3 closed events (WTC Open 2026: 200 games; Infernal Zoo XIV:
+  55; a single event: 5). Per game: both players, both lists as text (`exported_list`, always present), `id_book`
+  (army), structured `report_list` (units/options/refs; present in 176 of 200 and 23 of 55 games), score per player
+  (VP, BPObj, Turns, sometimes Obj/Sec; no win flag, derive it), round (sometimes missing = -1), mission setup
+  (map, deployment, objectives), `first_turn`, per-player Elo, `date`, `id_match`, `ignore_stats`. Responses are big
+  (up to ~3 MB per event). **No team ids:** teams are rebuilt by joining `alias` to the player names of `tournament`
+  (all 80 players of the WTC event matched). Decision 34 dropped round pairings, so a results import is new work. The API is used with credentials and logs every call; using it for bulk historical data needs NR's
   consent (**ask them**). Internal interfaces (like decision 73) can break without notice.
-- **What results would contain:** who played whom, win/loss, score (team events use a 20–0 style margin
-  **(unverified per event)**). Nothing about what happened in the game.
+- **What results contain:** see above. Nothing about what happened in the game (no casualties, no phases).
+- **Rules version:** the reports carry **no patch/version field**. `id_season` was 2 everywhere (an NR season, not a
+  patch). `id_game_system` differed (736602462 = 3rd Edition in the WTC event, 6 in the two others; meaning not
+  checked, ProPair only syncs 736602462). The version can only be **derived from `date`** against the release dates
+  of the rules repository `vflam/t9a` (30 tags, newest 32 on 2026-11-18; tags 28–32 lie 1–30 days apart, so they look
+  like data builds, not big patches). Approximation: lists may be written before a patch.
+- **Patch delta:** diff two tags per unit/option/rule (stats, points, special rules) to see what changed. Rule for
+  results: a unit with a **substantial** change (stats, points, rules that change math) loses its older results;
+  smaller changes down-weight them by age. The **rules engine is never affected**: it computes from the current
+  numbers (wounds, defence, counters, ...). History only calibrates. Define "substantial" per field (open question).
 - **Volume:** ETC 2026 = 208 lists, ~ 7 rounds × 104 games ≈ 700 games **(estimate)**. All T9A team events on NR per
   year: likely a few thousand games **(unverified)**. For comparison, 40k analytics sites work with tens of thousands of
   games per quarter.
@@ -55,6 +69,8 @@ flags red flags in lists, compares units/blocks, and feeds this into the matrix 
   - Unit-level features (hundreds of units/options, interactions): with ~1,000s of noisy games only a heavily
     regularised model with a handful of aggregate features (e.g. "shooting output", "number of fliers") is estimable.
     Unit-vs-unit interactions are not.
+  - Patches shrink this further: results before a substantial change of a unit are dropped for it, so use results
+    on army/list level, not per unit.
   - Noise: player skill (largest factor, explicitly ignored at first – which makes it worse, since strong players pick
     strong lists), dice, mission/deployment, terrain, balance patches resetting the data.
 - **Captain matrices (ours):** every cell = expert label on a concrete list pair. A team of 8 rating 25 opponents gives
@@ -174,7 +190,7 @@ expensive with larger models – generate on demand (first open) and cache, or n
   missions. Mitigation: confidence, "not considered" list, ratings stay human, default off.
 - **Effort of rule effects:** many special rules, per-army quirks, patches every few months. Mitigation: only rules that
   change math, flag unknown ones, tests per patch.
-- **Data access:** NR results may not be available by API or not allowed; internal NR interfaces may break.
+- **Data access:** NR results are available by API (verified) but using them in bulk needs NR's consent; internal NR interfaces may break. No version field: patch assignment by date is approximate.
 - **Privacy:** using team matrices for calibration exposes strategy; needs explicit consent and anonymisation.
 - **Licence:** CC BY-ND 4.0 forbids sharing adapted material – rule text paraphrased by an LLM and shown to users may
   count as adaptation **(legal question)**; computed numbers likely not. `vflam/t9a` has no licence file.
@@ -195,6 +211,9 @@ expensive with larger models – generate on demand (first open) and cache, or n
    send those)?
 7. Which game system comes second, and does it change the order (40k favours statistics)?
 8. Who reviews the rule effects per T9A patch?
+9. What counts as a "substantial" unit change that invalidates older results (per field), and is date-based version
+   assignment good enough?
+10. What is NR system id 6 (reports of recent events use it)?
 
 ## Proposed MVP scope
 
