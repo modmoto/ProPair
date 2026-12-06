@@ -386,6 +386,7 @@ Tactical DDD after Evans/Vernon:
 | 100 | Leaving icon | **Change team** and **Leave team** share the Tabler icon `door-exit`; the swap arrows looked like the opponent view of the pairing. |
 | 101 | Small wording and layout fixes | Share sheet: "**Whoever** opens it joins the team" (the other languages said that already). Profile: "vs {team}" of a practice matrix stays on one line. Practice: the back link looks like the other back links. Browser tab: matrix, pairing and overview are just "ProPair" while nothing is loaded or without access. |
 | 102 | Pairing tabs and long lists | Stay as they are: the two controls called "Matrix" in the pairing (U3 of the manual test round) and the attacker lists pushing the recommendation down (U4). |
+| 103 | List analysis (PRO idea) | Hybrid, analysis in [list-analysis.md](list-analysis.md): a **deterministic rules engine** in the domain (browser, offline, every reason traceable to numbers), one implementation per game system; **no trained model first** (no results data synced, T9A volume too small, player skill dominates); statistics later only to calibrate weights; an **LLM only narrates** computed findings (on demand, cached), never judges. MVP: T9A, no LLM, list red flags + profile + "Compare units" sheet. Suggested ratings never written into a cell, off by default (13). Not built yet; no PRO concept in the code yet. |
 
 ## Open points
 
@@ -395,6 +396,12 @@ Tactical DDD after Evans/Vernon:
 - French rules names (73): ask the owner of the rules repository (`vflam`) to publish the French translation there
   instead of reading it from the New Recruit website. The user checks the translation first.
 - Later: further game systems (36), live sync with SignalR.
+
+### List analysis
+
+- Decide the questions in [list-analysis.md](list-analysis.md#open-questions-for-the-product-owner) (first promise, PRO split, results data from New Recruit, opt-in use of team matrices, LLM provider, second game system, rule review per patch).
+- Legal: T9A is CC BY-ND 4.0 – ask whether LLM-paraphrased rule text shown to users counts as an adaptation.
+- PRO gating of browser code is soft; only server work (narration) can be locked.
 
 ### After data collection
 
