@@ -186,6 +186,25 @@ Adapters/
 - **Conclusion:** the approach is feasible; the work is a few dozen math-relevant entries plus weapon rules, then
   options/items/spells as the long tail. Next: step 1 (`ArmyList`) and the effect table with the first ~40 rules.
 
+### Scope update and spike part 2: items, mounts, options (Dec 2026)
+
+- **Owner decision:** items, mounts and options are **in scope from the start** (items matter most, mounts bring many
+  attacks). **Magic-phase spells are out for now.**
+- **Mounts:** 203 mount entries across the armies, with **structured profiles** (Offensive, Defensive, Global, Size) –
+  the same numbers as units, so mounts are cheap to include; their rules go through the same effect table.
+- **Items:** 238 enchants and artefacts in the army catalogues (76 artefacts, 66 weapon, 44 armour, 52 banner
+  enchants), plus the common items file. Effects are **prose with a regular grammar** ("+1 Armour", "Aegis (3+,
+  against Flaming Attacks)", "+1 Att, always at least Str 5 and AP 2").
+  A first heuristic finds ~30 % (72 of 238) built only from stat modifiers and known rule names – these can be
+  **parsed automatically** by a small grammar (stat modifier, grants rule with parameter). The rest (conditions,
+  "always", "one use only", rerolls, replacements like "Armour is always 3") is **hand-coded**, with the text hash as
+  stale guard. Many banners (movement, panic) have no matchup effect and only need a "known, no effect" entry.
+- **Options:** the list text names the chosen options (decision 72/75 already matches them to the catalogue); their
+  profile and rule changes use the same two mechanisms (structured stats, rule effects).
+- **Plan impact:** step 2 (combat math) stays; the effect table gets three sources – unit/mount rules (by name), item
+  prose (grammar + hand-coded exceptions), weapon rules (by name). Coverage per army is reported by a test so that
+  "not considered" stays visible.
+
 ## Two layers, precomputed and stored (owner decision, Dec 2026)
 
 - **Layer 1 – base:** the normal matchup calculation of the rules engine (this document, phases 1–3). Always shown.
