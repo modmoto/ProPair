@@ -316,6 +316,30 @@ public class MeleeTests
         Assert.Equal(3, result.Steps.SelectMany(step => step.Lines).Single(l => l.Source == "Hero").Attacks);
     }
 
+    [Theory]
+    [InlineData("Battle Standard Bearer")]
+    [InlineData("Battle Standard Bearer and Imperial Authority")]
+    [InlineData("Bannerman")]
+    public void ABattleStandardAddsOneToTheStaticCombatScore(string upgrade)
+    {
+        var hero = Unit("Hero", 1, character: true, rules: upgrade);
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 10)), new SideUnit(hero)), Side("B", false, new SideUnit(Unit("B", 10))));
+        Assert.Equal(1, result.A.Static.Single(i => i.Label == "Battle Standard Bearer").Points);
+    }
+
+    [Fact]
+    public void TheSecondRoundStartsWithTheSurvivorsOfTheFirst()
+    {
+        var a = new SideUnit(Unit("A", 20));
+        var b = new SideUnit(Unit("B", 20));
+        var first = MeleeSimulation.Run(Side("A", true, a), Side("B", false, b));
+        var second = MeleeSimulation.Run(
+            new MeleeSide("A", [a], true, LaterRound: true), new MeleeSide("B", [b], false, LaterRound: true));
+        Assert.Equal(first.B.Units[0].ModelsLeft, second.B.Units[0].ModelsStart, 3);
+        Assert.True(second.B.Units[0].ModelsLeft < second.B.Units[0].ModelsStart);
+    }
+
     [Fact]
     public void AnAegisAgainstMeleeAttacksCountsButOneAgainstMagicalAttacksOnlyForThose()
     {

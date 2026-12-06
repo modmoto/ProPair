@@ -39,6 +39,10 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 {
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
+    /// <summary>The upgrade, also by the names army books give it (Bannerman, Anurarch Destined).</summary>
+    public bool BattleStandard => Has("Bannerman") || Has("Like the Tyrants of Old")
+        || Rules.Any(r => r.Name.StartsWith("Battle Standard Bearer", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Lance Formation: three files form a Proper Rank.</summary>
     public bool LanceFormation => Has("Lance Formation");
 

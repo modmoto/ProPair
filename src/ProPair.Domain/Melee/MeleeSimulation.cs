@@ -64,6 +64,21 @@ public static class MeleeSimulation
     {
         var sideA = Body.Build(a);
         var sideB = Body.Build(b);
+        if (a.LaterRound || b.LaterRound) FightFirstRound(a, b, sideA, sideB);
+        var steps = Strike(a, b, sideA, sideB);
+        var scoreA = Score(a, sideA, sideB);
+        var scoreB = Score(b, sideB, sideA);
+        var winner = Math.Abs(scoreA.Total - scoreB.Total) < 0.05 ? "Draw" : scoreA.Total > scoreB.Total ? "A" : "B";
+        var outcomeA = Outcome(a, sideA, sideB, scoreA, scoreB, winner != "A" && winner != "Draw");
+        var outcomeB = Outcome(b, sideB, sideA, scoreB, scoreA, winner != "B" && winner != "Draw");
+        var notConsidered = a.Units.Concat(b.Units).SelectMany(u => RuleEffects.NotConsidered(u.Unit))
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        return new MeleeResult(steps, outcomeA, outcomeB, winner, notConsidered, Assumptions);
+    }
+
+    /// <summary>All attacks of one Round of Combat; returns what happened at each Agility Step.</summary>
+    private static List<StepResult> Strike(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB)
+    {
         var steps = new List<StepResult>();
         foreach (var body in sideA.Concat(sideB)) body.Reform();
         ChooseSupport(a, sideA, sideB);
@@ -89,14 +104,17 @@ public static class MeleeSimulation
         }
 
         foreach (var body in sideA.Concat(sideB)) body.Reform();
-        var scoreA = Score(a, sideA, sideB);
-        var scoreB = Score(b, sideB, sideA);
-        var winner = Math.Abs(scoreA.Total - scoreB.Total) < 0.05 ? "Draw" : scoreA.Total > scoreB.Total ? "A" : "B";
-        var outcomeA = Outcome(a, sideA, sideB, scoreA, scoreB, winner != "A" && winner != "Draw");
-        var outcomeB = Outcome(b, sideB, sideA, scoreB, scoreA, winner != "B" && winner != "Draw");
-        var notConsidered = a.Units.Concat(b.Units).SelectMany(u => RuleEffects.NotConsidered(u.Unit))
-            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
-        return new MeleeResult(steps, outcomeA, outcomeB, winner, notConsidered, Assumptions);
+        return steps;
+    }
+
+    /// <summary>
+    /// Before a later round: the first one is fought with its charge, the loser is taken to hold, and the survivors
+    /// are what the next round starts with.
+    /// </summary>
+    private static void FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB)
+    {
+        Strike(a with { LaterRound = false }, b with { LaterRound = false }, sideA, sideB);
+        foreach (var body in sideA.Concat(sideB)) body.StartNextRound();
     }
 
     /// <summary>The formation a unit of side <paramref name="own"/> starts with, and the attacks it makes in it.</summary>
@@ -106,7 +124,9 @@ public static class MeleeSimulation
         var bodies = Body.Build(own);
         var body = bodies.FirstOrDefault(b => ReferenceEquals(b.RankAndFile?.Unit, unit));
         if (body is null) return null;
-        ChooseSupport(own, bodies, Body.Build(enemy));
+        var opponents = Body.Build(enemy);
+        if (own.LaterRound) FightFirstRound(own, enemy, bodies, opponents);
+        ChooseSupport(own, bodies, opponents);
         var attacks = body.Pools.Sum(pool => pool.Unit.Attacks.Sum(row =>
             Attacks(body, pool, row, Effect(pool.Unit, row, own.Charging && !own.LaterRound, !own.LaterRound))));
 
@@ -125,7 +145,7 @@ public static class MeleeSimulation
         public double HpLeft { get; set; } = (double)models * unit.Hp;
         public double HpLost { get; set; }
         public double Models => HpLeft / unit.Hp;
-        public double Start { get; } = models;
+        public double Start { get; set; } = models;
         public bool Alive => HpLeft > 0.0001;
         /// <summary>A character that stands inside the formation.</summary>
         public bool InFormation { get; set; }
@@ -193,6 +213,22 @@ public static class MeleeSimulation
             }
 
             return bodies;
+        }
+
+        /// <summary>Wiped before this round, so it gives the enemy nothing any more.</summary>
+        public bool Gone { get; private set; }
+
+        public void StartNextRound()
+        {
+            Reform();
+            Gone = Wiped;
+            StartRanks = Form.ProperRanks;
+            foreach (var pool in Pools)
+            {
+                pool.Start = pool.Models;
+                pool.HpLost = 0;
+                pool.Support.Clear();
+            }
         }
 
         /// <summary>The formation of the models that are alive.</summary>
@@ -442,7 +478,7 @@ public static class MeleeSimulation
     private static Points Score(MeleeSide side, List<Body> own, List<Body> enemy)
     {
         var standards = own.Count(b => b.RankAndFile is not null && b.RankAndFile.Unit.Has("Standard Bearer"));
-        var battleStandard = own.SelectMany(b => b.Characters).Any(c => c.Unit.Has("Battle Standard Bearer"));
+        var battleStandard = own.SelectMany(b => b.Pools).Any(c => c.Alive && c.Unit.BattleStandard);
         List<ScoreItem> fixedScore =
         [
             new("Charge", side.Charging && !side.LaterRound ? 1 : 0),
@@ -455,7 +491,7 @@ public static class MeleeSimulation
         List<ScoreItem> casualty =
         [
             new("Health Point losses caused on enemy units", Math.Round(dealt, 1)),
-            new("Wiped enemy unit", enemy.Count(b => b.Wiped)),
+            new("Wiped enemy unit", enemy.Count(b => b.Wiped && !b.Gone)),
         ];
         return new Points(fixedScore, casualty, dealt);
     }
@@ -518,7 +554,7 @@ public static class MeleeSimulation
 
         // "a unit containing Courageous must reroll failed Courage Tests"
         var courage = new[] { "Courageous", "Battle Fever" }.Where(r => unit.Any(u => u.Has(r))).ToList();
-        if (side.Any(u => u.Has("Beacon of Courage") || u.Has("Battle Standard Bearer"))) courage.Add("Beacon of Courage");
+        if (side.Any(u => u.Has("Beacon of Courage") || u.BattleStandard)) courage.Add("Beacon of Courage");
 
         if (unit.All(u => u.Has("Unstable")))
         {

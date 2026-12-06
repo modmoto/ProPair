@@ -14,7 +14,10 @@
     <div class="chargepick" role="radiogroup">
         <button role="radio" aria-checked="@(_charge == Charge.Mine)" class="@(_charge == Charge.Mine ? "on" : "")" @onclick="() => _charge = Charge.Mine">@Texts.MeleeCompare.WeCharge</button>
         <button role="radio" aria-checked="@(_charge == Charge.Theirs)" class="@(_charge == Charge.Theirs ? "on" : "")" @onclick="() => _charge = Charge.Theirs">@Texts.MeleeCompare.TheyCharge</button>
-        <button role="radio" aria-checked="@(_charge == Charge.None)" class="@(_charge == Charge.None ? "on" : "")" @onclick="() => _charge = Charge.None">@Texts.MeleeCompare.NoCharge</button>
+    </div>
+    <div class="chargepick" role="radiogroup">
+        <button role="radio" aria-checked="@(!_later)" class="@(_later ? "" : "on")" @onclick="() => _later = false">@Texts.MeleeCompare.FirstRound</button>
+        <button role="radio" aria-checked="@_later" class="@(_later ? "on" : "")" @onclick="() => _later = true">@Texts.MeleeCompare.SecondRound</button>
     </div>
 
     @{ var r = Result(); }
@@ -131,7 +134,7 @@
 }
 
 @code {
-    private enum Charge { Mine, Theirs, None }
+    private enum Charge { Mine, Theirs }
 
     [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Mine { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Theirs { get; set; } = [];
@@ -140,6 +143,7 @@
 
     private Charge _charge = Charge.Mine;
     private bool _details;
+    private bool _later;
     private (MeleeUnit Unit, bool Own)? _editing;
     private readonly Dictionary<MeleeUnit, int> _widths = new(ReferenceEqualityComparer.Instance);
     private MeleeSide _mine = new("", [], false);
@@ -148,9 +152,9 @@
     private MeleeResult Result()
     {
         _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u))).ToList(),
-            _charge == Charge.Mine, _charge == Charge.None);
+            _charge == Charge.Mine, _later);
         _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u))).ToList(),
-            _charge == Charge.Theirs, _charge == Charge.None);
+            _charge == Charge.Theirs, _later);
         return MeleeSimulation.Run(_mine, _theirs);
     }
 

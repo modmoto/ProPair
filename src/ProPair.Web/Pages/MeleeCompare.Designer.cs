@@ -203,9 +203,15 @@ namespace ProPair.Web.Texts {
         /// <summary>
         ///   Looks up a localized string similar to Nobody.
         /// </summary>
-        internal static string NoCharge {
+        internal static string FirstRound {
             get {
-                return ResourceManager.GetString("NoCharge", resourceCulture);
+                return ResourceManager.GetString("FirstRound", resourceCulture);
+            }
+        }
+        
+        internal static string SecondRound {
+            get {
+                return ResourceManager.GetString("SecondRound", resourceCulture);
             }
         }
         
