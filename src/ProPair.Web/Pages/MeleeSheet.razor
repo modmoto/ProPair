@@ -12,8 +12,8 @@
     </header>
 
     <div class="chargepick" role="radiogroup">
-        <button role="radio" aria-checked="@(Picked(Charge.Mine) ? "true" : "false")" class="@(Picked(Charge.Mine) ? "on" : "")" @onclick="() => Pick(Charge.Mine)">@Texts.MeleeCompare.WeCharge</button>
-        <button role="radio" aria-checked="@(Picked(Charge.Theirs) ? "true" : "false")" class="@(Picked(Charge.Theirs) ? "on" : "")" @onclick="() => Pick(Charge.Theirs)">@Texts.MeleeCompare.TheyCharge</button>
+        <button role="radio" aria-checked="@(Picked(Charge.Mine) ? "true" : "false")" class="@Look(Charge.Mine)" @onclick="() => Pick(Charge.Mine)">@Texts.MeleeCompare.WeCharge</button>
+        <button role="radio" aria-checked="@(Picked(Charge.Theirs) ? "true" : "false")" class="@Look(Charge.Theirs)" @onclick="() => Pick(Charge.Theirs)">@Texts.MeleeCompare.TheyCharge</button>
         <button role="radio" aria-checked="@(_later ? "true" : "false")" class="@(_later ? "on" : "")" @onclick="() => _later = true">@Texts.MeleeCompare.SecondRound</button>
     </div>
 
@@ -148,6 +148,8 @@
 
     // the 2nd round follows the charge picked before it
     private bool Picked(Charge charge) => !_later && _charge == charge;
+
+    private string Look(Charge charge) => _charge != charge ? "" : _later ? "was" : "on";
 
     private void Pick(Charge charge) => (_charge, _later) = (charge, false);
 
