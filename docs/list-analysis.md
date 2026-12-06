@@ -146,6 +146,26 @@ Adapters/
   - List marks (decision 14): findings can point at list lines ("this line kills your dragon").
   - Ratings stay human. The engine never changes the matrix by itself.
 
+## Two layers, precomputed and stored (owner decision, Dec 2026)
+
+- **Layer 1 – base:** the normal matchup calculation of the rules engine (this document, phases 1–3). Always shown.
+- **Layer 2 – meta:** experience value from results: how lists of this kind won or lost (army/list level, see "Data").
+  Computed and stored **separately**, never mixed into layer 1. UI: a switch **"Include meta analysis"**; off by
+  default (decision 13). Switched on, layer 2 is shown next to layer 1 (and may feed the suggested rating).
+- **Both are precomputed.** Lookup order: stored result for (list pair, rules version, layer) → if missing, compute
+  once and store. The UI never calculates on click (CLAUDE.md: no recalculation on every click), it reads stored
+  results; the stored results ship to the device like the rules cache, so offline still works for what is cached.
+- **Key:** list ids (a changed list gets a new id, so old results never apply), rules version (date → `vflam/t9a`
+  tag, see "Data"), layer, engine version. A new rules version or engine version makes older entries stale, not wrong:
+  keep them, mark them, do not delete.
+- **Warm-up at the start of a patch:** when a new rules version appears (sync notices a new tag), a job recomputes
+  layer 1 for a batch of common matchups (army vs army archetypes, popular unit pairs) so little is computed on demand.
+  Layer 2 is recomputed only where enough post-patch results exist; a substantially changed unit starts empty.
+- **Where:** a Mongo collection owned by the server; computation in a Hangfire job (same process style as the sync) or
+  on demand in the API; the domain code is the same one that runs in the browser (hexagonal: store behind a port).
+- **Open:** size of the warm-up set and its cost; whether layer 2 may feed the suggested rating or stays a separate
+  display.
+
 ## Roadmap
 
 | Phase | Scope | Value | Effort | Data needed |
