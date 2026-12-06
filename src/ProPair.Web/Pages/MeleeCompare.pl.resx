@@ -31,6 +31,7 @@
   <data name="NeedUnits" xml:space="preserve"><value>Zaznacz co najmniej jedną jednostkę po każdej stronie.</value></data>
   <data name="Start" xml:space="preserve"><value>Start</value></data>
   <data name="Formation" xml:space="preserve"><value>Szyk</value></data>
-  <data name="Holds" xml:space="preserve"><value>wytrzymuje</value></data>
+  <data name="WeHold" xml:space="preserve"><value>wytrzymujemy</value></data>
+  <data name="TheyBreak" xml:space="preserve"><value>oni pękają</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Przegrana o {0}</value></data>
 </root>

@@ -149,9 +149,15 @@ namespace ProPair.Web.Texts {
             }
         }
         
-        internal static string Holds {
+        internal static string WeHold {
             get {
-                return ResourceManager.GetString("Holds", resourceCulture);
+                return ResourceManager.GetString("WeHold", resourceCulture);
+            }
+        }
+        
+        internal static string TheyBreak {
+            get {
+                return ResourceManager.GetString("TheyBreak", resourceCulture);
             }
         }
         

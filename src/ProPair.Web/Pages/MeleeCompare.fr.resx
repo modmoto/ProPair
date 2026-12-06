@@ -31,6 +31,7 @@
   <data name="NeedUnits" xml:space="preserve"><value>Cochez au moins une unité de chaque côté.</value></data>
   <data name="Start" xml:space="preserve"><value>Début</value></data>
   <data name="Formation" xml:space="preserve"><value>Formation</value></data>
-  <data name="Holds" xml:space="preserve"><value>tient</value></data>
+  <data name="WeHold" xml:space="preserve"><value>nous tenons</value></data>
+  <data name="TheyBreak" xml:space="preserve"><value>ils craquent</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Perdu de {0}</value></data>
 </root>

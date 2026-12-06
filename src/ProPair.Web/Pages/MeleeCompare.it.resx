@@ -31,6 +31,7 @@
   <data name="NeedUnits" xml:space="preserve"><value>Seleziona almeno un'unità per lato.</value></data>
   <data name="Start" xml:space="preserve"><value>Inizio</value></data>
   <data name="Formation" xml:space="preserve"><value>Formazione</value></data>
-  <data name="Holds" xml:space="preserve"><value>tiene</value></data>
+  <data name="WeHold" xml:space="preserve"><value>noi teniamo</value></data>
+  <data name="TheyBreak" xml:space="preserve"><value>loro cedono</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Perso di {0}</value></data>
 </root>
