@@ -158,12 +158,14 @@ Adapters/
 - **Key:** list ids (a changed list gets a new id, so old results never apply), rules version (date → `vflam/t9a`
   tag, see "Data"), layer, engine version. A new rules version or engine version makes older entries stale, not wrong:
   keep them, mark them, do not delete.
-- **Warm-up at the start of a patch:** when a new rules version appears (sync notices a new tag), a job recomputes
-  layer 1 for a batch of common matchups (army vs army archetypes, popular unit pairs) so little is computed on demand.
-  Layer 2 is recomputed only where enough post-patch results exist; a substantially changed unit starts empty.
+- **Warm-up at the start of a patch: only an idea, not planned.** Do it only if a new patch makes the UI very slow or
+  the server struggles. Alternative (also then): compute **asynchronously**, so the user hardly notices: missing
+  results are queued, computed in the background and pushed to the UI one by one as they finish; the UI shows what
+  is there and fills in the rest. Layer 2 is recomputed only where enough post-patch results exist; a substantially
+  changed unit starts empty.
 - **Where:** a Mongo collection owned by the server; computation in a Hangfire job (same process style as the sync) or
   on demand in the API; the domain code is the same one that runs in the browser (hexagonal: store behind a port).
-- **Open:** size of the warm-up set and its cost; whether layer 2 may feed the suggested rating or stays a separate
+- **Open:** whether layer 2 may feed the suggested rating or stays a separate
   display.
 
 ## Roadmap
