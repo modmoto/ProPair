@@ -173,8 +173,9 @@ public class MeleeTests
     public void LanceUnitsStandThreeWideAndLaterRoundsLoseFirstRoundBonuses()
     {
         var lance = new MeleeAttackRow("A", 1, 4, 4, 0, 3, [RuleToken.Parse("Lance"), RuleToken.Parse("First Strike")]);
-        var rider = Unit("A", 12) with { Attacks = [lance], Rules = [RuleToken.Parse("Lance")], Height = 3 };
+        var rider = Unit("A", 12) with { Attacks = [lance], Rules = [RuleToken.Parse("Lance"), RuleToken.Parse("Lance Formation")], Height = 3 };
         Assert.Equal(3, rider.DefaultWidth);
+        Assert.Equal(5, (rider with { Rules = [RuleToken.Parse("Lance")], Height = 2 }).DefaultWidth);
         var first = MeleeSimulation.Run(
             Side("A", true, new SideUnit(rider)), Side("B", false, new SideUnit(Unit("B", 5))));
         var later = MeleeSimulation.Run(

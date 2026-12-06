@@ -39,8 +39,8 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 {
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
-    /// <summary>Lance Formation: models with a Lance stand three wide and fight in two extra ranks.</summary>
-    public bool LanceFormation => Has("Lance");
+    /// <summary>Lance Formation: units with the rule stand three wide and fight in two extra ranks.</summary>
+    public bool LanceFormation => Has("Lance Formation");
 
     public int DefaultWidth => LanceFormation ? 3 : Tables.FullRankWidth(Height);
 
