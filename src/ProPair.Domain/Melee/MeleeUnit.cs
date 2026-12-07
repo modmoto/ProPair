@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using ProPair.Domain.Rules;
 
 namespace ProPair.Domain.Melee;
@@ -78,8 +79,9 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
     public bool UsesShield => HasShield && (Has("Hand-and-a-Half") || !Wields(TwoHanded));
 
     /// <summary>Parry: by rule, or a Hand Weapon with a Shield at Height 1–3.</summary>
+    // Hand-and-a-Half: its weapons count as a Hand Weapon for the Shield
     public bool Parry => Has("Parry") || (UsesShield && Height is >= 1 and <= 3
-        && !Wields(TwoHanded) && !Wields("Spear", "Lance", "Light Lance"));
+        && (Has("Hand-and-a-Half") || (!Wields(TwoHanded) && !Wields("Spear", "Lance", "Light Lance"))));
 
     private bool Wields(params string[] weapons) => Rules.Any(r => !r.Is("Lance Formation")
         && weapons.Any(w => r.Is(w) || r.Name.StartsWith(w + " and ", StringComparison.OrdinalIgnoreCase)));
@@ -129,6 +131,10 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
             Tags = r.Tags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
         }).ToList();
         var modelRules = card.Profile.SelectMany(s => s.Rules).SelectMany(Tokens).ToList();
+        // the army books give the Aegis of a model as a value of its profile ("Aeg 5+")
+        var aegis = defensive.Rows.SelectMany(r => r.Cells).FirstOrDefault(c => c.Label == "Aeg");
+        if ((aegis?.Now ?? aegis?.Value) is { } save && Regex.IsMatch(save, @"^[1-6]\+$"))
+            modelRules.Add(new RuleToken("Aegis", save));
         var rules = modelRules.Concat(attacks.SelectMany(a => a.Rules)).ToList();
         var height = global is null ? 1 : Number(global.Rows, "Hgt");
 

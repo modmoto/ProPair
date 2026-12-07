@@ -81,7 +81,7 @@ The Reliquary stands in the unit and gives it Fight in Extra Rank. The Folk Hero
 |---|--:|--:|--:|--:|--:|---|
 | Lowborn Levy | 1 | 2 | 3 | 1 | 4 | Hand Weapon, Spear and Shield |
 
-Model rules: Insignificant, Musician, Standard Bearer, Commonfolk
+Model rules: Insignificant, Musician, Standard Bearer, Commonfolk, Aegis (6+)
 <br>Not calculated: Commonfolk
 
 **We: Sacred Reliquary** · `170 - Sacred Reliquary`
@@ -92,7 +92,7 @@ Model rules: Insignificant, Musician, Standard Bearer, Commonfolk
 |---|--:|--:|--:|--:|--:|---|
 | Sacred Reliquary | 4 | 4 | 4 | 1 | 3 | Hand Weapon |
 
-Model rules: Attached, Exclusive (Lowborn Levies, Men-at-Arms), Fearless, Sacred Relic, War Platform, Clergy
+Model rules: Attached, Exclusive (Lowborn Levies, Men-at-Arms), Fearless, Sacred Relic, War Platform, Clergy, Aegis (6+)
 <br>Not calculated: Exclusive (Lowborn Levies, Men-at-Arms)
 
 **We: Folk Hero** · `160 - Folk Hero, Light Troops, Shield (Fortress of Faith), Attached, Bannerman`
@@ -103,7 +103,7 @@ Model rules: Attached, Exclusive (Lowborn Levies, Men-at-Arms), Fearless, Sacred
 |---|--:|--:|--:|--:|--:|---|
 | Folk Hero | 2 | 4 | 4 | 1 | 4 | Hand Weapon |
 
-Model rules: Traits of a Hero, Attached, Bannerman, Light Troops, Commonfolk, Fortress of Faith, Shield
+Model rules: Traits of a Hero, Attached, Bannerman, Light Troops, Commonfolk, Fortress of Faith, Shield, Aegis (6+)
 <br>Not calculated: Bannerman, Commonfolk, Traits of a Hero
 
 **Opponent: Barbarians** · `350 - 29 Barbarians, Spear and Shield, Standard Bearer, Musician`
@@ -124,21 +124,21 @@ Model rules: Courageous, Musician, Standard Bearer
 | Rank Bonus | 4 | 4 |
 | Standard Bearer | 1 | 1 |
 | Battle Standard Bearer | 1 | 0 |
-| Casualty-based | 4.4 | 6.7 |
-| **Score** | **10.4** | **12.7** |
+| Casualty-based | 4.4 | 5.6 |
+| **Score** | **10.4** | **11.6** |
 
 We hold: 92 % (Discipline 8 − 0) [Steadfast, Beacon of Courage]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
-| 5 | Opponent: Barbarian | 15 | 10 | 6.7 | 6.7 | 6.7 | hit 3+, wound 3+, armour - |
+| 5 | Opponent: Barbarian | 15 | 10 | 6.7 | 5.6 | 5.6 | hit 3+, wound 3+, armour -, aegis 6+ |
 | 4 | We: Lowborn Levy | 13 | 6.5 | 3.2 | 2.7 | 2.7 | hit 4+, wound 4+, armour 6+ |
 | 4 | We: Folk Hero | 2 | 1 | 0.7 | 0.6 | 0.6 | hit 4+, wound 3+, armour 6+ |
 | 3 | We: Sacred Reliquary | 4 | 2 | 1.3 | 1.1 | 1.1 | hit 4+, wound 3+, armour 6+ |
 
-Left: Lowborn Levies + Sacred Reliquary, Folk Hero 39 → 32.3; Barbarians 29 → 24.6
+Left: Lowborn Levies + Sacred Reliquary, Folk Hero 39 → 33.4; Barbarians 29 → 24.6
 
-**Compare, without the Reliquary:** 9.5 : 12.7. We hold: 92 % (Discipline 8 − 0) [Steadfast, Beacon of Courage]
+**Compare, without the Reliquary:** 9.5 : 11.6. We hold: 92 % (Discipline 8 − 0) [Steadfast, Beacon of Courage]
 
 ## 3 · Skorchit Alchemist and Cohort Coordination
 
@@ -269,7 +269,7 @@ No ETC list takes Generosity, so the Paladin line is made up; the unit is real. 
 | Realm Knight | 1 | 4 | 4 | 1 | 3 | Lance, Hand Weapon |
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
-Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield
+Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield, Aegis (6+)
 <br>Not calculated: Banner of Speed
 
 **We: Paladin** · `200 - Paladin, Destrier, Shield, Lance, Generosity`
@@ -281,7 +281,7 @@ Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Sta
 | Paladin | 4 | 7 | 4 | 1 | 6 | Divine Attacks, Magical Attacks, Hand Weapon, Lance |
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
-Model rules: Generosity, Lance Formation, Shield, Swiftstride, Aegis (4+, against Magical Attacks), Clergy
+Model rules: Generosity, Lance Formation, Shield, Swiftstride, Aegis (4+, against Magical Attacks), Clergy, Aegis (6+)
 
 **Opponent: Warrior Knights** · `320 - 6 Warrior Knights, Spiked Shield, Pride, Standard Bearer`
 
@@ -301,26 +301,26 @@ Model rules: Courageous, Fearless, Swiftstride, Pride, Spiked Shield, Standard B
 | Rank Bonus | 1 | 0 |
 | Standard Bearer | 1 | 1 |
 | Knight Banneret | 1 | 0 |
-| Casualty-based | 1 | 1.2 |
-| **Score** | **4** | **2.2** |
+| Casualty-based | 1 | 1 |
+| **Score** | **4** | **2** |
 
 They break: 10 % (Discipline 8 − 2) [Courageous, Pride]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 6 | We: Paladin | 4 | 2 | 1 | 0.2 | 0.2 | hit 4+, wound 4+, armour 2+ |
-| 6 | Opponent: Warrior Knights · Spiked Shield | 0.5 | 0.5 | 0.2 | 0.1 | 0.1 | hits, wound 4+, armour 3+ |
-| 4 | Opponent: Warrior Rider | 3.6 | 2.4 | 1.6 | 0.5 | 0.5 | hit 3+, wound 3+, armour 3+ |
-| 3 | We: Realm Knight | 8.1 | 4.1 | 2.7 | 0.5 | 0.5 | hit 4+, wound 3+, armour 2+ |
-| 3 | We: Destrier | 8.1 | 4.1 | 2 | 0.3 | 0.3 | hit 4+, wound 4+, armour 2+ |
+| 6 | Opponent: Warrior Knights · Spiked Shield | 0.5 | 0.5 | 0.2 | 0.1 | 0.1 | hits, wound 4+, armour 3+, aegis 6+ |
+| 4 | Opponent: Warrior Rider | 3.5 | 2.4 | 1.6 | 0.4 | 0.4 | hit 3+, wound 3+, armour 3+, aegis 6+ |
+| 3 | We: Realm Knight | 8.4 | 4.2 | 2.8 | 0.5 | 0.5 | hit 4+, wound 3+, armour 2+ |
+| 3 | We: Destrier | 8.4 | 4.2 | 2.1 | 0.4 | 0.4 | hit 4+, wound 4+, armour 2+ |
 | 3 | We: Destrier | 1 | 0.5 | 0.2 | 0 | 0 | hit 4+, wound 4+, armour 2+ |
-| 3 | Opponent: Black Steed | 1.8 | 0.9 | 0.4 | 0.1 | 0.1 | hit 4+, wound 4+, armour 2+ |
-| 3 | Opponent: Warrior Knights · Spiked Shield | 2.4 | 2.4 | 1.6 | 0.5 | 0.5 | hits, wound 3+, armour 3+ |
-| 3 | Opponent: Warrior Knights · Spiked Shield | 0.1 | 0.1 | 0.1 | 0 | 0 | hits, wound 4+, armour 3+ |
+| 3 | Opponent: Black Steed | 1.8 | 0.9 | 0.4 | 0.1 | 0.1 | hit 4+, wound 4+, armour 2+, aegis 6+ |
+| 3 | Opponent: Warrior Knights · Spiked Shield | 2.5 | 2.5 | 1.6 | 0.5 | 0.5 | hits, wound 3+, armour 3+, aegis 6+ |
+| 3 | Opponent: Warrior Knights · Spiked Shield | 0.1 | 0.1 | 0.1 | 0 | 0 | hits, wound 4+, armour 3+, aegis 6+ |
 
-Left: Knights of the Realm + Paladin 9.6 → 8.4; Warrior Knights 1.9 → 0.9
+Left: Knights of the Realm + Paladin 9.8 → 8.8; Warrior Knights 1.9 → 0.9
 
-**Compare, Paladin without Generosity:** 3.8 : 2.4. They break: 4 % (Discipline 8 − 1) [Courageous, Pride]
+**Compare, Paladin without Generosity:** 3.9 : 2.2. They break: 10 % (Discipline 8 − 2) [Courageous, Pride]
 
 ## 6 · War Banner of Rymâ
 
@@ -487,7 +487,7 @@ Model rules: Fearless, Green Tide, Mindless, Solitary, Stubborn, Symbol Of The W
 | Questing Knight | 2 | 5 | 5 | 1 | 4 | The Quest, Bastard Sword, Hand Weapon |
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
-Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, Standard Bearer, Nobility, Shield
+Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, Standard Bearer, Nobility, Shield, Aegis (6+)
 <br>Not calculated: The Quest
 
 **We charge**
@@ -498,21 +498,21 @@ Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, 
 | Rank Bonus | 1 | 1 |
 | Standard Bearer | 0 | 1 |
 | Knight Banneret | 0 | 1 |
-| Casualty-based | 1.5 | 1.5 |
-| **Score** | **3.5** | **4.5** |
+| Casualty-based | 1.3 | 1.5 |
+| **Score** | **3.3** | **4.5** |
 
 We lose 1 Health Points [Stubborn, Unstable]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 4 | Opponent: Questing Knight | 18 | 12 | 2 | 1.3 | 1.3 | hit 3+, wound 6+, armour 5+ |
-| 3 | We: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.4 | 0.4 | hit 4+, wound 2+, armour - |
-| 3 | We: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 1.1 | 1.1 | hits, wound 2+, armour 5+ |
+| 3 | We: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 6+ |
+| 3 | We: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 0.9 | 0.9 | hits, wound 2+, armour 5+, aegis 6+ |
 | 3 | Opponent: Destrier | 3 | 2 | 0.3 | 0.2 | 0.2 | hit 3+, wound 6+, armour 4+ |
 
-Left: Great Green Idol 1 → 0.8; Knights of the Quest 9 → 7.5
+Left: Great Green Idol 1 → 0.8; Knights of the Quest 9 → 7.7
 
-**Compare, Crush Attack switched off:** 3.4 : 4.5. We lose 1 Health Points [Stubborn, Unstable]
+**Compare, Crush Attack switched off:** 3.2 : 4.5. We lose 1 Health Points [Stubborn, Unstable]
 
 ## 10 · Giant Slayer in a Lance
 
@@ -527,7 +527,7 @@ Giant Slayer gives a Crush Attack with +1 to hit against Height 5. The Idol is U
 | Realm Knight | 1 | 4 | 4 | 1 | 3 | Lance, Hand Weapon |
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
-Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield
+Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield, Aegis (6+)
 <br>Not calculated: Banner of Speed
 
 **We: Folk Hero** · `270 - Folk Hero, Destrier, Shield, Hand Weapon (Giant Slayer), Attached, Bannerman, Cleric`
@@ -539,7 +539,7 @@ Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Sta
 | Folk Hero | 2 | 4 | 4 | 1 | 4 | Hand Weapon, Giant Slayer |
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
-Model rules: Traits of a Hero, Attached, Bannerman, Cleric, Lance Formation, Swiftstride, Commonfolk, Shield
+Model rules: Traits of a Hero, Attached, Bannerman, Cleric, Lance Formation, Swiftstride, Commonfolk, Shield, Aegis (6+)
 <br>Not calculated: Bannerman, Cleric, Commonfolk, Traits of a Hero
 
 **Opponent: Great Green Idol** · `420 - Great Green Idol`
@@ -562,8 +562,8 @@ Model rules: Fearless, Green Tide, Mindless, Solitary, Stubborn, Symbol Of The W
 | Standard Bearer | 1 | 0 |
 | Battle Standard Bearer | 1 | 0 |
 | Knight Banneret | 1 | 0 |
-| Casualty-based | 3.1 | 1.5 |
-| **Score** | **8.1** | **2.5** |
+| Casualty-based | 3.1 | 1.3 |
+| **Score** | **8.1** | **2.3** |
 
 Opponent lose 3 Health Points [Stubborn, Unstable]
 
@@ -573,12 +573,12 @@ Opponent lose 3 Health Points [Stubborn, Unstable]
 | 5 | We: Folk Hero · Crush Attack | 1 | 0.8 | 0.7 | 0.7 | 1.4 | hit 2+, wound 2+, armour - |
 | 4 | We: Destrier | 10 | 6.7 | 1.1 | 0.6 | 0.6 | hit 3+, wound 6+, armour 4+ |
 | 4 | We: Destrier | 1 | 0.7 | 0.1 | 0.1 | 0.1 | hit 3+, wound 6+, armour 4+ |
-| 2 | Opponent: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.4 | 0.4 | hit 4+, wound 2+, armour - |
-| 2 | Opponent: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 1.1 | 1.1 | hits, wound 2+, armour 5+ |
+| 2 | Opponent: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 6+ |
+| 2 | Opponent: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 0.9 | 0.9 | hits, wound 2+, armour 5+, aegis 6+ |
 
-Left: Knights of the Realm + Folk Hero 11 → 9.5; Great Green Idol 1 → 0.6
+Left: Knights of the Realm + Folk Hero 11 → 9.7; Great Green Idol 1 → 0.6
 
-**Compare, Crush Attack switched off:** 6.9 : 2.5. Opponent lose 2 Health Points [Stubborn, Unstable]
+**Compare, Crush Attack switched off:** 6.9 : 2.3. Opponent lose 3 Health Points [Stubborn, Unstable]
 
 ## 11 · Guardian Patu against Grind Attacks
 
@@ -603,7 +603,7 @@ Model rules: Bodyguard (Anurarch Archmage), Communal Bond, Fearless, Magic Resis
 |---|--:|--:|--:|--:|--:|---|
 | Naiad | 0 | 0 | 3 | 3 | 5 | Grind Attack (2), Magical Attacks, Hand Weapon |
 
-Model rules: Ambush (Water Terrain), Fearless, Light Troops, Scout, Strider (Water Terrain), Supernal
+Model rules: Ambush (Water Terrain), Fearless, Light Troops, Scout, Strider (Water Terrain), Supernal, Aegis (5+)
 
 **We charge**
 
@@ -612,17 +612,17 @@ Model rules: Ambush (Water Terrain), Fearless, Light Troops, Scout, Strider (Wat
 | Charge | 1 | 0 |
 | Rank Bonus | 3 | 0 |
 | Standard Bearer | 1 | 0 |
-| Casualty-based | 6.2 | 2.8 |
-| **Score** | **11.2** | **2.8** |
+| Casualty-based | 4.2 | 2.8 |
+| **Score** | **9.2** | **2.8** |
 
-They break: 100 % (Discipline 8 − 8)
+They break: 97 % (Discipline 8 − 6)
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 5 | Opponent: Naiad · Grind Attack | 10 | 10 | 3.3 | 2.8 | 2.8 | hits, wound 5+, armour 6+ |
-| 0 | We: Tegu Guard | 15 | 7.5 | 6.2 | 6.2 | 6.2 | hit 4+, wound 2+, armour - |
+| 0 | We: Tegu Guard | 15 | 7.5 | 6.2 | 4.2 | 4.2 | hit 4+, wound 2+, armour -, aegis 5+ |
 
-Left: Tegu Guards 15 → 12.2; Naiads 5 → 1.9
+Left: Tegu Guards 15 → 12.2; Naiads 5 → 2.9
 
 ## 12 · Unholy Appetite in the 2nd round, weapon choice
 
@@ -678,7 +678,7 @@ The Giant gets one more attack for every Health Point it has lost (Rage). Seeker
 
 | Part | Att | Off | Str | AP | Agi | Rules and weapons |
 |---|--:|--:|--:|--:|--:|---|
-| Mercenary Giant | 6 | 3 | 5 | 2 | 3 | Rage, Stomp Attack (D6), Impact Hits (D3), Hand Weapon, Iron Fist, Devastating Charge |
+| Mercenary Giant | 6 | 3 | 5 | 2 | 3 | Rage, Stomp Attack (D6), Impact Hits (D3), Hand Weapon, Iron Fist, Devastating Charge (+1 Str, +1 AP) |
 
 Model rules: Giant Do, Giant See, Giant See, Giant Do, Light Troops, Solitary, Terror
 <br>Not calculated: Giant Do, Giant See, Giant See, Giant Do
@@ -697,20 +697,19 @@ Model rules: Dying Blow, Fearless, Stubborn, Unstable, Standard Bearer, Aegis (6
 
 | | We | Opponent |
 |---|--:|--:|
-| Rank Bonus | 0 | 1 |
 | Standard Bearer | 0 | 1 |
-| Casualty-based | 4.6 | 2.6 |
-| **Score** | **4.6** | **4.6** |
+| Casualty-based | 5.1 | 2.5 |
+| **Score** | **5.1** | **3.5** |
 
-No Break Test (draw).
+They are wiped out, no Break Test.
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 3 | We: Mercenary Giant | 9.7 | 4.9 | 3.2 | 2.7 | 2.7 | hit 4+, wound 3+, armour -, aegis 6+ |
-| 2 | Opponent: Seeker · Paired Weapons | 8.3 | 5.5 | 3.1 | 2.6 | 2.6 | hit 3+, wound 5+, armour 6+ |
+| 2 | Opponent: Seeker · Paired Weapons | 8 | 5.3 | 3 | 2.5 | 2.5 | hit 3+, wound 5+, armour 6+ |
 | 0 | We: Mercenary Giant · Stomp Attack | 3.5 | 3.5 | 2.3 | 1.9 | 1.9 | hits, wound 3+, armour -, aegis 6+ |
 
-Left: Mercenary Giant 0.5 → 0.2; Seekers 5.3 → 0.6
+Left: Mercenary Giant 0.5 → 0.2; Seekers 4.1 → 0
 
 ## 14 · Afflict
 
@@ -763,9 +762,9 @@ Average Health Points the front part takes, Crush Attack / normal attacks, on th
 
 | Attacker | State Infantry (HP 1) | Citizen Spears (HP 1) | Knights of the Quest (HP 1) | Warrior Knights (HP 1) | Avatar of Nature (HP 6) | Great Green Idol (HP 8) |
 |---|--:|--:|--:|--:|--:|--:|
-| Avatar of Nature | 0.6 / 3.3 | 0.4 / 2.2 | 0.4 / 2.1 | 0.4 / 1.7 | – | 1.4 / 1.7 |
-| Great Green Idol | 0.4 / 0.4 | 0.3 / 0.3 | 0.4 / 0.3 | 0.4 / 0.2 | 0.4 / 0.1 | – |
-| Folk Hero | 0.6 / 0.6 | 0.3 / 0.4 | 0.4 / 0.2 | 0.4 / 0.1 | 0.7 / 0.1 | 1.4 / 0.1 |
+| Avatar of Nature | 0.6 / 3.3 | 0.4 / 2.2 | 0.3 / 1.7 | 0.4 / 1.7 | – | 1.4 / 1.7 |
+| Great Green Idol | 0.4 / 0.4 | 0.3 / 0.3 | 0.3 / 0.2 | 0.4 / 0.2 | 0.4 / 0.1 | – |
+| Folk Hero | 0.6 / 0.6 | 0.3 / 0.4 | 0.3 / 0.1 | 0.4 / 0.1 | 0.7 / 0.1 | 1.4 / 0.1 |
 
 Rule of thumb: a Crush Attack takes at most about 2 Health Points, and only 1 from a model with one. It pays off
 for parts with one or two weak attacks, and against high Resilience or Armour with several Health Points. With

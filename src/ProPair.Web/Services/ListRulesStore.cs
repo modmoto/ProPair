@@ -13,7 +13,7 @@ namespace ProPair.Web.Services;
 public sealed class ListRulesStore(ProPairApi api, IJSRuntime js)
 {
     private const int BatchSize = 40;
-    private const int Shape = 4; // raise it when the answer changes: what devices stored before is then ignored
+    private const int Shape = 5; // raise it when the answer changes: what devices stored before is then ignored
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Dictionary<string, ListRulesDto> _known = [];

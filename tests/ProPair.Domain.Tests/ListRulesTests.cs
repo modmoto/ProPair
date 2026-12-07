@@ -61,6 +61,15 @@ public class ListRulesTests
     }
 
     [Fact]
+    public void An_option_written_without_its_value_takes_it_from_the_army_book()
+    {
+        var army = new ArmyRules("ogre-khans", [new UnitRules("Giant", [Model("Giant")], [Option("First Strike (Fury)", "first strike")])],
+            new Dictionary<string, RuleCard> { ["first strike"] = Text("First Strike") }, new Dictionary<string, string>());
+        var card = ListRules.Annotate(army, "260 - Giant, First Strike").Cards["@0"];
+        Assert.Contains(Rules(card), r => r.Name == "First Strike (Fury)");
+    }
+
+    [Fact]
     public void Unit_and_every_upgrade_open_their_own_card() =>
         Assert.Equal(
             ["Myrmidons→@0", "Spear→spear", "Standard Bearer→standard bearer", "Banner of Unity→banner of unity"],

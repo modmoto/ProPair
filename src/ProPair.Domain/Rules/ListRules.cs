@@ -42,6 +42,9 @@ public static partial class ListRules
 
     private static readonly string[] Grants = ["first strike", "devastating charge"];
 
+    private static readonly string[] Valued =
+        ["first strike", "devastating charge", "impact hits", "stomp attack", "grind attack", "multiple wounds"];
+
     public static AnnotatedList Annotate(ArmyRules rules, string listText, ForeignNames? foreign = null)
     {
         var units = new Dictionary<string, UnitRules>();
@@ -214,7 +217,12 @@ public static partial class ListRules
             var kind = card is not null && rules.Cards.TryGetValue(card, out var text)
                 ? text.Sections.FirstOrDefault()?.Kind
                 : null;
-            _taken.Add(new Taken(new RuleRef(line[written..end], card), found?.Option, kind, owner, count));
+            // "First Strike" for the option "First Strike (Fury)": the value is the army book's
+            var taken = found?.Option is { } named && !name.Contains('(') && named.Name.TrimEnd().EndsWith(')')
+                && RuleName.Of(RuleName.Base(named.Name)) == RuleName.Of(name) && Valued.Contains(RuleName.Of(name))
+                    ? line[written..start] + named.Name
+                    : line[written..end];
+            _taken.Add(new Taken(new RuleRef(taken, card), found?.Option, kind, owner, count));
             if (found?.Option is not { } option) return null;
             if (option.Models.Count > 0) _mounts.Add(new Mounted(new MountRef(option.Name, card, true), option.Models));
             return option;

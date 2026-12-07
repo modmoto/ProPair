@@ -35,6 +35,13 @@ public static partial class RuleEffects
         "Frenzy", "Scent of Blood", "Banner of Courage",
     };
 
+    // without its value the list line does not say what it gives
+    private static readonly HashSet<string> NeedsValue = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Impact Hits", "Stomp Attack", "Grind Attack", "Devastating Charge", "First Strike", "Multiple Wounds", "Extra Support",
+        "Aegis", "Regeneration", "Afflict",
+    };
+
     /// <summary>Conditions of a Special Save the calculation can read.</summary>
     public static bool Understands(string against) => against.Length == 0 || against.ToLowerInvariant() is
         "melee attacks" or "magical attacks" or "non-magical attacks" or "flaming attacks" or "non-flaming attacks";
@@ -59,7 +66,8 @@ public static partial class RuleEffects
     /// <summary>Rules of the unit that the calculation does not consider (unknown, or with a condition it does not read).</summary>
     public static IReadOnlyList<string> NotConsidered(MeleeUnit unit) => unit.Rules
         .Where(r => !IsKnown(r.Name) || (r.Conditional && !(r.Is("Aegis") || r.Is("Regeneration")) && Modelled.Contains(r.Name))
-            || ((r.Is("Aegis") || r.Is("Regeneration")) && !Understands(r.Against())))
+            || ((r.Is("Aegis") || r.Is("Regeneration")) && !Understands(r.Against()))
+            || (r.Args.Length == 0 && NeedsValue.Contains(r.Name)))
         .Select(r => r.Args.Length == 0 ? r.Name : $"{r.Name} ({r.Args})")
         .Concat(unit.Unmodelled)
         .Distinct(StringComparer.OrdinalIgnoreCase)

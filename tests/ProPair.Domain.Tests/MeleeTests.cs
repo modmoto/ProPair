@@ -219,6 +219,7 @@ public class MeleeTests
     [InlineData("Spear and Shield", true, false)]
     [InlineData("Great Weapon,Shield", false, false)]
     [InlineData("Halberd and Shield", false, false)]
+    [InlineData("Hand-and-a-Half,Great Weapon,Shield", true, true)]
     public void ShieldAndParryFollowTheWeapon(string rules, bool shield, bool parry)
     {
         var unit = Unit("A", 5) with { Rules = rules.Split(',').Select(RuleToken.Parse).ToList() };
@@ -753,4 +754,126 @@ public class MeleeTests
         double Taken(string weapon) => choice.Options.Single(o => o.Name == weapon).HpTaken;
         Assert.True(Taken("Hand Weapon") < Taken("Sylvan Blades"));
     }
+
+    private static string Detail(MeleeUnit us, MeleeUnit them, bool charging = false, string kind = "Attacks") =>
+        Ours(Fight([new SideUnit(us)], them, charging)).First(l => l.Kind == kind).Detail;
+
+    [Fact]
+    public void TheAegisOfTheProfileCounts()
+    {
+        ProfileCell Cell(string label, string value) => new(label, value);
+        ProfileSection Section(string kind, params ProfileCell[] cells) =>
+            new(kind, [new ProfileRow("Lemure", null, cells, [], "")], []);
+        var lemures = MeleeUnit.From(new ListCard("Lemures", [],
+        [
+            Section("Global", Cell("Hgt", "1"), Cell("Dis", "8")),
+            Section("Defensive", Cell("HP", "1"), Cell("Def", "5"), Cell("Res", "5"), Cell("Arm", "0"), Cell("Aeg", "5+")),
+            Section("Offensive", Cell("Att", "1"), Cell("Off", "4"), Cell("Str", "4"), Cell("AP", "0"), Cell("Agi", "4")),
+        ], new UnitFacts(false, 20, "25×25")))!;
+        Assert.Contains("aegis 5+", Detail(With("Us", 5), lemures));
+    }
+
+    [Fact]
+    public void ArmourIsNeverHigherThanSix() =>
+        Assert.Contains("armour 3+",
+            Detail(With("Us", 5) with { Attacks = [new MeleeAttackRow("Us", 1, 4, 4, 2, 3, [])] }, With("Them", 20) with { Arm = 7 }));
+
+    [Fact]
+    public void DistractingComesAfterTheBonusToHitAndHeartRipperHitsOnThreeAtWorst()
+    {
+        var them = With("Them", 20, rules: ["Distracting"]) with { Def = 8 };
+        // 5+ to hit, +1 from the Mask: 4+, then Distracting: 5+ again
+        Assert.StartsWith("hit 5+", Detail(With("Us", 1, character: true, rules: ["Mask of Mindless Violence"]), them));
+        Assert.StartsWith("hit 3+", Detail(With("Us", 1, character: true, row: ["Iron Fist", "Heart-Ripper"]), them));
+    }
+
+    [Theory]
+    [InlineData("Mask of Mindless Violence", "Rage")]
+    [InlineData("Horn of Bragh", "Dying Blow")]
+    public void AnItemGivesAllItsRules(string item, string rule) =>
+        Assert.True(OwnEffects.Apply(With("Hero", 1, character: true, rules: [item])).Has(rule));
+
+    [Fact]
+    public void ImpactHitsAndStompUseTheStrengthWithoutTheWeapon()
+    {
+        var ogre = With("Ogre", 3, height: 3, hp: 3, row: ["Great Weapon", "Impact Hits (1)", "Stomp Attack (1)"]);
+        ogre = ogre with { Attacks = [ogre.Attacks[0] with { Str = 6, AP = 2, PrintedStr = 4, PrintedAP = 0 }] };
+        var them = With("Them", 20) with { Arm = 4 };
+        Assert.Equal("hits, wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Impact Hits"));
+        Assert.Equal("hits, wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Stomp Attack"));
+        Assert.Contains("wound 2+, armour 5+", Detail(ogre, them, charging: true));
+    }
+
+    [Fact]
+    public void ASpikedShieldAlsoHitsBackWithARerolledSave()
+    {
+        var bearer = With("Them", 20, rules: ["Spiked Shield", "Shield", "Dusk Forged"]) with { Arm = 3 };
+        var result = Fight([new SideUnit(With("Us", 5))], bearer);
+        var back = result.Steps.SelectMany(s => s.Lines).Single(l => l.Kind == "Spiked Shield");
+        // 4+ passes at once (1/2), or after a failed first roll (1/2 · 1/2)
+        Assert.Equal(Ours(result).Single().Wounds * .75, back.Attacks, 6);
+    }
+
+    [Fact]
+    public void SlothImprovesTheAegisAgainstAttacksWithoutArmourSave()
+    {
+        var line = Ours(Fight([new SideUnit(With("Us", 5))], With("Them", 20, rules: ["Sloth"]))).Single();
+        Assert.Equal(4 / 6.0, line.Unsaved / line.Wounds, 6);
+    }
+
+    private static BreakTest Losing(MeleeUnit loser, params MeleeUnit[] others)
+    {
+        var strong = With("Strong", 5, att: 3) with { Attacks = [new MeleeAttackRow("Strong", 3, 10, 10, 10, 9, [])] };
+        var result = MeleeSimulation.Run(new MeleeSide("A", [new SideUnit(strong)], true),
+            new MeleeSide("B", [new SideUnit(loser), .. others.Select(o => new SideUnit(o))], false));
+        return result.B.Units[0].Test!;
+    }
+
+    [Fact]
+    public void LifeIsCheapRaisesDisciplineToTenAtMost() =>
+        Assert.Equal(10, Losing(With("Rats", 40, att: 0, rules: ["Life is Cheap"]) with { Dis = 9 }).Discipline);
+
+    [Theory]
+    [InlineData("General", true)]
+    [InlineData("Wizard Adept", false)]
+    public void BodyguardOnlyForTheCharactersItNames(string rule, bool guarded)
+    {
+        var guards = With("Guards", 30, att: 0, rules: ["Bodyguard (General, Marshal)"]);
+        var test = Losing(guards, With("Hero", 1, att: 0, character: true, rules: [rule]));
+        Assert.Equal(guarded, test.Rules.Any(r => r.Name == "Bodyguard"));
+    }
+
+    [Theory]
+    [InlineData("Insignificant", 9)]
+    [InlineData("Fearless", 6)]
+    public void CommandingPresenceOnlyForTheUnitsItNames(string rule, int discipline)
+    {
+        var levies = With("Levies", 20, att: 0, rules: [rule]) with { Dis = 6 };
+        var leader = With("Leader", 30, att: 0, rules: ["Commanding Presence (6”, Insignificant)"]) with { Dis = 9 };
+        Assert.Equal(discipline, Losing(levies, leader).Discipline);
+    }
+
+    [Fact]
+    public void ABattleStandardKilledInTheRoundStillCountsForTheStaticScore()
+    {
+        var bearer = With("Bearer", 1, att: 0, character: true, rules: ["Battle Standard Bearer"]) with { Res = 1 };
+        var strong = With("Strong", 5, att: 3) with { Attacks = [new MeleeAttackRow("Strong", 3, 10, 10, 10, 9, [])] };
+        var result = MeleeSimulation.Run(new MeleeSide("A", [new SideUnit(strong)], true), new MeleeSide("B", [new SideUnit(bearer)], false));
+        Assert.True(result.B.Units[0].Wiped);
+        Assert.Contains(result.B.Static, i => i.Label == "Battle Standard Bearer" && i.Points == 1);
+    }
+
+    [Fact]
+    public void ATombHarbingerTakesUndyingWillAndAPendantAlwaysGivesItsWearerParry()
+    {
+        var skeletons = With("Skeletons", 20, rules: ["Undying Will"], tags: "Skeleton");
+        var harbinger = With("Nomarch", 1, character: true, rules: ["Tomb Harbinger"], tags: "Skeleton");
+        Assert.Equal(6, JoinedEffects.Apply(harbinger, false, [skeletons, harbinger], false, true).Def);
+        var vampire = With("Vampire", 1, height: 3, character: true, rules: ["Hypnotic Pendant"]);
+        Assert.True(JoinedEffects.Apply(vampire, false, [vampire], false, true).Parry);
+    }
+
+    [Fact]
+    public void AValueRuleWithoutItsValueIsListedAsNotConsidered() =>
+        Assert.Contains("Impact Hits", RuleEffects.NotConsidered(With("Beast", 1, row: ["Impact Hits", "Stomp Attack (1)"])));
 }

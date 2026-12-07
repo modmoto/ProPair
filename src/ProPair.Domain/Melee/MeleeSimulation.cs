@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using ProPair.Domain.Rules;
+
 namespace ProPair.Domain.Melee;
 
 /// <param name="Width">Models side by side; null: a full rank for the unit's Height. Not used for characters.</param>
@@ -526,6 +529,13 @@ public static class MeleeSimulation
         Rules = [.. e.Rules.Where(r => !r.Is("Toxic Attacks")), new RuleToken("Multiple Wounds", "D3")],
     };
 
+    // Impact Hits and Stomp Attack: "using the model part's Strength, Armour Penetration, and Attack Attributes, but not Weapons"
+    private static Effective Unarmed(MeleeAttackRow row, Effective e) => e with
+    {
+        Str = Math.Clamp(e.Str - (row.Str - row.PrintedStr), 0, 10),
+        AP = Math.Clamp(e.AP - (row.AP - row.PrintedAP), 0, 10),
+    };
+
     private static (double Hits, Effective With)? Grind(MeleeAttackRow row, Effective e)
     {
         var token = e.Rules.Where(r => r.Is("Grind Attack") && !r.Conditional).MaxBy(r => r.Average() ?? 0);
@@ -589,7 +599,7 @@ public static class MeleeSimulation
     {
         var targets = enemy.SelectMany(b => b.Targets()).ToList();
         return unit.Attacks
-            .Select(row => (Row: row, E: Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound)))
+            .Select(row => (Row: row, E: Unarmed(row, Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound))))
             .Where(x => hits(x.E) > 0)
             .OrderByDescending(x => targets.Sum(t => Hit(x.E, hits(x.E) * t.Weight, t.Pool.Unit, true).HpLost))
             .Select(x => x.Row)
@@ -648,9 +658,9 @@ public static class MeleeSimulation
                     if (e.Agi == agility && front > 0 && Grind(row, e) is { } grind)
                         Resolve(side.Name, source, "Grind Attack", grind.With, front * grind.Hits, true, enemy, losses, lines);
                     if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
-                        Resolve(side.Name, source, "Impact Hits", e, front * e.Impact, true, enemy, losses, lines);
+                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), front * e.Impact, true, enemy, losses, lines);
                     if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
-                        Resolve(side.Name, source, "Stomp Attack", e with { }, front * e.Stomp, true, enemy, losses,
+                        Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), front * e.Stomp, true, enemy, losses,
                             lines, onlySmall: true);
                     for (var i = first; i < lines.Count; i++)
                         lines[i] = lines[i] with { Wielder = pool.Source, Row = index };
@@ -781,6 +791,7 @@ public static class MeleeSimulation
         bool Defends(string name) => target.Rules.Any(r => r.Is(name));
         var rerollOnes = Has("Reroll Ones");
         var p6Hit = 0.0;
+        var need = 7;
         double hits;
         string hitText;
         if (automatic)
@@ -790,14 +801,18 @@ public static class MeleeSimulation
         }
         else
         {
-            var need = Tables.ToHit(e.Off, target.Parry && !e.IgnoresParry && !Has("Ignore Parry")
+            need = Tables.ToHit(e.Off, target.Parry && !e.IgnoresParry && !Has("Ignore Parry")
                 ? Math.Max(target.Def, e.Off)
                 : target.Def);
-            // Distracting: -1 to hit, not if that makes it worse than 5+
-            if (target.Has("Distracting") && need + 1 <= 5) need++;
-            if (Has("Hit Bonus") || Defends("Easy to Hit")) need = Math.Max(2, need - 1);
+            if (Has("Hit Bonus") || Defends("Easy to Hit")) need--;
             // Giant Slayer: its Crush Attack hits models of Height 5 better
-            if (e.Crushing && target.Height >= 5 && Has("Giant Slayer")) need = Math.Max(2, need - 1);
+            if (e.Crushing && target.Height >= 5 && Has("Giant Slayer")) need--;
+            // a modifier with a limit comes after those without: Distracting, not if that makes it worse than 5+
+            if (target.Has("Distracting") && need + 1 <= 5) need++;
+            // "always hits on at least 3+"
+            var atLeast = e.Rules.Where(r => r.Is("Hits At Least")).Select(r => r.SaveValue()).Min();
+            if (atLeast is { } best) need = Math.Min(need, best);
+            need = Math.Max(2, need);
             var chance = Tables.RollChance(need);
             p6Hit = hatred ? 1 / 6.0 + (1 - chance) / 6.0 : rerollOnes ? 7 / 36.0 : 1 / 6.0;
             if (hatred) chance = Tables.Reroll(chance);
@@ -845,22 +860,37 @@ public static class MeleeSimulation
 
         // a Spear has 1 more Armour Penetration against Centauroid or Mount
         var ap = Math.Min(10, armourPenetration + (e.Spear && target.Mounted && !automatic ? 1 : 0));
-        var needArmour = Tables.ArmourSave(target.Arm, ap);
+        // "Armour can never be higher than 6"
+        var needArmour = Tables.ArmourSave(Math.Min(6, target.Arm), ap);
         // Sheltering Standard: Armour Penetration up to 3 never takes the save below 6+
         if (needArmour > 6 && ap <= 3 && target.Arm > 0 && Defends("Sheltering Standard")) needArmour = 6;
         var armour = Tables.SaveChance(needArmour);
-        if (Defends("Reroll Armour")) armour = Tables.Reroll(armour);
-        else if (Defends("Reroll Armour Ones")) armour += armour / 6;
+        // passed with a roll of 4 or more (Spiked Shield)
+        var fourUp = Tables.SaveChance(Math.Max(4, needArmour));
+        if (Defends("Reroll Armour"))
+        {
+            fourUp += (1 - armour) * fourUp;
+            armour = Tables.Reroll(armour);
+        }
+        else if (Defends("Reroll Armour Ones"))
+        {
+            fourUp += fourUp / 6;
+            armour += armour / 6;
+        }
         var aegisNeed = Defends("No Aegis") ? 7 : target.Save("Aegis", e.Magical, e.Flaming);
         // Shield Wall: 6+, against charging models 5+
         if (!Defends("No Aegis") && Defends("Shield Wall") && target.UsesShield && target.Height is >= 1 and <= 3)
             aegisNeed = Math.Min(aegisNeed, e.Charging ? 5 : 6);
         var regenerationNeed = Defends("No Regeneration") ? 7 : target.Save("Regeneration", e.Magical, e.Flaming);
+        // Sloth: Aegis (+1, max. 4+) against attacks without an Armour Save
+        var sloth = Defends("Sloth") && !Defends("No Aegis") && target.Height is >= 1 and <= 4;
+        var bareNeed = sloth && aegisNeed > 4 ? aegisNeed - 1 : aegisNeed;
         var aegis = Tables.SpecialSaveChance(e.Divine ? 7 : aegisNeed);
+        var bareAegis = Tables.SpecialSaveChance(e.Divine ? 7 : bareNeed);
         var regeneration = Tables.SpecialSaveChance(e.Flaming ? 7 : regenerationNeed);
         // only one Special Save per attack: the better one
-        var special = Math.Max(aegis, regeneration);
-        var unsaved = (wounds - lethal) * (1 - armour) * (1 - special) + lethal * (1 - aegis);
+        var special = Math.Max(needArmour >= 7 ? bareAegis : aegis, regeneration);
+        var unsaved = (wounds - lethal) * (1 - armour) * (1 - special) + lethal * (1 - bareAegis);
         var multiple = e.Rules.Where(r => r.Is("Multiple Wounds") && r.CountsAgainst(target))
             .Select(r => r.CappedAverage(target.Hp) ?? 1).DefaultIfEmpty(1).Max();
 
@@ -868,8 +898,7 @@ public static class MeleeSimulation
         if (aegisNeed < 7 && !e.Divine) saves += $", aegis {aegisNeed}+";
         if (regenerationNeed < 7 && !e.Flaming) saves += $", regeneration {regenerationNeed}+";
         var detail = $"{hitText}, wound {needWound}+, {saves}";
-        // saved by armour with a roll of 4 or more
-        var passed = (wounds - lethal) * Math.Min(armour, 0.5);
+        var passed = (wounds - lethal) * fourUp;
         return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed);
     }
 
@@ -884,16 +913,19 @@ public static class MeleeSimulation
 
     private static Points Score(MeleeSide side, List<Body> own, List<Body> enemy)
     {
-        var standards = own.Count(b => b.RankAndFile is not null && b.RankAndFile.Unit.Has("Standard Bearer"));
-        var battleStandard = own.SelectMany(b => b.Pools).Any(c => c.Alive && c.Unit.BattleStandard);
+        // the Static Combat Score is taken at the start of the round
+        static bool Fought(Pool pool) => pool.Start > 1e-9;
+        bool Brings(string rule) => own.SelectMany(b => b.Pools).Any(p => Fought(p) && p.Unit.Has(rule));
+        var standards = own.Count(b => b.RankAndFile is { } rf && Fought(rf) && rf.Unit.Has("Standard Bearer"));
+        var battleStandard = own.SelectMany(b => b.Pools).Any(c => Fought(c) && c.Unit.BattleStandard);
         List<ScoreItem> fixedScore =
         [
             new("Charge", side.Charging && !side.LaterRound ? 1 : 0),
             new("Rank Bonus", Math.Min(MaxRankBonus, own.Max(b => b.BonusRanks))),
             new("Standard Bearer", standards),
             new("Battle Standard Bearer", battleStandard ? 1 : 0),
-            new("Banner of Shamut", own.Any(b => b.Has("Banner of Shamut")) ? 1 : 0),
-            new("Knight Banneret", own.Any(b => b.Has("Knight Banneret")) ? 1 : 0),
+            new("Banner of Shamut", Brings("Banner of Shamut") ? 1 : 0),
+            new("Knight Banneret", Brings("Knight Banneret") ? 1 : 0),
         ];
 
         // Life is Cheap: the first two losses do not count
@@ -927,6 +959,14 @@ public static class MeleeSimulation
         return new UnitOutcome(body.Name, start, left, hpLost, body.StartRanks, body.Wiped, breaks, test, body.Lead);
     }
 
+    // a rule for some only, "(6", Insignificant)", "(General, Marshal)": by their rules, names or tags; a distance is not a condition
+    private static bool Benefits(IReadOnlyList<MeleeUnit> models, RuleToken rule)
+    {
+        var qualities = rule.Parts().Where(p => !Regex.IsMatch(p, @"^\d+\s*[""”″']*$")).ToList();
+        return qualities.Count == 0 || qualities.Any(q => models.Any(m => m.Has(q) || m.Attacks.Any(a => a.Tagged(q))
+            || RuleName.Forms(m.Name).Contains(RuleName.Of(q))));
+    }
+
     /// <summary>
     /// The rules of the Break Test. Ranks count as they are at the end of the Round of Combat. The units of one side
     /// in the comparison are taken to be in range of each other (Commanding Presence, Beacon of Courage).
@@ -939,7 +979,8 @@ public static class MeleeSimulation
 
         // "Any reference to a unit's Discipline means the highest Discipline among the unit's models."
         var discipline = unit.Max(u => u.Dis);
-        var presence = side.Where(u => u.Has("Commanding Presence")).Select(u => u.Dis).DefaultIfEmpty(0).Max();
+        var presence = side.SelectMany(u => u.Rules.Where(r => r.Is("Commanding Presence")).Select(r => (u.Dis, Rule: r)))
+            .Where(x => Benefits(unit, x.Rule)).Select(x => x.Dis).DefaultIfEmpty(0).Max();
         if (presence > discipline)
         {
             discipline = presence;
@@ -949,9 +990,12 @@ public static class MeleeSimulation
         var ranks = body.Form.ProperRanks;
         var steady = ranks > enemy.Where(e => !e.Wiped).Select(e => e.Form.ProperRanks).DefaultIfEmpty(0).Max();
         var solid = ranks >= Tables.SolidRanks(body.Lead.Height);
-        var bodyguard = ranks > 0 && body.Characters.Any(c => c.Alive) && unit.Any(u => u.Has("Bodyguard"));
+        // Bodyguard (X): only for a Character that fulfils X; it gains Stubborn
+        var guards = unit.SelectMany(u => u.Rules).Where(r => r.Is("Bodyguard")).ToList();
+        var guarded = body.Characters.Any(c => c.Alive && guards.Any(g => Benefits([c.Unit], g)));
+        var bodyguard = ranks > 0 && guarded;
         var steadfast = (steady && solid) || bodyguard;
-        var stubborn = unit.Any(u => u.Has("Stubborn"));
+        var stubborn = unit.Any(u => u.Has("Stubborn")) || guarded;
         var unstable = unit.All(u => u.Has("Unstable"));
         if (!unstable)
         {
@@ -962,7 +1006,8 @@ public static class MeleeSimulation
 
         if (!unstable && steady && solid && unit.Any(u => u.Has("Life is Cheap")))
         {
-            discipline += 2;
+            // "Discipline … can never be higher than 10"
+            discipline = Math.Min(10, discipline + 2);
             rules.Add(new BreakRule("Life is Cheap", "+2 Discipline"));
         }
 

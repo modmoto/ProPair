@@ -54,7 +54,7 @@ public static class JoinedEffects
         ["Ghoul Lord"] = WithBearer((m, _) => m.Attacks(Any, "Poison Attacks")),
         ["Hypnotic Pendant"] = WithBearer((m, u) =>
         {
-            if (u.Height is >= 1 and <= 2) m.Rule("Parry");
+            if (u.Has("Hypnotic Pendant") || u.Height is >= 1 and <= 2) m.Rule("Parry");
         }),
         ["Undying Will"] = RankAndFile((m, u) =>
         {
@@ -128,7 +128,9 @@ public static class JoinedEffects
             {
                 if (!Sources.TryGetValue(Key(rule.Name), out var source)) continue;
                 var own = ReferenceEquals(member, unit);
-                var counts = rankAndFile || (own ? source.Bearer : source.Characters);
+                // "it counts as a Rank-and-File model for the purposes of Undying Will"
+                var counts = rankAndFile || (own ? source.Bearer : source.Characters)
+                    || (rule.Is("Undying Will") && unit.Has("Tomb Harbinger"));
                 if (counts) source.Give(model, unit);
             }
 

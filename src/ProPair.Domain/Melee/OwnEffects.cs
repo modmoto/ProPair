@@ -47,7 +47,7 @@ public static class OwnEffects
         ["Sainted"] = [Model("Aegis (5+)", "Orison"), Attacks("Magical Attacks", "Ignore Parry")],
         ["Iron Fist"] = [Model("Parry")],
         ["Gladiator's Spirit"] = [Model("Parry")],
-        ["Mask of Mindless Violence"] = [Model("Easy to Hit"), Attacks("Hit Bonus")],
+        ["Mask of Mindless Violence"] = [Model("Easy to Hit"), Attacks("Hit Bonus", "Rage")],
         ["Eldritch Inscriptions"] = [Attacks("First Strike (Hatred, Zeal)")],
         ["Bronze Backbone"] = [Attacks("First Strike (Hatred)")],
         ["Strigoi"] = [Attacks("First Strike (Hatred)"), new Grant(["Regeneration (4+)"], If: u => !u.Mounted)],
@@ -62,8 +62,8 @@ public static class OwnEffects
         ["Tribal Warspear"] = [Attacks("Multiple Wounds (D3, towards Height 4-5)")],
         ["Khagadai's Legacy"] = [Attacks("Multiple Wounds (D3)")],
         ["Rune of Destruction"] = [Attacks("Multiple Wounds (D3)")],
-        ["Heart-Ripper"] = [Attacks("Lethal Strike")],
-        ["Horn of Bragh"] = [Attacks("Fury")],
+        ["Heart-Ripper"] = [Attacks("Lethal Strike", "Hits At Least (3+)")],
+        ["Horn of Bragh"] = [Model("Dying Blow"), Attacks("Fury")],
     };
 
     private static string Key(string name) => name.Replace('’', '\'');
