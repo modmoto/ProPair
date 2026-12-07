@@ -1111,6 +1111,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .steplines .crush { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; margin-top: .25rem; min-height: 2rem; font-weight: 600; }
 .sheet.melee .steplines .crush input { width: 1.2rem; height: 1.2rem; margin: 0; }
 .sheet.melee .steplines .crush small { flex-basis: 100%; font-weight: normal; }
+.sheet.melee select.weapon { display: block; max-width: 100%; min-height: 2rem; margin: .2rem 0; font-size: .82rem; font-weight: 600; }
+.sheet.melee .units select.weapon { flex-basis: 100%; }
 .sheet.melee .steplines li.theirs { border-left-color: #c9622b; background: #fdf1e9; }
 .sheet.melee .amount { flex: none; width: 4.2rem; font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
 .sheet.melee .amount small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }

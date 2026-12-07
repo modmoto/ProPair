@@ -199,7 +199,7 @@ Left: Vermin Legionaries + House Prefect 42 → 33.7; Barbarians 29 → 22.2
 
 ## 4 · Forest Guardian
 
-The Forest Prince gives himself and Elf rank and file First Strike (Hatred). The Forest Guard are Weapon Masters (Spear, Sylvan Blades, Hand Weapon): each round the app takes the weapon that takes the most, named behind the part.
+The Forest Prince gives himself and Elf rank and file First Strike (Hatred). The Forest Guard are Weapon Masters (Spear, Sylvan Blades, Hand Weapon): each round the app takes the weapon that takes the most, named behind the part; at that line another one can be picked.
 
 **We: Forest Guard** · `305 - 28 Forest Guard, Standard Bearer`
 

@@ -674,7 +674,7 @@ public class MeleeTests
     {
         var unit = With("Us", 5, row: ["Paired Weapons", "Great Weapon"]);
         unit = unit with { Attacks = [unit.Attacks[0] with { OpenWeapon = true }] };
-        var line = Ours(Fight([new SideUnit(unit)], With("Them", 20) with { Res = resilience })).Single();
+        var line = Ours(Fight([new SideUnit(unit)], With("Them", 20, att: 0) with { Res = resilience })).Single();
         Assert.Equal($"Us · {weapon}", line.Source);
     }
 
@@ -713,5 +713,34 @@ public class MeleeTests
         var cursed = With("Cursed", 5, rules: ["Afflict (-2 Di, -1 Arm)", "Afflict (-2 Di, -1 Arm)", "Afflict (-3 Df)"]);
         var result = Fight([new SideUnit(cursed)], With("Them", 20) with { Arm = 3 });
         Assert.Equal("hit 3+, wound 4+, armour 5+", Ours(result).Single().Detail);
+    }
+
+    [Fact]
+    public void ThePickedWeaponReplacesTheStrongestOne()
+    {
+        var unit = With("Us", 5, row: ["Weapon Master", "Paired Weapons", "Great Weapon"]);
+        unit = unit with { Attacks = [unit.Attacks[0] with { OpenWeapon = true }] };
+        var them = With("Them", 20, att: 0) with { Res = 6 };
+        var best = Fight([new SideUnit(unit)], them);
+        var choice = Assert.Single(best.Weapons);
+        Assert.Equal("Great Weapon", choice.Selected);
+        Assert.Equal(choice.Options.Max(o => o.HpLost), Ours(best).Sum(l => l.HpLost), 6);
+
+        var picked = Fight([new SideUnit(unit, Weapons: [new WeaponPick(0, "Paired Weapons")])], them);
+        Assert.Equal("Paired Weapons", Assert.Single(picked.Weapons).Selected);
+        Assert.Equal("Us · Paired Weapons", Ours(picked).Single().Source);
+    }
+
+    [Theory]
+    [InlineData(true, "Great Weapon")]
+    [InlineData(false, "Paired Weapons")]
+    public void OnlyAWeaponMasterMayChangeTheWeaponForTheSecondRound(bool master, string second)
+    {
+        var unit = With("Us", 10, row: master ? ["Weapon Master", "Paired Weapons", "Great Weapon"] : ["Paired Weapons", "Great Weapon"]);
+        unit = unit with { Attacks = [unit.Attacks[0] with { OpenWeapon = true }] };
+        var side = new MeleeSide("A", [new SideUnit(unit, Weapons: [new WeaponPick(0, "Paired Weapons")])], false, true);
+        var result = MeleeSimulation.Run(side,
+            new MeleeSide("B", [new SideUnit(With("Them", 30, att: 0) with { Res = 6 })], false, true));
+        Assert.Equal(second, Assert.Single(result.Weapons).Selected);
     }
 }

@@ -1,7 +1,15 @@
 namespace ProPair.Domain.Melee;
 
 /// <param name="Width">Models side by side; null: a full rank for the unit's Height. Not used for characters.</param>
-public sealed record SideUnit(MeleeUnit Unit, int? Width = null, bool Crush = true);
+public sealed record SideUnit(MeleeUnit Unit, int? Width = null, bool Crush = true,
+    IReadOnlyList<WeaponPick>? Weapons = null);
+
+public sealed record WeaponPick(int Row, string Weapon, bool Later = false);
+
+public sealed record WeaponOption(string Name, double HpLost);
+
+public sealed record WeaponChoice(string Side, MeleeUnit Unit, int Row, string Part, string Selected, bool PerRound,
+    IReadOnlyList<WeaponOption> Options);
 
 /// <summary>Units and characters of one side. Characters join the first unit of the side.</summary>
 public sealed record MeleeSide(string Name, IReadOnlyList<SideUnit> Units, bool Charging, bool LaterRound = false);
@@ -10,7 +18,11 @@ public sealed record MeleeSide(string Name, IReadOnlyList<SideUnit> Units, bool 
 /// <param name="Wounds">Wounds before saves; Unsaved after armour and special saves; HpLost after Multiple Wounds.</param>
 /// <param name="Detail">The numbers behind it, e.g. "hit 3+, wound 4+, armour 5+".</param>
 public sealed record AttackLine(string Side, string Source, string Kind, double Attacks, double Hits, double Wounds,
-    double Unsaved, double HpLost, string Detail, MeleeUnit? Crusher = null, double? OtherHpLost = null);
+    double Unsaved, double HpLost, string Detail, MeleeUnit? Crusher = null, double? OtherHpLost = null)
+{
+    public MeleeUnit? Wielder { get; init; }
+    public int Row { get; init; }
+}
 
 /// <summary>One rank as it stands: the places characters cover, then the rank-and-file models.</summary>
 public sealed record FormationRank(int Characters, int Models);
@@ -38,7 +50,10 @@ public sealed record SideOutcome(string Name, IReadOnlyList<UnitOutcome> Units, 
 
 /// <param name="Winner">"A", "B" or "Draw" (both sides win).</param>
 public sealed record MeleeResult(IReadOnlyList<StepResult> Steps, SideOutcome A, SideOutcome B, string Winner,
-    IReadOnlyList<string> NotConsidered, IReadOnlyList<string> Assumptions);
+    IReadOnlyList<string> NotConsidered, IReadOnlyList<string> Assumptions)
+{
+    public IReadOnlyList<WeaponChoice> Weapons { get; init; } = [];
+}
 
 /// <summary>
 /// One Round of Combat of two sides, with average values: attacks by Agility Step, highest first (charging +1 Agility),
@@ -61,6 +76,69 @@ public static class MeleeSimulation
     ];
 
     public static MeleeResult Run(MeleeSide a, MeleeSide b)
+    {
+        var (chosenA, chosenB, choices) = Arm(a, b);
+        return Simulate(chosenA, chosenB) with { Weapons = choices };
+    }
+
+    private static (MeleeSide A, MeleeSide B, List<WeaponChoice> Choices) Arm(MeleeSide a, MeleeSide b)
+    {
+        var open = new[] { a, b }.SelectMany((side, s) => Body.Build(side).SelectMany(body => body.Pools)
+                .SelectMany(pool => pool.Unit.Attacks.Select((row, i) => (
+                    Side: s, pool.Source, Row: i, row.Name, Options: Weapons.Options(row, pool.Unit.Mounted),
+                    Master: row.Rules.Any(r => r.Is("Weapon Master"))))))
+            .Where(x => x.Options.Count > 0)
+            .ToList();
+        var sides = new[] { a, b };
+        var choices = new List<WeaponChoice>();
+        if (open.Count == 0) return (a, b, choices);
+
+        var later = a.LaterRound || b.LaterRound;
+        foreach (var round in later ? new[] { false, true } : [false])
+            foreach (var part in open)
+            {
+                var forRound = part.Master && round;
+                var picked = sides[part.Side].Units.First(u => ReferenceEquals(u.Unit, part.Source)).Weapons?
+                    .FirstOrDefault(p => p.Row == part.Row && p.Later == forRound)?.Weapon;
+                var options = part.Options.Select(option =>
+                {
+                    var tried = sides.ToArray();
+                    tried[part.Side] = Pick(tried[part.Side], part.Source, part.Row, option, forRound);
+                    var result = Simulate(tried[0] with { LaterRound = round }, tried[1] with { LaterRound = round });
+                    return new WeaponOption(option, result.Steps.SelectMany(step => step.Lines)
+                        .Where(l => ReferenceEquals(l.Wielder, part.Source) && l.Row == part.Row
+                            && l.Side == sides[part.Side].Name)
+                        .Sum(l => l.HpLost));
+                }).ToList();
+
+                // without Weapon Master the weapon of the first round stays
+                var decides = part.Master || !round;
+                var chosen = picked ?? (decides
+                    ? options.MaxBy(o => o.HpLost)!.Name
+                    : sides[part.Side].Units.First(u => ReferenceEquals(u.Unit, part.Source)).Weapons!
+                        .First(p => p.Row == part.Row).Weapon);
+                if (picked is null && decides)
+                    sides[part.Side] = Pick(sides[part.Side], part.Source, part.Row, chosen, forRound);
+                if (round == later)
+                    choices.Add(new WeaponChoice(sides[part.Side].Name, part.Source, part.Row, part.Name, chosen,
+                        part.Master, options));
+            }
+
+        return (sides[0], sides[1], choices);
+    }
+
+    private static MeleeSide Pick(MeleeSide side, MeleeUnit unit, int row, string weapon, bool later) => side with
+    {
+        Units = side.Units.Select(u => ReferenceEquals(u.Unit, unit)
+            ? u with
+            {
+                Weapons = (u.Weapons ?? []).Where(p => p.Row != row || p.Later != later)
+                    .Append(new WeaponPick(row, weapon, later)).ToList(),
+            }
+            : u).ToList(),
+    };
+
+    private static MeleeResult Simulate(MeleeSide a, MeleeSide b)
     {
         var sideA = Body.Build(a);
         var sideB = Body.Build(b);
@@ -85,8 +163,8 @@ public static class MeleeSimulation
         Afflicted(sideA, sideB);
         // models with Dying Blow stay until the end of Agility Step 0
         var dying = new List<(Pool Pool, double Hp)>();
-        ChooseWeapons(a, sideA, sideB);
-        ChooseWeapons(b, sideB, sideA);
+        TakeWeapons(a, sideA);
+        TakeWeapons(b, sideB);
         ChooseSupport(a, sideA, sideB);
         ChooseSupport(b, sideB, sideA);
 
@@ -157,13 +235,14 @@ public static class MeleeSimulation
     /// <returns>Null for a unit that is not the rank and file of its side.</returns>
     public static FormationPreview? Preview(MeleeSide own, MeleeSide enemy, MeleeUnit unit)
     {
+        (own, enemy, _) = Arm(own, enemy);
         var bodies = Body.Build(own);
         var body = bodies.FirstOrDefault(b => ReferenceEquals(b.RankAndFile?.Source, unit));
         if (body is null) return null;
         var opponents = Body.Build(enemy);
         if (own.LaterRound) FightFirstRound(own, enemy, bodies, opponents);
         Afflicted(bodies, opponents);
-        ChooseWeapons(own, bodies, opponents);
+        TakeWeapons(own, bodies);
         ChooseSupport(own, bodies, opponents);
         Body.Touch(bodies, opponents);
         var attacks = body.Pools.Sum(pool => pool.Unit.Attacks.Sum(row =>
@@ -184,8 +263,9 @@ public static class MeleeSimulation
 
     // ---- state ----------------------------------------------------------------------------------------------
 
-    private sealed class Pool(MeleeUnit unit, int models, bool crush = true)
+    private sealed class Pool(MeleeUnit unit, int models, bool crush = true, IReadOnlyList<WeaponPick>? picks = null)
     {
+        public IReadOnlyList<WeaponPick> Picks => picks ?? [];
         public MeleeUnit Source { get; } = unit;
         public MeleeUnit Unit { get; set; } = unit;
         public MeleeUnit Later { get; set; } = unit;
@@ -204,7 +284,6 @@ public static class MeleeSimulation
 
         /// <summary>A character that stands inside the formation.</summary>
         public bool InFormation { get; set; }
-        public Dictionary<int, string> Weapons { get; } = [];
         public int Files { get; set; } = 1;
         public int Ranks { get; set; } = 1;
 
@@ -241,16 +320,16 @@ public static class MeleeSimulation
                 bodies.Add(new Body
                 {
                     Name = u.Unit.Name,
-                    RankAndFile = new Pool(u.Unit, u.Unit.Models, u.Crush),
+                    RankAndFile = new Pool(u.Unit, u.Unit.Models, u.Crush, u.Weapons),
                     Width = u.Width ?? u.Unit.DefaultWidth,
                 });
 
             if (bodies.Count == 0)
                 foreach (var c in characters)
-                    bodies.Add(new Body { Name = c.Unit.Name, Width = 1, Characters = { new Pool(c.Unit, 1, c.Crush) } });
+                    bodies.Add(new Body { Name = c.Unit.Name, Width = 1, Characters = { new Pool(c.Unit, 1, c.Crush, c.Weapons) } });
             else
                 foreach (var c in characters)
-                    bodies[0].Characters.Add(new Pool(c.Unit, 1, c.Crush));
+                    bodies[0].Characters.Add(new Pool(c.Unit, 1, c.Crush, c.Weapons));
 
             foreach (var body in bodies.Where(b => b.RankAndFile is not null))
             {
@@ -467,52 +546,37 @@ public static class MeleeSimulation
 
     private static bool IsSpear(List<RuleToken> rules) => rules.Any(r => r.Is("Spear") || r.Is("Spear and Shield"));
 
-    // the weapon that takes the most; without Weapon Master the one of the first round stays
-    private static void ChooseWeapons(MeleeSide side, List<Body> own, List<Body> enemy)
+    private static void TakeWeapons(MeleeSide side, List<Body> own)
     {
-        var targets = enemy.SelectMany(b => b.Targets()).ToList();
-        foreach (var body in own)
-            foreach (var pool in body.Pools)
+        foreach (var pool in own.SelectMany(b => b.Pools))
+        {
+            var rows = pool.Unit.Attacks.ToList();
+            var discarded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < rows.Count; i++)
             {
-                var rows = pool.Unit.Attacks.ToList();
-                var discarded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                for (var i = 0; i < rows.Count; i++)
-                {
-                    var options = Weapons.Options(rows[i], pool.Unit.Mounted);
-                    if (options.Count == 0) continue;
-                    var master = rows[i].Rules.Any(r => r.Is("Weapon Master"));
-                    if (master || !pool.Weapons.TryGetValue(i, out var weapon))
-                        weapon = options.MaxBy(option => Worth(side, pool, ReferenceEquals(pool, body.RankAndFile),
-                            Weapons.With(rows[i], option), targets))!;
-                    pool.Weapons[i] = weapon;
-                    rows[i] = Weapons.With(rows[i], weapon);
-                    discarded.UnionWith(options.Where(o => o != weapon));
-                }
-
-                if (discarded.Count == 0) continue;
-                bool Kept(RuleToken rule) => !discarded.Contains(rule.Name)
-                    || rows.Any(row => row.Rules.Any(x => x.Is(rule.Name)));
-                var shielded = pool.Unit.UsesShield;
-                pool.Unit = pool.Unit with
-                {
-                    Attacks = rows,
-                    ModelRules = pool.Unit.ModelRules.Where(Kept).ToList(),
-                    Rules = pool.Unit.Rules.Where(Kept).ToList(),
-                };
-                // the shield only counts without a Two-Handed weapon
-                if (!shielded && pool.Unit.UsesShield && pool.Unit.ShieldAddsArmour)
-                    pool.Unit = pool.Unit with { Arm = pool.Unit.Arm + 1 };
+                var options = Weapons.Options(rows[i], pool.Unit.Mounted);
+                if (options.Count == 0) continue;
+                var master = rows[i].Rules.Any(r => r.Is("Weapon Master"));
+                var weapon = pool.Picks.FirstOrDefault(p => p.Row == i && p.Later == (master && side.LaterRound))?.Weapon
+                    ?? options[0];
+                rows[i] = Weapons.With(rows[i], weapon);
+                discarded.UnionWith(options.Where(o => o != weapon));
             }
-    }
 
-    private static double Worth(MeleeSide side, Pool pool, bool rankAndFile, MeleeAttackRow row,
-        List<(Pool Pool, double Weight)> targets)
-    {
-        var e = Effect(pool.Unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
-        var attacks = rankAndFile
-            ? e.Att + (1 + e.ExtraRanks) * Math.Min(e.Att, Tables.RestrictedAttacks(pool.Unit.Height))
-            : e.Att;
-        return targets.Sum(t => Hit(e, attacks * t.Weight, t.Pool.Unit, false).HpLost);
+            if (discarded.Count == 0) continue;
+            bool Kept(RuleToken rule) => !discarded.Contains(rule.Name)
+                || rows.Any(row => row.Rules.Any(x => x.Is(rule.Name)));
+            var shielded = pool.Unit.UsesShield;
+            pool.Unit = pool.Unit with
+            {
+                Attacks = rows,
+                ModelRules = pool.Unit.ModelRules.Where(Kept).ToList(),
+                Rules = pool.Unit.Rules.Where(Kept).ToList(),
+            };
+            // the shield only counts without a Two-Handed weapon
+            if (!shielded && pool.Unit.UsesShield && pool.Unit.ShieldAddsArmour)
+                pool.Unit = pool.Unit with { Arm = pool.Unit.Arm + 1 };
+        }
     }
 
     /// <summary>Highest Agility Step first: Impact Hits at 10, Stomp Attack at 0.</summary>
@@ -541,8 +605,9 @@ public static class MeleeSimulation
                 var front = Front(body, pool);
                 var impact = SpecialPart(side, unit, enemy, e => e.Impact);
                 var stomp = SpecialPart(side, unit, enemy, e => e.Stomp);
-                foreach (var row in unit.Attacks)
+                foreach (var (row, index) in unit.Attacks.Select((r, i) => (r, i)))
                 {
+                    var first = lines.Count;
                     var e = Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
                     var source = row.Name.Length > 0 ? row.Name : unit.Name;
                     var before = lines.Count;
@@ -585,6 +650,8 @@ public static class MeleeSimulation
                     if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
                         Resolve(side.Name, source, "Stomp Attack", e with { }, front * e.Stomp, true, enemy, losses,
                             lines, onlySmall: true);
+                    for (var i = first; i < lines.Count; i++)
+                        lines[i] = lines[i] with { Wielder = pool.Source, Row = index };
                 }
             }
         }

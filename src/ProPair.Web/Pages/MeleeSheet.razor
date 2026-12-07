@@ -103,6 +103,11 @@
                     {
                         <button class="formation-link" aria-label="@Texts.MeleeCompare.Formation @unit.Name" @onclick="() => _editing = (unit, own)">@formation.Width×@formation.Ranks.Count</button>
                     }
+                    @* fell before it could strike: the weapon can still be changed here *@
+                    @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))
+                    {
+                        @WeaponSelect(open)
+                    }
                 </li>
             }
         }
@@ -116,8 +121,10 @@
             {
                 <li class="@(line.Side == _mine.Name ? "mine" : "theirs")">
                     <span class="amount">@Fmt(line.HpLost) <small>@Texts.MeleeCompare.Wounds</small></span>
-                    <span class="what"><strong>@line.Source</strong>
+                    @{ var choice = r.Weapons.FirstOrDefault(c => c.Side == line.Side && c.Row == line.Row && ReferenceEquals(c.Unit, line.Wielder)); }
+                    <span class="what"><strong>@(choice?.Part ?? line.Source)</strong>
                         @if (line.Kind != "Attacks") { <em> · @line.Kind</em> }
+                        @if (choice is not null && ReferenceEquals(line, FirstLine(r, choice))) { @WeaponSelect(choice) }
                         <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved<br />@line.Detail</small>
                         @if (line.Crusher is { } crusher)
                         {
@@ -154,6 +161,7 @@
     private (MeleeUnit Unit, bool Own)? _editing;
     private readonly Dictionary<MeleeUnit, int> _widths = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<MeleeUnit> _noCrush = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<MeleeUnit, List<WeaponPick>> _weapons = new(ReferenceEqualityComparer.Instance);
     private MeleeSide _mine = new("", [], false);
     private MeleeSide _theirs = new("", [], false);
 
@@ -166,11 +174,26 @@
 
     private MeleeResult Result()
     {
-        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u), !_noCrush.Contains(u))).ToList(),
+        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(Unit).ToList(),
             _charge == Charge.Mine, _later);
-        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u), !_noCrush.Contains(u))).ToList(),
+        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(Unit).ToList(),
             _charge == Charge.Theirs, _later);
         return MeleeSimulation.Run(_mine, _theirs);
+    }
+
+    private SideUnit Unit(MeleeUnit unit) =>
+        new(unit, Width(unit), !_noCrush.Contains(unit), _weapons.GetValueOrDefault(unit));
+
+    private static AttackLine? FirstLine(MeleeResult result, WeaponChoice choice) => result.Steps.SelectMany(s => s.Lines)
+        .FirstOrDefault(l => l.Side == choice.Side && l.Row == choice.Row && ReferenceEquals(l.Wielder, choice.Unit));
+
+    private void Wield(WeaponChoice choice, string weapon)
+    {
+        var later = choice.PerRound && _later;
+        var picks = _weapons.GetValueOrDefault(choice.Unit) ?? [];
+        picks.RemoveAll(p => p.Row == choice.Row && p.Later == later);
+        picks.Add(new WeaponPick(choice.Row, weapon, later));
+        _weapons[choice.Unit] = picks;
     }
 
     private FormationPreview? Preview(MeleeUnit unit, bool own) =>
@@ -187,4 +210,12 @@
     private void SetWidth(MeleeUnit unit, int width) => _widths[unit] = Math.Clamp(width, 1, Math.Max(1, unit.Models));
 
     private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
+
+    private RenderFragment WeaponSelect(WeaponChoice choice) => @<select class="weapon" aria-label="Weapon @choice.Part"
+        value="@choice.Selected" @onchange="e => Wield(choice, (string)e.Value!)">
+        @foreach (var option in choice.Options)
+        {
+            <option value="@option.Name">@option.Name · @Fmt(option.HpLost) @Texts.MeleeCompare.Wounds</option>
+        }
+    </select>;
 }
