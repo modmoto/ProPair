@@ -90,31 +90,31 @@
         </div>
     }
 
-    <div class="unitshead">
+    <div class="unitsrow">
+        <ul class="units">
+            @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })
+            {
+                @foreach (var unit in units)
+                {
+                    <li class="@(own ? "mine" : "theirs")">
+                        <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
+                        @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
+                        {
+                            <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
+                        }
+                        @* fell before it could strike: the weapon can still be changed here *@
+                        @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))
+                        {
+                            @WeaponSelect(open)
+                        }
+                    </li>
+                }
+            }
+        </ul>
         <button class="fieldbtn" aria-label="@Texts.MeleeCompare.Formation" @onclick="() => _field = true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" /></svg>
         </button>
     </div>
-    <ul class="units">
-        @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })
-        {
-            @foreach (var unit in units)
-            {
-                <li class="@(own ? "mine" : "theirs")">
-                    <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
-                    @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
-                    {
-                        <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
-                    }
-                    @* fell before it could strike: the weapon can still be changed here *@
-                    @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))
-                    {
-                        @WeaponSelect(open)
-                    }
-                </li>
-            }
-        }
-    </ul>
 
     @foreach (var step in r.Steps)
     {

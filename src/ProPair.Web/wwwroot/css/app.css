@@ -1194,8 +1194,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .units li.theirs { border-left-color: #c9622b; }
 .sheet.melee .units button { min-height: 2.2rem; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .sheet.melee .unitname { font-weight: 700; color: inherit; text-decoration: underline dotted; }
-.sheet.melee .unitshead { display: flex; justify-content: flex-end; margin: .5rem 0 -.3rem; }
-.sheet.melee .fieldbtn { display: flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer; }
+.sheet.melee .unitsrow { display: flex; align-items: flex-start; gap: .5rem; margin-top: .6rem; }
+.sheet.melee .unitsrow .units { flex: 1; min-width: 0; margin: 0; }
+.sheet.melee .fieldbtn { display: flex; flex: none; align-items: center; justify-content: center; width: var(--tap); height: 2.2rem; margin-top: 2px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer; }
 .sheet.melee .fieldbtn svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .sheet.melee .small { font-size: .75rem; }
 
