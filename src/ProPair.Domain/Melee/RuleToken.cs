@@ -91,6 +91,18 @@ public sealed partial record RuleToken(string Name, string Args)
         return sums.Select(s => Math.Min(s, cap)).ToList();
     }
 
+    public bool Bounded
+    {
+        get
+        {
+            var m = Dice().Match(Args.Split(',')[0].Trim());
+            if (!m.Success) return true;
+            bool Within(int group, int max) => m.Groups[group].Length == 0
+                || (int.TryParse(m.Groups[group].Value, CultureInfo.InvariantCulture, out var n) && n <= max);
+            return Within(1, m.Groups[2].Length == 0 ? 50 : 3) && Within(2, 12) && Within(3, 50);
+        }
+    }
+
     [GeneratedRegex(@"Height\s*\(?(\d)\s*[-–]+\s*(\d)", RegexOptions.IgnoreCase)]
     private static partial Regex HeightRange();
 

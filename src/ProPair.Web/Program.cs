@@ -19,6 +19,7 @@ builder.Services.AddScoped<Overviews>();
 builder.Services.AddScoped<KnownPreparations>();
 builder.Services.AddScoped<TeamSwitch>();
 builder.Services.AddScoped<ListRulesStore>();
+builder.Services.AddScoped<MeleeSpreadStore>();
 builder.Services.AddScoped<RuleFlyoutState>();
 
 // the settings come from the server (loaded below); the library reads them on first use

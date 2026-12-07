@@ -284,6 +284,13 @@ public sealed class RulesDoc
     public string Json { get; set; } = "";
 }
 
+public sealed class MeleeSpreadDoc
+{
+    [BsonId] public string Key { get; set; } = "";
+    public string Json { get; set; } = "";
+    public DateTime CalculatedAt { get; set; }
+}
+
 public sealed class ForeignNamesDoc
 {
     [BsonId] public string Language { get; set; } = "";

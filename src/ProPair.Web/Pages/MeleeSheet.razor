@@ -24,6 +24,34 @@
         <span>:</span>
         <div class="@(r.Winner == "A" ? "" : "lead")"><small>@Texts.MeleeCompare.Opponent</small><b>@Fmt(r.B.Score)</b></div>
     </div>
+    <table class="scoretable">
+        <tbody>
+            <tr class="part">
+                <th scope="row">
+                    <button class="expand" aria-expanded="@_details" @onclick="() => _details = !_details">Static Combat Score <span>@(_details ? "▾" : "▸")</span></button>
+                </th>
+                <td>@Fmt(r.A.Static.Sum(i => i.Points))</td>
+                <td>@Fmt(r.B.Static.Sum(i => i.Points))</td>
+            </tr>
+            @if (_details)
+            {
+                @foreach (var (item, other) in r.A.Static.Zip(r.B.Static).Where(p => p.First.Points != 0 || p.Second.Points != 0))
+                {
+                    <tr class="bonus">
+                        <th scope="row">@item.Label</th>
+                        <td>+@Fmt(item.Points)</td>
+                        <td>+@Fmt(other.Points)</td>
+                    </tr>
+                }
+            }
+            <tr class="part">
+                <th scope="row">Casualty-based Combat Score</th>
+                <td>@Fmt(r.A.Casualty.Sum(i => i.Points))</td>
+                <td>@Fmt(r.B.Casualty.Sum(i => i.Points))</td>
+            </tr>
+        </tbody>
+    </table>
+
     <ResultSpreadChart Mine="_mine" Theirs="_theirs" Version="_version" />
 
     @{ var tested = r.A.Units.Concat(r.B.Units).Where(u => u.Test is not null).ToList(); }
@@ -61,34 +89,6 @@
             </div>
         </div>
     }
-
-    <table class="scoretable">
-        <tbody>
-            <tr class="part">
-                <th scope="row">
-                    <button class="expand" aria-expanded="@_details" @onclick="() => _details = !_details">Static Combat Score <span>@(_details ? "▾" : "▸")</span></button>
-                </th>
-                <td>@Fmt(r.A.Static.Sum(i => i.Points))</td>
-                <td>@Fmt(r.B.Static.Sum(i => i.Points))</td>
-            </tr>
-            @if (_details)
-            {
-                @foreach (var (item, other) in r.A.Static.Zip(r.B.Static).Where(p => p.First.Points != 0 || p.Second.Points != 0))
-                {
-                    <tr class="bonus">
-                        <th scope="row">@item.Label</th>
-                        <td>+@Fmt(item.Points)</td>
-                        <td>+@Fmt(other.Points)</td>
-                    </tr>
-                }
-            }
-            <tr class="part">
-                <th scope="row">Casualty-based Combat Score</th>
-                <td>@Fmt(r.A.Casualty.Sum(i => i.Points))</td>
-                <td>@Fmt(r.B.Casualty.Sum(i => i.Points))</td>
-            </tr>
-        </tbody>
-    </table>
 
     <ul class="units">
         @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })

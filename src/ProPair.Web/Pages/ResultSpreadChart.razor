@@ -1,6 +1,7 @@
 @using ProPair.Domain.Melee
 @using ProPair.Web.Services
 @implements IDisposable
+@inject MeleeSpreadStore Spreads
 
 <div class="spread">
     <strong>@Texts.MeleeCompare.Spread</strong>
@@ -39,35 +40,24 @@
 </div>
 
 @code {
-    private const int Batch = 100;
-    private const int Rolls = 2000;
-
     [Parameter, EditorRequired] public MeleeSide Mine { get; set; } = null!;
     [Parameter, EditorRequired] public MeleeSide Theirs { get; set; } = null!;
     [Parameter, EditorRequired] public int Version { get; set; }
 
     private ResultSpread? _spread;
     private int? _picked;
-    private int? _rolled;
+    private int? _asked;
 
     protected override async Task OnParametersSetAsync()
     {
         var version = Version;
-        if (_rolled == version) return;
-        (_rolled, _picked) = (version, null);
-        await Task.Delay(20);
-        if (_rolled != version) return;
-        var sampler = MeleeSimulation.Spread(Mine, Theirs);
-        while (_rolled == version && sampler.Samples < Rolls)
-        {
-            sampler.Add(Batch);
-            _spread = sampler.Result();
-            StateHasChanged();
-            await Task.Delay(1);
-        }
+        if (_asked == version) return;
+        (_asked, _picked, _spread) = (version, null, null);
+        var spread = await Spreads.GetAsync(Mine, Theirs, () => _asked == version);
+        if (_asked == version) _spread = spread;
     }
 
-    public void Dispose() => _rolled = null;
+    public void Dispose() => _asked = null;
 
     private static string Percent(double p) => $"{Math.Round(p * 100):0}%";
 

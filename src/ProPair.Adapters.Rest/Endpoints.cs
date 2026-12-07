@@ -7,6 +7,7 @@ using ProPair.Application.UseCases;
 using ProPair.Contracts;
 using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
+using ProPair.Domain.Melee;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Advice;
 using ProPair.Domain.Preparations;
@@ -62,6 +63,9 @@ internal static class Endpoints
         api.MapPost("/rules/lists", async (ListRulesRequest req, AnnotateLists uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(Input.Each(req.Lists, "lists").Select(l => new ListRequest(l.ArmyId, l.ListText)).ToList(), ct))
             .Select(l => l.ToDto()));
+
+        api.MapPost("/melee/spread", (MeleeCombat combat, GetMeleeSpread uc, CancellationToken ct) => uc.ExecuteAsync(combat, ct))
+            .WithMetadata(new RequestSizeLimitAttribute(300_000));
 
         api.MapGet("/tournaments", async (ListTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => t.ToSummaryDto()));

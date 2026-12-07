@@ -1105,7 +1105,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .sheet.melee .chargepick button.on { background: var(--fg); color: #fff; border-color: var(--fg); }
 .sheet.melee .chargepick button.was { border: 2px dashed var(--fg); }
-.sheet.melee .spread { margin: .7rem 0; padding: .5rem .4rem; border: 1px solid var(--line); border-radius: 12px; }
+.sheet.melee .spread { min-height: 15.5rem; margin: .7rem 0; padding: .5rem .4rem; border: 1px solid var(--line); border-radius: 12px; }
 .sheet.melee .spread .picked { min-height: 2.4rem; margin: .1rem 0 .3rem; text-align: center; font-size: .8rem; line-height: 1.5; }
 .sheet.melee .spread .bars { display: flex; gap: 1px; height: 7.5rem; }
 .sheet.melee .spread .bars button { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-bottom: 1px solid #c2c6cf; border-radius: 6px 6px 0 0; background: none; font: inherit; font-size: .68rem; color: var(--muted); cursor: pointer; }

@@ -37,6 +37,7 @@ internal sealed class MongoContext
         QuizInvites = db.GetCollection<QuizInviteDoc>("quizInvites");
         Rules = db.GetCollection<RulesDoc>("rules");
         ForeignNames = db.GetCollection<ForeignNamesDoc>("foreignNames");
+        MeleeSpreads = db.GetCollection<MeleeSpreadDoc>("meleeSpreads");
     }
 
     public IMongoCollection<TeamDoc> Teams { get; }
@@ -50,6 +51,7 @@ internal sealed class MongoContext
     public IMongoCollection<QuizInviteDoc> QuizInvites { get; }
     public IMongoCollection<RulesDoc> Rules { get; }
     public IMongoCollection<ForeignNamesDoc> ForeignNames { get; }
+    public IMongoCollection<MeleeSpreadDoc> MeleeSpreads { get; }
 
     /// <summary>
     /// Drops every collection, also those of earlier versions, and sets up the indexes again. The job storage stays

@@ -74,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<GetQuiz>();
         services.AddScoped<AnswerQuiz>();
         services.AddScoped<AnnotateLists>();
+        services.AddScoped<GetMeleeSpread>();
         return services;
     }
 

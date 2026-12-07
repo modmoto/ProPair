@@ -970,4 +970,27 @@ public class MeleeTests
                 Assert.Equal(bar.Beyond, bar.Chance + spread.Bars[i - 1].Beyond, 6);
         }
     }
+
+    [Fact]
+    public void ACombatKeepsItsKeyOverTheWireAndWhateverTheSidesAreCalled()
+    {
+        var combat = MeleeCombat.Of(Side("Mine", true, new SideUnit(Unit("A", 10, rules: "Impact Hits (D3)"))),
+            Side("Opponent", false, new SideUnit(Unit("B", 10))));
+        var sent = System.Text.Json.JsonSerializer.Deserialize<MeleeCombat>(
+            System.Text.Json.JsonSerializer.Serialize(combat, MeleeCombat.Json), MeleeCombat.Json)!;
+        var elsewhere = MeleeCombat.Of(combat.A with { Name = "Meine" }, combat.B with { Name = "Gegner" });
+        Assert.Equal(combat.Key(), MeleeCombat.Of(sent.A, sent.B).Key());
+        Assert.Equal(combat.Key(), elsewhere.Key());
+        Assert.NotEqual(combat.Key(), MeleeCombat.Of(combat.A with { Charging = false }, combat.B).Key());
+    }
+
+    [Theory]
+    [InlineData("Impact Hits (9D6)")]
+    [InlineData("Stomp Attack (100000)")]
+    public void ACombatWithAbsurdDiceIsRefused(string rule)
+    {
+        var combat = MeleeCombat.Of(Side("A", true, new SideUnit(Unit("A", 5, rules: rule))),
+            Side("B", false, new SideUnit(Unit("B", 5))));
+        Assert.Throws<ProPair.Domain.Common.DomainException>(combat.Check);
+    }
 }

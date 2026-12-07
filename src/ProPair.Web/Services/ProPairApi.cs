@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using ProPair.Domain.Melee;
 using ProPair.Contracts;
 
 namespace ProPair.Web.Services;
@@ -14,6 +15,9 @@ public sealed class ProPairApi(HttpClient http)
         await ReadAsync<TournamentDto>(await http.GetAsync($"api/tournaments/{slugOrId}"));
 
     /// <summary>What can be opened in these army lists, in the same order.</summary>
+    public async Task<ResultSpread> GetMeleeSpreadAsync(MeleeCombat combat) =>
+        await ReadAsync<ResultSpread>(await http.PostAsJsonAsync("api/melee/spread", combat, MeleeCombat.Json));
+
     public async Task<IReadOnlyList<ListRulesDto>> GetListRulesAsync(IReadOnlyList<ListToReadDto> lists) =>
         await ReadAsync<List<ListRulesDto>>(await http.PostAsJsonAsync("api/rules/lists", new ListRulesRequest(lists)));
 
