@@ -401,6 +401,7 @@ Tactical DDD after Evans/Vernon:
 | 115 | Melee: spread calculated on the server and stored | The browser took about 18 s for 2000 rolls, so `POST /api/melee/spread` (open like the list rules) calculates them, about 1 s, and keeps them in the collection `meleeSpreads`. The request is the combat itself (domain type `MeleeCombat`: both sides with units, width, charge, round, Crush Attack, picked weapons); the key is a hash of it plus the build of the domain assembly, so changed lists, rules or engine never hit an old result (old entries stay). The device keeps answers; **without a server** the browser rolls 500 itself. Requests with absurd sizes or dice are refused. The score table (Static and Casualty-based Combat Score) stands above the chart; score and Break Test are still calculated in the browser. |
 | 116 | Melee: formation field | A side has **one unit** plus Characters and models standing alone. Characters join the unit and take no damage there; models with *Solitary* or *Towering Presence* (the latter an assumption) stand beside it. A grid button opens a field with the opponent on top: tapping a free square widens a unit, tapping one of its models narrows it, units and heroes are dragged in 5 mm steps. **Contact follows the positions**, corners count: a model that could strike a lone model or rank and file strikes rank and file; only touching the lone model it strikes that; between equal targets the attacks are split as evenly as possible. Without dragging, the narrower side is placed so that most models touch. Maximisation rules are not enforced. Replaces the width picker and the "frontage + 2" estimate. The field ends one square left and right of what stands on it and shows at most 5 ranks, more are only counted. Every unit and Character of both sides carries its own letter, named in a legend above and below the field; whom a model strikes is not shown |
 | 117 | Name on New Recruit | Profile: a field **Your name on New Recruit**. It finds the own row in every team (instead of the account name) and has to match the roster name completely; left empty, the account name counts as before (48, including the first-name match). A choice made within a preparation still wins. It changes nothing else: ratings and team mates keep showing the account name. |
+| 118 | Single tournaments | Preparation also for single events: one player prepares against all opposing lists (rating, note, list marks), without any pairing. |
 
 ## Open points
 
@@ -410,6 +411,20 @@ Tactical DDD after Evans/Vernon:
 - French rules names (73): ask the owner of the rules repository (`vflam`) to publish the French translation there
   instead of reading it from the New Recruit website. The user checks the translation first.
 - Later: further game systems (36), live sync with SignalR.
+
+### Single tournaments (118)
+
+- Check how New Recruit delivers players and lists of a single tournament.
+- Domain: tournament format team/single; every player is a participant with a roster of one, no dummies.
+- Import and sync single tournaments (many more tournaments and requests).
+- Start a preparation as a player ("That's me"), found by the name on New Recruit (117).
+- Access: the preparation belongs to one player; decide whether it can be shared.
+- Overview: opponents with search, filter (army, unrated) and progress, also for 100+ players.
+- Opponent page instead of the matrix: rating, note, list, marks, melee comparison.
+- Hide pairing, online pairing and practice.
+- Start page, tournament list, profile: mark and filter single tournaments.
+- PDF export for singles with a choice of opponents.
+- Demo single tournament in the fake source, tests, texts in all languages.
 
 ### List analysis
 
