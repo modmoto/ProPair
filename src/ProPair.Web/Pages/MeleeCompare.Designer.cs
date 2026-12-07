@@ -233,12 +233,6 @@ namespace ProPair.Web.Texts {
             }
         }
         
-        internal static string FormationHint {
-            get {
-                return ResourceManager.GetString("FormationHint", resourceCulture);
-            }
-        }
-        
         internal static string MoreRanksArg0 {
             get {
                 return ResourceManager.GetString("MoreRanksArg0", resourceCulture);

@@ -1151,7 +1151,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet-backdrop.formation-backdrop { z-index: 22; }
 .sheet.formation { z-index: 23; }
 .sheet.formation header .auto { margin-left: auto; }
-.sheet.formation .hint { margin: .3rem 0 .5rem; font-size: .75rem; }
 .sheet.formation .side { margin: .3rem 0; font-size: .8rem; font-weight: 700; }
 .sheet.formation .side.mine { color: var(--accent); }
 .sheet.formation .side.theirs { color: #c9622b; }

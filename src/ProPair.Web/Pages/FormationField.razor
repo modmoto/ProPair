@@ -9,7 +9,6 @@
         <button class="btn auto" @onclick="OnAuto">@Texts.MeleeCompare.Auto</button>
         <button class="x" aria-label="@Texts.MeleeCompare.Close" @onclick="OnClose">✕</button>
     </header>
-    <p class="muted hint">@Texts.MeleeCompare.FormationHint</p>
 
     @foreach (var piece in _plan.Pieces.Where(p => !p.Mine && p.Kind == FieldKind.Unit))
     {
