@@ -54,7 +54,7 @@ public static class MeleeSimulation
     public static readonly IReadOnlyList<string> Assumptions =
     [
         "Average values; models and wounds are fractions.",
-        "Every unit is in contact with the whole front of the enemy; attacks are split by frontage.",
+        "Units are centred on each other: models across the enemy front and one at each corner fight; attacks are split by frontage.",
         "One Round of Combat (the first, or a later one without charge, Impact Hits and First Strike): First Strike counts in the first only, no pursuit, no terrain, no flank or rear.",
         "Impact Hits and Stomp Attack are made by the models of the front rank.",
         "Break Test: 2D6 at most Discipline minus the score difference.",
@@ -88,6 +88,8 @@ public static class MeleeSimulation
         foreach (var agility in Agilities())
         {
             foreach (var body in sideA.Concat(sideB)) body.Reform();
+            Body.Touch(sideA, sideB);
+            Body.Touch(sideB, sideA);
             var losses = new List<(Pool Pool, double Hp)>();
             var lines = new List<AttackLine>();
             Fight(a, sideA, sideB, agility, losses, lines);
@@ -114,7 +116,24 @@ public static class MeleeSimulation
     /// </summary>
     private static void FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB)
     {
-        Strike(a with { LaterRound = false }, b with { LaterRound = false }, sideA, sideB);
+        var first = a with { LaterRound = false };
+        var second = b with { LaterRound = false };
+        Strike(first, second, sideA, sideB);
+        var scoreA = Score(first, sideA, sideB);
+        var scoreB = Score(second, sideB, sideA);
+        var difference = (int)Math.Round(Math.Abs(scoreA.Total - scoreB.Total), MidpointRounding.AwayFromZero);
+        if (Math.Abs(scoreA.Total - scoreB.Total) >= 0.5)
+        {
+            var (losers, winners) = scoreA.Total < scoreB.Total ? (sideA, sideB) : (sideB, sideA);
+            // Unstable units lose the Health Points instead of testing
+            var losses = losers.Where(body => !body.Wiped)
+                .Select(body => (body, TakeBreakTest(body, losers, winners, difference).HealthPointLosses))
+                .ToList();
+            foreach (var (body, hp) in losses)
+                if (hp is { } lost && body.Pools.FirstOrDefault(pool => pool.Alive) is { } pool)
+                    pool.HpLeft -= Math.Min(pool.HpLeft, lost);
+        }
+
         foreach (var body in sideA.Concat(sideB)) body.StartNextRound();
     }
 
@@ -128,12 +147,15 @@ public static class MeleeSimulation
         var opponents = Body.Build(enemy);
         if (own.LaterRound) FightFirstRound(own, enemy, bodies, opponents);
         ChooseSupport(own, bodies, opponents);
+        Body.Touch(bodies, opponents);
         var attacks = body.Pools.Sum(pool => pool.Unit.Attacks.Sum(row =>
             Attacks(body, pool, row, Effect(pool.Unit, row, own.Charging && !own.LaterRound, !own.LaterRound))));
 
         var joined = body.Characters.Where(c => c.InFormation).ToList();
         var ranks = body.Form.RankAndFilePerRank
-            .Select((models, rank) => new FormationRank(joined.Where(c => c.Ranks > rank).Sum(c => c.Files), models))
+            .Select((models, rank) => new FormationRank(joined.Where(c => c.Ranks > rank).Sum(c => c.Files),
+                (int)Math.Round(models)))
+            .Where(rank => rank.Characters + rank.Models > 0)
             .ToList();
         return new FormationPreview(body.Width, ranks, body.Form.ProperRanks, attacks);
     }
@@ -232,6 +254,46 @@ public static class MeleeSimulation
             }
         }
 
+        /// <summary>Files of the front rank that touch the enemy; null: all of them.</summary>
+        private int? _contact;
+
+        /// <summary>Width of the front in mm; 0 if a base is unknown.</summary>
+        private int Frontage()
+        {
+            if (Wiped) return 0;
+            if (RankAndFile is null) return Characters.Where(c => c.Alive).Sum(c => c.Unit.Base.Width);
+            var beside = Characters.Where(c => c.Alive && !c.InFormation).ToList();
+            var files = Form.FrontFiles - Math.Min(2, beside.Count);
+            return files * RankAndFile.Unit.Base.Width + beside.Sum(c => c.Unit.Base.Width);
+        }
+
+        /// <summary>
+        /// Only models touching the enemy fight: those across its front and one at each corner. With several units on
+        /// one side the enemy's front is shared between them by their width.
+        /// </summary>
+        public static void Touch(List<Body> own, List<Body> enemy)
+        {
+            var ours = own.Sum(b => b.Frontage());
+            var theirs = enemy.Sum(b => b.Frontage());
+            foreach (var body in own)
+            {
+                var width = body.RankAndFile?.Unit.Base.Width ?? 0;
+                body._contact = ours > 0 && theirs > 0 && width > 0
+                    ? (int)((long)theirs * body.Frontage() / ours / width) + 2
+                    : null;
+            }
+        }
+
+        /// <summary>Rank-and-file models of this rank that fight; characters in the front take their places first.</summary>
+        public double Fighting(int rank)
+        {
+            if (rank >= Form.RankAndFilePerRank.Count) return 0;
+            var models = Form.RankAndFilePerRank[rank];
+            if (_contact is not { } files) return models;
+            if (rank == 0) files -= Characters.Where(c => c.Alive && c.InFormation).Sum(c => c.Files);
+            return Math.Clamp((double)files, 0, models);
+        }
+
         /// <summary>The formation of the models that are alive.</summary>
         public void Reform()
         {
@@ -244,7 +306,9 @@ public static class MeleeSimulation
             var inside = Characters.Where(c => c.Alive && c.InFormation).Select(c => (c.Files, c.Ranks)).ToList();
             var beside = Characters.Count(c => c.Alive && !c.InFormation);
             var rf = RankAndFile.Unit;
-            Form = Formation.Of(Width, rf.Height, rf.Base, (int)Math.Round(RankAndFile.Models), inside, beside,
+            // a model with several Health Points fights until the last one is gone
+            var standing = rf.Hp == 1 ? RankAndFile.Models : Math.Ceiling(RankAndFile.Models - 1e-9);
+            Form = Formation.Of(Width, rf.Height, rf.Base, standing, inside, beside,
                 rf.Has("Light Troops"), Lance ? 3 : null);
         }
 
@@ -269,8 +333,8 @@ public static class MeleeSimulation
     // ---- attacks ---------------------------------------------------------------------------------------------
 
     private sealed record Effective(int Att, int Off, int Str, int AP, int Agi, bool Hatred, bool Zeal, bool Fury,
-        bool Poison, bool Lethal, bool Divine, bool Flaming, bool Magical, bool Toxic, double MultipleWounds, double Impact,
-        double Stomp, int ExtraRanks, bool IgnoresParry);
+        bool Poison, bool Lethal, bool Divine, bool Flaming, bool Magical, bool Toxic, RuleToken? MultipleWounds,
+        double Impact, double Stomp, int ExtraRanks, bool IgnoresParry, bool DoublePoison, bool Spear);
 
     private static Effective Effect(MeleeUnit unit, MeleeAttackRow row, bool charging, bool firstRound)
     {
@@ -305,31 +369,50 @@ public static class MeleeSimulation
         double Value(string name) => rules.Where(r => r.Is(name) && !r.Conditional).Select(r => r.Average() ?? 0)
             .DefaultIfEmpty(0).Max();
         if (Has("Toxic Attacks")) (str, ap) = (3, 10);
+        // "always Agi 0": not even the charge raises it
+        if (Has("Great Weapon")) agi = 0;
         return new Effective(Math.Max(0, att), Math.Clamp(off, 0, 10), Math.Clamp(str, 0, 10), Math.Clamp(ap, 0, 10),
             Math.Clamp(agi, 0, 10), Has("Hatred"), Has("Zeal"), Has("Fury"), Has("Poison Attacks"), Has("Lethal Strike"),
-            Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"), Value("Multiple Wounds"),
-            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), ExtraRanks(rules), Has("Paired Weapons"));
+            Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"),
+            rules.Where(r => r.Is("Multiple Wounds") && !r.Conditional).MaxBy(r => r.Average() ?? 0),
+            charging ? Value("Impact Hits") : 0, Value("Stomp Attack"), ExtraRanks(rules), Has("Paired Weapons"),
+            rules.Count(r => r.Is("Poison Attacks") && !r.Conditional) > 1, IsSpear(rules));
     }
 
-    /// <summary>Extra ranks that fight: Fight in Extra Rank (X), Spear 1.</summary>
-    private static int ExtraRanks(List<RuleToken> rules) => (int)Math.Max(
-        rules.Where(r => r.Is("Fight in Extra Rank")).Select(r => r.Average() ?? 1).DefaultIfEmpty(0).Max(),
-        rules.Any(r => r.Is("Spear") || r.Is("Spear and Shield")) ? 1 : 0);
+    /// <summary>Extra ranks that fight: every Fight in Extra Rank counts, a Spear brings one.</summary>
+    private static int ExtraRanks(List<RuleToken> rules) =>
+        (int)rules.Where(r => r.Is("Fight in Extra Rank") && !r.Conditional).Sum(r => r.Average() ?? 1)
+        + (IsSpear(rules) ? 1 : 0);
+
+    private static bool IsSpear(List<RuleToken> rules) => rules.Any(r => r.Is("Spear") || r.Is("Spear and Shield"));
 
     /// <summary>Highest Agility Step first: Impact Hits at 10, Stomp Attack at 0.</summary>
     private static IEnumerable<int> Agilities() => Enumerable.Range(0, ImpactStep + 1).Reverse();
+
+    /// <summary>Only one part of a model makes Impact Hits or a Stomp Attack: the one that hurts most.</summary>
+    private static MeleeAttackRow? SpecialPart(MeleeSide side, MeleeUnit unit, List<Body> enemy, Func<Effective, double> hits)
+    {
+        var targets = enemy.SelectMany(b => b.Targets()).ToList();
+        return unit.Attacks
+            .Select(row => (Row: row, E: Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound)))
+            .Where(x => hits(x.E) > 0)
+            .OrderByDescending(x => targets.Sum(t => Hit(x.E, hits(x.E) * t.Weight, t.Pool.Unit, true).HpLost))
+            .Select(x => x.Row)
+            .FirstOrDefault();
+    }
 
     private static void Fight(MeleeSide side, List<Body> own, List<Body> enemy, int agility,
         List<(Pool, double)> losses, List<AttackLine> lines)
     {
         foreach (var body in own)
         {
-            var formation = body.Form;
             foreach (var pool in body.Pools.Where(p => p.Alive))
             {
                 var unit = pool.Unit;
                 var isRankAndFile = ReferenceEquals(pool, body.RankAndFile);
-                var front = isRankAndFile ? FrontModels(formation, 0) : 1;
+                var front = isRankAndFile ? body.Fighting(0) : 1;
+                var impact = SpecialPart(side, unit, enemy, e => e.Impact);
+                var stomp = SpecialPart(side, unit, enemy, e => e.Stomp);
                 foreach (var row in unit.Attacks)
                 {
                     var e = Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
@@ -340,18 +423,15 @@ public static class MeleeSimulation
                         if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines);
                     }
 
-                    if (agility == ImpactStep && e.Impact > 0 && front > 0)
+                    if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
                         Resolve(side.Name, source, "Impact Hits", e, front * e.Impact, true, enemy, losses, lines);
-                    if (agility == StompStep && e.Stomp > 0 && front > 0)
+                    if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
                         Resolve(side.Name, source, "Stomp Attack", e with { }, front * e.Stomp, true, enemy, losses,
                             lines, onlySmall: true);
                 }
             }
         }
     }
-
-    private static double FrontModels(Formation formation, int rank) =>
-        rank < formation.RankAndFilePerRank.Count ? formation.RankAndFilePerRank[rank] : 0;
 
     /// <summary>
     /// A model in a supporting rank makes at most its Restricted Attacks: they are taken from the parts of the model
@@ -379,12 +459,13 @@ public static class MeleeSimulation
 
     private static double Attacks(Body body, Pool pool, MeleeAttackRow row, Effective e) =>
         ReferenceEquals(pool, body.RankAndFile)
-            ? FrontModels(body.Form, 0) * e.Att
-                + SupportingAttacks(body.Form, pool, row, e, body.Lance && body.Width == 3 ? 2 : 0)
+            ? body.Fighting(0) * e.Att
+                // Lance Formation: two extra ranks for every model with it, in a unit exactly three wide
+                + SupportingAttacks(body, pool, row, e, pool.Unit.LanceFormation && body.Width == 3 ? 2 : 0)
             : pool.Alive ? e.Att : 0;
 
-    private static double SupportingAttacks(Formation formation, Pool pool, MeleeAttackRow row, Effective e, int lanceRanks) =>
-        Enumerable.Range(1, 1 + e.ExtraRanks + lanceRanks).Sum(rank => FrontModels(formation, rank))
+    private static double SupportingAttacks(Body body, Pool pool, MeleeAttackRow row, Effective e, int lanceRanks) =>
+        Enumerable.Range(1, 1 + e.ExtraRanks + lanceRanks).Sum(body.Fighting)
         * pool.Support.GetValueOrDefault(row);
 
     private static void Resolve(string side, string source, string kind, Effective e, double attacks, bool automatic,
@@ -443,7 +524,9 @@ public static class MeleeSimulation
             hitText = $"hit {need}+";
         }
 
-        var autoWounds = e.Poison && !automatic ? attacks * p6Hit : 0;
+        // twice Poison Attacks: a 5 wounds as well
+        var autoWounds = e.Poison && !automatic ? attacks * p6Hit * (e.DoublePoison ? 2 : 1) : 0;
+        autoWounds = Math.Min(autoWounds, hits);
         var rolled = Math.Max(0, hits - autoWounds);
         var needWound = Tables.ToWound(e.Str, target.Res);
         var pWound = Tables.RollChance(needWound);
@@ -452,15 +535,17 @@ public static class MeleeSimulation
         var lethal = e.Lethal ? rolled * (e.Zeal ? 1 / 6.0 + (1 - pWound0) / 6.0 : 1 / 6.0) : 0;
         var wounds = autoWounds + rolled * pWound;
 
-        var armour = Tables.SaveChance(Tables.ArmourSave(target.Arm, e.AP));
+        // a Spear has 1 more Armour Penetration against Centauroid or Mount
+        var ap = Math.Min(10, e.AP + (e.Spear && target.Mounted && !automatic ? 1 : 0));
+        var armour = Tables.SaveChance(Tables.ArmourSave(target.Arm, ap));
         var aegis = Tables.SpecialSaveChance(e.Divine ? 7 : target.Save("Aegis", e.Magical, e.Flaming));
         var regeneration = Tables.SpecialSaveChance(e.Flaming ? 7 : target.Save("Regeneration", e.Magical, e.Flaming));
         // only one Special Save per attack: the better one
         var special = Math.Max(aegis, regeneration);
         var unsaved = (wounds - lethal) * (1 - armour) * (1 - special) + lethal * (1 - aegis);
-        var multiple = e.MultipleWounds > 0 ? Math.Min(e.MultipleWounds, target.Hp) : 1;
+        var multiple = e.MultipleWounds?.CappedAverage(target.Hp) ?? 1;
 
-        var saves = $"armour {Format(Tables.ArmourSave(target.Arm, e.AP))}";
+        var saves = $"armour {Format(Tables.ArmourSave(target.Arm, ap))}";
         if (target.Save("Aegis", e.Magical, e.Flaming) < 7 && !e.Divine) saves += $", aegis {target.Save("Aegis", e.Magical, e.Flaming)}+";
         if (target.Save("Regeneration", e.Magical, e.Flaming) < 7 && !e.Flaming) saves += $", regeneration {target.Save("Regeneration", e.Magical, e.Flaming)}+";
         var detail = $"{hitText}, wound {needWound}+, {saves}";
@@ -542,14 +627,18 @@ public static class MeleeSimulation
         var bodyguard = ranks > 0 && body.Characters.Any(c => c.Alive) && unit.Any(u => u.Has("Bodyguard"));
         var steadfast = (steady && solid) || bodyguard;
         var stubborn = unit.Any(u => u.Has("Stubborn"));
-        if (bodyguard) rules.Add(new BreakRule("Bodyguard", "counts as Steadfast"));
-        if (steadfast) rules.Add(new BreakRule("Steadfast", "no modifier"));
-        else if (steady) rules.Add(new BreakRule("Steady", "modifier at most −2"));
+        var unstable = unit.All(u => u.Has("Unstable"));
+        if (!unstable)
+        {
+            if (bodyguard) rules.Add(new BreakRule("Bodyguard", "counts as Steadfast"));
+            if (steadfast) rules.Add(new BreakRule("Steadfast", "no modifier"));
+            else if (steady) rules.Add(new BreakRule("Steady", "modifier at most −2"));
+        }
 
         var penalty = steadfast ? 0 : steady ? Math.Min(difference, 2) : difference;
         if (stubborn)
         {
-            rules.Add(new BreakRule("Stubborn", "modifier halved"));
+            rules.Add(new BreakRule("Stubborn", unstable ? "losses halved" : "modifier halved"));
             penalty = (penalty + 1) / 2;
         }
 
@@ -557,10 +646,17 @@ public static class MeleeSimulation
         var courage = new[] { "Courageous", "Battle Fever" }.Where(r => unit.Any(u => u.Has(r))).ToList();
         if (side.Any(u => u.Has("Beacon of Courage") || u.BattleStandard)) courage.Add("Beacon of Courage");
 
-        if (unit.All(u => u.Has("Unstable")))
+        if (unstable)
         {
             var losses = stubborn ? (difference + 1) / 2 : difference;
-            if (courage.Contains("Beacon of Courage")) losses -= 1 + (steady ? 1 : 0) + (solid ? 1 : 0);
+            if (courage.Contains("Beacon of Courage"))
+            {
+                losses -= 1 + (steady ? 1 : 0) + (solid ? 1 : 0);
+                rules.Add(new BreakRule("Beacon of Courage", "−1"));
+                if (steady) rules.Add(new BreakRule("Steady", "−1"));
+                if (solid) rules.Add(new BreakRule("Solid", "−1"));
+            }
+
             rules.Add(new BreakRule("Unstable", "no test, loses Health Points"));
             return new BreakTest(discipline, difference, penalty, rules, false, 1, Math.Max(0, losses));
         }

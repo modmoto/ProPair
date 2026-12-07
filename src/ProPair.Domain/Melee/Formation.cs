@@ -5,18 +5,18 @@ namespace ProPair.Domain.Melee;
 /// Height"): a character on a matching base stands in the formation and displaces rank-and-file models to the rear; one
 /// on a mismatching base stands beside the unit and counts for no rank.
 /// </summary>
-public sealed record Formation(int Width, IReadOnlyList<int> RankAndFilePerRank, int ProperRanks, int FrontFiles)
+public sealed record Formation(int Width, IReadOnlyList<double> RankAndFilePerRank, int ProperRanks, int FrontFiles)
 {
-    /// <param name="rankAndFile">Rank-and-file models alive.</param>
+    /// <param name="rankAndFile">Rank-and-file models alive; a fraction of a model fights as that fraction, ranks count it rounded.</param>
     /// <param name="matching">Characters on a matching base: files they cover, ranks they cover.</param>
     /// <param name="mismatching">Characters beside the unit (at most one per side counts).</param>
-    public static Formation Of(int width, int height, ModelBase rankAndFileBase, int rankAndFile,
+    public static Formation Of(int width, int height, ModelBase rankAndFileBase, double rankAndFile,
         IReadOnlyList<(int Files, int Ranks)> matching, int mismatching, bool noProperRanks, int? filesForRank = null)
     {
         width = Math.Max(1, width);
         var cells = rankAndFile + matching.Sum(c => c.Files * c.Ranks);
-        var sizes = new List<int>();
-        for (var left = cells; left > 0; left -= width) sizes.Add(Math.Min(width, left));
+        var sizes = new List<double>();
+        for (var left = cells; left > 1e-9; left -= width) sizes.Add(Math.Min(width, left));
 
         var perRank = sizes.Select((size, rank) => Math.Max(0,
             size - matching.Where(c => c.Ranks > rank).Sum(c => c.Files))).ToList();
@@ -30,8 +30,11 @@ public sealed record Formation(int Width, IReadOnlyList<int> RankAndFilePerRank,
         }
 
         var needed = filesForRank ?? Tables.FullRankWidth(height);
-        var proper = noProperRanks || rankAndFile == 0 ? 0 : sizes.Count(s => s >= needed);
-        var front = (sizes.Count > 0 ? sizes[0] : 0) + Math.Min(2, mismatching);
+        var whole = (int)Math.Round(rankAndFile);
+        var wholeCells = whole + matching.Sum(c => c.Files * c.Ranks);
+        var proper = noProperRanks || whole == 0 ? 0 : wholeCells / width * (width >= needed ? 1 : 0)
+            + (wholeCells % width >= needed ? 1 : 0);
+        var front = (sizes.Count > 0 ? (int)Math.Ceiling(sizes[0] - 1e-9) : 0) + Math.Min(2, mismatching);
         return new Formation(width, perRank, proper, front);
     }
 

@@ -39,6 +39,9 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 {
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
+    /// <summary>Centauroid or Mount.</summary>
+    public bool Mounted { get; init; }
+
     /// <summary>The upgrade, also by the names army books give it (Bannerman, Anurarch Destined).</summary>
     public bool BattleStandard => Has("Bannerman") || Has("Like the Tyrants of Old")
         || Rules.Any(r => r.Name.StartsWith("Battle Standard Bearer", StringComparison.OrdinalIgnoreCase));
@@ -95,7 +98,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
         var unit = new MeleeUnit(card.Name, facts.Character, Math.Max(1, facts.Models), height,
             ModelBase.Parse(facts.Base), Math.Max(1, Number(defensive.Rows, "HP")), Number(defensive.Rows, "Def"),
             Number(defensive.Rows, "Res"), Number(defensive.Rows, "Arm"),
-            global is null ? 0 : Number(global.Rows, "Dis"), attacks, modelRules, rules, unmodelled);
+            global is null ? 0 : Number(global.Rows, "Dis"), attacks, modelRules, rules, unmodelled)
+        {
+            Mounted = offensive.Rows.Any(r => r.Tags.Split(',', StringSplitOptions.TrimEntries)
+                .Any(tag => tag is "Mount" or "Centauroid")),
+        };
         // the army books mark the +1 of a Shield as conditional, so it is not in the value yet
         var shield = unit.UsesShield
             && defensive.Rows.SelectMany(r => r.Cells).Any(c => c.Label == "Arm" && c.Conditional is not null);

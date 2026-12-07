@@ -104,8 +104,8 @@ public class MeleeTests
         Assert.Equal(2, result.Steps.Count);
         Assert.Equal(4, result.Steps[0].Agility);
         Assert.Equal(1.25, result.A.HpDealt, 3);
-        // 5 - 1.25 = 3.75 models are left: 4 attacks
-        Assert.Equal(1.0, result.B.HpDealt, 3);
+        // 5 - 1.25 = 3.75 models are left: 3.75 attacks
+        Assert.Equal(3.75 * .25, result.B.HpDealt, 3);
         Assert.Contains(result.A.Static, i => i.Label == "Charge" && i.Points == 1);
     }
 
@@ -348,6 +348,131 @@ public class MeleeTests
         Assert.InRange(Math.Abs(result.A.Score - result.B.Score), 0.05, 0.49);
         Assert.Equal("Draw", result.Winner);
         Assert.All(result.A.Units.Concat(result.B.Units), u => Assert.Null(u.Test));
+    }
+
+    private static IEnumerable<AttackLine> Lines(MeleeResult result, string source, string kind = "Attacks") =>
+        result.Steps.SelectMany(step => step.Lines).Where(l => l.Source == source && l.Kind == kind);
+
+    [Fact]
+    public void AGreatWeaponStrikesAtAgilityZeroEvenWhenCharging()
+    {
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(Unit("A", 10, rules: "Great Weapon"))), Side("B", false, new SideUnit(Unit("B", 10))));
+        Assert.Equal("A", Assert.Single(result.Steps.Single(step => step.Agility == 0).Lines).Source);
+    }
+
+    [Fact]
+    public void LanceFormationExtraRanksCountPerModelWithTheRule()
+    {
+        var knights = Unit("Knights", 12, rules: "Lance Formation");
+        var side = Side("A", false, new SideUnit(knights), new SideUnit(Unit("Hero", 1, character: true)));
+        var preview = MeleeSimulation.Preview(side, Side("B", false, new SideUnit(Unit("B", 20))), knights)!;
+        // 2 knights beside the hero, 9 in the three ranks behind, and the hero
+        Assert.Equal(12, preview.Attacks);
+    }
+
+    [Theory]
+    [InlineData("D3", 2, 5 / 3.0)]
+    [InlineData("D3", 5, 2)]
+    [InlineData("D6", 3, 2.5)]
+    [InlineData("3", 2, 2)]
+    public void MultipleWoundsAreCappedForEveryDieResult(string dice, int hp, double expected) =>
+        Assert.Equal(expected, RuleToken.Parse($"Multiple Wounds ({dice})").CappedAverage(hp)!.Value, 6);
+
+    [Fact]
+    public void UnstableLossesOfTheFirstRoundAreGoneInTheSecond()
+    {
+        var a = new SideUnit(Unit("A", 20, att: 3, agi: 6));
+        var b = new SideUnit(Unit("B", 30, rules: "Unstable"));
+        var first = MeleeSimulation.Run(Side("A", true, a), Side("B", false, b));
+        var second = MeleeSimulation.Run(
+            new MeleeSide("A", [a], true, LaterRound: true), new MeleeSide("B", [b], false, LaterRound: true));
+        var lost = first.B.Units[0].Test!.HealthPointLosses!.Value;
+        Assert.True(lost > 0);
+        Assert.Equal(first.B.Units[0].ModelsLeft - lost, second.B.Units[0].ModelsStart, 3);
+    }
+
+    [Theory]
+    [InlineData(10, 3, 10)]
+    [InlineData(10, 5, 14)]
+    public void OnlyModelsTouchingTheEnemyFight(int width, int enemyWidth, int attacks)
+    {
+        var wide = Unit("A", 30);
+        var enemy = Unit("B", 15);
+        var preview = MeleeSimulation.Preview(Side("A", false, new SideUnit(wide, width)),
+            Side("B", false, new SideUnit(enemy, enemyWidth)), wide)!;
+        Assert.Equal(attacks, preview.Attacks);
+    }
+
+    [Fact]
+    public void ASingleModelOnABroadBaseIsTouchedByFourSmallOnes()
+    {
+        var spears = Unit("Spears", 25, rules: "Spear");
+        var monster = Unit("Monster", 1, hp: 6, character: true, baseSize: "50×50");
+        var preview = MeleeSimulation.Preview(Side("A", false, new SideUnit(spears)),
+            Side("B", false, new SideUnit(monster)), spears)!;
+        Assert.Equal(12, preview.Attacks);
+    }
+
+    [Fact]
+    public void ASpearHasOneMoreArmourPenetrationAgainstMounts()
+    {
+        var spears = new SideUnit(Unit("A", 5, rules: "Spear"));
+        var foot = MeleeSimulation.Run(Side("A", false, spears), Side("B", false, new SideUnit(Unit("B", 5, arm: 3))));
+        var mounted = MeleeSimulation.Run(Side("A", false, spears),
+            Side("B", false, new SideUnit(Unit("B", 5, arm: 3) with { Mounted = true })));
+        Assert.EndsWith("armour 4+", Lines(foot, "A").Single().Detail);
+        Assert.EndsWith("armour 5+", Lines(mounted, "A").Single().Detail);
+    }
+
+    [Fact]
+    public void TwicePoisonAttacksWoundsOnFiveAndSix()
+    {
+        var once = MeleeSimulation.Run(Side("A", false, new SideUnit(Unit("A", 5, str: 1, rules: "Poison Attacks"))),
+            Side("B", false, new SideUnit(Unit("B", 5, res: 8))));
+        var twice = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 5, str: 1, rules: ["Poison Attacks", "Poison Attacks"]))),
+            Side("B", false, new SideUnit(Unit("B", 5, res: 8))));
+        Assert.True(Lines(twice, "A").Single().Wounds > Lines(once, "A").Single().Wounds + .5);
+    }
+
+    [Fact]
+    public void ASpearAndFightInExtraRankAddUp()
+    {
+        var unit = Unit("A", 20, rules: ["Spear", "Fight in Extra Rank"]);
+        var preview = MeleeSimulation.Preview(Side("A", false, new SideUnit(unit)),
+            Side("B", false, new SideUnit(Unit("B", 20))), unit)!;
+        Assert.Equal(20, preview.Attacks);
+    }
+
+    [Fact]
+    public void OnlyOnePartOfAModelMakesImpactHits()
+    {
+        var chariot = Unit("Chariot", 1) with
+        {
+            Attacks =
+            [
+                new MeleeAttackRow("Chassis", 0, 3, 5, 2, 3, [RuleToken.Parse("Impact Hits (3)")]),
+                new MeleeAttackRow("Beast", 1, 3, 3, 0, 3, [RuleToken.Parse("Impact Hits (1)")]),
+            ],
+        };
+        var result = MeleeSimulation.Run(Side("A", true, new SideUnit(chariot, 1)), Side("B", false, new SideUnit(Unit("B", 20))));
+        var impact = Assert.Single(result.Steps.Single(step => step.Agility == 10).Lines);
+        Assert.Equal("Chassis", impact.Source);
+    }
+
+    [Theory]
+    [InlineData(1, 0.0)]
+    [InlineData(2, 1.0)]
+    public void APartOfAModelFightsAsThatPartUnlessItHasMoreHealthPoints(int hp, double wholeModels)
+    {
+        // A strikes first and takes less than one model of B
+        var result = MeleeSimulation.Run(
+            Side("A", false, new SideUnit(Unit("A", 5, agi: 6, str: 3))),
+            Side("B", false, new SideUnit(Unit("B", 5, att: 2, hp: hp))));
+        var left = result.B.Units[0].ModelsLeft;
+        Assert.InRange(left, 4.1, 4.9);
+        Assert.Equal(2 * (wholeModels == 0 ? left : Math.Ceiling(left)), Lines(result, "B").Single().Attacks, 6);
     }
 
     [Fact]

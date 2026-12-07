@@ -63,6 +63,20 @@ public sealed partial record RuleToken(string Name, string Args)
         return count * (sides + 1) / 2.0 + plus;
     }
 
+    /// <summary>The average of the number or dice when no result counts for more than <paramref name="cap"/>.</summary>
+    public double? CappedAverage(int cap)
+    {
+        var m = Dice().Match(Args.Split(',')[0].Trim());
+        if (!m.Success) return null;
+        var count = m.Groups[1].Length == 0 ? 1 : int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        if (m.Groups[2].Length == 0) return Math.Min(count, cap);
+        var sides = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+        var plus = m.Groups[3].Length == 0 ? 0 : int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
+        var sums = new List<int> { plus };
+        for (var i = 0; i < count; i++) sums = sums.SelectMany(s => Enumerable.Range(1, sides).Select(face => s + face)).ToList();
+        return sums.Average(s => (double)Math.Min(s, cap));
+    }
+
     [GeneratedRegex(@"^(\d+)\+")]
     private static partial Regex Save();
 
