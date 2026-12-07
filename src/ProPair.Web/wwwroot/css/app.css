@@ -1153,9 +1153,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet-backdrop.formation-backdrop { z-index: 22; }
 .sheet.formation { z-index: 23; }
 .sheet.formation header .auto { margin-left: auto; }
-.sheet.formation .side { margin: .3rem 0; font-size: .8rem; font-weight: 700; }
-.sheet.formation .side.mine { color: var(--accent); }
-.sheet.formation .side.theirs { color: #c9622b; }
+.sheet.formation .legend { list-style: none; margin: .4rem 0; padding: 0 0 0 .5rem; border-left: 4px solid var(--accent); font-size: .85rem; }
+.sheet.formation .legend.theirs { border-left-color: #c9622b; }
+.sheet.formation .legend b { display: inline-block; min-width: 1.4em; }
 .sheet.formation svg { display: block; margin: 0 auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; touch-action: none; user-select: none; }
 .sheet.formation svg pattern circle { fill: #c9ced8; }
 .sheet.formation .free { fill: none; stroke: #dde1e8; stroke-width: .6; }
@@ -1165,16 +1165,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.formation .model.theirs.rear { fill: #e0a583; }
 .sheet.formation .model.mine.alone { fill: #1f3f94; }
 .sheet.formation .model.theirs.alone { fill: #8a3f14; }
-.sheet.formation .model.hero { fill: var(--fg); }
 .sheet.formation .badge { fill: #fff; }
 .sheet.formation text { text-anchor: middle; font-weight: 700; pointer-events: none; }
-.sheet.formation text.name { fill: #fff; }
-.sheet.formation text.aim { fill: var(--fg); }
+.sheet.formation text.mark { fill: var(--fg); }
 .sheet.formation text.more { fill: var(--fg); }
 .sheet.formation .touch { fill: transparent; cursor: pointer; }
-.sheet.formation .strikers { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .8rem; }
-.sheet.formation .strikers li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0 .3rem .4rem; margin: 2px 0; border-left: 4px solid var(--accent); }
-.sheet.formation .strikers li.theirs { border-left-color: #c9622b; }
 .sheet.melee .expand { padding: 0; min-height: 2rem; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .sheet.melee .expand span { display: inline-block; margin-left: .3rem; color: var(--accent); font-size: 1rem; }
 .sheet.melee .breaktest { display: flex; gap: .8rem; align-items: center; margin: .7rem 0; padding: .6rem .8rem; border-radius: 12px; color: #fff; }

@@ -16,9 +16,15 @@ public static partial class MeleeSimulation
         Body.Touch(sides[1], sides[0]);
 
         var marks = new Dictionary<Body, string>();
+        var ownMarks = new Dictionary<Pool, string>();
         var letter = 'A';
         foreach (var body in sides.SelectMany(side => side))
-            marks[body] = body.Alone ? (letter++).ToString() : "U";
+        {
+            if (body.RankAndFile is not null) marks[body] = (letter++).ToString();
+            foreach (var c in body.Characters)
+                ownMarks[c] = (letter++).ToString();
+            if (body.RankAndFile is null) marks[body] = ownMarks[body.Characters.First()];
+        }
 
         var pieces = new List<FieldPiece>();
         var models = new List<FieldModel>();
@@ -67,11 +73,11 @@ public static partial class MeleeSimulation
                     pieces.Add(new FieldPiece(rf.Source, own, body.Alone ? FieldKind.Alone : FieldKind.Unit, body.Left,
                         columns * wide, wide, deep, columns, ranks, 0, marks[body], struck));
                     foreach (var c in body.Characters)
-                        Add(c, c.InFormation ? FieldKind.InUnit : FieldKind.Beside, "H", 0);
+                        Add(c, c.InFormation ? FieldKind.InUnit : FieldKind.Beside, ownMarks[c], 0);
                 }
                 else
                     foreach (var c in body.Characters)
-                        Add(c, FieldKind.Alone, marks[body], struck);
+                        Add(c, FieldKind.Alone, ownMarks[c], struck);
 
                 void Add(Pool pool, FieldKind kind, string mark, int hit)
                 {

@@ -1050,6 +1050,15 @@ public class MeleeTests
     }
 
     [Fact]
+    public void EveryPieceOfBothSidesHasItsOwnLetter()
+    {
+        var side = Side("A", false, new SideUnit(Unit("Blocks", 10, baseSize: "20×20")),
+            new SideUnit(Unit("Boss", 1, character: true, baseSize: "20×20")));
+        var plan = MeleeSimulation.Field(side, side);
+        Assert.Equal(["A", "B", "C", "D"], plan.Pieces.Select(p => p.Mark).Order());
+    }
+
+    [Fact]
     public void ATapEndsTheUnitThere()
     {
         var plan = MeleeSimulation.Field(Wall(), Wall());
@@ -1066,8 +1075,8 @@ public class MeleeTests
         var side = Side("A", false, new SideUnit(Unit("Blocks", 5)),
             new SideUnit(Unit("Beast", 1, hp: 6, baseSize: "50×50", rules: "Solitary")));
         var plan = MeleeSimulation.Field(side, Side("B", false, new SideUnit(Unit("Few", 9), Width: 3)));
-        Assert.True(plan.Pieces.Single(p => p.Mine && p.Kind == FieldKind.Alone).Strikers
-                    + plan.Models.Count(m => !m.Mine && m.Aim == "A") > 0
+        var beast = plan.Pieces.Single(p => p.Mine && p.Kind == FieldKind.Alone);
+        Assert.True(beast.Strikers + plan.Models.Count(m => !m.Mine && m.Aim == beast.Mark) > 0
                     || plan.Models.Any(m => m.Mine && m.Kind == FieldKind.Alone && m.Aim.Length > 0));
     }
 }

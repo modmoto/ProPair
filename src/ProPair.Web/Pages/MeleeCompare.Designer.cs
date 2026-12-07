@@ -239,12 +239,6 @@ namespace ProPair.Web.Texts {
             }
         }
         
-        internal static string StrikeArg0 {
-            get {
-                return ResourceManager.GetString("StrikeArg0", resourceCulture);
-            }
-        }
-        
         internal static string TheyBreak {
             get {
                 return ResourceManager.GetString("TheyBreak", resourceCulture);

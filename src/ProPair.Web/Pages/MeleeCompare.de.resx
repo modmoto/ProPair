@@ -50,7 +50,6 @@
   <data name="SpreadDraw" xml:space="preserve"><value>Remis</value></data>
   <data name="SpreadLoss" xml:space="preserve"><value>Niederlage</value></data>
   <data name="Auto" xml:space="preserve"><value>Auto</value></data>
-  <data name="StrikeArg0" xml:space="preserve"><value>{0} schlagen drauf</value></data>
   <data name="MoreRanksArg0" xml:space="preserve">
     <value>Glieder +{0}</value>
   </data>

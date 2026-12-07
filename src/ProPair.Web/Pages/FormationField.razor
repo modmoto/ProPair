@@ -10,10 +10,7 @@
         <button class="x" aria-label="@Texts.MeleeCompare.Close" @onclick="OnClose">✕</button>
     </header>
 
-    @foreach (var piece in _plan.Pieces.Where(p => !p.Mine && p.Kind == FieldKind.Unit))
-    {
-        <p class="side theirs">@piece.Unit.Name · @piece.Columns × @piece.Ranks</p>
-    }
+    @Legend(false)
 
     <svg @ref="_svg" style="width: min(100%, @N(60 * _wide / (_above + _below))vh)" viewBox="@N(_left) @N(-_above) @N(_wide) @N(_above + _below)" role="img" aria-label="@Texts.MeleeCompare.Formation">
         <defs>
@@ -38,39 +35,23 @@
         {
             var y = Top(model.Mine, model.Y, model.Length);
             <rect class="@Look(model)" x="@N(model.X + .6)" y="@N(y + .6)" width="@N(model.Width - 1.2)" height="@N(model.Length - 1.2)" rx="2" />
-            @if (Letter(model) is { Length: > 0 } letter)
-            {
-                <circle class="badge" cx="@N(model.X + model.Width / 2.0)" cy="@N(y + model.Length / 2.0)" r="@N(_font * .75)" />
-                @Text(model.X + model.Width / 2.0, y + model.Length / 2.0, letter, "aim")
-            }
         }
         @foreach (var piece in _plan.Pieces.Where(p => p.Kind == FieldKind.Unit && p.Ranks > MostRanks))
         {
             @Text(piece.X + piece.Width / 2.0, Top(piece.Mine, MostRanks * piece.BaseLength, (int)MoreHeight),
                 string.Format(Texts.MeleeCompare.MoreRanksArg0, piece.Ranks - MostRanks), "more", MoreHeight / 2)
         }
-        @foreach (var piece in _plan.Pieces.Where(p => p.Kind != FieldKind.Unit && !Badged(p)))
+        @foreach (var piece in _plan.Pieces)
         {
-            @Text(piece.X + piece.Width / 2.0, Top(piece.Mine, 0, piece.BaseLength) + piece.BaseLength / 2.0, piece.Mark, "name")
+            var (x, y) = Middle(piece);
+            <circle class="badge" cx="@N(x)" cy="@N(y)" r="@N(_font * .75)" />
+            @Text(x, y, piece.Mark, "mark")
         }
         <rect class="touch" x="@N(_left)" y="@N(-_above)" width="@N(_wide)" height="@N(_above + _below)"
               @onpointerdown="Down" @onpointermove="Move" @onpointerup="Up" @onpointercancel="Cancel" />
     </svg>
 
-    @foreach (var piece in _plan.Pieces.Where(p => p.Mine && p.Kind == FieldKind.Unit))
-    {
-        <p class="side mine">@piece.Unit.Name · @piece.Columns × @piece.Ranks</p>
-    }
-
-    <ul class="strikers">
-        @foreach (var piece in _plan.Pieces.Where(p => p.Kind is FieldKind.Alone or FieldKind.Unit && Several(p.Mine)))
-        {
-            <li class="@(piece.Mine ? "mine" : "theirs")">
-                <b>@piece.Mark · @piece.Unit.Name</b>
-                <span>@string.Format(Texts.MeleeCompare.StrikeArg0, piece.Strikers)</span>
-            </li>
-        }
-    </ul>
+    @Legend(true)
 </section>
 
 @code {
@@ -125,13 +106,22 @@
 
     private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private bool Several(bool mine) => _plan.Pieces.Count(p => p.Mine == mine && p.Kind is FieldKind.Alone or FieldKind.Unit) > 1
-                                       || _plan.Pieces.Any(p => p.Mine == mine && p.Kind == FieldKind.Alone);
+    private (double X, double Y) Middle(FieldPiece piece)
+    {
+        var (x, depth) = (piece.X + piece.Width / 2.0, Math.Min(piece.Ranks, MostRanks) * piece.BaseLength / 2.0);
+        var model = _plan.Models
+            .Where(m => m.Mine == piece.Mine && ReferenceEquals(m.Unit, piece.Unit) && Shown(m)
+                        && m.X >= piece.X && m.X < piece.X + piece.Width)
+            .MinBy(m => Math.Abs(m.X + m.Width / 2.0 - x) + Math.Abs(m.Y + m.Length / 2.0 - depth))!;
+        return (model.X + model.Width / 2.0, Top(model.Mine, model.Y, model.Length) + model.Length / 2.0);
+    }
 
-    private string Letter(FieldModel model) => model.Kind != FieldKind.Alone && model.Aim.Length > 0 && Several(!model.Mine) ? model.Aim : "";
-
-    private bool Badged(FieldPiece piece) =>
-        _plan.Models.Any(m => m.Mine == piece.Mine && ReferenceEquals(m.Unit, piece.Unit) && Letter(m).Length > 0);
+    private RenderFragment Legend(bool mine) => @<ul class="legend @(mine ? "mine" : "theirs")">
+        @foreach (var piece in _plan.Pieces.Where(p => p.Mine == mine).OrderBy(p => p.Mark))
+        {
+            <li><b>@piece.Mark</b> @piece.Unit.Name@(piece.Kind == FieldKind.Unit ? $" · {piece.Columns} × {piece.Ranks}" : "")</li>
+        }
+    </ul>;
 
     private string Look(FieldModel model)
     {
@@ -139,7 +129,7 @@
         if (model.Kind == FieldKind.Alone && _plan.Pieces.Any(p => ReferenceEquals(p.Unit, model.Unit) && p.Mine == model.Mine && p.Kind == FieldKind.Alone && p.Columns == 1))
             return $"model {side} {(model.Strikes ? "alone" : "rear")}";
         if (!model.Strikes) return $"model {side} rear";
-        return model.Kind is FieldKind.InUnit or FieldKind.Beside ? "model hero" : $"model {side}";
+        return model.Kind is FieldKind.InUnit or FieldKind.Beside ? $"model {side} alone" : $"model {side}";
     }
 
     private RenderFragment Text(double x, double y, string text, string look, double? middle = null) => builder =>
