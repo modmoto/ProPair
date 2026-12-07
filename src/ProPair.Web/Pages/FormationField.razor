@@ -16,7 +16,7 @@
         <p class="side theirs">@piece.Unit.Name · @piece.Columns × @piece.Ranks</p>
     }
 
-    <svg @ref="_svg" viewBox="@N(_left) @N(-_above) @N(_wide) @N(_above + _below)" role="img" aria-label="@Texts.MeleeCompare.Formation">
+    <svg @ref="_svg" style="width: min(100%, @N(60 * _wide / (_above + _below))vh)" viewBox="@N(_left) @N(-_above) @N(_wide) @N(_above + _below)" role="img" aria-label="@Texts.MeleeCompare.Formation">
         <defs>
             <pattern id="raster" width="@MeleeField.Step" height="@MeleeField.Step" patternUnits="userSpaceOnUse">
                 <circle cx="0" cy="0" r=".5" />
@@ -25,17 +25,17 @@
         <rect class="dots" x="@N(_left)" y="@N(-_above)" width="@N(_wide)" height="@N(_above + _below)" fill="url(#raster)" />
         @foreach (var piece in _plan.Pieces.Where(p => p.Kind == FieldKind.Unit))
         {
-            var first = piece.X - (int)Math.Ceiling((piece.X - _left) / piece.BaseWidth) * piece.BaseWidth;
+            var first = piece.X - (int)Math.Floor((piece.X - _left) / piece.BaseWidth) * piece.BaseWidth;
             for (var row = 0; row < Rows(piece); row++)
             {
-                for (var x = first; x < _left + _wide; x += piece.BaseWidth)
+                for (var x = first; x + piece.BaseWidth <= _left + _wide; x += piece.BaseWidth)
                 {
                     <rect class="free" x="@N(x + .5)" y="@N(Top(piece.Mine, row * piece.BaseLength, piece.BaseLength) + .5)"
                           width="@N(piece.BaseWidth - 1)" height="@N(piece.BaseLength - 1)" rx="2" />
                 }
             }
         }
-        @foreach (var model in _plan.Models)
+        @foreach (var model in _plan.Models.Where(Shown))
         {
             var y = Top(model.Mine, model.Y, model.Length);
             <rect class="@Look(model)" x="@N(model.X + .6)" y="@N(y + .6)" width="@N(model.Width - 1.2)" height="@N(model.Length - 1.2)" rx="2" />
@@ -44,6 +44,11 @@
                 <circle class="badge" cx="@N(model.X + model.Width / 2.0)" cy="@N(y + model.Length / 2.0)" r="@N(_font * .75)" />
                 @Text(model.X + model.Width / 2.0, y + model.Length / 2.0, letter, "aim")
             }
+        }
+        @foreach (var piece in _plan.Pieces.Where(p => p.Kind == FieldKind.Unit && p.Ranks > MostRanks))
+        {
+            @Text(piece.X + piece.Width / 2.0, Top(piece.Mine, MostRanks * piece.BaseLength, (int)MoreHeight),
+                string.Format(Texts.MeleeCompare.MoreRanksArg0, piece.Ranks - MostRanks), "more", MoreHeight / 2)
         }
         @foreach (var piece in _plan.Pieces.Where(p => p.Kind != FieldKind.Unit && !Badged(p)))
         {
@@ -81,6 +86,8 @@
         public bool Moved { get; set; }
     }
 
+    private const int MostRanks = 5;
+
     private ElementReference _svg;
     private MeleeSide _mine = null!;
     private MeleeSide _theirs = null!;
@@ -98,17 +105,22 @@
 
     private void Frame()
     {
-        var margin = 2 * _plan.Pieces.Max(p => p.BaseWidth);
-        var reach = Math.Max(110, _plan.Pieces.Max(p => Math.Max(Math.Abs(p.X), Math.Abs(p.X + p.Width))) + margin);
-        (_left, _wide) = (-reach, 2 * reach);
-        double Depth(bool mine) => _plan.Models.Where(m => m.Mine == mine).Select(m => (double)(m.Y + m.Length))
-            .Concat(_plan.Pieces.Where(p => p.Mine == mine && p.Kind == FieldKind.Unit).Select(p => (double)Rows(p) * p.BaseLength))
+        var units = _plan.Pieces.Where(p => p.Kind == FieldKind.Unit).DefaultIfEmpty(_plan.Pieces[0]);
+        var margin = units.Max(p => p.BaseWidth);
+        _left = _plan.Pieces.Min(p => p.X) - margin;
+        _wide = _plan.Pieces.Max(p => p.X + p.Width) + margin - _left;
+        _font = Math.Clamp(_wide / 315 * 12, 8, 12);
+        double Depth(bool mine) => _plan.Models.Where(m => m.Mine == mine && Shown(m)).Select(m => (double)(m.Y + m.Length))
+            .Concat(_plan.Pieces.Where(p => p.Mine == mine && p.Kind == FieldKind.Unit).Select(p => Rows(p) * p.BaseLength + (p.Ranks > MostRanks ? MoreHeight : 0)))
             .DefaultIfEmpty(40).Max() + 4;
         (_above, _below) = (Depth(false), Depth(true));
-        _font = _wide / 315 * 12;
     }
 
-    private static int Rows(FieldPiece unit) => Math.Max(3, unit.Ranks + 1);
+    private static int Rows(FieldPiece unit) => Math.Clamp(unit.Ranks, 2, MostRanks);
+
+    private static bool Shown(FieldModel model) => model.Y < MostRanks * model.Length;
+
+    private double MoreHeight => _font * 2;
 
     private static double Top(bool mine, int depth, int length) => mine ? depth : -(depth + length);
 
@@ -131,12 +143,12 @@
         return $"model {side} {(model.Y > 0 ? "rear" : model.Aim.Length == 0 ? "idle" : "")}";
     }
 
-    private RenderFragment Text(double x, double y, string text, string look) => builder =>
+    private RenderFragment Text(double x, double y, string text, string look, double? middle = null) => builder =>
     {
         builder.OpenElement(0, "text");
         builder.AddAttribute(1, "class", look);
         builder.AddAttribute(2, "x", N(x));
-        builder.AddAttribute(3, "y", N(y + _font * .35));
+        builder.AddAttribute(3, "y", N(y + (middle ?? 0) + _font * .35));
         builder.AddAttribute(4, "font-size", N(_font));
         builder.AddContent(5, text);
         builder.CloseElement();

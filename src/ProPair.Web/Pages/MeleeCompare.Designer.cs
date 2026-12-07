@@ -239,6 +239,12 @@ namespace ProPair.Web.Texts {
             }
         }
         
+        internal static string MoreRanksArg0 {
+            get {
+                return ResourceManager.GetString("MoreRanksArg0", resourceCulture);
+            }
+        }
+        
         internal static string StrikeArg0 {
             get {
                 return ResourceManager.GetString("StrikeArg0", resourceCulture);

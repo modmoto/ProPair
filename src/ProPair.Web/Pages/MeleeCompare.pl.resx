@@ -52,4 +52,7 @@
   <data name="Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="FormationHint" xml:space="preserve"><value>Dotknij wolnego pola, aby poszerzyć oddział, jego modelu, aby go zwęzić. Przeciągnij, aby przesunąć.</value></data>
   <data name="StrikeArg0" xml:space="preserve"><value>atakuje {0}</value></data>
+  <data name="MoreRanksArg0" xml:space="preserve">
+    <value>Szeregi +{0}</value>
+  </data>
 </root>

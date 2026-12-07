@@ -52,4 +52,7 @@
   <data name="Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="FormationHint" xml:space="preserve"><value>Freies Feld antippen: Einheit breiter. Eigenes Modell antippen: schmaler. Ziehen: verschieben.</value></data>
   <data name="StrikeArg0" xml:space="preserve"><value>{0} schlagen drauf</value></data>
+  <data name="MoreRanksArg0" xml:space="preserve">
+    <value>Glieder +{0}</value>
+  </data>
 </root>

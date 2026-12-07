@@ -52,4 +52,7 @@
   <data name="Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="FormationHint" xml:space="preserve"><value>Touchez une case libre pour élargir l’unité, une de ses figurines pour la rétrécir. Glissez pour déplacer.</value></data>
   <data name="StrikeArg0" xml:space="preserve"><value>{0} le frappent</value></data>
+  <data name="MoreRanksArg0" xml:space="preserve">
+    <value>Rangs +{0}</value>
+  </data>
 </root>

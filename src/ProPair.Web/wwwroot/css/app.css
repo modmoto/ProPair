@@ -1155,7 +1155,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.formation .side { margin: .3rem 0; font-size: .8rem; font-weight: 700; }
 .sheet.formation .side.mine { color: var(--accent); }
 .sheet.formation .side.theirs { color: #c9622b; }
-.sheet.formation svg { display: block; width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; touch-action: none; user-select: none; }
+.sheet.formation svg { display: block; margin: 0 auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; touch-action: none; user-select: none; }
 .sheet.formation svg pattern circle { fill: #c9ced8; }
 .sheet.formation .free { fill: none; stroke: #dde1e8; stroke-width: .6; }
 .sheet.formation .model.mine { fill: var(--accent); }
@@ -1171,6 +1171,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.formation text { text-anchor: middle; font-weight: 700; pointer-events: none; }
 .sheet.formation text.name { fill: #fff; }
 .sheet.formation text.aim { fill: var(--fg); }
+.sheet.formation text.more { fill: var(--fg); }
 .sheet.formation .touch { fill: transparent; cursor: pointer; }
 .sheet.formation .strikers { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .8rem; }
 .sheet.formation .strikers li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0 .3rem .4rem; margin: 2px 0; border-left: 4px solid var(--accent); }
