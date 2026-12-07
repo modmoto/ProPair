@@ -138,6 +138,7 @@ public sealed class UserDoc : IVersionedDocument
     public string Subject { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public Guid? PinnedTournamentId { get; set; }
+    public string? NewRecruitName { get; set; }
     public List<PlayerLinkDoc> PlayerLinks { get; set; } = [];
 }
 

@@ -70,6 +70,15 @@ public sealed class SetMyPlayer(
     }
 }
 
+public sealed class SetNewRecruitName(IUserRepository users)
+{
+    public async Task ExecuteAsync(User user, string? name, CancellationToken ct = default)
+    {
+        user.PlayAs(name);
+        await users.SaveAsync(user, ct);
+    }
+}
+
 /// <summary>Takes a team out of the user's profile.</summary>
 public sealed class LeaveTeam(IPreparationRepository preparations, IUserRepository users)
 {

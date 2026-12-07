@@ -26,6 +26,9 @@ public sealed class User : AggregateRoot<UserId>
     /// <summary>Shown to team mates and written as the author of ratings, notes and marks. Never an e-mail address.</summary>
     public string DisplayName { get; private set; }
 
+    /// <summary>The name the user plays under on New Recruit; null: the display name.</summary>
+    public string? NewRecruitName { get; private set; }
+
     /// <summary>The tournament shown on top of the start page; null: the most urgent one.</summary>
     public TournamentId? PinnedTournamentId { get; private set; }
 
@@ -33,11 +36,12 @@ public sealed class User : AggregateRoot<UserId>
     public IReadOnlyDictionary<PreparationId, string> PlayerLinks => _playerLinks;
 
     public User(UserId id, string subject, string displayName, TournamentId? pinnedTournamentId = null,
-        IDictionary<PreparationId, string>? playerLinks = null) : base(id)
+        IDictionary<PreparationId, string>? playerLinks = null, string? newRecruitName = null) : base(id)
     {
         Subject = subject;
         DisplayName = displayName;
         PinnedTournamentId = pinnedTournamentId;
+        NewRecruitName = newRecruitName;
         _playerLinks = new Dictionary<PreparationId, string>(playerLinks ?? new Dictionary<PreparationId, string>());
     }
 
@@ -54,6 +58,13 @@ public sealed class User : AggregateRoot<UserId>
         if (clean == DisplayName) return false;
         DisplayName = clean;
         return true;
+    }
+
+    public void PlayAs(string? newRecruitName)
+    {
+        var clean = newRecruitName?.Trim() ?? "";
+        if (clean.Length > MaxNameLength) throw new DomainException($"A name has at most {MaxNameLength} characters.");
+        NewRecruitName = clean.Length > 0 ? clean : null;
     }
 
     public void Pin(TournamentId? tournament) => PinnedTournamentId = tournament;
@@ -73,7 +84,8 @@ public sealed class User : AggregateRoot<UserId>
 
     public void UnlinkPlayer(PreparationId preparation) => _playerLinks.Remove(preparation);
 
-    /// <summary>The linked player; without a link the one whose name matches ours, if that is unambiguous.</summary>
+    /// <summary>The linked player; without a link the one whose name matches ours, if that is unambiguous.
+    /// A New Recruit name has to match completely.</summary>
     public Player? PlayerIn(PreparationId preparation, Participant own)
     {
         if (IsNonPlaying(preparation)) return null;
@@ -82,11 +94,11 @@ public sealed class User : AggregateRoot<UserId>
             players.FirstOrDefault(p => Same(p.Name, name)) is { } linked)
             return linked;
 
-        var exact = players.Where(p => Same(p.Name, DisplayName)).ToList();
+        var exact = players.Where(p => Same(p.Name, NewRecruitName ?? DisplayName)).ToList();
         if (exact.Count == 1) return exact[0];
 
         // identity providers often only give a first name; "Unnamed" matches nobody
-        if (DisplayName == NoName) return null;
+        if (NewRecruitName is not null || DisplayName == NoName) return null;
         var first = players.Where(p => Same(FirstWord(p.Name), FirstWord(DisplayName))).ToList();
         return first.Count == 1 ? first[0] : null;
     }

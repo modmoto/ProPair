@@ -33,4 +33,7 @@
   <data name="NoConnectionYourProfileNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – il profilo richiede la rete.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
   <data name="AdminOfTheTeam" xml:space="preserve"><value>admin</value></data>
+  <data name="NameOnNewRecruit" xml:space="preserve"><value>Il tuo nome su New Recruit</value></data>
+  <data name="Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="MarksYouInYourTeams" xml:space="preserve"><value>Serve a riconoscerti nelle tue squadre. Se vuoto, vale il nome dell’account.</value></data>
 </root>

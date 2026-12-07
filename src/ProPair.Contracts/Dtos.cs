@@ -183,7 +183,10 @@ public sealed record MyTeamDto(
     string TeamName, string TeamSlug, string Role, string? PlayerName, bool CanLeave,
     Guid TournamentId = default, bool IsPinned = false, bool NotPlaying = false);
 
-public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams);
+public sealed record MeDto(string DisplayName, IReadOnlyList<MyTeamDto> Teams, string? NewRecruitName = null);
+
+/// <summary>Null or empty: the display name again.</summary>
+public sealed record SetNewRecruitNameRequest(string? Name);
 
 /// <summary>"That's me": the roster player the signed-in user is, or nobody who plays; neither removes the answer.</summary>
 public sealed record SetMyPlayerRequest(Guid? PlayerId, bool NotPlaying = false);

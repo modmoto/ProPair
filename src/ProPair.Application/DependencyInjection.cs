@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<RemoveMember>();
         services.AddScoped<GetStartPage>();
         services.AddScoped<PinTournament>();
+        services.AddScoped<SetNewRecruitName>();
         services.AddScoped<RequestUpcomingSync>();
         services.AddScoped<RequestDatabaseReset>();
         services.AddScoped<ResetDatabase>();

@@ -27,6 +27,15 @@ else
         </div>
     </div>
 
+    <form class="nr-name" @onsubmit="SaveNameAsync">
+        <label class="field">
+            @Texts.Me.NameOnNewRecruit
+            <input @bind="_name" @bind:event="oninput" maxlength="60" placeholder="@_me.DisplayName" autocomplete="off" />
+        </label>
+        <button class="btn" type="submit" disabled="@(_busy || (_name ?? "").Trim() == (_me.NewRecruitName ?? ""))">@Texts.Me.Save</button>
+    </form>
+    <p class="subtle">@Texts.Me.MarksYouInYourTeams</p>
+
     <h2>@Texts.Me.PracticePairing</h2>
     <div class="practice-list">
         <a class="practice-row" href="@Routes.RandomPractice">
@@ -122,6 +131,7 @@ else
     private bool _busy;
     private Guid? _leaving;
     private string? _error;
+    private string? _name;
 
     protected override async Task OnInitializedAsync()
     {
@@ -139,6 +149,7 @@ else
         try
         {
             _me = await Api.GetMeAsync();
+            _name = _me.NewRecruitName;
             _practice = await Api.GetPracticeMatricesAsync();
         }
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }
@@ -153,6 +164,20 @@ else
         try
         {
             await Api.PinTournamentAsync(team.IsPinned ? null : team.TournamentId);
+            await LoadAsync();
+        }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Me.NoConnection; }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveNameAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Api.SetNewRecruitNameAsync(_name);
             await LoadAsync();
         }
         catch (ApiException e) { _error = e.Message; }

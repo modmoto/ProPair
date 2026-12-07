@@ -93,7 +93,7 @@ internal static class Mapping
     public static UserDoc ToDoc(User u) => new()
     {
         Id = u.Id.Value, Version = u.Version, Subject = u.Subject, DisplayName = u.DisplayName,
-        PinnedTournamentId = u.PinnedTournamentId?.Value,
+        PinnedTournamentId = u.PinnedTournamentId?.Value, NewRecruitName = u.NewRecruitName,
         PlayerLinks = u.PlayerLinks
             .Select(l => new PlayerLinkDoc { PreparationId = l.Key.Value, PlayerName = l.Value }).ToList(),
     };
@@ -101,7 +101,7 @@ internal static class Mapping
     public static User ToDomain(UserDoc d) => WithVersion(new User(
         new UserId(d.Id), d.Subject, d.DisplayName,
         d.PinnedTournamentId is { } pinned ? new TournamentId(pinned) : null,
-        d.PlayerLinks.ToDictionary(l => new PreparationId(l.PreparationId), l => l.PlayerName)), d.Version);
+        d.PlayerLinks.ToDictionary(l => new PreparationId(l.PreparationId), l => l.PlayerName), d.NewRecruitName), d.Version);
 
     public static MatrixDoc ToDoc(Matrix m) => new()
     {

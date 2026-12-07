@@ -89,7 +89,7 @@ internal static class DtoMapping
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
             t.Tournament.StartDate, t.Tournament.EndDate, t.Own.Name, t.Own.Slug,
             Role(t.Access), t.Player?.Name, t.CanLeave, t.Tournament.Id.Value, t.IsPinned, t.NonPlaying))
-        .ToList());
+        .ToList(), user.NewRecruitName);
 
     public static StartDto ToDto(this StartPage page) => new(page.HasTeams, page.Featured?.ToDto(),
         page.ToDos.Select(t => new ToDoDto(t.ToDo.Kind.ToString().ToLowerInvariant(), t.Tournament.Name,

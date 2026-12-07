@@ -33,6 +33,9 @@ public sealed class ProPairApi(HttpClient http)
 
     public async Task<StartDto> GetStartAsync() => await ReadAsync<StartDto>(await http.GetAsync("api/me/start"));
 
+    public async Task SetNewRecruitNameAsync(string? name) =>
+        await EnsureAsync(await http.PutAsJsonAsync("api/me/new-recruit-name", new SetNewRecruitNameRequest(name)));
+
     public async Task PinTournamentAsync(Guid? tournamentId) =>
         await EnsureAsync(await http.PutAsJsonAsync("api/me/pinned", new PinTournamentRequest(tournamentId)));
 

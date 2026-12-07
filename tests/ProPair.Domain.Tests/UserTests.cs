@@ -61,4 +61,19 @@ public class UserTests
         user.LinkPlayer(Prep, team, team.Roster[1].Id);
         Assert.False(user.IsNonPlaying(Prep));
     }
+
+    [Fact]
+    public void A_new_recruit_name_replaces_the_display_name_and_has_to_match_completely()
+    {
+        var team = Team("Florian C.", "Dana");
+        var user = User.Register("s", "Dana");
+
+        user.PlayAs("  florian c. ");
+        Assert.Equal("Florian C.", user.PlayerIn(Prep, team)!.Name);
+        user.PlayAs("Florian");
+        Assert.Null(user.PlayerIn(Prep, team));
+        user.PlayAs(" ");
+        Assert.Equal("Dana", user.PlayerIn(Prep, team)!.Name);
+        Assert.Throws<DomainException>(() => user.PlayAs(new string('x', User.MaxNameLength + 1)));
+    }
 }

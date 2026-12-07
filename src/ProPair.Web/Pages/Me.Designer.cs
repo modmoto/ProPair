@@ -96,6 +96,33 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your name on New Recruit.
+        /// </summary>
+        internal static string NameOnNewRecruit {
+            get {
+                return ResourceManager.GetString("NameOnNewRecruit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        internal static string Save {
+            get {
+                return ResourceManager.GetString("Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marks you in your teams. Left empty, your account name counts..
+        /// </summary>
+        internal static string MarksYouInYourTeams {
+            get {
+                return ResourceManager.GetString("MarksYouInYourTeams", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Practice pairing.
         /// </summary>
         internal static string PracticePairing {

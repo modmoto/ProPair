@@ -178,6 +178,13 @@ internal static class Endpoints
         me.MapPost("/practice/random", async (PracticeRequest req, Caller caller, PlayPractice uc, CancellationToken ct) =>
             (await uc.RandomAsync(req.Seed, Picks(req), req.Hints, caller.Required.Id, ct)).ToDto());
 
+        me.MapPut("/new-recruit-name",
+            async (SetNewRecruitNameRequest req, Caller caller, SetNewRecruitName uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(caller.Required, req.Name, ct);
+                return Results.NoContent();
+            });
+
         me.MapPut("/pinned", async (PinTournamentRequest req, Caller caller, PinTournament uc, CancellationToken ct) =>
         {
             await uc.ExecuteAsync(caller.Required, req.TournamentId is { } id ? new TournamentId(id) : null, ct);
