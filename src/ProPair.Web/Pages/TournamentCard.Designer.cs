@@ -103,5 +103,17 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoDate", resourceCulture);
             }
         }
+        
+        internal static string Arg0Players {
+            get {
+                return ResourceManager.GetString("Arg0Players", resourceCulture);
+            }
+        }
+        
+        internal static string Single {
+            get {
+                return ResourceManager.GetString("Single", resourceCulture);
+            }
+        }
     }
 }

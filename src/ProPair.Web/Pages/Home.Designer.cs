@@ -256,5 +256,23 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("AcceptTheInvite", resourceCulture);
             }
         }
+        
+        internal static string All {
+            get {
+                return ResourceManager.GetString("All", resourceCulture);
+            }
+        }
+        
+        internal static string TeamEvents {
+            get {
+                return ResourceManager.GetString("TeamEvents", resourceCulture);
+            }
+        }
+        
+        internal static string SingleEvents {
+            get {
+                return ResourceManager.GetString("SingleEvents", resourceCulture);
+            }
+        }
     }
 }

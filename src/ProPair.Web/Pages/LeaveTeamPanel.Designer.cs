@@ -166,5 +166,11 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("YouAreTheOnlyAdmin", resourceCulture);
             }
         }
+        
+        internal static string IfArg0IsNotYou {
+            get {
+                return ResourceManager.GetString("IfArg0IsNotYou", resourceCulture);
+            }
+        }
     }
 }

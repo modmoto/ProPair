@@ -67,6 +67,8 @@ public sealed class FakeTournamentSource : ITournamentSource
             ("Linz Legion", ["ID", "VS", "EoS"]),
             ("Salzburg Sentinels", ["BH", "O&G", "WDG"]),
         ]),
+        Singles("demo-single-2026", "Graz Open 2026 (Demo)", new DateOnly(2026, 12, 12),
+            ["EoS", "VC", "OK", "DE", "SE", "WDG", "UD", "HbE", "DH", "BH", "ID", "KoE"]),
     ];
 
     private static SourceTournament Etc2026()
@@ -84,6 +86,17 @@ public sealed class FakeTournamentSource : ITournamentSource
     private sealed record RecordedTeam(string Name, List<RecordedPlayer> Players);
 
     private sealed record RecordedPlayer(string Name, string Army, string List);
+
+    private static SourceTournament Singles(string id, string name, DateOnly start, string[] armies)
+    {
+        var entries = armies.Select((shortName, i) =>
+        {
+            var player = $"{FirstNames[i * 3 % FirstNames.Length]} {LastInitials[i * 5 % LastInitials.Length]}.";
+            return new SourceTeam(player,
+                [ArmyListTranslator.Translate(player, [FakeLists.For(ArmyByShort[shortName], i)])]);
+        }).ToList();
+        return new SourceTournament(id, name, start, start.AddDays(1), IsTeamTournament: false, ListsVisible: true, entries);
+    }
 
     private static SourceTournament Build(string id, string name, DateOnly start, int size,
         (string Team, string[] Armies)[] teams)

@@ -16,4 +16,5 @@
   <data name="DeleteForEverybody" xml:space="preserve"><value>Eliminar para todos</value></data>
   <data name="ThisDeviceForgetsTheLink" xml:space="preserve"><value>este dispositivo olvida el enlace.</value></data>
   <data name="YouAreTheOnlyAdmin" xml:space="preserve"><value>Eres el único admin. Primero haz admin a otra persona.</value></data>
+  <data name="IfArg0IsNotYou" xml:space="preserve"><value>si {0} no eres tú: se pierden las valoraciones y notas, y los enlaces dejan de funcionar.</value></data>
 </root>

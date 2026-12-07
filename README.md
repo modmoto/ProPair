@@ -76,8 +76,8 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 ## New Recruit sync
 
 - Separate process `ProPair.Adapters.Sync` with Hangfire (jobs in Mongo, prefix `hangfire`). The API only enqueues.
-- Daily at 04:00 UTC: team tournaments "The 9th Age 3rd Edition" (system 736602462) from today to +12 months.
-- Skipped: single tournaments, 2-player teams, closed/past tournaments, leagues (> 4 days).
+- Daily at 04:00 UTC: team and single tournaments "The 9th Age 3rd Edition" (system 736602462) from today to +12 months.
+- Skipped: 2-player teams, closed/past tournaments, leagues (> 4 days).
 - Only players with a list are imported: coaches, judges and NPCs are not imported.
 - Team size 3–8 (most common player count). Missing players/lists → "Dummy"; surplus lists stay out; the UI shows "Incomplete roster".
 - Lists hidden: badge "No lists visible", the last known state stays.
@@ -95,8 +95,8 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 - `POST https://www.newrecruit.eu/api/<endpoint>`, headers `NR-Login` / `NR-Password`, JSON body.
 - `tournaments` `{start, end, id_game_system, page}` → `{tournaments:[{_id,name,start,end,status}], total}`, 50 per
   page. Status 0 pending, 1 open, 2 ongoing, 3 closed. Returns overlapping events (leagues).
-- `tournament` `{id}` → `{_id, name, showlists, type (1 = team), teams:[{name, players:[{name, lists:[text]}]}]}`. No ids
-  for players or teams, no structured list data. `showlists=false` → teams without players.
+- `tournament` `{id}` → `{_id, name, showlists, type (1 = team, 0 = single), teams:[{name, players:[{name, lists:[text]}]}]}`. No ids
+  for players or teams, no structured list data. Single: one entry per player, named like the player. `showlists=false` → teams without players.
 - `reports` `{id_tournament}` → structured lists (`id_book`, `report_list`), only after games have been played (not
   used by the app).
 - Game system: only "The 9th Age 3rd Edition" = 736602462.

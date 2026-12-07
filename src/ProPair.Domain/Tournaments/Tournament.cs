@@ -47,7 +47,8 @@ public sealed class Participant(ParticipantId id, string name, IReadOnlyList<Pla
 }
 
 /// <summary>
-/// A team tournament, usually synced from New Recruit. Rosters may be empty while the organiser keeps the lists hidden.
+/// A team or single tournament, usually synced from New Recruit. In a single tournament every participant is one
+/// player with a roster of one. Rosters may be empty while the organiser keeps the lists hidden.
 /// </summary>
 public sealed class Tournament : AggregateRoot<TournamentId>
 {
@@ -74,7 +75,9 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     public string Name { get; private set; }
     public string GameSystemId { get; }
 
-    /// <summary>Players per team; null while no roster is known.</summary>
+    public bool IsSingle { get; }
+
+    /// <summary>Players per team; null while no roster is known and for single tournaments.</summary>
     public TeamSize? TeamSize { get; private set; }
 
     public DateOnly? StartDate { get; private set; }
@@ -105,8 +108,10 @@ public sealed class Tournament : AggregateRoot<TournamentId>
 
     public Tournament(TournamentId id, string externalId, string name, string gameSystemId, TeamSize? teamSize,
         DateOnly? startDate, IEnumerable<Participant> participants, DateOnly? endDate = null, bool listsVisible = true,
-        DateTimeOffset? lastSyncedAt = null, string slug = "", IEnumerable<string>? previousSlugs = null) : base(id)
+        DateTimeOffset? lastSyncedAt = null, string slug = "", IEnumerable<string>? previousSlugs = null,
+        bool isSingle = false) : base(id)
     {
+        IsSingle = isSingle;
         Slug = slug;
         _previousSlugs = previousSlugs?.ToList() ?? [];
         ExternalId = externalId;
@@ -142,6 +147,9 @@ public sealed class Tournament : AggregateRoot<TournamentId>
 
     public Participant GetParticipant(ParticipantId id) =>
         _participants.FirstOrDefault(p => p.Id == id) ?? throw new DomainException("Unknown participant.");
+
+    /// <summary>The player a preparation of a single tournament is about; null for teams.</summary>
+    public PlayerId? SoloPlayer(Participant own) => IsSingle && own.Roster.Count == 1 ? own.Roster[0].Id : null;
 
     /// <summary>
     /// Sync from the source. Teams are matched by name, players by name within their team.
@@ -200,13 +208,14 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     private TeamSize? NominalSize()
     {
         var largest = _participants.Select(p => p.Roster.Count).DefaultIfEmpty(0).Max();
-        return largest >= Tournaments.TeamSize.Min ? new TeamSize(largest) : null;
+        return !IsSingle && largest >= Tournaments.TeamSize.Min ? new TeamSize(largest) : null;
     }
 
-    private static void EnsureRosterSize(IReadOnlyList<Player> roster)
+    private void EnsureRosterSize(IReadOnlyList<Player> roster)
     {
-        if (roster.Count > Tournaments.TeamSize.Max)
-            throw new DomainException($"A roster can have at most {Tournaments.TeamSize.Max} players, has {roster.Count}.");
+        var max = IsSingle ? 1 : Tournaments.TeamSize.Max;
+        if (roster.Count > max)
+            throw new DomainException($"A roster can have at most {max} players, has {roster.Count}.");
     }
 }
 

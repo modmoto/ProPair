@@ -415,17 +415,9 @@ Tactical DDD after Evans/Vernon:
 
 ### Single tournaments (118)
 
-- Check how New Recruit delivers players and lists of a single tournament.
-- Domain: tournament format team/single; every player is a participant with a roster of one, no dummies.
-- Import and sync single tournaments (many more tournaments and requests).
-- Start a preparation as a player ("That's me"), found by the name on New Recruit (117).
-- Access: the preparation belongs to one player; decide whether it can be shared.
-- Overview: opponents with search, filter (army, unrated) and progress, also for 100+ players.
-- Opponent page instead of the matrix: rating, note, list, marks, melee comparison.
-- Hide pairing, online pairing and practice.
-- Start page, tournament list, profile: mark and filter single tournaments.
-- PDF export for singles with a choice of opponents.
-- Demo single tournament in the fake source, tests, texts in all languages.
+- PDF export for singles (layout, choice of opponents) – not checked yet.
+- Sharing, profile and invite pages still say "team".
+- Decide whether a single preparation should be shareable at all (today it is, like a team one).
 
 ### List analysis
 

@@ -207,6 +207,7 @@ public sealed class HostOnlinePairing(
         CancellationToken ct)
     {
         var matrix = await getMatrix.ExecuteAsync(at, opponent, ct);
+        if (matrix.Tournament.IsSingle) throw new DomainException("Single tournaments have no pairing.");
         if (matrix.Access < AccessLevel.Member) throw ForbiddenException.MembersOnly();
         return (matrix, () => pairings.FindAsync(matrix.Preparation.Id, matrix.Opponent.Id, ct));
     }

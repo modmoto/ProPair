@@ -14,11 +14,11 @@ internal static class DtoMapping
 {
     public static TournamentDto ToDto(this Tournament t) =>
         new(t.Id.Value, t.ExternalId, t.Name, t.TeamSize?.Value, t.StartDate, t.Participants.Select(ToDto).ToList(),
-            t.EndDate, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug, t.IsShowcase);
+            t.EndDate, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug, t.IsShowcase, IsSingle: t.IsSingle);
 
     public static TournamentSummaryDto ToSummaryDto(this Tournament t) =>
         new(t.Id.Value, t.ExternalId, t.Name, t.TeamSize?.Value, t.StartDate, t.EndDate, t.Participants.Count,
-            t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Participants.Count(p => p.IsIncomplete), t.Slug);
+            t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Participants.Count(p => p.IsIncomplete), t.Slug, IsSingle: t.IsSingle);
 
     public static ParticipantDto ToDto(this Participant p) =>
         new(p.Id.Value, p.Name, p.Roster.Select(ToDto).ToList(), p.LeftOut, p.Slug);
@@ -57,12 +57,12 @@ internal static class DtoMapping
         var t = v.Tournament;
         return new(t.Name, t.TeamSize?.Value ?? v.Own.Roster.Count, Role(v.Access),
             v.Own.ToDto(),
-            v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto())).ToList(),
+            v.Opponents.Select(o => new OpponentDto(o.Participant.ToDto(), o.Team.ToDto(), o.Mine?.ToDto(), o.Rating)).ToList(),
             v.Preparation.RatingScale.ToDto(), t.Id.Value, t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Slug,
             v.Caller?.Name, v.Caller?.Player?.Value,
             v.Access == AccessLevel.Admin ? v.Preparation.Members.Count : 0, t.IsShowcase,
             v.Preparation.Id.Value, v.Exit.CanDelete, v.Exit.CanLeave, v.Caller?.NonPlaying ?? false,
-            v.Team.ToDto(), v.Mine?.ToDto());
+            v.Team.ToDto(), v.Mine?.ToDto(), t.IsSingle);
     }
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
@@ -83,7 +83,7 @@ internal static class DtoMapping
                     p.Id.Value, m.LineIndex, m.Color.ToString().ToLowerInvariant(), m.Note, m.Author, m.UpdatedAt)))
                 .ToList(),
             v.Tournament.Slug, v.Caller?.Name, v.Caller?.Player?.Value, v.Tournament.IsShowcase,
-            v.Caller?.NonPlaying ?? false, v.Preparation.Id.Value);
+            v.Caller?.NonPlaying ?? false, v.Preparation.Id.Value, v.Tournament.IsSingle);
 
     public static MeDto ToDto(this IReadOnlyList<MyTeam> teams, User user) => new(user.DisplayName,
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,

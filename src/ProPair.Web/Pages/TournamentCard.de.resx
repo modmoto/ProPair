@@ -9,4 +9,6 @@
   <data name="T1IncompleteRoster" xml:space="preserve"><value>1 unvollständige Aufstellung</value></data>
   <data name="Arg0IncompleteRosters" xml:space="preserve"><value>{0} unvollständige Aufstellungen</value></data>
   <data name="NoDate" xml:space="preserve"><value>kein Datum</value></data>
+  <data name="Arg0Players" xml:space="preserve"><value>{0} Spieler</value></data>
+  <data name="Single" xml:space="preserve"><value>Einzel</value></data>
 </root>

@@ -16,7 +16,7 @@
 @if (_at is not null)
 {
     <MatchHeader @key="(Tour, Team)" At="_at" Opponent="@Opp" View="MatchView.Matrix"
-                 OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id">
+                 OpponentName="@_matrix?.Opponent.Name" TeamId="_matrix?.Own.Id" IsSingle="_matrix?.IsSingle == true">
         <Actions>
             @if (_matrix is { IsDemo: true } && _cells.Count < CellCount)
             {
@@ -52,6 +52,15 @@ else
         <p class="list-changed-hint muted"><i class="list-changed">i</i> @Texts.Matrix.NewListFromNewRecruitRatingsAndNotes</p>
     }
 
+    if (_matrix.IsSingle)
+    {
+        @foreach (var own in _matrix.Own.Players)
+        {
+            <button class="btn" aria-pressed="@(_shown == own ? "true" : "false")" @onclick="() => ShowOwn(own)">@Texts.Matrix.YourList</button>
+        }
+    }
+    else
+    {
     <div class="matrix-wrap settle" @key="_matrix.Opponent.Id">
         <table class="matrix" style="--cols:@_matrix.Opponent.Players.Count">
             <thead>
@@ -101,9 +110,10 @@ else
             </tbody>
         </table>
     </div>
+    }
 
     @* as long as nobody is chosen it asks here too, next to the opponent lists one swipes through *@
-    @if (_meKnown)
+    @if (_meKnown && !_matrix.IsSingle)
     {
         <MePicker Players="_matrix.Own.Players" Selected="_me" NotPlaying="_notPlaying" Required="_matrix.CallerName is null"
                   OnSelect="SelectMeAsync" OnNotPlaying="SelectNotPlayingAsync" />
@@ -124,6 +134,8 @@ else
         var mine = _me is null ? null : LevelAt(_me.Id, opp.Id);
         @* swipe left/right (or the arrows) through the opponent lists *@
         <section class="listview opplists" @ontouchstart="TouchStart" @ontouchend="TouchEnd">
+            @if (!_matrix.IsSingle)
+            {
             <div class="listnav">
                 <button class="btn" aria-label="@Texts.Matrix.PreviousList" disabled="@(players.Count < 2)" @onclick="() => MoveList(-1)">‹</button>
                 <span class="dots">
@@ -139,6 +151,7 @@ else
                 </span>
                 <button class="btn" aria-label="@Texts.Matrix.NextList" disabled="@(players.Count < 2)" @onclick="() => MoveList(1)">›</button>
             </div>
+            }
             <div class="settle" @key="opp.Id">
                 <header class="opphead">
                     <ArmyChip Player="opp" />
@@ -261,6 +274,7 @@ else
         var meId = await Me.GetFollowingAsync(_matrix.Own);
         _notPlaying = _matrix.NotPlaying || (_matrix.MyPlayerId is null && meId == WhoAmI.NotPlaying);
         _me = _notPlaying ? null : _matrix.Own.Players.FirstOrDefault(p => p.Id == (_matrix.MyPlayerId ?? meId));
+        if (_matrix.IsSingle) (_me, _notPlaying) = (_matrix.Own.Players.FirstOrDefault(), false);
         _meKnown = true;
         var current = at with { Tournament = _matrix.TournamentSlug };
         if (!_matrix.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"

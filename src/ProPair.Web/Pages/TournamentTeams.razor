@@ -30,7 +30,8 @@ else
     {
         <p class="muted">@Texts.TournamentTeams.StartingATeamNeedsAnAccount</p>
     }
-    <input class="search" type="search" placeholder="@Texts.TournamentTeams.SearchTeamOrPlayer" aria-label="@Texts.TournamentTeams.SearchTeamOrPlayer"
+    var search = _tournament.IsSingle ? Texts.TournamentTeams.SearchPlayer : Texts.TournamentTeams.SearchTeamOrPlayer;
+    <input class="search" type="search" placeholder="@search" aria-label="@search"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
     <div class="cards">
@@ -42,7 +43,7 @@ else
                     <strong>@p.Name</strong>
                     @if (p.Players.Count == 0)
                     {
-                        <span class="muted">@Texts.TournamentTeams.NoPlayersListsKnownYet</span>
+                        <span class="muted">@(_tournament.IsSingle ? Texts.TournamentTeams.NoListKnownYet : Texts.TournamentTeams.NoPlayersListsKnownYet)</span>
                     }
                     <span class="armies">
                         @foreach (var pl in p.Players)
@@ -50,7 +51,7 @@ else
                             <ArmyChip Player="pl" Title="@pl.ArmyName" />
                         }
                     </span>
-                    @if (hit.PlayerName is not null)
+                    @if (!_tournament.IsSingle && hit.PlayerName is not null)
                     {
                         <span class="muted hit">@Texts.TournamentTeams.Player @hit.PlayerName</span>
                     }
@@ -62,7 +63,7 @@ else
                 }
                 @if (_canPick && _claims?.Team != p.Id)
                 {
-                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => PickAsync(p)">@Texts.TournamentTeams.ThatSUs</button>
+                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => PickAsync(p)">@(_tournament.IsSingle ? Texts.TournamentTeams.ThatSMe : Texts.TournamentTeams.ThatSUs)</button>
                 }
                 @if (_claims is { } c && c.Team == p.Id)
                 {
@@ -88,7 +89,7 @@ else
     </div>
     @if (hits.Count == 0)
     {
-        <p class="muted">@Texts.TournamentTeams.NoTeamOrPlayerFound</p>
+        <p class="muted">@(_tournament.IsSingle ? Texts.TournamentTeams.NoPlayerFound : Texts.TournamentTeams.NoTeamOrPlayerFound)</p>
     }
 }
 

@@ -85,6 +85,7 @@ public sealed class TournamentDoc : IVersionedDocument
     public string Name { get; set; } = "";
     public string GameSystemId { get; set; } = "";
     public int? TeamSize { get; set; }
+    public bool IsSingle { get; set; }
     public DateOnly? StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
     public bool ListsVisible { get; set; }

@@ -106,9 +106,11 @@ public sealed class ListTeamClaims(
 /// <param name="NonPlaying">They said they don't play: coach, NPC.</param>
 public sealed record CallerView(string Name, PlayerId? Player, bool NonPlaying = false)
 {
-    internal static CallerView? Of(PreparationRef at, Preparation preparation, Participant own) =>
+    internal static CallerView? Of(PreparationRef at, Preparation preparation, Tournament tournament, Participant own) =>
         at.Caller is { } user
-            ? new CallerView(user.DisplayName, user.PlayerIn(preparation.Id, own)?.Id, user.IsNonPlaying(preparation.Id))
+            ? new CallerView(user.DisplayName,
+                tournament.SoloPlayer(own) ?? user.PlayerIn(preparation.Id, own)?.Id,
+                !tournament.IsSingle && user.IsNonPlaying(preparation.Id))
             : null;
 }
 
@@ -140,7 +142,9 @@ public sealed record ExitOptions(bool CanDelete, bool CanLeave)
 
 /// <param name="Team">Progress of the whole team against this opponent.</param>
 /// <param name="Mine">Progress of one player's row; null when we don't know who is asking.</param>
-public sealed record OpponentView(Participant Participant, RatingProgress Team, RatingProgress? Mine)
+/// <param name="Rating">Single tournament: the rating level against this player, if rated.</param>
+public sealed record OpponentView(Participant Participant, RatingProgress Team, RatingProgress? Mine,
+    string? Rating = null)
 {
     /// <summary>Done for whoever is asking: their own row, or the whole matrix if we don't know them.</summary>
     public bool IsDone => (Mine ?? Team).IsComplete;
@@ -156,19 +160,23 @@ public sealed class GetPreparation(
         var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
         var ownIds = own.Roster.Select(p => p.Id).ToList();
-        var caller = CallerView.Of(at, preparation, own);
-        PlayerId[]? mine = (caller?.Player ?? me) is { } id && ownIds.Contains(id) ? [id] : null;
+        var caller = CallerView.Of(at, preparation, tournament, own);
+        PlayerId[]? mine = (tournament.SoloPlayer(own) ?? caller?.Player ?? me) is { } id && ownIds.Contains(id) ? [id] : null;
         var rated = (await matrices.ListFollowingAsync(preparation, own, ct))
-            .ToDictionary(m => m.OpponentParticipantId, m => m.Cells.Keys.ToList());
+            .ToDictionary(m => m.OpponentParticipantId, m => m.Cells);
 
         var opponents = tournament.Participants
             .Where(p => p.Id != own.Id)
             .Select(p =>
             {
-                var cells = rated.GetValueOrDefault(p.Id) ?? [];
+                var values = rated.GetValueOrDefault(p.Id);
+                List<CellKey> cells = values?.Keys.ToList() ?? [];
                 var theirs = p.Roster.Select(x => x.Id).ToList();
+                var rating = tournament.SoloPlayer(own) is { } solo && theirs.Count == 1
+                    ? values?.GetValueOrDefault(new CellKey(solo, theirs[0]))
+                    : null;
                 return new OpponentView(p, RatingProgress.Of(cells, ownIds, theirs),
-                    mine is null ? null : RatingProgress.Of(cells, mine, theirs));
+                    mine is null ? null : RatingProgress.Of(cells, mine, theirs), rating);
             })
             .OrderBy(o => o.IsDone) // stable: unfinished first
             .ToList();
@@ -248,7 +256,7 @@ public sealed class GetMatrix(
             if (matrix.SyncPlayers(ownIds, oppIds) || followed) await matrices.SaveAsync(matrix, ct);
         }
 
-        return new MatrixView(preparation, access, tournament, own, them, matrix, CallerView.Of(at, preparation, own));
+        return new MatrixView(preparation, access, tournament, own, them, matrix, CallerView.Of(at, preparation, tournament, own));
     }
 }
 

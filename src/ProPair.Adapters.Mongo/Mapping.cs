@@ -35,7 +35,7 @@ internal static class Mapping
     public static TournamentDoc ToDoc(Tournament t) => new()
     {
         Id = t.Id.Value, Version = t.Version, ExternalId = t.ExternalId, Name = t.Name,
-        GameSystemId = t.GameSystemId, TeamSize = t.TeamSize?.Value, StartDate = t.StartDate,
+        GameSystemId = t.GameSystemId, TeamSize = t.TeamSize?.Value, IsSingle = t.IsSingle, StartDate = t.StartDate,
         EndDate = t.EndDate, ListsVisible = t.ListsVisible, LastSyncedAt = t.LastSyncedAt,
         Slug = t.Slug, PreviousSlugs = t.PreviousSlugs.ToList(),
         Participants = t.Participants.Select(p => new ParticipantDoc
@@ -55,7 +55,7 @@ internal static class Mapping
             p.Roster.Select(r => new Player(new PlayerId(r.Id), r.Name, r.ArmyId, r.ListText, r.ListChangedAt, r.IsDummy,
                 r.FormerIds?.Select(i => new PlayerId(i)).ToList())).ToList(),
             p.LeftOut, p.Slug)),
-        d.EndDate, d.ListsVisible, d.LastSyncedAt, d.Slug, d.PreviousSlugs), d.Version);
+        d.EndDate, d.ListsVisible, d.LastSyncedAt, d.Slug, d.PreviousSlugs, d.IsSingle), d.Version);
 
     public static PreparationDoc ToDoc(Preparation p) => new()
     {

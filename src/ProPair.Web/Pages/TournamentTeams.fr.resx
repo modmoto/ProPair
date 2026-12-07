@@ -26,4 +26,8 @@
   <data name="StartMyOwn" xml:space="preserve"><value>Créer la mienne</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="StartingATeamNeedsAnAccount" xml:space="preserve"><value>Il faut un compte pour créer une équipe.</value></data>
+  <data name="ThatSMe" xml:space="preserve"><value>C'est moi</value></data>
+  <data name="SearchPlayer" xml:space="preserve"><value>Rechercher un joueur</value></data>
+  <data name="NoPlayerFound" xml:space="preserve"><value>Aucun joueur trouvé.</value></data>
+  <data name="NoListKnownYet" xml:space="preserve"><value>Liste pas encore connue</value></data>
 </root>

@@ -329,5 +329,35 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("ThisAlsoHappensEveryMonday", resourceCulture);
             }
         }
+        
+        internal static string AllArmies {
+            get {
+                return ResourceManager.GetString("AllArmies", resourceCulture);
+            }
+        }
+        
+        internal static string UnratedOnly {
+            get {
+                return ResourceManager.GetString("UnratedOnly", resourceCulture);
+            }
+        }
+        
+        internal static string ChangePlayer {
+            get {
+                return ResourceManager.GetString("ChangePlayer", resourceCulture);
+            }
+        }
+        
+        internal static string WrongPlayer {
+            get {
+                return ResourceManager.GetString("WrongPlayer", resourceCulture);
+            }
+        }
+        
+        internal static string NoListKnownYet {
+            get {
+                return ResourceManager.GetString("NoListKnownYet", resourceCulture);
+            }
+        }
     }
 }

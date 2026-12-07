@@ -17,7 +17,7 @@ public class PreparationFlowTests
     public async Task Fake_source_offers_all_demo_tournaments_and_they_import()
     {
         var sources = await new SearchSourceTournaments(_source, new FixedClock()).ExecuteAsync();
-        Assert.Equal(4, sources.Count);
+        Assert.Equal(5, sources.Count);
 
         foreach (var s in sources)
         {

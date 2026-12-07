@@ -7,7 +7,7 @@
         }
     </span>
     <span class="muted">
-        @Dates · @string.Format(Texts.TournamentCard.Arg0Teams, Tournament.TeamCount)@(Tournament.TeamSize is { } n ? $" · {n}v{n}" : "")
+        @Dates · @string.Format(Tournament.IsSingle ? Texts.TournamentCard.Arg0Players : Texts.TournamentCard.Arg0Teams, Tournament.TeamCount)@(Tournament.IsSingle ? $" · {Texts.TournamentCard.Single}" : Tournament.TeamSize is { } n ? $" · {n}v{n}" : "")
     </span>
     @if (!Tournament.ListsVisible)
     {

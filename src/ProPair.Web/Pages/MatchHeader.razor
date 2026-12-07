@@ -16,6 +16,8 @@
         </button>
     </h1>
     @Actions
+    @if (!IsSingle)
+    {
     <nav class="segmented" aria-label="@Texts.MatchHeader.View">
         <a class="@(View == MatchView.Matrix ? "on" : "")" aria-current="@(View == MatchView.Matrix ? "page" : null)"
            href="@Routes.Matrix(At, Opponent)">@Texts.MatchHeader.Matrix</a>
@@ -24,6 +26,7 @@
         <a class="@(View == MatchView.Online ? "on" : "")" aria-current="@(View == MatchView.Online ? "page" : null)"
            href="@Routes.Online(At, Opponent)">@Texts.MatchHeader.Online</a>
     </nav>
+    }
 </header>
 
 @if (_open)
@@ -45,7 +48,10 @@
                 {
                     <a class="@(o.Slug == Opponent ? "on" : "")" href="@LinkTo(o.Slug)" @onclick="() => _open = false">
                         <strong>@o.Name</strong>
-                        <ProgressLabel Team="o.Team" Mine="o.Mine" />
+                        @if (!IsSingle)
+                        {
+                            <ProgressLabel Team="o.Team" Mine="o.Mine" />
+                        }
                     </a>
                 }
             </div>
@@ -66,6 +72,9 @@
 
     /// <summary>Own team, to know who is asking ("who am I" is stored per team).</summary>
     [Parameter] public Guid? TeamId { get; set; }
+
+    /// <summary>Single tournament: there is no pairing.</summary>
+    [Parameter] public bool IsSingle { get; set; }
 
     /// <summary>Extra buttons of the page, left of the view switch.</summary>
     [Parameter] public RenderFragment? Actions { get; set; }

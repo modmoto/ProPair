@@ -16,9 +16,9 @@ public sealed class SearchSourceTournaments(ITournamentSource source, IClock clo
 }
 
 /// <summary>
-/// Copies one team tournament from the source into our database (new or update). The domain decides what an
+/// Copies one tournament from the source into our database (new or update). The domain decides what an
 /// update means: hidden lists keep the last seen rosters, a changed list resets that player.
-/// Returns null for tournaments that are not team tournaments.
+/// Returns null for formats we do not support.
 /// </summary>
 public sealed class ImportTournament(ITournamentSource source, ITournamentRepository tournaments, IClock clock)
 {
@@ -28,7 +28,6 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
         CancellationToken ct = default)
     {
         var data = await source.GetAsync(externalId, ct) ?? throw new NotFoundException($"Tournament {externalId}");
-        if (!data.IsTeamTournament) return null;
         var start = summary?.StartDate ?? data.StartDate;
         var end = summary?.EndDate ?? data.EndDate;
         var lineups = SourceMapping.Lineups(data);
@@ -58,23 +57,25 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
 /// <summary>From what the source delivers to our tournament.</summary>
 internal static class SourceMapping
 {
-    /// <summary>Null when this is not a team tournament we can prepare (2v2 and the like).</summary>
+    /// <summary>Null when this is a team format we cannot prepare (2v2 and the like).</summary>
     public static IReadOnlyList<Lineup>? Lineups(SourceTournament data)
     {
         var registered = data.Teams
             .Select(t => new RegisteredTeam(t.Name, t.Players.Count, t.Players.Where(HasList).Select(ToPlayer).ToList()))
             .ToList();
         // hidden lists: we only learn the team names, the domain keeps the last seen rosters
-        return data.ListsVisible
+        if (!data.ListsVisible) return registered.Select(t => new Lineup(t.Name, [])).ToList();
+        return data.IsTeamTournament
             ? Domain.Tournaments.Lineups.Build(registered)
-            : registered.Select(t => new Lineup(t.Name, [])).ToList();
+            : Domain.Tournaments.Lineups.Singles(registered);
     }
 
     public static Tournament NewTournament(SourceTournament data, IReadOnlyList<Lineup> lineups, DateOnly? start,
         DateOnly? end, DateTimeOffset now) =>
         new(TournamentId.New(), data.ExternalId, data.Name, GameSystem.NinthAge.Id, null, start,
             lineups.Select(l => new Participant(ParticipantId.New(), l.Name, l.Roster, l.LeftOut)),
-            end, data.ListsVisible, now);
+            end, data.ListsVisible, now,
+            isSingle: !data.IsTeamTournament);
 
     /// <summary>Separates players from coaches, judges and NPCs: only players have a list.</summary>
     private static bool HasList(SourcePlayer p) => p.ListText.Length > 0;
@@ -85,7 +86,7 @@ internal static class SourceMapping
 public sealed record SyncReport(int Found, int Synced, int Skipped, IReadOnlyList<string> Failed);
 
 /// <summary>
-/// Pulls team tournaments from the source. Only what is still to come: closed or finished tournaments and leagues
+/// Pulls tournaments from the source. Only what is still to come: closed or finished tournaments and leagues
 /// (running longer than <see cref="MaxEventDays"/> days) are skipped. Requests go one by one.
 /// </summary>
 public sealed class SyncTournaments(ITournamentSource source, ImportTournament import, IClock clock)
@@ -115,7 +116,7 @@ public sealed class SyncTournaments(ITournamentSource source, ImportTournament i
         {
             try
             {
-                if (await import.ExecuteAsync(summary.ExternalId, summary, ct) is null) skipped++; // not a team tournament
+                if (await import.ExecuteAsync(summary.ExternalId, summary, ct) is null) skipped++; // unsupported format
                 else synced++;
             }
             catch (Exception e) when (e is not OperationCanceledException)

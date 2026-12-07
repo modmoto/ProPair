@@ -72,6 +72,14 @@ else
 {
     <input class="search" type="search" placeholder="@Texts.Home.SearchTournament" aria-label="@Texts.Home.SearchTournament"
            @bind="_query" @bind:event="oninput" />
+    @if (_tournaments.Any(t => t.IsSingle))
+    {
+        <nav class="segmented format-filter">
+            <button class="@(_single is null ? "on" : "")" @onclick="() => _single = null">@Texts.Home.All</button>
+            <button class="@(_single == false ? "on" : "")" @onclick="() => _single = false">@Texts.Home.TeamEvents</button>
+            <button class="@(_single == true ? "on" : "")" @onclick="() => _single = true">@Texts.Home.SingleEvents</button>
+        </nav>
+    }
     var upcoming = Filtered(upcoming: true).ToList();
     var past = Filtered(upcoming: false).ToList();
     <div class="cards">
@@ -126,6 +134,7 @@ else
     private bool _firstVisit;
     private bool _busy;
     private string _query = "";
+    private bool? _single;   // null: team and single tournaments
     private string? _error;
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
@@ -199,6 +208,7 @@ else
     {
         var hits = (_tournaments ?? [])
             .Where(t => _query.Length == 0 || t.Name.Contains(_query.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Where(t => _single is null || t.IsSingle == _single)
             .Where(t => ((t.EndDate ?? t.StartDate ?? Today) >= Today) == upcoming);
         return upcoming ? hits.OrderBy(t => t.StartDate) : hits.OrderByDescending(t => t.StartDate);
     }

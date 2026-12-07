@@ -33,6 +33,7 @@ public sealed record PreparationStatus(RatingProgress Team, RatingProgress? Mine
     public static PreparationStatus Of(Tournament tournament, Participant own, PlayerId? me,
         IReadOnlyDictionary<ParticipantId, IReadOnlyCollection<CellKey>> rated, bool plays = true)
     {
+        me = tournament.SoloPlayer(own) ?? me;
         var ownIds = own.Roster.Select(p => p.Id).ToList();
         var opponents = tournament.Participants.Where(p => p.Id != own.Id && p.Roster.Count > 0).ToList();
         if (ownIds.Count == 0 || opponents.Count == 0)

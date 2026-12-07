@@ -8,7 +8,8 @@ public sealed record SourceTournamentDto(string ExternalId, string Name, DateOnl
 /// <summary>Tournament in our database (synced from New Recruit or a demo).</summary>
 public sealed record TournamentSummaryDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, DateOnly? EndDate, int TeamCount,
-    bool ListsVisible, DateTimeOffset? LastSyncedAt, bool IsDemo, int IncompleteTeams = 0, string Slug = "");
+    bool ListsVisible, DateTimeOffset? LastSyncedAt, bool IsDemo, int IncompleteTeams = 0, string Slug = "",
+    bool IsSingle = false);
 
 public sealed record ImportTournamentRequest(string ExternalId);
 
@@ -26,7 +27,7 @@ public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDt
 public sealed record TournamentDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, IReadOnlyList<ParticipantDto> Participants,
     DateOnly? EndDate = null, bool ListsVisible = true, DateTimeOffset? LastSyncedAt = null, bool IsDemo = false,
-    string Slug = "", bool IsShowcase = false);
+    string Slug = "", bool IsShowcase = false, bool IsSingle = false);
 
 public sealed record StartPreparationRequest(Guid ParticipantId);
 
@@ -56,7 +57,7 @@ public sealed record ProgressDto(int Rated, int Total, bool Complete);
 
 /// <param name="Team">Progress of the whole team against this opponent.</param>
 /// <param name="Mine">Progress of the asking player's row; null without ?me=.</param>
-public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, ProgressDto? Mine = null);
+public sealed record OpponentDto(ParticipantDto Participant, ProgressDto Team, ProgressDto? Mine = null, string? Rating = null);
 
 /// <param name="Role">See <see cref="AccessRoles"/>.</param>
 /// <param name="MemberCount">For admins; 0 otherwise.</param>
@@ -71,7 +72,7 @@ public sealed record PreparationDto(
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null,
     int MemberCount = 0, bool IsShowcase = false,
     Guid PreparationId = default, bool CanDelete = false, bool CanLeave = false, bool NotPlaying = false,
-    ProgressDto? TeamProgress = null, ProgressDto? MyProgress = null)
+    ProgressDto? TeamProgress = null, ProgressDto? MyProgress = null, bool IsSingle = false)
 {
     [JsonIgnore] public bool IsGuest => Role == AccessRoles.Guest;
     [JsonIgnore] public bool IsAdmin => Role == AccessRoles.Admin;
@@ -84,7 +85,7 @@ public sealed record MatrixDto(
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null, bool IsShowcase = false,
-    bool NotPlaying = false, Guid PreparationId = default);
+    bool NotPlaying = false, Guid PreparationId = default, bool IsSingle = false);
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);

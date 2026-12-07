@@ -34,4 +34,9 @@
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="AllTeamsGoBackToTheStart" xml:space="preserve"><value>Toutes les équipes de la démo repartent de zéro, pour tout le monde : évaluations, notes, marques dans les listes, pairings et accès.</value></data>
   <data name="ThisAlsoHappensEveryMonday" xml:space="preserve"><value>Cela se produit de toute façon chaque semaine, dans la nuit de dimanche à lundi à 4 h (heure allemande).</value></data>
+  <data name="AllArmies" xml:space="preserve"><value>Toutes les armées</value></data>
+  <data name="UnratedOnly" xml:space="preserve"><value>Non notés seulement</value></data>
+  <data name="ChangePlayer" xml:space="preserve"><value>Changer de joueur</value></data>
+  <data name="WrongPlayer" xml:space="preserve"><value>Mauvais joueur ?</value></data>
+  <data name="NoListKnownYet" xml:space="preserve"><value>Liste pas encore connue</value></data>
 </root>

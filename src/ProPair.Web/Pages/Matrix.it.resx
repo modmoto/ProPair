@@ -22,4 +22,5 @@
   <data name="NoteOnThisMatchupEGScenarioTerrain" xml:space="preserve"><value>Nota su questo abbinamento, es. scenario, terreno …</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Nessuna connessione.</value></data>
   <data name="NoConnectionTheMatrixNeedsTheNetwork" xml:space="preserve"><value>Nessuna connessione – la matrice richiede la rete.</value></data>
+  <data name="YourList" xml:space="preserve"><value>La tua lista</value></data>
 </root>

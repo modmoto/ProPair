@@ -220,5 +220,11 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnectionTheMatrixNeedsTheNetwork", resourceCulture);
             }
         }
+        
+        internal static string YourList {
+            get {
+                return ResourceManager.GetString("YourList", resourceCulture);
+            }
+        }
     }
 }

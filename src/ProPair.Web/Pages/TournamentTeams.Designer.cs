@@ -255,5 +255,29 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("AskYourTeamForTheLink", resourceCulture);
             }
         }
+        
+        internal static string ThatSMe {
+            get {
+                return ResourceManager.GetString("ThatSMe", resourceCulture);
+            }
+        }
+        
+        internal static string SearchPlayer {
+            get {
+                return ResourceManager.GetString("SearchPlayer", resourceCulture);
+            }
+        }
+        
+        internal static string NoPlayerFound {
+            get {
+                return ResourceManager.GetString("NoPlayerFound", resourceCulture);
+            }
+        }
+        
+        internal static string NoListKnownYet {
+            get {
+                return ResourceManager.GetString("NoListKnownYet", resourceCulture);
+            }
+        }
     }
 }

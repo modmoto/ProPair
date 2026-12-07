@@ -36,6 +36,10 @@ public static class Lineups
         return teams.Where(t => t.Players.Count > 0 || t.Members >= size).Select(t => Fill(t, size)).ToList();
     }
 
+    /// <summary>Single tournament: every entry is one player, without dummies; no list yet means an empty roster.</summary>
+    public static IReadOnlyList<Lineup> Singles(IReadOnlyList<RegisteredTeam> entries) =>
+        entries.Select(e => new Lineup(e.Name, e.Players.Take(1).ToList())).ToList();
+
     private static Lineup Fill(RegisteredTeam team, int size)
     {
         var roster = team.Players.Take(size).ToList();

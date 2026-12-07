@@ -4,6 +4,7 @@ using ProPair.Domain.Common;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Advice;
+using ProPair.Domain.Preparations;
 using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.Tests;
@@ -21,7 +22,7 @@ public class SyncTournamentsTests
     private const string OK = "Ogre Khans\n500 - Great Khan\n";
 
     [Fact]
-    public async Task Upcoming_skips_closed_finished_leagues_and_singles()
+    public async Task Upcoming_skips_closed_finished_and_leagues()
     {
         _source.Add("next", Today.AddDays(10), Today.AddDays(11), SourceStatus.Open);
         _source.Add("closed", Today.AddDays(10), Today.AddDays(11), SourceStatus.Closed);
@@ -31,9 +32,29 @@ public class SyncTournamentsTests
 
         var report = await Sync().UpcomingAsync();
 
-        Assert.Equal(1, report.Synced);
-        Assert.Equal(4, report.Skipped);
-        Assert.Equal(["next"], (await _store.ListAsync()).Select(t => t.ExternalId));
+        Assert.Equal(2, report.Synced);
+        Assert.Equal(3, report.Skipped);
+        Assert.Equal(["next", "single"], (await _store.ListAsync()).Select(t => t.ExternalId).Order());
+    }
+
+    [Fact]
+    public async Task A_single_tournament_has_one_player_per_participant()
+    {
+        _source.Add("single", Today.AddDays(5), Today.AddDays(5), SourceStatus.Open, team: false);
+        await Sync().OneAsync("single");
+        var tournament = (await _store.FindByExternalIdAsync("single"))!;
+
+        Assert.True(tournament.IsSingle);
+        Assert.Null(tournament.TeamSize);
+        Assert.All(tournament.Participants, p => Assert.False(Assert.Single(p.Roster).IsDummy));
+
+        var own = tournament.Participants[0];
+        var preparation = await TestPreparation.StartAsync(_store, tournament, own.Id);
+        var status = PreparationStatus.Of(tournament, own, null,
+            new Dictionary<ParticipantId, IReadOnlyCollection<CellKey>>());
+        Assert.Equal(own.Roster[0].Id, tournament.SoloPlayer(own));
+        Assert.DoesNotContain(status.ToDos, d => d.Kind == ToDoKind.PickPlayer);
+        Assert.Equal(own.Id, preparation.Preparation.OwnParticipantId);
     }
 
     [Fact]

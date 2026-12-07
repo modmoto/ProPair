@@ -46,7 +46,7 @@ public sealed class GetProfile(IPreparationRepository preparations, ITournamentR
             var own = tournament?.Participants.FirstOrDefault(p => p.Id == preparation.OwnParticipantId);
             if (own is null) continue; // the team is gone from the tournament
             teams.Add(new MyTeam(preparation, tournament!, own, preparation.AccessOf(user.Id),
-                user.PlayerIn(preparation.Id, own),
+                tournament.IsSingle ? own.Roster.FirstOrDefault() : user.PlayerIn(preparation.Id, own),
                 preparation.CanRemove(user.Id, new Actor(user.Id, preparation.AccessOf(user.Id))),
                 user.PinnedTournamentId == preparation.TournamentId, user.IsNonPlaying(preparation.Id)));
         }

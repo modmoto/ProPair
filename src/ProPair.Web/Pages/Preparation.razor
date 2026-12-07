@@ -46,7 +46,8 @@ else
             }
             else
             {
-                var exit = _prep.IsGuest ? Texts.Preparation.LeaveTeam : Texts.Preparation.ChangeTeam;
+                var exit = _prep.IsGuest ? Texts.Preparation.LeaveTeam
+                    : _prep.IsSingle ? Texts.Preparation.ChangePlayer : Texts.Preparation.ChangeTeam;
                 <button class="btn iconbutton" title="@exit" aria-label="@exit" @onclick="OpenLeave">
                     @* Tabler "door-exit" *@
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,7 +55,7 @@ else
                     </svg>
                 </button>
             }
-            @if (!UnknownMe)
+            @if (!UnknownMe && !_prep.IsSingle)
             {
                 <button class="btn whoami" aria-haspopup="dialog" title="@Texts.Preparation.WhoAmI" @onclick="() => _picker?.Open()">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -86,7 +87,7 @@ else
         </span>
     </div>
     <h1>@_prep.TournamentName</h1>
-    <p class="muted">@_prep.Own.Name · @_prep.TeamSize v @_prep.TeamSize @(_prep.IsGuest ? "· " + Texts.Preparation.Guest : "")</p>
+    <p class="muted">@_prep.Own.Name · @(_prep.IsSingle ? _me?.ArmyName : $"{_prep.TeamSize} v {_prep.TeamSize}") @(_prep.IsGuest ? "· " + Texts.Preparation.Guest : "")</p>
     @if (_prep.IsGuest && Key is not null)
     {
         <div class="signin-hint">
@@ -97,7 +98,7 @@ else
     @if (_claimed && !_leaving)
     {
         <div class="claimed" role="status">
-            <span>✓ @string.Format(Texts.Preparation.YouAreNowArg0, _prep.Own.Name) @Texts.Preparation.WrongTeam</span>
+            <span>✓ @string.Format(Texts.Preparation.YouAreNowArg0, _prep.Own.Name) @(_prep.IsSingle ? Texts.Preparation.WrongPlayer : Texts.Preparation.WrongTeam)</span>
             <button class="textbutton" @onclick="OpenLeave">@Texts.Preparation.Change</button>
         </div>
     }
@@ -113,8 +114,11 @@ else
         <DemoBanner />
     }
     @* as long as nobody is chosen it asks here (and below the matrix); afterwards the button in the bar above opens it *@
-    <MePicker @ref="_picker" Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
-              NotPlaying="_notPlaying" OnNotPlaying="SelectNotPlayingAsync" />
+    @if (!_prep.IsSingle)
+    {
+        <MePicker @ref="_picker" Players="_prep.Own.Players" Selected="_me" OnSelect="SelectMeAsync" Required="_prep.CallerName is null"
+                  NotPlaying="_notPlaying" OnNotPlaying="SelectNotPlayingAsync" />
+    }
 
     @if (_prep.TeamProgress is { Total: > 0 } team)
     {
@@ -123,13 +127,29 @@ else
             {
                 <OverallBar Label="@($"{Texts.Preparation.You} · {_me.Name}")" Progress="own" />
             }
-            <OverallBar Label="@Texts.Preparation.Team" Progress="team" />
+            @if (!_prep.IsSingle)
+            {
+                <OverallBar Label="@Texts.Preparation.Team" Progress="team" />
+            }
         </div>
     }
 
     <h2>@Texts.Preparation.Opponents</h2>
     <input class="search" type="search" placeholder="@Texts.Preparation.SearchOpponent" aria-label="@Texts.Preparation.SearchOpponent"
            @bind="_query" @bind:event="oninput" />
+    @if (_prep.IsSingle)
+    {
+        <div class="opp-filter">
+            <select aria-label="@Texts.Preparation.AllArmies" @bind="_army">
+                <option value="">@Texts.Preparation.AllArmies</option>
+                @foreach (var a in Armies())
+                {
+                    <option value="@a.Id">@a.Name</option>
+                }
+            </select>
+            <label><input type="checkbox" @bind="_unratedOnly" /> @Texts.Preparation.UnratedOnly</label>
+        </div>
+    }
     var hits = Hits();
     <div class="cards">
         @foreach (var (o, hit) in hits)
@@ -137,7 +157,14 @@ else
             <a class="card" href="@Routes.Matrix(_at, o.Participant.Slug)">
                 <span class="cardhead">
                     <strong>@o.Participant.Name</strong>
-                    @if (o.Mine is not null && o.Team.Total > 0)
+                    @if (_prep.IsSingle)
+                    {
+                        @if (_prep.Scale.FirstOrDefault(l => l.Key == o.Rating) is { } level)
+                        {
+                            <span class="rating" style="background:@level.Color">@level.Label</span>
+                        }
+                    }
+                    else if (o.Mine is not null && o.Team.Total > 0)
                     {
                         <ProgressLabel Team="o.Team" Mine="o.Mine" />
                     }
@@ -148,15 +175,15 @@ else
                         <ArmyChip Player="pl" Title="@pl.ArmyName" />
                     }
                 </span>
-                @if (hit.PlayerName is not null)
+                @if (!_prep.IsSingle && hit.PlayerName is not null)
                 {
                     <span class="muted hit">@Texts.Preparation.Player @hit.PlayerName</span>
                 }
                 @if (o.Team.Total == 0)
                 {
-                    <span class="muted">@Texts.Preparation.NoListsKnownYet</span>
+                    <span class="muted">@(_prep.IsSingle ? Texts.Preparation.NoListKnownYet : Texts.Preparation.NoListsKnownYet)</span>
                 }
-                else
+                else if (!_prep.IsSingle)
                 {
                     <span class="progress"><span style="width:@(100 * o.Team.Rated / o.Team.Total)%"></span></span>
                     <span class="muted">@string.Format(Texts.Preparation.Arg0Arg1Rated, o.Team.Rated, o.Team.Total)</span>
@@ -206,6 +233,8 @@ else
     private string? _error;
     private PlayerDto? _me;
     private string _query = "";
+    private string _army = "";
+    private bool _unratedOnly;
     private bool _sharing;
     private bool _leaving;
     private bool _claimed;          // "That's us" was just tapped
@@ -251,6 +280,7 @@ else
         _at = at;
         (_prep, _me, _error, _noAccess, _sharing, _leaving) = (null, null, null, false, false, false);
         (_claimed, _notPlaying, _exporting, _asksReset) = (Switch.TakeClaimed(at), false, false, false);
+        (_query, _army, _unratedOnly) = ("", "", false);
         await LoadAsync();
     }
 
@@ -263,14 +293,15 @@ else
             var meId = await Me.GetFollowingAsync(prep.Own);
             // second round with "me": adds my progress and sorts what I still have to rate to the top
             // picked on this device before the account knew (as a guest): the account takes it over
-            if (meId is { } choice && prep is { IsGuest: false, CallerName: not null, MyPlayerId: null, NotPlaying: false }
+            if (!prep.IsSingle && meId is { } choice && prep is { IsGuest: false, CallerName: not null, MyPlayerId: null, NotPlaying: false }
                 && (choice == WhoAmI.NotPlaying || prep.Own.Players.Any(p => p.Id == choice)))
                 await Api.SetMyPlayerAsync(at, choice == WhoAmI.NotPlaying ? null : choice, choice == WhoAmI.NotPlaying);
             if (meId is { } picked && picked != WhoAmI.NotPlaying) prep = await Api.GetPreparationAsync(at, meId);
             if (at != _at) return;
             _prep = prep;
             _notPlaying = prep.NotPlaying || (prep.MyPlayerId is null && meId == WhoAmI.NotPlaying);
-            _me = _notPlaying ? null : prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
+            _me = prep.IsSingle ? prep.Own.Players.FirstOrDefault()
+                : _notPlaying ? null : prep.Own.Players.FirstOrDefault(p => p.Id == (prep.MyPlayerId ?? meId));
             var current = at with { Tournament = prep.TournamentSlug };
             if (!prep.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
                 await Known.TrackAsync(current, prep.IsGuest, prep.TournamentName, prep.Own.Name, prep.PreparationId);
@@ -315,6 +346,12 @@ else
         _prep!.Opponents
             .Select(o => (o, hit: TeamSearch.Match(_query, o.Participant.Name, o.Participant.Players.Select(p => p.Name))))
             .Where(x => x.hit is not null)
+            .Where(x => _army.Length == 0 || x.o.Participant.Players.Any(p => p.ArmyId == _army))
+            .Where(x => !_unratedOnly || (x.o.Rating is null && x.o.Team.Total > 0))
             .Select(x => (x.o, x.hit!))
             .ToList();
+
+    private List<(string Id, string Name)> Armies() =>
+        _prep!.Opponents.SelectMany(o => o.Participant.Players)
+            .Select(p => (p.ArmyId, p.ArmyName)).Distinct().OrderBy(a => a.ArmyName).ToList();
 }

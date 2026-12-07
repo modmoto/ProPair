@@ -15,7 +15,7 @@
         @if (Prep.CanDelete)
         {
             <span>
-                <strong>@Texts.LeaveTeamPanel.DeleteThePreparation</strong> @string.Format(Texts.LeaveTeamPanel.IfArg0IsNotYourTeamRatingsAnd, Prep.Own.Name)
+                <strong>@Texts.LeaveTeamPanel.DeleteThePreparation</strong> @string.Format((Prep.IsSingle ? Texts.LeaveTeamPanel.IfArg0IsNotYou : Texts.LeaveTeamPanel.IfArg0IsNotYourTeamRatingsAnd), Prep.Own.Name)
             </span>
         }
         @if (Prep.CanLeave)
