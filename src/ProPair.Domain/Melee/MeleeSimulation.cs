@@ -369,8 +369,9 @@ public static class MeleeSimulation
         double Value(string name) => rules.Where(r => r.Is(name) && !r.Conditional).Select(r => r.Average() ?? 0)
             .DefaultIfEmpty(0).Max();
         if (Has("Toxic Attacks")) (str, ap) = (3, 10);
-        // "always Agi 0": not even the charge raises it
-        if (Has("Great Weapon")) agi = 0;
+        // Great Weapon "always Agi 0": not even the charge raises it. With Elven Finesse it is -1 Agility instead.
+        if (Has("Great Weapon"))
+            agi = Has("Elven Finesse") ? row.PrintedAgi - 1 + (charging ? 1 : 0) : 0;
         return new Effective(Math.Max(0, att), Math.Clamp(off, 0, 10), Math.Clamp(str, 0, 10), Math.Clamp(ap, 0, 10),
             Math.Clamp(agi, 0, 10), Has("Hatred"), Has("Zeal"), Has("Fury"), Has("Poison Attacks"), Has("Lethal Strike"),
             Has("Divine Attacks"), Has("Flaming Attacks"), Has("Magical Attacks"), Has("Toxic Attacks"),

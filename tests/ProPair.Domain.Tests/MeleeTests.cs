@@ -1,4 +1,5 @@
 using ProPair.Domain.Melee;
+using ProPair.Domain.Rules;
 
 namespace ProPair.Domain.Tests;
 
@@ -359,6 +360,26 @@ public class MeleeTests
         var result = MeleeSimulation.Run(
             Side("A", true, new SideUnit(Unit("A", 10, rules: "Great Weapon"))), Side("B", false, new SideUnit(Unit("B", 10))));
         Assert.Equal("A", Assert.Single(result.Steps.Single(step => step.Agility == 0).Lines).Source);
+    }
+
+    [Theory]
+    [InlineData(4, "Great Weapon and Elven Finesse")]
+    [InlineData(0, "Crossbow (4+) and Great Weapon")]
+    [InlineData(0, "Great Weapon")]
+    public void AGreatWeaponIsRecognisedUnderItsOtherNamesToo(int agility, string written)
+    {
+        ProfileCell Cell(string label, string value, string? now = null) => new(label, value, now);
+        ProfileSection Section(string kind, params ProfileCell[] cells) =>
+            new(kind, [new ProfileRow("A", null, cells, kind == "Offensive" ? [new RuleRef(written, null)] : [], "")], []);
+        var unit = MeleeUnit.From(new ListCard("A", [],
+        [
+            Section("Global", Cell("Hgt", "1"), Cell("Dis", "8")),
+            Section("Defensive", Cell("HP", "1"), Cell("Def", "4"), Cell("Res", "4"), Cell("Arm", "0")),
+            Section("Offensive", Cell("Att", "1"), Cell("Off", "4"), Cell("Str", "4"), Cell("AP", "0"), Cell("Agi", "4", "0")),
+        ], new UnitFacts(false, 10, "25×25")))!;
+        var result = MeleeSimulation.Run(
+            Side("A", true, new SideUnit(unit)), Side("B", false, new SideUnit(Unit("B", 10, agi: 9))));
+        Assert.Equal(agility, result.Steps.Single(step => step.Lines.Any(l => l.Source == "A")).Agility);
     }
 
     [Fact]

@@ -26,7 +26,11 @@ public readonly record struct ModelBase(int Width, int Length)
 
 /// <summary>One attacking part of a model: a rider, a mount, a weapon row.</summary>
 public sealed record MeleeAttackRow(string Name, int Att, int Off, int Str, int AP, int Agi,
-    IReadOnlyList<RuleToken> Rules);
+    IReadOnlyList<RuleToken> Rules)
+{
+    /// <summary>Agility before weapons and upgrades.</summary>
+    public int PrintedAgi { get; init; } = Agi;
+}
 
 /// <summary>What the melee needs of a unit or character of an army list, as the list makes it.</summary>
 /// <param name="Models">Number of models (a character: 1).</param>
@@ -69,6 +73,13 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
         .Where(r => r.Is(name) && r.SaveValue() is not null && RuleEffects.Applies(r.Against(), magical, flaming))
         .Select(r => r.SaveValue()!.Value).DefaultIfEmpty(7).Min();
 
+    /// <summary>
+    /// Army books name a Great Weapon together with something else ("Crossbow (4+) and Great Weapon"): each counts.
+    /// </summary>
+    private static IEnumerable<RuleToken> Tokens(RuleRef rule) =>
+        (rule.Name.Contains("Great Weapon", StringComparison.OrdinalIgnoreCase) ? rule.Name.Split(" and ") : [rule.Name])
+        .Select(RuleToken.Parse);
+
     /// <summary>Builds the melee view from the card of a list line. Null: the card has no fighting profile.</summary>
     public static MeleeUnit? From(ListCard card)
     {
@@ -90,8 +101,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 
         var attacks = offensive.Rows.Select(r => new MeleeAttackRow(r.Name,
             Number([r], "Att"), Number([r], "Off"), Number([r], "Str"), Number([r], "AP"), Number([r], "Agi"),
-            r.Rules.Select(x => RuleToken.Parse(x.Name)).ToList())).ToList();
-        var modelRules = card.Profile.SelectMany(s => s.Rules).Select(r => RuleToken.Parse(r.Name)).ToList();
+            r.Rules.SelectMany(Tokens).ToList())
+        {
+            PrintedAgi = int.TryParse(r.Cells.FirstOrDefault(c => c.Label == "Agi")?.Value, out var agi) ? agi : 0,
+        }).ToList();
+        var modelRules = card.Profile.SelectMany(s => s.Rules).SelectMany(Tokens).ToList();
         var rules = modelRules.Concat(attacks.SelectMany(a => a.Rules)).ToList();
         var height = global is null ? 1 : Number(global.Rows, "Hgt");
 
