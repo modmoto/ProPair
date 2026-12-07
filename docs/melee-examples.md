@@ -1,7 +1,7 @@
 # Melee comparison: worked examples for review
 
-All numbers come from the app's calculation (`Domain/Melee`). The units are invented to isolate one rule each.
-Please check whether each result follows the rules.
+All numbers come from the app's calculation (`Domain/Melee`). The units are invented to isolate one rule each
+(real list units: [melee-examples-armies.md](melee-examples-armies.md)). Please check whether each result follows the rules.
 
 ## What the calculation assumes
 
@@ -14,6 +14,8 @@ Please check whether each result follows the rules.
 - Characters in a unit are assumed to survive; all enemy attacks go into the rank and file.
 - Scores less than 0.5 apart are a draw without a Break Test. The difference is rounded to a whole number.
 - 2nd round: starts with the survivors of the 1st; whoever lost is assumed to have held.
+- A part that can make a Crush Attack does so (it can be switched off); every model in contact makes its Grind
+  Attack.
 - Press of Ranks is not calculated (removed with the next patch).
 
 ## Default profile

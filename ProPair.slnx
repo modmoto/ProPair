@@ -17,6 +17,7 @@
   <Folder Name="/Solution Files/Docs/">
     <File Path="docs/design.md" />
     <File Path="docs/list-analysis.md" />
+    <File Path="docs/melee-examples-armies.md" />
     <File Path="docs/melee-examples.md" />
     <File Path="docs/pairing-algorithm.svg" />
     <File Path="docs/test-plan.md" />

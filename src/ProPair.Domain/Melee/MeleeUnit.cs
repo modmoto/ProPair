@@ -30,6 +30,12 @@ public sealed record MeleeAttackRow(string Name, int Att, int Off, int Str, int 
 {
     /// <summary>Agility before weapons and upgrades.</summary>
     public int PrintedAgi { get; init; } = Agi;
+    public int PrintedStr { get; init; } = Str;
+    public int PrintedAP { get; init; } = AP;
+
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    public bool Tagged(string tag) => Tags.Contains(tag, StringComparer.OrdinalIgnoreCase);
 }
 
 /// <summary>What the melee needs of a unit or character of an army list, as the list makes it.</summary>
@@ -52,6 +58,10 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 
     /// <summary>Lance Formation: three files form a Proper Rank.</summary>
     public bool LanceFormation => Has("Lance Formation");
+
+    public bool Joins => Character || Has("Attached");
+
+    public bool CanCrush => Attacks.Any(a => a.Att > 0 && a.Rules.Concat(ModelRules).Any(RuleEffects.GivesCrush));
 
     public int DefaultWidth => LanceFormation ? 3 : Tables.FullRankWidth(Height);
 
@@ -99,11 +109,17 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
             return 0;
         }
 
+        static int Printed(ProfileRow row, string label) =>
+            int.TryParse(row.Cells.FirstOrDefault(c => c.Label == label)?.Value, out var n) ? n : 0;
+
         var attacks = offensive.Rows.Select(r => new MeleeAttackRow(r.Name,
             Number([r], "Att"), Number([r], "Off"), Number([r], "Str"), Number([r], "AP"), Number([r], "Agi"),
             r.Rules.SelectMany(Tokens).ToList())
         {
-            PrintedAgi = int.TryParse(r.Cells.FirstOrDefault(c => c.Label == "Agi")?.Value, out var agi) ? agi : 0,
+            PrintedAgi = Printed(r, "Agi"),
+            PrintedStr = Printed(r, "Str"),
+            PrintedAP = Printed(r, "AP"),
+            Tags = r.Tags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
         }).ToList();
         var modelRules = card.Profile.SelectMany(s => s.Rules).SelectMany(Tokens).ToList();
         var rules = modelRules.Concat(attacks.SelectMany(a => a.Rules)).ToList();
@@ -114,8 +130,7 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
             Number(defensive.Rows, "Res"), Number(defensive.Rows, "Arm"),
             global is null ? 0 : Number(global.Rows, "Dis"), attacks, modelRules, rules, unmodelled)
         {
-            Mounted = offensive.Rows.Any(r => r.Tags.Split(',', StringSplitOptions.TrimEntries)
-                .Any(tag => tag is "Mount" or "Centauroid")),
+            Mounted = attacks.Any(a => a.Tagged("Mount") || a.Tagged("Centauroid")),
         };
         // the army books mark the +1 of a Shield as conditional, so it is not in the value yet
         var shield = unit.UsesShield

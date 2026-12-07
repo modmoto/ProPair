@@ -515,4 +515,109 @@ public class MeleeTests
         Assert.Equal(new ModelBase(25, 50), ModelBase.Parse("25×50"));
         Assert.False(ModelBase.Parse("").Known);
     }
+
+    private static MeleeUnit With(string name, int models, int att = 1, int height = 1, int hp = 1, bool character = false,
+        string[]? rules = null, string[]? row = null, string tags = "") =>
+        new(name, character, models, height, ModelBase.Parse("25×25"), hp, 4, 4, 0, 8,
+            [new MeleeAttackRow(name, att, 4, 4, 0, 3, (row ?? []).Select(RuleToken.Parse).ToList())
+            {
+                Tags = tags.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+            }],
+            (rules ?? []).Select(RuleToken.Parse).ToList(),
+            (rules ?? []).Concat(row ?? []).Select(RuleToken.Parse).ToList(), []);
+
+    private static MeleeResult Fight(SideUnit[] ours, MeleeUnit theirs, bool charging = false) =>
+        MeleeSimulation.Run(new MeleeSide("A", ours, charging), new MeleeSide("B", [new SideUnit(theirs)], false));
+
+    private static List<AttackLine> Ours(MeleeResult result) =>
+        result.Steps.SelectMany(s => s.Lines).Where(l => l.Side == "A").ToList();
+
+    [Theory]
+    [InlineData("Devastating Charge (1 At)", 15)]
+    [InlineData("First Strike (1 At, 1 Of)", 15)]
+    [InlineData("Extra Support (2)", 10)]
+    public void BonusesCountInTheirShortSpelling(string rule, int attacks)
+    {
+        var result = Fight([new SideUnit(With("Us", 20, row: [rule]))], With("Them", 20), charging: true);
+        Assert.Equal(attacks, Ours(result).Sum(l => l.Attacks), 3);
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(3, 1)]
+    public void MultipleWoundsCountOnlyTowardsTheNamedHeight(int height, int factor)
+    {
+        var line = Ours(Fight([new SideUnit(With("Us", 5, row: ["Multiple Wounds (2, towards Height (1-2))"]))],
+            With("Them", 6, height: height, hp: 3))).Single();
+        Assert.Equal(line.Unsaved * factor, line.HpLost, 3);
+    }
+
+    [Fact]
+    public void GrindAttackHitsAutomaticallyAlsoWithoutAttacks()
+    {
+        var line = Ours(Fight([new SideUnit(With("Us", 5, att: 0, row: ["Grind Attack (2)"]))], With("Them", 20))).Single();
+        Assert.Equal("Grind Attack", line.Kind);
+        Assert.Equal(10, line.Hits, 3);
+    }
+
+    [Fact]
+    public void CrushAttackReplacesTheAttacksUnlessSwitchedOff()
+    {
+        var giant = With("Giant", 1, att: 5, height: 5, hp: 6, character: true, row: ["Crush Attack"]);
+        var crush = Ours(Fight([new SideUnit(giant)], With("Them", 20))).Single();
+        var normal = Ours(Fight([new SideUnit(giant, Crush: false)], With("Them", 20))).Single();
+        Assert.Equal(("Crush Attack", 1.0), (crush.Kind, crush.Attacks));
+        Assert.Equal(("Attacks", 5.0), (normal.Kind, normal.Attacks));
+        Assert.Equal(normal.HpLost, crush.OtherHpLost!.Value, 3);
+        Assert.Equal(crush.HpLost, normal.OtherHpLost!.Value, 3);
+        Assert.Same(giant, normal.Crusher);
+    }
+
+    [Fact]
+    public void AnAttachedModelJoinsTheUnitAndItsSacredRelicAddsARank()
+    {
+        var levies = With("Levies", 25);
+        var relic = With("Reliquary", 1, rules: ["Attached", "Sacred Relic"]);
+        var alone = Fight([new SideUnit(levies)], With("Them", 20));
+        var joined = Fight([new SideUnit(levies), new SideUnit(relic)], With("Them", 20));
+        Assert.Single(joined.A.Units);
+        double Levies(MeleeResult r) => Ours(r).Where(l => l.Source == "Levies").Sum(l => l.Attacks);
+        Assert.True(Levies(joined) > Levies(alone));
+    }
+
+    [Fact]
+    public void ACharactersUnitBuffReachesTheRankAndFile()
+    {
+        var troops = With("Troops", 20);
+        var lord = With("Lord", 1, character: true, rules: ["Ghoul Lord"]);
+        double PerAttack(MeleeResult r) => Ours(r).Where(l => l.Source == "Troops").Sum(l => l.Wounds / l.Attacks);
+        Assert.True(PerAttack(Fight([new SideUnit(troops), new SideUnit(lord)], With("Them", 20)))
+            > PerAttack(Fight([new SideUnit(troops)], With("Them", 20))));
+    }
+
+    [Theory]
+    [InlineData("Navigator's Banner")]
+    [InlineData("Navigator’s Banner")]
+    public void ABannerWorksWithEitherApostropheAndOnlyInTheFirstRound(string banner)
+    {
+        var them = With("Them", 20, rules: [banner]);
+        string Detail(bool later) => MeleeSimulation.Run(new MeleeSide("A", [new SideUnit(With("Us", 20))], false, later),
+                new MeleeSide("B", [new SideUnit(them)], false, later))
+            .Steps.SelectMany(s => s.Lines).First(l => l.Side == "A").Detail;
+        Assert.Contains("aegis 5+", Detail(false));
+        Assert.DoesNotContain("aegis", Detail(true));
+    }
+
+    [Fact]
+    public void PartsWithInnateWeaponsTakeNoOtherWeapon()
+    {
+        StatLine Row(string name, params string[] carries) => new("Offensive", name, [new Stat("Str", "5")],
+            carries.Select(c => new RuleRef(c, null)).ToList(), "", carries.Select(RuleName.Of).ToList());
+        var model = new ModelProfile("Bastion", [Row("Crew"), Row("Ram", "Innate Weapons")]);
+        var option = new UnitOption("Great Weapon", null, [], [],
+            [new StatChange(RuleName.Of("Great Weapon"), "Offensive", "Str", ChangeKind.Add, "2", Weapon: true)]);
+        var rows = UnitProfile.Build([model], [], [new Taken(new RuleRef("Great Weapon", null), option, null, null, 1)])
+            .Single(s => s.Kind == "Offensive").Rows;
+        Assert.Equal(["7", null], rows.Select(r => r.Cells.Single().Now));
+    }
 }

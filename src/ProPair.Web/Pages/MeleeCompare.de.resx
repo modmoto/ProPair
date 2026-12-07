@@ -34,4 +34,5 @@
   <data name="WeHold" xml:space="preserve"><value>wir halten</value></data>
   <data name="TheyBreak" xml:space="preserve"><value>sie brechen</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Verloren um {0}</value></data>
+  <data name="NormalAttacks" xml:space="preserve"><value>normale Attacken</value></data>
 </root>

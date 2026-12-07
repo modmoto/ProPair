@@ -118,7 +118,17 @@
                     <span class="amount">@Fmt(line.HpLost) <small>@Texts.MeleeCompare.Wounds</small></span>
                     <span class="what"><strong>@line.Source</strong>
                         @if (line.Kind != "Attacks") { <em> · @line.Kind</em> }
-                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved<br />@line.Detail</small></span>
+                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved<br />@line.Detail</small>
+                        @if (line.Crusher is { } crusher)
+                        {
+                            var crushes = !_noCrush.Contains(crusher);
+                            <label class="crush">
+                                <input type="checkbox" checked="@crushes" @onchange="e => Crush(crusher, e.Value is true)" />
+                                <span>Crush Attack</span>
+                                <small>@(crushes ? Texts.MeleeCompare.NormalAttacks : "Crush Attack"): @Fmt(line.OtherHpLost ?? 0) @Texts.MeleeCompare.Wounds</small>
+                            </label>
+                        }
+                    </span>
                 </li>
             }
         </ul>
@@ -143,6 +153,7 @@
     private bool _later;
     private (MeleeUnit Unit, bool Own)? _editing;
     private readonly Dictionary<MeleeUnit, int> _widths = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<MeleeUnit> _noCrush = new(ReferenceEqualityComparer.Instance);
     private MeleeSide _mine = new("", [], false);
     private MeleeSide _theirs = new("", [], false);
 
@@ -155,15 +166,21 @@
 
     private MeleeResult Result()
     {
-        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u))).ToList(),
+        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(u => new SideUnit(u, Width(u), !_noCrush.Contains(u))).ToList(),
             _charge == Charge.Mine, _later);
-        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u))).ToList(),
+        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(u => new SideUnit(u, Width(u), !_noCrush.Contains(u))).ToList(),
             _charge == Charge.Theirs, _later);
         return MeleeSimulation.Run(_mine, _theirs);
     }
 
     private FormationPreview? Preview(MeleeUnit unit, bool own) =>
         MeleeSimulation.Preview(own ? _mine : _theirs, own ? _theirs : _mine, unit);
+
+    private void Crush(MeleeUnit unit, bool on)
+    {
+        if (on) _noCrush.Remove(unit);
+        else _noCrush.Add(unit);
+    }
 
     private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
 

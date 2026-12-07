@@ -101,9 +101,11 @@ public static class UnitProfile
         public IEnumerable<StatChange> Changes(string kind, StatLine? row)
         {
             // a weapon or rule the army book writes at some attacks counts for those only
+            // and a part with Innate Weapons takes no other weapon
             bool Counts(StatChange change) => row is null
                 || row.Carries?.Contains(change.Source) == true
-                || !model.Lines.Any(l => l.Kind == "Offensive" && l.Carries?.Contains(change.Source) == true);
+                || (!(change.Weapon && row.Carries?.Contains(RuleName.Of("Innate Weapons")) == true)
+                    && !model.Lines.Any(l => l.Kind == "Offensive" && l.Carries?.Contains(change.Source) == true));
 
             var always = Always.Where(Counts).ToList();
             var chosen = Chosen.Where(Counts).ToList();

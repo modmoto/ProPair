@@ -32,10 +32,22 @@ public sealed partial record RuleToken(string Name, string Args)
         }
     }
 
-    /// <summary>The bracket has a condition ("against …", "if …") that is not evaluated.</summary>
     public bool Conditional => Args.Contains("against", StringComparison.OrdinalIgnoreCase)
+        || Args.Contains("towards", StringComparison.OrdinalIgnoreCase)
+        || Args.Contains("Shooting", StringComparison.OrdinalIgnoreCase)
         || Args.Contains(" if ", StringComparison.OrdinalIgnoreCase)
         || Args.StartsWith("if ", StringComparison.OrdinalIgnoreCase);
+
+    public bool CountsAgainst(MeleeUnit target)
+    {
+        if (!Conditional) return true;
+        var characters = Args.Contains("Characters", StringComparison.OrdinalIgnoreCase) && target.Character;
+        var fly = Args.Contains("against Fly", StringComparison.OrdinalIgnoreCase) && target.Has("Fly");
+        var height = HeightRange().Match(Args) is { Success: true } m
+            && target.Height >= int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)
+            && target.Height <= int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+        return characters || fly || height;
+    }
 
     /// <summary>"Aegis (5+, against Flaming Attacks)" → "Flaming Attacks"; empty without a condition.</summary>
     public string Against()
@@ -76,6 +88,9 @@ public sealed partial record RuleToken(string Name, string Args)
         for (var i = 0; i < count; i++) sums = sums.SelectMany(s => Enumerable.Range(1, sides).Select(face => s + face)).ToList();
         return sums.Average(s => (double)Math.Min(s, cap));
     }
+
+    [GeneratedRegex(@"Height\s*\(?(\d)\s*[-–]+\s*(\d)", RegexOptions.IgnoreCase)]
+    private static partial Regex HeightRange();
 
     [GeneratedRegex(@"^(\d+)\+")]
     private static partial Regex Save();
