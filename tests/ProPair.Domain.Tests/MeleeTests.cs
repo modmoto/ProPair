@@ -815,6 +815,70 @@ public class MeleeTests
     }
 
     [Fact]
+    public void ASpikedShieldHitsBackWithTheBearersStrengthAndApWithoutItsWeapon()
+    {
+        var bearer = With("Them", 20, rules: ["Spiked Shield", "Shield"]) with
+        {
+            Arm = 3,
+            Attacks = [new MeleeAttackRow("Them", 1, 4, 4, 7, 3, []) { PrintedStr = 4, PrintedAP = 1 }],
+        };
+        var back = Fight([new SideUnit(With("Us", 5) with { Arm = 3 })], bearer).Steps.SelectMany(s => s.Lines)
+            .Single(l => l.Kind == "Spiked Shield");
+        Assert.Equal("hits, wound 4+, armour 5+", back.Detail);
+    }
+
+    [Theory]
+    [InlineData("Diseased", "B", 1 / 6.0, "hits, wound 5+, armour -")]
+    [InlineData("Burning Armour", "B", 1 / 6.0, "hits, wound 4+, armour -")]
+    [InlineData("Mirror Scales", "B", 1 / 6.0, "hits, wound 4+, armour -")]
+    [InlineData("Sacred Aquila", "A", 1 / 6.0, "hits, wound 5+, armour -")]
+    public void HitsCausedByARuleStandOnTheirOwnLineInTheAgilityStep(string rule, string side, double perAttack,
+        string detail)
+    {
+        var us = With("Us", 5, rules: rule == "Sacred Aquila" ? [rule] : null);
+        var them = With("Them", 20, att: 0, rules: rule == "Sacred Aquila" ? null : [rule]) with { Res = 4 };
+        var result = Fight([new SideUnit(us with { Res = 4 })], them);
+        var step = result.Steps.Single(s => s.Lines.Any(l => l.Kind == "Attacks"));
+        var attack = step.Lines.Single(l => l.Kind == "Attacks");
+        var extra = step.Lines.Single(l => l.Kind == rule);
+        Assert.Equal(side, extra.Side);
+        Assert.Equal(attack.Attacks * perAttack, extra.Attacks, 6);
+        Assert.Equal(detail, extra.Detail);
+    }
+
+    [Fact]
+    public void AcidBloodHitsBackForEveryHealthPointLostAfterAFailedRegeneration()
+    {
+        var them = With("Them", 20, att: 0, rules: ["Acid Blood", "Regeneration (5+)"]);
+        var step = Fight([new SideUnit(With("Us", 5))], them).Steps.Single();
+        Assert.Equal(step.Lines.Single(l => l.Kind == "Attacks").HpLost, step.Lines.Single(l => l.Kind == "Acid Blood").Attacks, 6);
+    }
+
+    [Fact]
+    public void FireRatsHitBackForEveryModelRemoved()
+    {
+        var step = Fight([new SideUnit(With("Us", 5))], With("Them", 20, att: 0, rules: ["Fire Rats"])).Steps.Single();
+        Assert.Equal(step.Lines.Single(l => l.Kind == "Attacks").HpLost, step.Lines.Single(l => l.Kind == "Fire Rats").Attacks, 6);
+    }
+
+    [Theory]
+    [InlineData(0, "armour -, aegis 5+")]
+    [InlineData(3, "armour 4+")]
+    public void NobilityGivesAegisAgainstAttacksWithoutArmourSave(int armour, string saves) =>
+        Assert.EndsWith(saves, Detail(With("Us", 5), With("Them", 20, rules: ["Nobility"]) with { Arm = armour }));
+
+    [Theory]
+    [InlineData(false, "wound 3+")]
+    [InlineData(true, "wound 4+")]
+    public void GenerosityGivesBastardSwordsOnlyToModelsWithoutMount(bool mounted, string wound)
+    {
+        var knights = With("Knights", 10, rules: ["Nobility"]) with { Mounted = mounted };
+        var paladin = With("Paladin", 1, character: true, rules: ["Generosity"]);
+        var line = Ours(Fight([new SideUnit(knights), new SideUnit(paladin)], With("Them", 20))).First(l => l.Source == "Knights");
+        Assert.Contains(wound, line.Detail);
+    }
+
+    [Fact]
     public void SlothImprovesTheAegisAgainstAttacksWithoutArmourSave()
     {
         var line = Ours(Fight([new SideUnit(With("Us", 5))], With("Them", 20, rules: ["Sloth"]))).Single();

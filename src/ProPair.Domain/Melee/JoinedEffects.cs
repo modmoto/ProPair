@@ -41,7 +41,8 @@ public static class JoinedEffects
         // Weapon Master: a charging model keeps its lance and takes the Bastard Sword afterwards
         ["Generosity"] = RankAndFile((m, u) =>
         {
-            if (!u.Has("Nobility")) return;
+            // "Rank-and-File model parts without mount"
+            if (!u.Has("Nobility") || u.Mounted) return;
             m.ForParts(r => OnFoot(r) && !r.Rules.Any(x => x.Is("Bastard Sword") || x.Is("Great Weapon")
                     || (m.Charging && (x.Is("Lance") || x.Is("Light Lance")))),
                 p => p with { Str = p.Str + 1, Add = [.. p.Add, new RuleToken("Bastard Sword", "")] });

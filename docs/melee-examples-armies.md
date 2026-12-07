@@ -1,7 +1,7 @@
 # Melee comparison: examples with real army list units
 
 All numbers come from the app's calculation (`Domain/Melee`). The units and their equipment are taken from the ETC 2026
-lists (one made-up line, marked), the profiles from the army books. Please check whether each result follows the rules.
+lists (made-up lines are marked), the profiles from the army books. Please check whether each result follows the rules.
 
 The assumptions are those of [melee-examples.md](melee-examples.md); in short: average values, one round, front to
 front, characters in a unit survive, only models in contact (and their supporting ranks) fight.
@@ -256,9 +256,10 @@ Left: Forest Guard + Forest Prince 29 → 25.2; State Infantry 35 → 28.2
 
 **Compare, the Prince without Forest Guardian:** 11.4 : 8.8. They break: 42 % (Discipline 7 − 0) [Steadfast]
 
-## 5 · Generosity: Bastard Swords for Nobility
+## 5 · Spiked Shield and Pride
 
-No ETC list takes Generosity, so the Paladin line is made up; the unit is real. The riders (not the horses) get a Bastard Sword; charging they use the lance, afterwards the sword (+1 Str). The Warrior Knights' Spiked Shields hit back, their Pride takes the Break Test on the lowest two of three dice.
+The Warrior Knights' Spiked Shields hit back on their own line in the same Agility Step, with the riders' Str and AP
+(without the weapon). Pride takes the Break Test on the lowest two of three dice.
 
 **We: Knights of the Realm** · `485 - 10 Knights of the Realm, Standard Bearer (Banner of Speed), Knight Banneret`
 
@@ -271,17 +272,6 @@ No ETC list takes Generosity, so the Paladin line is made up; the unit is real. 
 
 Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield, Aegis (6+)
 <br>Not calculated: Banner of Speed
-
-**We: Paladin** · `200 - Paladin, Destrier, Shield, Lance, Generosity`
-
-1 × 25×50, Height 2, HP 3, Def 7, Res 4, Arm 5, Dis 9
-
-| Part | Att | Off | Str | AP | Agi | Rules and weapons |
-|---|--:|--:|--:|--:|--:|---|
-| Paladin | 4 | 7 | 4 | 1 | 6 | Divine Attacks, Magical Attacks, Hand Weapon, Lance |
-| Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
-
-Model rules: Generosity, Lance Formation, Shield, Swiftstride, Aegis (4+, against Magical Attacks), Clergy, Aegis (6+)
 
 **Opponent: Warrior Knights** · `320 - 6 Warrior Knights, Spiked Shield, Pride, Standard Bearer`
 
@@ -301,26 +291,20 @@ Model rules: Courageous, Fearless, Swiftstride, Pride, Spiked Shield, Standard B
 | Rank Bonus | 1 | 0 |
 | Standard Bearer | 1 | 1 |
 | Knight Banneret | 1 | 0 |
-| Casualty-based | 1 | 1 |
-| **Score** | **4** | **2** |
+| Casualty-based | 0.6 | 1.3 |
+| **Score** | **3.6** | **2.3** |
 
-They break: 10 % (Discipline 8 − 2) [Courageous, Pride]
+They break: 4 % (Discipline 8 − 1) [Courageous, Pride]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
-| 6 | We: Paladin | 4 | 2 | 1 | 0.2 | 0.2 | hit 4+, wound 4+, armour 2+ |
-| 6 | Opponent: Warrior Knights · Spiked Shield | 0.5 | 0.5 | 0.2 | 0.1 | 0.1 | hits, wound 4+, armour 3+, aegis 6+ |
-| 4 | Opponent: Warrior Rider | 3.5 | 2.4 | 1.6 | 0.4 | 0.4 | hit 3+, wound 3+, armour 3+, aegis 6+ |
-| 3 | We: Realm Knight | 8.4 | 4.2 | 2.8 | 0.5 | 0.5 | hit 4+, wound 3+, armour 2+ |
-| 3 | We: Destrier | 8.4 | 4.2 | 2.1 | 0.4 | 0.4 | hit 4+, wound 4+, armour 2+ |
-| 3 | We: Destrier | 1 | 0.5 | 0.2 | 0 | 0 | hit 4+, wound 4+, armour 2+ |
-| 3 | Opponent: Black Steed | 1.8 | 0.9 | 0.4 | 0.1 | 0.1 | hit 4+, wound 4+, armour 2+, aegis 6+ |
-| 3 | Opponent: Warrior Knights · Spiked Shield | 2.5 | 2.5 | 1.6 | 0.5 | 0.5 | hits, wound 3+, armour 3+, aegis 6+ |
-| 3 | Opponent: Warrior Knights · Spiked Shield | 0.1 | 0.1 | 0.1 | 0 | 0 | hits, wound 4+, armour 3+, aegis 6+ |
+| 4 | Opponent: Warrior Rider | 7 | 4.7 | 3.1 | 0.9 | 0.9 | hit 3+, wound 3+, armour 3+, aegis 6+ |
+| 3 | We: Realm Knight | 7.4 | 3.7 | 1.9 | 0.3 | 0.3 | hit 4+, wound 4+, armour 2+ |
+| 3 | We: Destrier | 7.4 | 3.7 | 1.9 | 0.3 | 0.3 | hit 4+, wound 4+, armour 2+ |
+| 3 | Opponent: Black Steed | 3.5 | 1.8 | 0.9 | 0.1 | 0.1 | hit 4+, wound 4+, armour 2+, aegis 6+ |
+| 3 | Opponent: Warrior Knights · Spiked Shield | 1.9 | 1.9 | 1.2 | 0.3 | 0.3 | hits, wound 3+, armour 3+, aegis 6+ |
 
-Left: Knights of the Realm + Paladin 9.8 → 8.8; Warrior Knights 1.9 → 0.9
-
-**Compare, Paladin without Generosity:** 3.9 : 2.2. They break: 10 % (Discipline 8 − 2) [Courageous, Pride]
+Left: Knights of the Realm 8.3 → 7; Warrior Knights 3.5 → 2.9
 
 ## 6 · War Banner of Rymâ
 
@@ -498,19 +482,19 @@ Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, 
 | Rank Bonus | 1 | 1 |
 | Standard Bearer | 0 | 1 |
 | Knight Banneret | 0 | 1 |
-| Casualty-based | 1.3 | 1.5 |
-| **Score** | **3.3** | **4.5** |
+| Casualty-based | 1.2 | 1.5 |
+| **Score** | **3.2** | **4.5** |
 
 We lose 1 Health Points [Stubborn, Unstable]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 4 | Opponent: Questing Knight | 18 | 12 | 2 | 1.3 | 1.3 | hit 3+, wound 6+, armour 5+ |
-| 3 | We: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 6+ |
+| 3 | We: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 5+ |
 | 3 | We: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 0.9 | 0.9 | hits, wound 2+, armour 5+, aegis 6+ |
 | 3 | Opponent: Destrier | 3 | 2 | 0.3 | 0.2 | 0.2 | hit 3+, wound 6+, armour 4+ |
 
-Left: Great Green Idol 1 → 0.8; Knights of the Quest 9 → 7.7
+Left: Great Green Idol 1 → 0.8; Knights of the Quest 9 → 7.8
 
 **Compare, Crush Attack switched off:** 3.2 : 4.5. We lose 1 Health Points [Stubborn, Unstable]
 
@@ -562,8 +546,8 @@ Model rules: Fearless, Green Tide, Mindless, Solitary, Stubborn, Symbol Of The W
 | Standard Bearer | 1 | 0 |
 | Battle Standard Bearer | 1 | 0 |
 | Knight Banneret | 1 | 0 |
-| Casualty-based | 3.1 | 1.3 |
-| **Score** | **8.1** | **2.3** |
+| Casualty-based | 3.1 | 1.2 |
+| **Score** | **8.1** | **2.2** |
 
 Opponent lose 3 Health Points [Stubborn, Unstable]
 
@@ -573,12 +557,12 @@ Opponent lose 3 Health Points [Stubborn, Unstable]
 | 5 | We: Folk Hero · Crush Attack | 1 | 0.8 | 0.7 | 0.7 | 1.4 | hit 2+, wound 2+, armour - |
 | 4 | We: Destrier | 10 | 6.7 | 1.1 | 0.6 | 0.6 | hit 3+, wound 6+, armour 4+ |
 | 4 | We: Destrier | 1 | 0.7 | 0.1 | 0.1 | 0.1 | hit 3+, wound 6+, armour 4+ |
-| 2 | Opponent: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 6+ |
+| 2 | Opponent: Great Green Idol · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 5+ |
 | 2 | Opponent: Great Green Idol · Grind Attack | 2 | 2 | 1.7 | 0.9 | 0.9 | hits, wound 2+, armour 5+, aegis 6+ |
 
-Left: Knights of the Realm + Folk Hero 11 → 9.7; Great Green Idol 1 → 0.6
+Left: Knights of the Realm + Folk Hero 11 → 9.8; Great Green Idol 1 → 0.6
 
-**Compare, Crush Attack switched off:** 6.9 : 2.3. Opponent lose 3 Health Points [Stubborn, Unstable]
+**Compare, Crush Attack switched off:** 6.9 : 2.2. Opponent lose 3 Health Points [Stubborn, Unstable]
 
 ## 11 · Guardian Patu against Grind Attacks
 
@@ -755,6 +739,52 @@ They break: 42 % (Discipline 7 − 0) [Steadfast]
 | 4 | Opponent: State Infantry | 15 | 7.5 | 3.8 | 2.5 | 2.5 | hit 4+, wound 4+, armour -, aegis 5+ |
 
 Left: Temple Militants 20 → 17.5; State Infantry 35 → 30.8
+
+## 15 · Sacred Aquila and Furs on Fire!
+
+The Sacred Aquila line is made up (no ETC list takes it). Every to-hit 1 of the Legionaries hits their own unit
+(Str 3, AP 0); every Fire Rat removed hits its attacker (Str 3, AP 0, Flaming Attacks). Both stand on their own line in
+the Agility Step, and the losses count for the other side's score.
+
+**We: Vermin Legionaries** · `343 - 41 Vermin Legionaries, Spear, Musician, Standard Bearer (Sacred Aquila)`
+
+41 × 20×20, Height 1, HP 1, Def 2, Res 2, Arm 2, Dis 5
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Vermin Legionary | 1 | 3 | 3 | 1 | 5 | Cohort Coordination, Hand Weapon, Spear |
+
+Model rules: Life is Cheap, Musician, Sacred Aquila, Standard Bearer, Shield
+
+**Opponent: Fire Rats** · `84 - 11 Fire Rats`
+
+11 × 25×50, Height 1, HP 1, Def 2, Res 2, Arm 0, Dis 5
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Fire Rat | 1 | 2 | 3 | 1 | 5 | Devastating Charge (1 At), Flaming Attacks, Innate Weapons |
+
+Model rules: Furs on Fire!, Insignificant, Solitary, Swiftstride, Unruly, Unstable, Weakness (Flaming Attacks)
+
+**We charge**
+
+| | We | Opponent |
+|---|--:|--:|
+| Charge | 1 | 0 |
+| Rank Bonus | 4 | 2 |
+| Standard Bearer | 1 | 0 |
+| Casualty-based | 12 | 4.4 |
+| **Score** | **18** | **6.4** |
+
+They are wiped out, no Break Test.
+
+| Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
+|--:|---|--:|--:|--:|--:|--:|---|
+| 6 | We: Vermin Legionary | 20 | 16.7 | 11.1 | 11.1 | 11.1 | hit 3+, wound 3+, armour - |
+| 6 | Opponent: Fire Rats · Furs on Fire! | 11.1 | 11.1 | 7.4 | 4.9 | 4.9 | hits, wound 3+, armour 5+ |
+| 6 | We: Vermin Legionaries · Sacred Aquila | 3.3 | 3.3 | 2.2 | 1.5 | 1.5 | hits, wound 3+, armour 5+ |
+
+Left: Vermin Legionaries 41 → 34.6; Fire Rats 11 → 0
 
 ## When is a Crush Attack a bad idea?
 

@@ -180,11 +180,11 @@ public static class MeleeSimulation
             Body.Touch(sideB, sideA);
             var losses = new List<(Pool Pool, double Hp)>();
             var lines = new List<AttackLine>();
-            var spikes = new List<Spike>();
-            Fight(a, sideA, sideB, agility, losses, lines, spikes);
-            Fight(b, sideB, sideA, agility, losses, lines, spikes);
+            var reactions = new List<Reaction>();
+            Fight(a, sideA, sideB, agility, losses, lines, reactions);
+            Fight(b, sideB, sideA, agility, losses, lines, reactions);
             // before any casualties are removed
-            HitBack(spikes, losses, lines);
+            HitBack(reactions, losses, lines);
             if (lines.Count == 0) continue;
             // simultaneous: only now do the casualties leave
             foreach (var (pool, hp) in losses)
@@ -607,7 +607,7 @@ public static class MeleeSimulation
     }
 
     private static void Fight(MeleeSide side, List<Body> own, List<Body> enemy, int agility,
-        List<(Pool, double)> losses, List<AttackLine> lines, List<Spike> spikes)
+        List<(Pool, double)> losses, List<AttackLine> lines, List<Reaction> reactions)
     {
         foreach (var body in own)
         {
@@ -623,7 +623,7 @@ public static class MeleeSimulation
                     var e = Effect(unit, row, side.Charging && !side.LaterRound, !side.LaterRound);
                     var source = row.Name.Length > 0 ? row.Name : unit.Name;
                     var before = lines.Count;
-                    var struck = new List<Spike>();
+                    var struck = new List<Reaction>();
                     if (e.Agi == agility && e.Att > 0)
                     {
                         var support = Supporting(body, pool, row, e);
@@ -631,37 +631,38 @@ public static class MeleeSimulation
                         if (!e.Crushable)
                         {
                             var attacks = front * e.Att + rage + support;
-                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, spikes: struck);
+                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, reactions: struck);
                         }
                         else if (front > 0)
                         {
                             var other = pool.Crush ? (E: e, Attacks: front * e.Att + rage) : (E: Crushed(e), Attacks: front);
                             var compare = (pool.Source, Expected(other.E, other.Attacks, enemy));
                             if (pool.Crush)
-                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, spikes: struck,
+                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, reactions: struck,
                                     crush: compare);
                             else
-                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, spikes: struck,
+                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, reactions: struck,
                                     crush: compare);
                             // a Restricted Attack cannot be a Crush Attack
-                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, spikes: struck);
+                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck);
                         }
                         else if (support > 0)
-                            Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, spikes: struck);
+                            Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck);
                     }
-
-                    spikes.AddRange(struck.Select(s => s with { Attacker = pool }));
 
                     if (e.Rules.Any(r => r.Is("Unholy Appetite")))
                         body.Appetite += lines.Skip(before).Sum(l => l.HpLost);
 
                     if (e.Agi == agility && front > 0 && Grind(row, e) is { } grind)
-                        Resolve(side.Name, source, "Grind Attack", grind.With, front * grind.Hits, true, enemy, losses, lines);
+                        Resolve(side.Name, source, "Grind Attack", grind.With, front * grind.Hits, true, enemy, losses, lines,
+                            reactions: struck);
                     if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
-                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), front * e.Impact, true, enemy, losses, lines);
+                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), front * e.Impact, true, enemy, losses, lines,
+                            reactions: struck);
                     if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
                         Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), front * e.Stomp, true, enemy, losses,
-                            lines, onlySmall: true);
+                            lines, onlySmall: true, reactions: struck);
+                    React(side, body, pool, struck, reactions);
                     for (var i = first; i < lines.Count; i++)
                         lines[i] = lines[i] with { Wielder = pool.Source, Row = index };
                 }
@@ -725,7 +726,7 @@ public static class MeleeSimulation
 
     private static void Resolve(string side, string source, string kind, Effective e, double attacks, bool automatic,
         List<Body> enemy, List<(Pool, double)> losses, List<AttackLine> lines, bool onlySmall = false,
-        (MeleeUnit Unit, double Other)? crush = null, List<Spike>? spikes = null)
+        (MeleeUnit Unit, double Other)? crush = null, List<Reaction>? reactions = null)
     {
         var targets = enemy.SelectMany(b => b.Targets().Select(t => (Body: b, t.Pool, t.Weight)))
             .Where(t => !onlySmall || t.Pool.Unit.Height <= 1).ToList();
@@ -750,8 +751,25 @@ public static class MeleeSimulation
                 hpLost += r.HpLost;
                 if (detail.Length == 0) detail = r.Detail;
                 losses.Add((t.Pool, r.HpLost));
-                if (spikes is not null && r.ArmourPassed > 0 && Spiked(t.Pool.Unit))
-                    spikes.Add(new Spike(group.Key, t.Pool, t.Pool, r.ArmourPassed));
+                if (reactions is null) continue;
+                // the attacker is filled in by the caller
+                if (!automatic && r.ArmourPassed > 0 && Spiked(t.Pool.Unit))
+                    reactions.Add(new Reaction(group.Key.Side, "Spiked Shield", t.Pool, null, r.ArmourPassed));
+                var defender = t.Pool.Unit;
+                void Back(string kind, double count, Effective? with = null)
+                {
+                    if (count > 0 && defender.Has(kind)) reactions.Add(new Reaction(group.Key.Side, kind, t.Pool, null, count, with));
+                }
+
+                Back("Acid Blood", r.Acid);
+                Back("Diseased", r.Ones);
+                Back("Burning Armour", r.Ones);
+                // the attack itself, with Automatic Hits
+                Back("Mirror Scales", r.Ones, e with { Rules = [.. e.Rules.Where(x => !x.Is("Poison Attacks"))] });
+                Back("Rune of Retribution", r.WallSaved, Plain(e.Str, e.AP));
+                Back("Fire Rats", r.HpLost / Math.Max(1, defender.Hp));
+                Back("Furs on Fire!", r.HpLost / Math.Max(1, defender.Hp));
+                if (r.Ones > 0) reactions.Add(new Reaction(side, Ones, t.Pool, null, r.Ones));
             }
         }
 
@@ -759,28 +777,60 @@ public static class MeleeSimulation
             crush?.Other));
     }
 
+    /// <param name="ArmourPassed">Wounds saved by armour with a roll of 4+.</param>
+    /// <param name="Ones">To-hit rolls of 1.</param>
+    /// <param name="Acid">Health Points lost after a failed Regeneration Save.</param>
+    /// <param name="WallSaved">Wounds saved by the Aegis of Shield Wall.</param>
     private sealed record Shot(double Hits, double Wounds, double Unsaved, double HpLost, string Detail,
-        double ArmourPassed);
+        double ArmourPassed, double Ones, double Acid, double WallSaved);
 
-    private sealed record Spike(Body Body, Pool Bearer, Pool Attacker, double Hits);
+    /// <summary>Hits a rule causes in the same Agility Step: from <paramref name="From"/> on <paramref name="Target"/>.</summary>
+    private sealed record Reaction(string Side, string Kind, Pool From, Pool? Target, double Hits, Effective? With = null);
+
+    private const string Ones = "Ones";
+
+    private static Effective Plain(int str, int ap, params RuleToken[] rules) =>
+        new(0, 0, str, ap, 0, rules, false, false, false, false, 0, 0, 0, false, false, false, false);
+
+    private static void React(MeleeSide side, Body body, Pool attacker, List<Reaction> struck, List<Reaction> reactions)
+    {
+        // Sacred Aquila: to-hit 1s of the bearer and the rank and file hit their own unit
+        var aquila = body.Pools.Any(p => p.Unit.Has("Sacred Aquila"))
+            && (ReferenceEquals(attacker, body.RankAndFile) || attacker.Unit.Has("Sacred Aquila"));
+        var own = body.RankAndFile is { Alive: true } rankAndFile ? rankAndFile : attacker;
+        foreach (var reaction in struck)
+            if (reaction.Kind != Ones) reactions.Add(reaction with { Target = attacker });
+            else if (aquila) reactions.Add(new Reaction(side.Name, "Sacred Aquila", own, own, reaction.Hits));
+        struck.Clear();
+    }
 
     private static bool Spiked(MeleeUnit unit) =>
         unit.Has("Spiked Shield") && unit.UsesShield && unit.Parry && unit.Height is >= 1 and <= 3;
 
-    // Spiked Shield: a passed save rolled 4+ gives the attacker one automatic hit with the bearer's Str and AP
-    private static void HitBack(List<Spike> spikes, List<(Pool, double)> losses, List<AttackLine> lines)
+    // hits rules cause in return, each on its own line: Spiked Shield with the bearer's Str and AP without its weapon
+    private static void HitBack(List<Reaction> reactions, List<(Pool, double)> losses, List<AttackLine> lines)
     {
-        foreach (var group in spikes.GroupBy(s => (s.Bearer, s.Attacker)))
+        foreach (var group in reactions.Where(r => r.Target is not null)
+                     .GroupBy(r => (r.Side, r.Kind, r.From, r.Target, r.With)))
         {
-            var (bearer, attacker) = group.Key;
-            var row = bearer.Unit.Attacks.FirstOrDefault(a => !a.Tagged("Mount"));
-            if (row is null) continue;
-            var e = Effect(bearer.Unit, row, false, false);
-            var hits = group.Sum(s => s.Hits);
-            var shot = Hit(e with { Rules = [] }, hits, attacker.Unit, true);
-            losses.Add((attacker, shot.HpLost));
-            lines.Add(new AttackLine(group.First().Body.Side, bearer.Unit.Name, "Spiked Shield", hits, shot.Hits,
-                shot.Wounds, shot.Unsaved, shot.HpLost, shot.Detail));
+            var (side, kind, from, target, given) = group.Key;
+            var with = kind switch
+            {
+                "Spiked Shield" => from.Unit.Attacks.FirstOrDefault(a => !a.Tagged("Mount")) is { } row
+                    ? Unarmed(row, Effect(from.Unit, row, false, false)) with { Rules = [] }
+                    : null,
+                "Sacred Aquila" => Plain(3, 0),
+                "Acid Blood" or "Diseased" => Plain(3, 10, new RuleToken("Toxic Attacks", "")),
+                "Burning Armour" => Plain(4, 0, new RuleToken("Flaming Attacks", "")),
+                "Fire Rats" or "Furs on Fire!" => Plain(3, 0, new RuleToken("Flaming Attacks", "")),
+                _ => given,
+            };
+            if (with is null) continue;
+            var hits = group.Sum(r => r.Hits);
+            var shot = Hit(with, hits, target!.Unit, true);
+            losses.Add((target, shot.HpLost));
+            lines.Add(new AttackLine(side, from.Unit.Name, kind, hits, shot.Hits, shot.Wounds, shot.Unsaved, shot.HpLost,
+                shot.Detail));
         }
     }
 
@@ -791,6 +841,7 @@ public static class MeleeSimulation
         bool Defends(string name) => target.Rules.Any(r => r.Is(name));
         var rerollOnes = Has("Reroll Ones");
         var p6Hit = 0.0;
+        var ones = 0.0;
         var need = 7;
         double hits;
         string hitText;
@@ -818,6 +869,8 @@ public static class MeleeSimulation
             if (hatred) chance = Tables.Reroll(chance);
             else if (rerollOnes) chance += chance / 6;
             hits = attacks * (chance + (e.Fury ? p6Hit : 0));
+            // a 1 always fails, so a reroll of failed hits or of 1s rolls it again
+            ones = attacks * (hatred || rerollOnes ? 1 / 36.0 : 1 / 6.0);
             hitText = $"hit {need}+";
         }
 
@@ -878,13 +931,19 @@ public static class MeleeSimulation
             armour += armour / 6;
         }
         var aegisNeed = Defends("No Aegis") ? 7 : target.Save("Aegis", e.Magical, e.Flaming);
+        var walled = false;
         // Shield Wall: 6+, against charging models 5+
         if (!Defends("No Aegis") && Defends("Shield Wall") && target.UsesShield && target.Height is >= 1 and <= 3)
+        {
+            walled = (e.Charging ? 5 : 6) < aegisNeed;
             aegisNeed = Math.Min(aegisNeed, e.Charging ? 5 : 6);
+        }
         var regenerationNeed = Defends("No Regeneration") ? 7 : target.Save("Regeneration", e.Magical, e.Flaming);
         // Sloth: Aegis (+1, max. 4+) against attacks without an Armour Save
         var sloth = Defends("Sloth") && !Defends("No Aegis") && target.Height is >= 1 and <= 4;
         var bareNeed = sloth && aegisNeed > 4 ? aegisNeed - 1 : aegisNeed;
+        // Nobility: Aegis (5+, against no Armour Save)
+        if (Defends("Nobility") && !Defends("No Aegis")) bareNeed = Math.Min(bareNeed, 5);
         var aegis = Tables.SpecialSaveChance(e.Divine ? 7 : aegisNeed);
         var bareAegis = Tables.SpecialSaveChance(e.Divine ? 7 : bareNeed);
         var regeneration = Tables.SpecialSaveChance(e.Flaming ? 7 : regenerationNeed);
@@ -894,12 +953,17 @@ public static class MeleeSimulation
         var multiple = e.Rules.Where(r => r.Is("Multiple Wounds") && r.CountsAgainst(target))
             .Select(r => r.CappedAverage(target.Hp) ?? 1).DefaultIfEmpty(1).Max();
 
+        var regenerates = regenerationNeed < 7 && !e.Flaming && regeneration >= (needArmour >= 7 ? bareAegis : aegis);
+        var acid = regenerates ? (wounds - lethal) * (1 - armour) * (1 - regeneration) * multiple : 0;
+        var wallSaved = walled && !regenerates && needArmour < 7 ? (wounds - lethal) * (1 - armour) * aegis : 0;
+
         var saves = $"armour {Format(needArmour)}";
-        if (aegisNeed < 7 && !e.Divine) saves += $", aegis {aegisNeed}+";
+        var shownAegis = needArmour >= 7 ? bareNeed : aegisNeed;
+        if (shownAegis < 7 && !e.Divine) saves += $", aegis {shownAegis}+";
         if (regenerationNeed < 7 && !e.Flaming) saves += $", regeneration {regenerationNeed}+";
         var detail = $"{hitText}, wound {needWound}+, {saves}";
         var passed = (wounds - lethal) * fourUp;
-        return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed);
+        return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed, ones, acid, wallSaved);
     }
 
     private static string Format(int need) => need >= 7 ? "-" : $"{need}+";
