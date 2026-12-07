@@ -18,6 +18,11 @@ internal sealed class Book(PreparationReport report)
     public Participant Own => report.Own;
     public RatingScale Scale => report.Preparation.RatingScale;
 
+    public bool IsSingle => report.Tournament.IsSingle;
+
+    /// <summary>A single player's list page says it all: the overview only exists in a summary.</summary>
+    public bool HasOverviewPage(Participant team) => !IsSingle || !team.Roster.Any(HasListPage);
+
     public static string OpponentSection(Participant team) => $"team-{team.Id.Value:N}";
     public static string ListSection(Player player) => $"list-{player.Id.Value:N}";
 

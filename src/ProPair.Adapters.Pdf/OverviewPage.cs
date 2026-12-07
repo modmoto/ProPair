@@ -124,7 +124,8 @@ internal static class OverviewPage
             });
 
             column.Item().Height(LegendHeight).AlignBottom()
-                .Text("Rows: our team · columns: opponents · dot: note on the matchup" +
+                .Text((book.IsSingle ? "Row: you · column: opponent" : "Rows: our team · columns: opponents") +
+                      " · dot: note on the matchup" +
                       (book.Report.SummaryOnly ? "" : " (see the opponent's list page)"))
                 .FontSize(7).FontColor(Theme.Muted);
         });

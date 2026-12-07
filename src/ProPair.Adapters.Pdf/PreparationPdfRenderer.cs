@@ -29,7 +29,7 @@ public sealed class PreparationPdfRenderer : IPreparationPdfRenderer
                 ContentsPage.Add(document, book);
                 foreach (var opponent in report.Opponents)
                 {
-                    OverviewPage.Add(document, book, opponent);
+                    if (book.HasOverviewPage(opponent.Team)) OverviewPage.Add(document, book, opponent);
                     foreach (var player in opponent.Team.Roster.Where(book.HasListPage))
                         ListPage.Add(document, book, opponent, player);
                 }

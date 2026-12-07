@@ -38,7 +38,7 @@ internal static class ListPage
                 .Select(m => (m.Own, Note: m.Note!))
                 .ToList();
 
-            page.Frame(book, header => Header(header, opponent, player), HeaderHeight);
+            page.Frame(book, header => Header(header, book, opponent, player), HeaderHeight);
 
             var content = page.Content();
             if (EstimatedHeight(book, lines, note, matchups) <= ContentHeight * MaxShrink)
@@ -91,7 +91,10 @@ internal static class ListPage
             });
         });
 
-    private static void Header(IContainer header, OpponentReport opponent, Player player) =>
+    private static void Header(IContainer header, Book book, OpponentReport opponent, Player player)
+    {
+        var overview = book.HasOverviewPage(opponent.Team);
+        if (!overview) header = header.Section(Book.OpponentSection(opponent.Team));
         header.Section(Book.ListSection(player)).Row(row =>
         {
             // large, so the army is seen first
@@ -104,13 +107,14 @@ internal static class ListPage
                 layers.PrimaryLayer().OffsetY(TextInset - AboveTall * NameSize)
                     .Text(player.Name).FontSize(NameSize).Bold().ClampLines(1);
                 layers.Layer().AlignBottom()
-                    .Text($"{Book.Army(player).Name} · {opponent.Team.Name}").FontSize(ArmyLineSize)
+                    .Text(book.IsSingle ? Book.Army(player).Name : $"{Book.Army(player).Name} · {opponent.Team.Name}").FontSize(ArmyLineSize)
                     .FontColor(Theme.Muted).ClampLines(1);
             });
             row.ConstantItem(70).AlignRight().OffsetY(-AboveCapitals * LinkSize)
-                .SectionLink(Book.OpponentSection(opponent.Team))
-                .Text("Overview").FontSize(LinkSize).FontColor(Theme.Accent);
+                .SectionLink(overview ? Book.OpponentSection(opponent.Team) : Book.Contents)
+                .Text(overview ? "Overview" : "Contents").FontSize(LinkSize).FontColor(Theme.Accent);
         });
+    }
 
     /// <summary>How each of our players rates the matchup against this list.</summary>
     private static void Ratings(IContainer container, Book book, OpponentReport opponent, Player player) =>

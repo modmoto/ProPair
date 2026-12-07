@@ -33,13 +33,13 @@ internal static class CoverPage
 
         page.Content().PaddingVertical(24).AlignMiddle().Column(c =>
         {
-            c.Item().Text("PAIRING BOOK").FontSize(11).Bold().LetterSpacing(.2f).FontColor(Highlight);
+            c.Item().Text(book.IsSingle ? "TOURNAMENT BOOK" : "PAIRING BOOK").FontSize(11).Bold().LetterSpacing(.2f).FontColor(Highlight);
             c.Item().PaddingTop(10).Text(report.Tournament.Name).FontSize(report.Tournament.Name.Length > 40 ? 30 : 40)
                 .Bold().LineHeight(1.05f);
             c.Item().PaddingTop(18).Text(book.Own.Name).FontSize(22).FontColor(Highlight);
             var facts = new[]
             {
-                book.TournamentDates(), $"{teamSize} v {teamSize}",
+                book.TournamentDates(), book.IsSingle ? "Single" : $"{teamSize} v {teamSize}",
                 opponents == 1 ? "1 opponent" : $"{opponents} opponents",
             };
             c.Item().PaddingTop(6).Text(string.Join("  ·  ", facts.OfType<string>())).FontSize(12).FontColor(Pale);
@@ -51,7 +51,7 @@ internal static class CoverPage
 
         page.Footer().Column(c =>
         {
-            c.Item().PaddingBottom(8).Text("OUR TEAM").FontSize(9).Bold().LetterSpacing(.15f).FontColor(Pale);
+            c.Item().PaddingBottom(8).Text(book.IsSingle ? "MY LIST" : "OUR TEAM").FontSize(9).Bold().LetterSpacing(.15f).FontColor(Pale);
             foreach (var player in book.Own.Roster)
             {
                 c.Item().BorderTop(.7f).BorderColor(Rule).PaddingVertical(5).Row(row =>

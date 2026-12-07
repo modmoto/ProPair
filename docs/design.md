@@ -415,7 +415,6 @@ Tactical DDD after Evans/Vernon:
 
 ### Single tournaments (118)
 
-- PDF export for singles (layout, choice of opponents) – not checked yet.
 - Sharing, profile and invite pages still say "team".
 - Decide whether a single preparation should be shareable at all (today it is, like a team one).
 

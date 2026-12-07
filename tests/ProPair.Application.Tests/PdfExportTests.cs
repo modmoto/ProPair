@@ -43,6 +43,19 @@ public class PdfExportTests
         await Assert.ThrowsAsync<ForbiddenException>(() => export.ExecuteAsync(prep.Guest with { Key = "unknown" }, []));
     }
 
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public async Task Renders_a_single_tournament(bool summaryOnly)
+    {
+        var t = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-single-2026"))!;
+        var prep = await TestPreparation.StartAsync(_store, t, t.Participants[0].Id);
+        var export = new ExportPreparationPdf(_store, _store, _store, Renderer, new FixedClock());
+
+        var file = await export.ExecuteAsync(prep.Guest, [], summaryOnly);
+
+        Assert.Equal("%PDF", Encoding.ASCII.GetString(file.Content, 0, 4));
+    }
+
     /// <summary>The layout works with fixed heights: every team size must render, with short and with huge content.</summary>
     [Theory]
     [InlineData(3, 1), InlineData(4, 12), InlineData(5, 30), InlineData(6, 15), InlineData(7, 60), InlineData(8, 0)]
