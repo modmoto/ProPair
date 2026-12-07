@@ -321,7 +321,8 @@ public static partial class MeleeSimulation
         {
             var e = Effect(pool.Unit, row, own.Charging && !own.LaterRound, !own.LaterRound);
             var crush = pool.Crush && e.Crushable && e.Att > 0;
-            return (crush ? Front(body, pool) : Front(body, pool) * e.Att + Rage(pool, e)) + Supporting(body, pool, row, e);
+            var parts = Front(body, pool) * row.Parts;
+            return (crush ? parts : parts * e.Att + Rage(pool, e) * row.Parts) + Supporting(body, pool, row, e);
         }));
 
         var joined = body.Characters.Where(c => c.InFormation).ToList();
@@ -817,24 +818,25 @@ public static partial class MeleeSimulation
                     var source = row.Name.Length > 0 ? row.Name : unit.Name;
                     var before = lines.Count;
                     var struck = new List<Reaction>();
+                    var parts = front * row.Parts;
                     if (e.Agi == agility && e.Att > 0)
                     {
                         var support = Supporting(body, pool, row, e);
-                        var rage = front > 0 ? Rage(pool, e) : 0;
+                        var rage = front > 0 ? Rage(pool, e) * row.Parts : 0;
                         if (!e.Crushable)
                         {
-                            var attacks = front * e.Att + rage + support;
+                            var attacks = parts * e.Att + rage + support;
                             if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, aim, losses, lines, reactions: struck, dice: dice);
                         }
                         else if (front > 0)
                         {
-                            var other = pool.Crush ? (E: e, Attacks: front * e.Att + rage) : (E: Crushed(e), Attacks: front);
+                            var other = pool.Crush ? (E: e, Attacks: parts * e.Att + rage) : (E: Crushed(e), Attacks: parts);
                             var compare = (pool.Source, Expected(other.E, other.Attacks, aim));
                             if (pool.Crush)
-                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, aim, losses, lines, reactions: struck, dice: dice,
+                                Resolve(side.Name, source, "Crush Attack", Crushed(e), parts, false, aim, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             else
-                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, aim, losses, lines, reactions: struck, dice: dice,
+                                Resolve(side.Name, source, "Attacks", e, parts * e.Att + rage, false, aim, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             // a Restricted Attack cannot be a Crush Attack
                             if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, aim, losses, lines, reactions: struck, dice: dice);
@@ -847,7 +849,7 @@ public static partial class MeleeSimulation
                         body.Appetite += lines.Skip(before).Sum(l => l.HpLost);
 
                     if (e.Agi == agility && front > 0 && Grind(row, e) is { } grind)
-                        Resolve(side.Name, source, "Grind Attack", grind.With, Hits(dice, e, "Grind Attack", front, grind.Hits), true, aim, losses, lines,
+                        Resolve(side.Name, source, "Grind Attack", grind.With, Hits(dice, e, "Grind Attack", parts, grind.Hits), true, aim, losses, lines,
                             reactions: struck, dice: dice);
                     if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
                         Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), Hits(dice, e, "Impact Hits", front, e.Impact), true, aim, losses, lines,
@@ -894,7 +896,7 @@ public static partial class MeleeSimulation
                 .ThenByDescending(x => x.E.Str).ThenByDescending(x => x.E.AP);
             foreach (var (row, e) in best)
             {
-                var attacks = Math.Min(e.Att, left);
+                var attacks = Math.Min(e.Att * row.Parts, left);
                 pool.Support[row] = attacks;
                 left -= attacks;
             }

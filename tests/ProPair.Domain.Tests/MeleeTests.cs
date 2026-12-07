@@ -562,6 +562,15 @@ public class MeleeTests
     }
 
     [Fact]
+    public void EveryPartCountedInTheRowNameAttacksAndGrinds()
+    {
+        var shrine = With("Wretched One (2)", 1, att: 3, row: ["Grind Attack (D6+1)"]);
+        var lines = Ours(Fight([new SideUnit(shrine)], With("Them", 20)));
+        Assert.Equal(6, lines.Single(l => l.Kind == "Attacks").Attacks, 3);
+        Assert.Equal(9, lines.Single(l => l.Kind == "Grind Attack").Hits, 3);
+    }
+
+    [Fact]
     public void CrushAttackReplacesTheAttacksUnlessSwitchedOff()
     {
         var giant = With("Giant", 1, att: 5, height: 5, hp: 6, character: true, row: ["Crush Attack"]);

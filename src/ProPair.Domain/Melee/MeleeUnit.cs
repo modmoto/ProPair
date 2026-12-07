@@ -42,6 +42,14 @@ public sealed record MeleeAttackRow(string Name, int Att, int Off, int Str, int 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
     public bool Tagged(string tag) => Tags.Contains(tag, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Several identical parts of one model share a row, counted in its name: "Wretched One (2)".</summary>
+    public int Parts { get; } = CountIn(Name);
+
+    private static int CountIn(string name) =>
+        Regex.Match(name, @"\((\d{1,2})\)$") is { Success: true } count
+            ? Math.Clamp(int.Parse(count.Groups[1].Value, CultureInfo.InvariantCulture), 1, 12)
+            : 1;
 }
 
 /// <summary>What the melee needs of a unit or character of an army list, as the list makes it.</summary>
