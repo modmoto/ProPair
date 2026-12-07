@@ -1,0 +1,86 @@
+@using ProPair.Domain.Melee
+@using ProPair.Web.Services
+@implements IDisposable
+
+<div class="spread">
+    <strong>@Texts.MeleeCompare.Spread</strong>
+    @if (_spread is { } spread)
+    {
+        var picked = spread.Bars.FirstOrDefault(b => b.Difference == _picked) ?? spread.Bars.First(b => b.Difference == spread.Peak);
+        var highest = Math.Max(.01, spread.Bars.Max(b => b.Chance));
+        <p class="picked" aria-live="polite">@Describe(picked): <b>@Percent(picked.Beyond)</b></p>
+        <div class="bars">
+            @foreach (var bar in spread.Bars)
+            {
+                <button class="@Side(bar.Difference) @(bar == picked ? "on" : "")" aria-label="@Describe(bar): @Percent(bar.Beyond)" @onclick="() => _picked = bar.Difference">
+                    @Percent(bar.Beyond)
+                    <i style="height: @Height(bar.Chance / highest)"></i>
+                </button>
+            }
+        </div>
+        <div class="axis" aria-hidden="true">
+            @foreach (var bar in spread.Bars)
+            {
+                <span class="@(bar.Difference == spread.Peak ? "peak" : "")">@Signed(bar.Difference)</span>
+            }
+        </div>
+        <div class="sides"><span>← @Texts.MeleeCompare.SpreadOrWorse</span><span>@Texts.MeleeCompare.SpreadOrBetter →</span></div>
+        <div class="totals">
+            <span><i class="loss"></i>@Texts.MeleeCompare.SpreadLoss @Percent(spread.Loss)</span>
+            <span><i></i>@Texts.MeleeCompare.SpreadDraw @Percent(spread.Draw)</span>
+            <span><i class="win"></i>@Texts.MeleeCompare.SpreadWin @Percent(spread.Win)</span>
+        </div>
+    }
+    else
+    {
+        <p class="picked">…</p>
+        <div class="bars"></div>
+    }
+</div>
+
+@code {
+    private const int Batch = 100;
+    private const int Rolls = 2000;
+
+    [Parameter, EditorRequired] public MeleeSide Mine { get; set; } = null!;
+    [Parameter, EditorRequired] public MeleeSide Theirs { get; set; } = null!;
+    [Parameter, EditorRequired] public int Version { get; set; }
+
+    private ResultSpread? _spread;
+    private int? _picked;
+    private int? _rolled;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var version = Version;
+        if (_rolled == version) return;
+        (_rolled, _picked) = (version, null);
+        await Task.Delay(20);
+        if (_rolled != version) return;
+        var sampler = MeleeSimulation.Spread(Mine, Theirs);
+        while (_rolled == version && sampler.Samples < Rolls)
+        {
+            sampler.Add(Batch);
+            _spread = sampler.Result();
+            StateHasChanged();
+            await Task.Delay(1);
+        }
+    }
+
+    public void Dispose() => _rolled = null;
+
+    private static string Percent(double p) => $"{Math.Round(p * 100):0}%";
+
+    private static string Height(double share) => FormattableString.Invariant($"{share * 5.5:0.##}rem");
+
+    private static string Signed(int value) => value > 0 ? $"+{value}" : value < 0 ? $"−{-value}" : "0";
+
+    private static string Side(int difference) => difference > 0 ? "win" : difference < 0 ? "loss" : "";
+
+    private static string Describe(SpreadBar bar) => bar.Difference switch
+    {
+        0 => bar.Better ? Texts.MeleeCompare.SpreadDrawOrWin : Texts.MeleeCompare.SpreadDrawOrLoss,
+        > 0 => string.Format(bar.Better ? Texts.MeleeCompare.SpreadWinByArg0 : Texts.MeleeCompare.SpreadWinAtMostArg0, bar.Difference),
+        _ => string.Format(bar.Better ? Texts.MeleeCompare.SpreadLoseAtMostArg0 : Texts.MeleeCompare.SpreadLoseByArg0, -bar.Difference),
+    };
+}

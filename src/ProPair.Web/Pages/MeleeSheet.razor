@@ -14,7 +14,7 @@
     <div class="chargepick" role="radiogroup">
         <button role="radio" aria-checked="@(Picked(Charge.Mine) ? "true" : "false")" class="@Look(Charge.Mine)" @onclick="() => Pick(Charge.Mine)">@Texts.MeleeCompare.WeCharge</button>
         <button role="radio" aria-checked="@(Picked(Charge.Theirs) ? "true" : "false")" class="@Look(Charge.Theirs)" @onclick="() => Pick(Charge.Theirs)">@Texts.MeleeCompare.TheyCharge</button>
-        <button role="radio" aria-checked="@(_later ? "true" : "false")" class="@(_later ? "on" : "")" @onclick="() => _later = true">@Texts.MeleeCompare.SecondRound</button>
+        <button role="radio" aria-checked="@(_later ? "true" : "false")" class="@(_later ? "on" : "")" @onclick="Later">@Texts.MeleeCompare.SecondRound</button>
     </div>
 
     @{ var r = Result(); }
@@ -24,6 +24,8 @@
         <span>:</span>
         <div class="@(r.Winner == "A" ? "" : "lead")"><small>@Texts.MeleeCompare.Opponent</small><b>@Fmt(r.B.Score)</b></div>
     </div>
+    <ResultSpreadChart Mine="_mine" Theirs="_theirs" Version="_version" />
+
     @{ var tested = r.A.Units.Concat(r.B.Units).Where(u => u.Test is not null).ToList(); }
     @foreach (var u in tested)
     {
@@ -156,6 +158,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
 
     private Charge _charge = Charge.Mine;
+    private int _version;
     private bool _details;
     private bool _later;
     private (MeleeUnit Unit, bool Own)? _editing;
@@ -170,7 +173,9 @@
 
     private string Look(Charge charge) => _charge != charge ? "" : _later ? "was" : "on";
 
-    private void Pick(Charge charge) => (_charge, _later) = (charge, false);
+    private void Pick(Charge charge) => (_charge, _later, _version) = (charge, false, _version + 1);
+
+    private void Later() => (_later, _version) = (true, _version + 1);
 
     private MeleeResult Result()
     {
@@ -194,6 +199,7 @@
         picks.RemoveAll(p => p.Row == choice.Row && p.Later == later);
         picks.Add(new WeaponPick(choice.Row, weapon, later));
         _weapons[choice.Unit] = picks;
+        _version++;
     }
 
     private FormationPreview? Preview(MeleeUnit unit, bool own) =>
@@ -203,11 +209,16 @@
     {
         if (on) _noCrush.Remove(unit);
         else _noCrush.Add(unit);
+        _version++;
     }
 
     private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
 
-    private void SetWidth(MeleeUnit unit, int width) => _widths[unit] = Math.Clamp(width, 1, Math.Max(1, unit.Models));
+    private void SetWidth(MeleeUnit unit, int width)
+    {
+        _widths[unit] = Math.Clamp(width, 1, Math.Max(1, unit.Models));
+        _version++;
+    }
 
     private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
 

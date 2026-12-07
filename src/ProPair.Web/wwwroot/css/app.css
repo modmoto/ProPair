@@ -1105,6 +1105,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .sheet.melee .chargepick button.on { background: var(--fg); color: #fff; border-color: var(--fg); }
 .sheet.melee .chargepick button.was { border: 2px dashed var(--fg); }
+.sheet.melee .spread { margin: .7rem 0; padding: .5rem .4rem; border: 1px solid var(--line); border-radius: 12px; }
+.sheet.melee .spread .picked { min-height: 2.4rem; margin: .1rem 0 .3rem; text-align: center; font-size: .8rem; line-height: 1.5; }
+.sheet.melee .spread .bars { display: flex; gap: 1px; height: 7.5rem; }
+.sheet.melee .spread .bars button { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-bottom: 1px solid #c2c6cf; border-radius: 6px 6px 0 0; background: none; font: inherit; font-size: .68rem; color: var(--muted); cursor: pointer; }
+.sheet.melee .spread .bars button.on { background: #eef0f4; color: var(--fg); font-weight: 700; }
+.sheet.melee .spread .bars i { width: 100%; max-width: 1.5rem; border-radius: 4px 4px 0 0; background: #9aa1af; }
+.sheet.melee .spread .axis { display: flex; gap: 1px; padding-top: 2px; font-size: .68rem; text-align: center; color: var(--muted); }
+.sheet.melee .spread .axis span { flex: 1; }
+.sheet.melee .spread .axis .peak { font-weight: 700; color: var(--fg); }
+.sheet.melee .spread .win i, .sheet.melee .spread .totals i.win { background: var(--accent); }
+.sheet.melee .spread .loss i, .sheet.melee .spread .totals i.loss { background: #c9622b; }
+.sheet.melee .spread .sides, .sheet.melee .spread .totals { display: flex; justify-content: space-between; gap: .4rem; font-size: .68rem; color: var(--muted); }
+.sheet.melee .spread .totals { margin-top: .4rem; font-size: .75rem; color: var(--fg); }
+.sheet.melee .spread .totals i { display: inline-block; width: .5rem; height: .5rem; margin-right: .25rem; border-radius: 2px; background: #9aa1af; }
 .sheet.melee .steplines { list-style: none; margin: 0; padding: 0; }
 .sheet.melee .steplines li { display: flex; gap: .6rem; padding: .4rem .4rem; margin: 2px 0; border-left: 4px solid var(--line); border-radius: 4px; }
 .sheet.melee .steplines li.mine { border-left-color: var(--accent); background: #eef3fd; }

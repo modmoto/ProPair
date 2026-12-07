@@ -37,4 +37,16 @@
   <data name="NormalAttacks" xml:space="preserve"><value>attaques normales</value></data>
   <data name="Dealt" xml:space="preserve"><value>infligées</value></data>
   <data name="Taken" xml:space="preserve"><value>subies</value></data>
+  <data name="Spread" xml:space="preserve"><value>Répartition du résultat</value></data>
+  <data name="SpreadWinByArg0" xml:space="preserve"><value>Victoire de {0} ou plus</value></data>
+  <data name="SpreadWinAtMostArg0" xml:space="preserve"><value>Victoire de {0} au plus, ou pire</value></data>
+  <data name="SpreadLoseByArg0" xml:space="preserve"><value>Défaite de {0} ou plus</value></data>
+  <data name="SpreadLoseAtMostArg0" xml:space="preserve"><value>Défaite de {0} au plus, ou mieux</value></data>
+  <data name="SpreadDrawOrWin" xml:space="preserve"><value>Égalité ou victoire</value></data>
+  <data name="SpreadDrawOrLoss" xml:space="preserve"><value>Égalité ou défaite</value></data>
+  <data name="SpreadOrWorse" xml:space="preserve"><value>ceci ou pire</value></data>
+  <data name="SpreadOrBetter" xml:space="preserve"><value>ceci ou mieux</value></data>
+  <data name="SpreadWin" xml:space="preserve"><value>Victoire</value></data>
+  <data name="SpreadDraw" xml:space="preserve"><value>Égalité</value></data>
+  <data name="SpreadLoss" xml:space="preserve"><value>Défaite</value></data>
 </root>

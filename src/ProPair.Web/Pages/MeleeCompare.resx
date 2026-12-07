@@ -37,4 +37,16 @@
   <data name="NormalAttacks" xml:space="preserve"><value>normal attacks</value></data>
   <data name="Dealt" xml:space="preserve"><value>dealt</value></data>
   <data name="Taken" xml:space="preserve"><value>taken</value></data>
+  <data name="Spread" xml:space="preserve"><value>Result spread</value></data>
+  <data name="SpreadWinByArg0" xml:space="preserve"><value>Win by {0} or more</value></data>
+  <data name="SpreadWinAtMostArg0" xml:space="preserve"><value>Win by {0} at most, or worse</value></data>
+  <data name="SpreadLoseByArg0" xml:space="preserve"><value>Lose by {0} or more</value></data>
+  <data name="SpreadLoseAtMostArg0" xml:space="preserve"><value>Lose by {0} at most, or better</value></data>
+  <data name="SpreadDrawOrWin" xml:space="preserve"><value>Draw or win</value></data>
+  <data name="SpreadDrawOrLoss" xml:space="preserve"><value>Draw or loss</value></data>
+  <data name="SpreadOrWorse" xml:space="preserve"><value>this or worse</value></data>
+  <data name="SpreadOrBetter" xml:space="preserve"><value>this or better</value></data>
+  <data name="SpreadWin" xml:space="preserve"><value>Win</value></data>
+  <data name="SpreadDraw" xml:space="preserve"><value>Draw</value></data>
+  <data name="SpreadLoss" xml:space="preserve"><value>Loss</value></data>
 </root>

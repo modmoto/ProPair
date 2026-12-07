@@ -155,6 +155,78 @@ namespace ProPair.Web.Texts {
             }
         }
         
+        internal static string Spread {
+            get {
+                return ResourceManager.GetString("Spread", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadWinByArg0 {
+            get {
+                return ResourceManager.GetString("SpreadWinByArg0", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadWinAtMostArg0 {
+            get {
+                return ResourceManager.GetString("SpreadWinAtMostArg0", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadLoseByArg0 {
+            get {
+                return ResourceManager.GetString("SpreadLoseByArg0", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadLoseAtMostArg0 {
+            get {
+                return ResourceManager.GetString("SpreadLoseAtMostArg0", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadDrawOrWin {
+            get {
+                return ResourceManager.GetString("SpreadDrawOrWin", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadDrawOrLoss {
+            get {
+                return ResourceManager.GetString("SpreadDrawOrLoss", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadOrWorse {
+            get {
+                return ResourceManager.GetString("SpreadOrWorse", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadOrBetter {
+            get {
+                return ResourceManager.GetString("SpreadOrBetter", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadWin {
+            get {
+                return ResourceManager.GetString("SpreadWin", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadDraw {
+            get {
+                return ResourceManager.GetString("SpreadDraw", resourceCulture);
+            }
+        }
+        
+        internal static string SpreadLoss {
+            get {
+                return ResourceManager.GetString("SpreadLoss", resourceCulture);
+            }
+        }
+        
         internal static string TheyBreak {
             get {
                 return ResourceManager.GetString("TheyBreak", resourceCulture);

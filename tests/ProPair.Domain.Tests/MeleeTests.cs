@@ -940,4 +940,34 @@ public class MeleeTests
     [Fact]
     public void AValueRuleWithoutItsValueIsListedAsNotConsidered() =>
         Assert.Contains("Impact Hits", RuleEffects.NotConsidered(With("Beast", 1, row: ["Impact Hits", "Stomp Attack (1)"])));
+
+    [Fact]
+    public void EqualUnitsSpreadEvenlyAroundADraw()
+    {
+        var sampler = MeleeSimulation.Spread(
+            Side("A", false, new SideUnit(Unit("A", 5))), Side("B", false, new SideUnit(Unit("B", 5))));
+        sampler.Add(4000);
+        var spread = sampler.Result();
+        Assert.Equal(0, spread.Peak);
+        Assert.Equal(11, spread.Bars.Count);
+        Assert.Equal(spread.Win, spread.Loss, .04);
+        Assert.Equal(1, spread.Win + spread.Draw + spread.Loss, 6);
+    }
+
+    [Fact]
+    public void TheNumbersOfABarSumUpAwayFromThePeak()
+    {
+        var sampler = MeleeSimulation.Spread(
+            Side("A", true, new SideUnit(Unit("A", 20, str: 5))), Side("B", false, new SideUnit(Unit("B", 20))));
+        sampler.Add(2000);
+        var spread = sampler.Result();
+        foreach (var (bar, i) in spread.Bars.Select((b, i) => (b, i)))
+        {
+            Assert.Equal(bar.Difference >= spread.Peak, bar.Better);
+            if (bar.Better && i + 1 < spread.Bars.Count)
+                Assert.Equal(bar.Beyond, bar.Chance + spread.Bars[i + 1].Beyond, 6);
+            if (!bar.Better && i > 0)
+                Assert.Equal(bar.Beyond, bar.Chance + spread.Bars[i - 1].Beyond, 6);
+        }
+    }
 }

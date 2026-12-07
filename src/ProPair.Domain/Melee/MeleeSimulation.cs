@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using ProPair.Domain.Rules;
 
@@ -143,6 +144,21 @@ public static class MeleeSimulation
             : u).ToList(),
     };
 
+    public static SpreadSampler Spread(MeleeSide a, MeleeSide b)
+    {
+        var (chosenA, chosenB, _) = Arm(a, b);
+        return new SpreadSampler(dice => Roll(chosenA, chosenB, dice));
+    }
+
+    private static int Roll(MeleeSide a, MeleeSide b, Dice dice)
+    {
+        var sideA = Body.Build(a);
+        var sideB = Body.Build(b);
+        if (a.LaterRound || b.LaterRound) FightFirstRound(a, b, sideA, sideB, dice);
+        Strike(a, b, sideA, sideB, dice);
+        return (int)Math.Round(Score(a, sideA, sideB).Total - Score(b, sideB, sideA).Total, MidpointRounding.AwayFromZero);
+    }
+
     private static MeleeResult Simulate(MeleeSide a, MeleeSide b)
     {
         var sideA = Body.Build(a);
@@ -161,7 +177,8 @@ public static class MeleeSimulation
     }
 
     /// <summary>All attacks of one Round of Combat; returns what happened at each Agility Step.</summary>
-    private static List<StepResult> Strike(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB)
+    private static List<StepResult> Strike(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB,
+        Dice? dice = null)
     {
         var steps = new List<StepResult>();
         foreach (var body in sideA.Concat(sideB)) body.Reform();
@@ -181,10 +198,10 @@ public static class MeleeSimulation
             var losses = new List<(Pool Pool, double Hp)>();
             var lines = new List<AttackLine>();
             var reactions = new List<Reaction>();
-            Fight(a, sideA, sideB, agility, losses, lines, reactions);
-            Fight(b, sideB, sideA, agility, losses, lines, reactions);
+            Fight(a, sideA, sideB, agility, losses, lines, reactions, dice);
+            Fight(b, sideB, sideA, agility, losses, lines, reactions, dice);
             // before any casualties are removed
-            HitBack(reactions, losses, lines);
+            HitBack(reactions, losses, lines, dice);
             if (lines.Count == 0) continue;
             // simultaneous: only now do the casualties leave
             foreach (var (pool, hp) in losses)
@@ -213,11 +230,12 @@ public static class MeleeSimulation
     /// Before a later round: the first one is fought with its charge, the loser is taken to hold, and the survivors
     /// are what the next round starts with.
     /// </summary>
-    private static void FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB)
+    private static void FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB,
+        Dice? dice = null)
     {
         var first = a with { LaterRound = false };
         var second = b with { LaterRound = false };
-        Strike(first, second, sideA, sideB);
+        Strike(first, second, sideA, sideB, dice);
         var scoreA = Score(first, sideA, sideB);
         var scoreB = Score(second, sideB, sideA);
         var difference = (int)Math.Round(Math.Abs(scoreA.Total - scoreB.Total), MidpointRounding.AwayFromZero);
@@ -479,7 +497,17 @@ public static class MeleeSimulation
         bool Divine, bool Flaming, bool Magical, double Impact, double Stomp, int ExtraRanks, bool IgnoresParry,
         bool Spear, bool Crushable, bool Charging, bool Crushing = false);
 
+    private static readonly ConditionalWeakTable<MeleeUnit, Dictionary<(MeleeAttackRow, bool, bool), Effective>> Effects = [];
+
     private static Effective Effect(MeleeUnit unit, MeleeAttackRow row, bool charging, bool firstRound)
+    {
+        var known = Effects.GetValue(unit, _ => []);
+        if (!known.TryGetValue((row, charging, firstRound), out var effect))
+            known[(row, charging, firstRound)] = effect = Work(unit, row, charging, firstRound);
+        return effect;
+    }
+
+    private static Effective Work(MeleeUnit unit, MeleeAttackRow row, bool charging, bool firstRound)
     {
         var tokens = row.Rules.Concat(unit.ModelRules).ToList();
         int att = row.Att, off = row.Off, str = row.Str, ap = row.AP, agi = row.Agi + (charging ? 1 : 0);
@@ -607,7 +635,7 @@ public static class MeleeSimulation
     }
 
     private static void Fight(MeleeSide side, List<Body> own, List<Body> enemy, int agility,
-        List<(Pool, double)> losses, List<AttackLine> lines, List<Reaction> reactions)
+        List<(Pool, double)> losses, List<AttackLine> lines, List<Reaction> reactions, Dice? dice)
     {
         foreach (var body in own)
         {
@@ -615,8 +643,8 @@ public static class MeleeSimulation
             {
                 var unit = pool.Unit;
                 var front = Front(body, pool);
-                var impact = SpecialPart(side, unit, enemy, e => e.Impact);
-                var stomp = SpecialPart(side, unit, enemy, e => e.Stomp);
+                var impact = agility == ImpactStep ? SpecialPart(side, unit, enemy, e => e.Impact) : null;
+                var stomp = agility == StompStep ? SpecialPart(side, unit, enemy, e => e.Stomp) : null;
                 foreach (var (row, index) in unit.Attacks.Select((r, i) => (r, i)))
                 {
                     var first = lines.Count;
@@ -631,37 +659,37 @@ public static class MeleeSimulation
                         if (!e.Crushable)
                         {
                             var attacks = front * e.Att + rage + support;
-                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, reactions: struck);
+                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, reactions: struck, dice: dice);
                         }
                         else if (front > 0)
                         {
                             var other = pool.Crush ? (E: e, Attacks: front * e.Att + rage) : (E: Crushed(e), Attacks: front);
                             var compare = (pool.Source, Expected(other.E, other.Attacks, enemy));
                             if (pool.Crush)
-                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, reactions: struck,
+                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             else
-                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, reactions: struck,
+                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             // a Restricted Attack cannot be a Crush Attack
-                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck);
+                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck, dice: dice);
                         }
                         else if (support > 0)
-                            Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck);
+                            Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck, dice: dice);
                     }
 
                     if (e.Rules.Any(r => r.Is("Unholy Appetite")))
                         body.Appetite += lines.Skip(before).Sum(l => l.HpLost);
 
                     if (e.Agi == agility && front > 0 && Grind(row, e) is { } grind)
-                        Resolve(side.Name, source, "Grind Attack", grind.With, front * grind.Hits, true, enemy, losses, lines,
-                            reactions: struck);
+                        Resolve(side.Name, source, "Grind Attack", grind.With, Hits(dice, e, "Grind Attack", front, grind.Hits), true, enemy, losses, lines,
+                            reactions: struck, dice: dice);
                     if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
-                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), front * e.Impact, true, enemy, losses, lines,
-                            reactions: struck);
+                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), Hits(dice, e, "Impact Hits", front, e.Impact), true, enemy, losses, lines,
+                            reactions: struck, dice: dice);
                     if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
-                        Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), front * e.Stomp, true, enemy, losses,
-                            lines, onlySmall: true, reactions: struck);
+                        Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), Hits(dice, e, "Stomp Attack", front, e.Stomp), true, enemy, losses,
+                            lines, onlySmall: true, reactions: struck, dice: dice);
                     React(side, body, pool, struck, reactions);
                     for (var i = first; i < lines.Count; i++)
                         lines[i] = lines[i] with { Wielder = pool.Source, Row = index };
@@ -669,6 +697,12 @@ public static class MeleeSimulation
             }
         }
     }
+
+    private static double Hits(Dice? dice, Effective e, string rule, double models, double average) =>
+        dice is null
+            ? models * average
+            : dice.Sum(models, e.Rules.Where(r => r.Is(rule) && !r.Conditional).MaxBy(r => r.Average() ?? 0)?.Outcomes()
+                               ?? [(int)average]);
 
     /// <summary>
     /// A model in a supporting rank makes at most its Restricted Attacks: they are taken from the parts of the model
@@ -726,7 +760,7 @@ public static class MeleeSimulation
 
     private static void Resolve(string side, string source, string kind, Effective e, double attacks, bool automatic,
         List<Body> enemy, List<(Pool, double)> losses, List<AttackLine> lines, bool onlySmall = false,
-        (MeleeUnit Unit, double Other)? crush = null, List<Reaction>? reactions = null)
+        (MeleeUnit Unit, double Other)? crush = null, List<Reaction>? reactions = null, Dice? dice = null)
     {
         var targets = enemy.SelectMany(b => b.Targets().Select(t => (Body: b, t.Pool, t.Weight)))
             .Where(t => !onlySmall || t.Pool.Unit.Height <= 1).ToList();
@@ -748,9 +782,10 @@ public static class MeleeSimulation
                 hits += r.Hits;
                 wounds += r.Wounds;
                 unsaved += r.Unsaved;
-                hpLost += r.HpLost;
+                var lost = Lost(dice, r, share);
+                hpLost += lost;
                 if (detail.Length == 0) detail = r.Detail;
-                losses.Add((t.Pool, r.HpLost));
+                losses.Add((t.Pool, lost));
                 if (reactions is null) continue;
                 // the attacker is filled in by the caller
                 if (!automatic && r.ArmourPassed > 0 && Spiked(t.Pool.Unit))
@@ -782,7 +817,10 @@ public static class MeleeSimulation
     /// <param name="Acid">Health Points lost after a failed Regeneration Save.</param>
     /// <param name="WallSaved">Wounds saved by the Aegis of Shield Wall.</param>
     private sealed record Shot(double Hits, double Wounds, double Unsaved, double HpLost, string Detail,
-        double ArmourPassed, double Ones, double Acid, double WallSaved);
+        double ArmourPassed, double Ones, double Acid, double WallSaved, IReadOnlyList<int> Multiple);
+
+    private static double Lost(Dice? dice, Shot shot, double attacks) =>
+        dice is null || attacks <= 0 ? shot.HpLost : dice.Wounds(attacks, shot.Unsaved / attacks, shot.Multiple);
 
     /// <summary>Hits a rule causes in the same Agility Step: from <paramref name="From"/> on <paramref name="Target"/>.</summary>
     private sealed record Reaction(string Side, string Kind, Pool From, Pool? Target, double Hits, Effective? With = null);
@@ -808,7 +846,8 @@ public static class MeleeSimulation
         unit.Has("Spiked Shield") && unit.UsesShield && unit.Parry && unit.Height is >= 1 and <= 3;
 
     // hits rules cause in return, each on its own line: Spiked Shield with the bearer's Str and AP without its weapon
-    private static void HitBack(List<Reaction> reactions, List<(Pool, double)> losses, List<AttackLine> lines)
+    private static void HitBack(List<Reaction> reactions, List<(Pool, double)> losses, List<AttackLine> lines,
+        Dice? dice)
     {
         foreach (var group in reactions.Where(r => r.Target is not null)
                      .GroupBy(r => (r.Side, r.Kind, r.From, r.Target, r.With)))
@@ -828,8 +867,9 @@ public static class MeleeSimulation
             if (with is null) continue;
             var hits = group.Sum(r => r.Hits);
             var shot = Hit(with, hits, target!.Unit, true);
-            losses.Add((target, shot.HpLost));
-            lines.Add(new AttackLine(side, from.Unit.Name, kind, hits, shot.Hits, shot.Wounds, shot.Unsaved, shot.HpLost,
+            var lost = Lost(dice, shot, hits);
+            losses.Add((target, lost));
+            lines.Add(new AttackLine(side, from.Unit.Name, kind, hits, shot.Hits, shot.Wounds, shot.Unsaved, lost,
                 shot.Detail));
         }
     }
@@ -950,8 +990,9 @@ public static class MeleeSimulation
         // only one Special Save per attack: the better one
         var special = Math.Max(needArmour >= 7 ? bareAegis : aegis, regeneration);
         var unsaved = (wounds - lethal) * (1 - armour) * (1 - special) + lethal * (1 - bareAegis);
-        var multiple = e.Rules.Where(r => r.Is("Multiple Wounds") && r.CountsAgainst(target))
-            .Select(r => r.CappedAverage(target.Hp) ?? 1).DefaultIfEmpty(1).Max();
+        var wounding = e.Rules.Where(r => r.Is("Multiple Wounds") && r.CountsAgainst(target))
+            .MaxBy(r => r.CappedAverage(target.Hp) ?? 1);
+        var multiple = wounding?.CappedAverage(target.Hp) ?? 1;
 
         var regenerates = regenerationNeed < 7 && !e.Flaming && regeneration >= (needArmour >= 7 ? bareAegis : aegis);
         var acid = regenerates ? (wounds - lethal) * (1 - armour) * (1 - regeneration) * multiple : 0;
@@ -963,7 +1004,8 @@ public static class MeleeSimulation
         if (regenerationNeed < 7 && !e.Flaming) saves += $", regeneration {regenerationNeed}+";
         var detail = $"{hitText}, wound {needWound}+, {saves}";
         var passed = (wounds - lethal) * fourUp;
-        return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed, ones, acid, wallSaved);
+        return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed, ones, acid, wallSaved,
+            wounding?.Outcomes(target.Hp) ?? [1]);
     }
 
     private static string Format(int need) => need >= 7 ? "-" : $"{need}+";
