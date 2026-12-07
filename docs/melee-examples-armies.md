@@ -668,6 +668,95 @@ They break: 72 % (Discipline 9 − 4)
 
 Left: Ghouls 23.9 → 19.2; Dancers of Yema 6.3 → 0.7
 
+## 13 · Rage and Dying Blow
+
+The Giant gets one more attack for every Health Point it has lost (Rage). Seekers that fall still strike; they are removed at the end of Agility Step 0 (Dying Blow).
+
+**We: Mercenary Giant** · `260 - Mercenary Giant, Iron Fist, Devastating Charge`
+
+1 × 50×75, Height 5, HP 8, Def 3, Res 5, Arm 2, Dis 8
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Mercenary Giant | 6 | 3 | 5 | 2 | 3 | Rage, Stomp Attack (D6), Impact Hits (D3), Hand Weapon, Iron Fist, Devastating Charge |
+
+Model rules: Giant Do, Giant See, Giant See, Giant Do, Light Troops, Solitary, Terror
+<br>Not calculated: Giant Do, Giant See, Giant See, Giant Do
+
+**Opponent: Seekers** · `195 - 10 Seekers, Standard Bearer`
+
+10 × 20×20, Height 1, HP 1, Def 4, Res 4, Arm 0, Dis 9
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Seeker | 1 | 4 | 4 | 1 | 2 | Weapon Master, Zeal, Devastating Charge (1 St, 1 AP), Great Weapon, Paired Weapons, Hand Weapon |
+
+Model rules: Dying Blow, Fearless, Stubborn, Unstable, Standard Bearer, Aegis (6+)
+
+**2nd round** (after a charge)
+
+| | We | Opponent |
+|---|--:|--:|
+| Rank Bonus | 0 | 1 |
+| Standard Bearer | 0 | 1 |
+| Casualty-based | 4.6 | 2.6 |
+| **Score** | **4.6** | **4.6** |
+
+No Break Test (draw).
+
+| Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
+|--:|---|--:|--:|--:|--:|--:|---|
+| 3 | We: Mercenary Giant | 9.7 | 4.9 | 3.2 | 2.7 | 2.7 | hit 4+, wound 3+, armour -, aegis 6+ |
+| 2 | Opponent: Seeker · Paired Weapons | 8.3 | 5.5 | 3.1 | 2.6 | 2.6 | hit 3+, wound 5+, armour 6+ |
+| 0 | We: Mercenary Giant · Stomp Attack | 3.5 | 3.5 | 2.3 | 1.9 | 1.9 | hits, wound 3+, armour -, aegis 6+ |
+
+Left: Mercenary Giant 0.5 → 0.2; Seekers 5.3 → 0.6
+
+## 14 · Afflict
+
+Enemy units in contact with the Temple Militants suffer their Afflict; the same Afflict counts only once.
+
+**We: Temple Militants** · `355 - 20 Temple Militants, Standard Bearer (Caedhren's Pennon)`
+
+20 × 20×20, Height 1, HP 1, Def 5, Res 3, Arm 1, Dis 8
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Temple Militant | 2 | 6 | 3 | 0 | 5 | First Strike (Artistry of Death), Paired Weapons, Hand Weapon |
+
+Model rules: Afflict (-2 Df), Daeb Warfare, Caedhren's Pennon, Standard Bearer, Aegis (5+, against Melee Attacks)
+<br>Not calculated: Caedhren's Pennon, Daeb Warfare
+
+**Opponent: State Infantry** · `375 - 35 State Infantry, Spear, Standard Bearer`
+
+35 × 20×20, Height 1, HP 1, Def 3, Res 3, Arm 3, Dis 7
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| State Infantry | 1 | 3 | 3 | 1 | 4 | Hand Weapon, Spear |
+
+Model rules: Parent Unit, Standard Bearer, Shield
+<br>Not calculated: Parent Unit
+
+**We charge**
+
+| | We | Opponent |
+|---|--:|--:|
+| Charge | 1 | 0 |
+| Rank Bonus | 4 | 4 |
+| Standard Bearer | 1 | 1 |
+| Casualty-based | 4.2 | 2.5 |
+| **Score** | **10.2** | **7.5** |
+
+They break: 42 % (Discipline 7 − 0) [Steadfast]
+
+| Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
+|--:|---|--:|--:|--:|--:|--:|---|
+| 6 | We: Temple Militant | 15 | 12.5 | 8.3 | 4.2 | 4.2 | hit 2+, wound 3+, armour 4+ |
+| 4 | Opponent: State Infantry | 15 | 7.5 | 3.8 | 2.5 | 2.5 | hit 4+, wound 4+, armour -, aegis 5+ |
+
+Left: Temple Militants 20 → 17.5; State Infantry 35 → 30.8
+
 ## When is a Crush Attack a bad idea?
 
 Average Health Points the front part takes, Crush Attack / normal attacks, on the charge.

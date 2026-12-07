@@ -677,4 +677,41 @@ public class MeleeTests
         var line = Ours(Fight([new SideUnit(unit)], With("Them", 20) with { Res = resilience })).Single();
         Assert.Equal($"Us · {weapon}", line.Source);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ModelsWithDyingBlowStillStrikeAfterTheyFell(bool dyingBlow)
+    {
+        var them = With("Them", 5, rules: dyingBlow ? ["Dying Blow"] : []);
+        var fast = With("Us", 5, att: 2) with { Attacks = [new MeleeAttackRow("Us", 2, 4, 10, 10, 8, [])] };
+        var result = Fight([new SideUnit(fast)], them);
+        var answer = result.Steps.SelectMany(s => s.Lines).Where(l => l.Side == "B").Sum(l => l.Attacks);
+        Assert.True(result.B.Units[0].ModelsLeft < 1);
+        Assert.Equal(dyingBlow, answer >= 5);
+    }
+
+    [Fact]
+    public void RageAddsAnAttackForEveryHealthPointLost()
+    {
+        var giant = With("Giant", 1, att: 3, height: 5, hp: 8, character: true, row: ["Rage"]);
+        var fast = With("Us", 20) with { Attacks = [new MeleeAttackRow("Us", 1, 4, 8, 0, 8, [])] };
+        var result = Fight([new SideUnit(fast)], giant);
+        var lost = Ours(result).Sum(l => l.HpLost);
+        var answer = result.Steps.SelectMany(s => s.Lines).Single(l => l.Side == "B");
+        Assert.True(lost > 0);
+        Assert.Equal(3 + lost, answer.Attacks, 6);
+    }
+
+    [Fact]
+    public void AfflictWeakensUnitsInContactEachValueOnce()
+    {
+        var us = With("Us", 5);
+        string Detail(params string[] rules) =>
+            Ours(Fight([new SideUnit(us)], With("Them", 20, rules: rules) with { Arm = 3 })).Single().Detail;
+        Assert.StartsWith("hit 4+", Detail());
+        var cursed = With("Cursed", 5, rules: ["Afflict (-2 Di, -1 Arm)", "Afflict (-2 Di, -1 Arm)", "Afflict (-3 Df)"]);
+        var result = Fight([new SideUnit(cursed)], With("Them", 20) with { Arm = 3 });
+        Assert.Equal("hit 3+, wound 4+, armour 5+", Ours(result).Single().Detail);
+    }
 }

@@ -18,6 +18,7 @@ public static partial class RuleEffects
         "Crush Attack", "Giant Slayer", "Repent!", "Grind Attack", "Extra Support", "Artistry of Death", "Bastard Sword",
         "Sylvan Blades", "Guardian Patu", "Elven Finesse", "Attached", "Unholy Appetite", "Spiked Shield", "Resistance",
         "Weakness", "Life is Cheap", "Shield Wall", "Sheltering Standard", "Pride", "Knight Banneret", "Weapon Master",
+        "Dying Blow", "Rage", "Afflict",
     };
 
     /// <summary>Rules that have no effect on the numbers of one round of melee (movement, shooting, magic, panic, …).</summary>
@@ -30,6 +31,8 @@ public static partial class RuleEffects
         "Ambush", "Accurate", "Quick to Fire", "Stand and Shoot", "March and Shoot", "Wizard Apprentice",
         "Wizard Adept", "Wizard Master", "Mount", "Nobility", "Musician", "Champion", "War Platform", "Unmodifiable", "Bow",
         "Crossbow", "Sling", "Shield", "Innate Weapons", "Spear and Shield", "Longbow", "Sylvan Bow", "Throwing Weapons", "Press of Ranks", "Shoot in Extra Rank", "Artillery", "Psychic Attacks",
+        // pursuit, charge range, Panic Tests
+        "Frenzy", "Scent of Blood", "Banner of Courage",
     };
 
     /// <summary>Conditions of a Special Save the calculation can read.</summary>

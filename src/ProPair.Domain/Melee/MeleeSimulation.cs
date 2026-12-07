@@ -82,6 +82,9 @@ public static class MeleeSimulation
     {
         var steps = new List<StepResult>();
         foreach (var body in sideA.Concat(sideB)) body.Reform();
+        Afflicted(sideA, sideB);
+        // models with Dying Blow stay until the end of Agility Step 0
+        var dying = new List<(Pool Pool, double Hp)>();
         ChooseWeapons(a, sideA, sideB);
         ChooseWeapons(b, sideB, sideA);
         ChooseSupport(a, sideA, sideB);
@@ -102,17 +105,25 @@ public static class MeleeSimulation
             if (lines.Count == 0) continue;
             // simultaneous: only now do the casualties leave
             foreach (var (pool, hp) in losses)
-            {
-                var lost = Math.Min(pool.HpLeft, hp);
-                pool.HpLeft -= lost;
-                pool.HpLost += lost;
-            }
+                if (pool.Unit.Has("Dying Blow")) dying.Add((pool, hp));
+                else pool.Take(hp);
 
             steps.Add(new StepResult(agility, lines));
         }
 
+        foreach (var (pool, hp) in dying) pool.Take(hp);
         foreach (var body in sideA.Concat(sideB)) body.Reform();
         return steps;
+    }
+
+    private static void Afflicted(List<Body> sideA, List<Body> sideB)
+    {
+        List<RuleToken> From(List<Body> bodies) => bodies.SelectMany(b => b.Pools).Where(p => p.Alive)
+            .SelectMany(p => p.Unit.Rules).Where(r => r.Is("Afflict")).ToList();
+        var (onA, onB) = (From(sideB), From(sideA));
+        foreach (var (bodies, afflictions) in new[] { (sideA, onA), (sideB, onB) })
+            foreach (var pool in bodies.SelectMany(b => b.Pools))
+                pool.Unit = Afflict.Apply(pool.Unit, afflictions);
     }
 
     /// <summary>
@@ -151,6 +162,7 @@ public static class MeleeSimulation
         if (body is null) return null;
         var opponents = Body.Build(enemy);
         if (own.LaterRound) FightFirstRound(own, enemy, bodies, opponents);
+        Afflicted(bodies, opponents);
         ChooseWeapons(own, bodies, opponents);
         ChooseSupport(own, bodies, opponents);
         Body.Touch(bodies, opponents);
@@ -158,7 +170,7 @@ public static class MeleeSimulation
         {
             var e = Effect(pool.Unit, row, own.Charging && !own.LaterRound, !own.LaterRound);
             var crush = pool.Crush && e.Crushable && e.Att > 0;
-            return (crush ? Front(body, pool) : Front(body, pool) * e.Att) + Supporting(body, pool, row, e);
+            return (crush ? Front(body, pool) : Front(body, pool) * e.Att + Rage(pool, e)) + Supporting(body, pool, row, e);
         }));
 
         var joined = body.Characters.Where(c => c.InFormation).ToList();
@@ -183,6 +195,13 @@ public static class MeleeSimulation
         public double Models => HpLeft / Source.Hp;
         public double Start { get; set; } = models;
         public bool Alive => HpLeft > 0.0001;
+        public void Take(double hp)
+        {
+            var lost = Math.Min(HpLeft, hp);
+            HpLeft -= lost;
+            HpLost += lost;
+        }
+
         /// <summary>A character that stands inside the formation.</summary>
         public bool InFormation { get; set; }
         public Dictionary<int, string> Weapons { get; } = [];
@@ -531,20 +550,21 @@ public static class MeleeSimulation
                     if (e.Agi == agility && e.Att > 0)
                     {
                         var support = Supporting(body, pool, row, e);
+                        var rage = front > 0 ? Rage(pool, e) : 0;
                         if (!e.Crushable)
                         {
-                            var attacks = front * e.Att + support;
+                            var attacks = front * e.Att + rage + support;
                             if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, spikes: struck);
                         }
                         else if (front > 0)
                         {
-                            var other = pool.Crush ? (E: e, Attacks: front * e.Att) : (E: Crushed(e), Attacks: front);
+                            var other = pool.Crush ? (E: e, Attacks: front * e.Att + rage) : (E: Crushed(e), Attacks: front);
                             var compare = (pool.Source, Expected(other.E, other.Attacks, enemy));
                             if (pool.Crush)
                                 Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, spikes: struck,
                                     crush: compare);
                             else
-                                Resolve(side.Name, source, "Attacks", e, front * e.Att, false, enemy, losses, lines, spikes: struck,
+                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, spikes: struck,
                                     crush: compare);
                             // a Restricted Attack cannot be a Crush Attack
                             if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, spikes: struck);
@@ -601,6 +621,11 @@ public static class MeleeSimulation
             }
         }
     }
+
+    // Rage: +1 attack for every Health Point the wounded model has lost
+    private static double Rage(Pool pool, Effective e) => e.Rules.Any(r => r.Is("Rage"))
+        ? Math.Ceiling(pool.Models - 1e-9) * pool.Source.Hp - pool.HpLeft
+        : 0;
 
     private static double Front(Body body, Pool pool) =>
         ReferenceEquals(pool, body.RankAndFile) ? body.Fighting(0) : pool.Alive ? 1 : 0;
