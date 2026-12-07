@@ -2,7 +2,7 @@ namespace ProPair.Domain.Melee;
 
 public static class JoinedEffects
 {
-    private sealed record Part(MeleeAttackRow Row, List<RuleToken> Add, int Str = 0, int Off = 0);
+    private sealed record Part(MeleeAttackRow Row, List<RuleToken> Add, int Str = 0, int Off = 0, int AP = 0);
 
     private sealed class Model(MeleeUnit unit, bool charging)
     {
@@ -97,6 +97,11 @@ public static class JoinedEffects
         ["Wasteland Torch"] = Unit((m, _) => m.Attacks(Any, "First Strike", "Flaming Attacks")),
         ["Zealots' Banner"] = Unit((m, _) => m.Attacks(Any, "Extra Support", "2")),
         ["Predator Pennant"] = Unit((m, _) => m.Rule("Devastating Charge", "Distracting")),
+        ["Rune Craft Mastery"] = Unit((m, _) => m.ForParts(Any, p => p with { AP = p.AP + 1 })),
+        ["Blessings"] = Unit((m, _) => m.Attacks(OnFoot, "First Strike", "Hatred")),
+        ["Scarred Bark"] = Unit((m, _) => m.Attacks(r => r.Tagged("Sylvan Spirit"), "First Strike", "Hatred")),
+        ["Sheltering Standard"] = Unit((m, _) => m.Rule("Sheltering Standard")),
+        ["In Your Name"] = Unit((_, _) => { }),
         ["Koru Stone"] = Unit((m, _) => m.Rule("Beacon of Courage")),
         ["Cohort Coordination"] = RankAndFile((m, u) =>
         {
@@ -136,12 +141,18 @@ public static class JoinedEffects
                 Add = [.. p.Add, new RuleToken("Fury", ""), new RuleToken("Lethal Strike", "")],
             });
 
+        // "Fury while a Pharaoh or Nomarch is joined to its unit"
+        if (unit.Has("In Your Name") && members.Any(m => m.Name is "Pharaoh" or "Nomarch"))
+            model.Attacks(Any, "Fury");
+
         var agility = swordMasters ? 1 : 0;
         var attacks = model.Parts.Select(p => p.Row with
         {
             Str = Math.Min(10, p.Row.Str + p.Str),
             PrintedStr = p.Row.PrintedStr + p.Str,
             Off = Math.Min(10, p.Row.Off + p.Off),
+            AP = Math.Min(10, p.Row.AP + p.AP),
+            PrintedAP = p.Row.PrintedAP + p.AP,
             Agi = p.Row.Agi + agility,
             PrintedAgi = p.Row.PrintedAgi + agility,
             Rules = [.. p.Row.Rules, .. p.Add],

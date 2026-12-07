@@ -454,7 +454,7 @@ public sealed record TextRunDto(
 public sealed record ProfileSectionDto(string Kind, IReadOnlyList<ProfileRowDto> Rows, IReadOnlyList<RuleRefDto> Rules);
 
 public sealed record ProfileRowDto(string Name, MountRefDto? Mount, IReadOnlyList<ProfileCellDto> Cells,
-    IReadOnlyList<RuleRefDto> Rules, string Tags);
+    IReadOnlyList<RuleRefDto> Rules, string Tags, bool OpenWeapon = false);
 
 /// <param name="Upgrade">The mount was chosen; otherwise the unit always has it.</param>
 public sealed record MountRefDto(string Name, string? Card, bool Upgrade);

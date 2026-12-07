@@ -8,7 +8,7 @@ public sealed record ProfileSection(string Kind, IReadOnlyList<ProfileRow> Rows,
 
 /// <param name="Mount">Set when this row comes from a mount.</param>
 public sealed record ProfileRow(string Name, MountRef? Mount, IReadOnlyList<ProfileCell> Cells,
-    IReadOnlyList<RuleRef> Rules, string Tags);
+    IReadOnlyList<RuleRef> Rules, string Tags, bool OpenWeapon = false);
 
 /// <param name="Upgrade">The mount was chosen; otherwise the unit always has it.</param>
 public sealed record MountRef(string Name, string? Card, bool Upgrade);
@@ -98,7 +98,9 @@ public static class UnitProfile
                 .Where(c => c.Stat == stat && (conditional || !c.Conditional)));
 
         /// <summary>The changes of one block, or of one attacking row.</summary>
-        public IEnumerable<StatChange> Changes(string kind, StatLine? row)
+        public IEnumerable<StatChange> Changes(string kind, StatLine? row) => Changes(kind, row, out _);
+
+        public IEnumerable<StatChange> Changes(string kind, StatLine? row, out bool openWeapon)
         {
             // a weapon or rule the army book writes at some attacks counts for those only
             // and a part with Innate Weapons takes no other weapon
@@ -114,6 +116,7 @@ public static class UnitProfile
             var picked = chosen.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
             var carried = always.Where(c => c.Weapon).Select(c => c.Source).Distinct().ToList();
             var weapon = picked.Count == 1 ? picked[0] : picked.Count == 0 && carried.Count == 1 ? carried[0] : null;
+            openWeapon = weapon is null && (picked.Count > 1 || carried.Count > 1);
 
             return always.Concat(chosen).Where(c => c.Line == kind && (!c.Weapon || c.Source == weapon)).Distinct();
         }
@@ -245,7 +248,7 @@ public static class UnitProfile
                         .Select(u => u.Ref).ToList()
                     : [];
                 first = false;
-                var changes = part.Changes("Offensive", line).ToList();
+                var changes = part.Changes("Offensive", line, out var open).ToList();
                 var cells = line.Stats.Select(s =>
                 {
                     var own = changes.Where(c => c.Stat == s.Label).ToList();
@@ -255,7 +258,7 @@ public static class UnitProfile
                         sometimes == now ? null : sometimes);
                 }).ToList();
                 var rules = line.Rules.Select(r => r with { Upgrade = part.Mount?.Upgrade == true }).Concat(added);
-                rows.Add(new ProfileRow(line.Name, part.Mount, cells, Unique(rules), line.Tags));
+                rows.Add(new ProfileRow(line.Name, part.Mount, cells, Unique(rules), line.Tags, open));
             }
         }
 

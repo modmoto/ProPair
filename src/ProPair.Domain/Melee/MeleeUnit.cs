@@ -32,6 +32,7 @@ public sealed record MeleeAttackRow(string Name, int Att, int Off, int Str, int 
     public int PrintedAgi { get; init; } = Agi;
     public int PrintedStr { get; init; } = Str;
     public int PrintedAP { get; init; } = AP;
+    public bool OpenWeapon { get; init; }
 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
@@ -51,6 +52,8 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
 
     /// <summary>Centauroid or Mount.</summary>
     public bool Mounted { get; init; }
+
+    public bool ShieldAddsArmour { get; init; }
 
     /// <summary>The upgrade, also by the names army books give it (Bannerman, Anurarch Destined).</summary>
     public bool BattleStandard => Has("Bannerman") || Has("Like the Tyrants of Old")
@@ -119,6 +122,7 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
             PrintedAgi = Printed(r, "Agi"),
             PrintedStr = Printed(r, "Str"),
             PrintedAP = Printed(r, "AP"),
+            OpenWeapon = r.OpenWeapon,
             Tags = r.Tags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
         }).ToList();
         var modelRules = card.Profile.SelectMany(s => s.Rules).SelectMany(Tokens).ToList();
@@ -133,8 +137,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
             Mounted = attacks.Any(a => a.Tagged("Mount") || a.Tagged("Centauroid")),
         };
         // the army books mark the +1 of a Shield as conditional, so it is not in the value yet
-        var shield = unit.UsesShield
-            && defensive.Rows.SelectMany(r => r.Cells).Any(c => c.Label == "Arm" && c.Conditional is not null);
-        return shield ? unit with { Arm = unit.Arm + 1 } : unit;
+        unit = unit with
+        {
+            ShieldAddsArmour = defensive.Rows.SelectMany(r => r.Cells)
+                .Any(c => c.Label == "Arm" && c.Conditional is not null),
+        };
+        return unit.UsesShield && unit.ShieldAddsArmour ? unit with { Arm = unit.Arm + 1 } : unit;
     }
 }

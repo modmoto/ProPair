@@ -53,6 +53,17 @@ public static class Tables
         return ways / 36.0;
     }
 
+    // 3D6, the highest discarded
+    public static double MinimisedAtMost(int value)
+    {
+        var ways = 0;
+        for (var a = 1; a <= 6; a++)
+            for (var b = 1; b <= 6; b++)
+                for (var c = 1; c <= 6; c++)
+                    if (a + b + c - Math.Max(a, Math.Max(b, c)) <= value) ways++;
+        return ways / 216.0;
+    }
+
     /// <summary>Models needed side by side for a Proper Rank, by Height (0–5).</summary>
     public static int FullRankWidth(int height) => height <= 2 ? 5 : height <= 4 ? 3 : 1;
 

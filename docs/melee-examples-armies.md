@@ -7,7 +7,8 @@ The assumptions are those of [melee-examples.md](melee-examples.md); in short: a
 front, characters in a unit survive, only models in contact (and their supporting ranks) fight.
 
 Profiles show the model as its list line makes it. What others in the unit give it, charge bonuses and some weapon rules
-(Great Weapon, Guardian Patu) are applied in the calculation. "Not calculated" lists rules the app ignores.
+(Great Weapon, Guardian Patu, the choice between several weapons) are applied in the calculation. "Not calculated"
+lists rules the app ignores.
 
 ## 1 · Ghoul Lord and Hypnotic Pendant
 
@@ -22,7 +23,7 @@ The Vampire Count gives the Ghouls Poison Attacks (they have it already, so a 5 
 | Ghoul | 2 | 3 | 3 | 0 | 4 | Poison Attacks, Unholy Appetite, Extra Support (2), Hand Weapon |
 
 Model rules: Ashes to Ashes, Fearless, Undead, Unruly, Unstable, Musician, Standard Bearer
-<br>Not calculated: Ashes to Ashes, Unholy Appetite
+<br>Not calculated: Ashes to Ashes
 
 **We: Vampire Count** · `655 - Vampire Count, General, Disciplined, and The Dead Arise, Strigoi, Ghoul Lord, Light Troops, Wizard Adept, Evocation (Danse Macabre, Chorus of the Damned, Touch of the Reaper), Hand Weapon (True Thirst), Hypnotic Pendant, Potion of Swiftness, Gates of the Netherworld`
 
@@ -33,7 +34,7 @@ Model rules: Ashes to Ashes, Fearless, Undead, Unruly, Unstable, Musician, Stand
 | Vampire Count | 5 | 7 | 6 | 3 | 7 | Vampiric (6), Hand Weapon, True Thirst |
 
 Model rules: Autonomous, Awaken (Zombies), Fearless, Undead, Unstable, and The Dead Arise, Chorus of the Damned, Danse Macabre, Disciplined, Evocation, Gates of the Netherworld, General, Ghoul Lord, Hypnotic Pendant, Light Troops, Potion of Swiftness, Touch of the Reaper, Wizard Adept, Strigoi
-<br>Not calculated: and The Dead Arise, Awaken (Zombies), Chorus of the Damned, Danse Macabre, Evocation, Gates of the Netherworld, Potion of Swiftness, Strigoi, Touch of the Reaper, True Thirst, Vampiric (6)
+<br>Not calculated: and The Dead Arise, Awaken (Zombies), Chorus of the Damned, Danse Macabre, Evocation, Gates of the Netherworld, Potion of Swiftness, Touch of the Reaper, Vampiric (6)
 
 **Opponent: State Infantry** · `375 - 35 State Infantry, Spear, Standard Bearer`
 
@@ -53,20 +54,20 @@ Model rules: Parent Unit, Standard Bearer, Shield
 | Charge | 1 | 0 |
 | Rank Bonus | 4 | 4 |
 | Standard Bearer | 1 | 1 |
-| Casualty-based | 7.4 | 2.5 |
-| **Score** | **13.4** | **7.5** |
+| Casualty-based | 8 | 2.5 |
+| **Score** | **14** | **7.5** |
 
-They break: 100 % (Discipline 7 − 6)
+They break: 100 % (Discipline 7 − 7)
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
-| 8 | We: Vampire Count | 5 | 4.2 | 3.6 | 3.6 | 3.6 | hit 2+, wound 2+, armour - |
+| 8 | We: Vampire Count | 5 | 4.9 | 4.2 | 4.2 | 4.2 | hit 2+, wound 2+, armour - |
 | 5 | We: Ghoul | 18 | 9 | 7.5 | 3.8 | 3.8 | hit 4+, wound 4+, armour 4+ |
 | 4 | Opponent: State Infantry | 15 | 7.5 | 2.5 | 2.5 | 2.5 | hit 4+, wound 5+, armour - |
 
-Left: Ghouls + Vampire Count 40 → 37.5; State Infantry 35 → 27.6
+Left: Ghouls + Vampire Count 40 → 37.5; State Infantry 35 → 27
 
-**Compare, the Count without Ghoul Lord and Pendant:** 12.5 : 7.5. They break: 97 % (Discipline 7 − 5)
+**Compare, the Count without Ghoul Lord and Pendant:** 13.1 : 7.5. They break: 100 % (Discipline 7 − 6)
 
 ## 2 · Sacred Reliquary
 
@@ -92,7 +93,7 @@ Model rules: Insignificant, Musician, Standard Bearer, Commonfolk
 | Sacred Reliquary | 4 | 4 | 4 | 1 | 3 | Hand Weapon |
 
 Model rules: Attached, Exclusive (Lowborn Levies, Men-at-Arms), Fearless, Sacred Relic, War Platform, Clergy
-<br>Not calculated: Clergy, Exclusive (Lowborn Levies, Men-at-Arms)
+<br>Not calculated: Exclusive (Lowborn Levies, Men-at-Arms)
 
 **We: Folk Hero** · `160 - Folk Hero, Light Troops, Shield (Fortress of Faith), Attached, Bannerman`
 
@@ -103,7 +104,7 @@ Model rules: Attached, Exclusive (Lowborn Levies, Men-at-Arms), Fearless, Sacred
 | Folk Hero | 2 | 4 | 4 | 1 | 4 | Hand Weapon |
 
 Model rules: Traits of a Hero, Attached, Bannerman, Light Troops, Commonfolk, Fortress of Faith, Shield
-<br>Not calculated: Bannerman, Commonfolk, Fortress of Faith, Traits of a Hero
+<br>Not calculated: Bannerman, Commonfolk, Traits of a Hero
 
 **Opponent: Barbarians** · `350 - 29 Barbarians, Spear and Shield, Standard Bearer, Musician`
 
@@ -152,7 +153,6 @@ The House Prefect gives the rank and file First Strike (Flaming Attacks, Zeal). 
 | Vermin Legionary | 1 | 3 | 3 | 1 | 5 | Cohort Coordination, Hand Weapon, Spear |
 
 Model rules: Life is Cheap, Musician, Standard Bearer, Shield
-<br>Not calculated: Life is Cheap
 
 **We: House Prefect** · `135 - House Prefect, Captain and Attached, Skorchit Alchemist, Light Troops, Pistol (Rodentium Bullets)`
 
@@ -182,10 +182,10 @@ Model rules: Courageous, Musician, Standard Bearer
 | Charge | 1 | 0 |
 | Rank Bonus | 4 | 4 |
 | Standard Bearer | 1 | 1 |
-| Casualty-based | 6.8 | 8.3 |
-| **Score** | **12.8** | **13.3** |
+| Casualty-based | 6.8 | 6.3 |
+| **Score** | **12.8** | **11.3** |
 
-We hold: 58 % (Discipline 7 − 0) [Steadfast]
+They break: 34 % (Discipline 8 − 2) [Courageous]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
@@ -195,11 +195,11 @@ We hold: 58 % (Discipline 7 − 0) [Steadfast]
 
 Left: Vermin Legionaries + House Prefect 42 → 33.7; Barbarians 29 → 22.2
 
-**Compare, Legionaries without the Prefect:** 10.2 : 13.3. We hold: 28 % (Discipline 5 − 0) [Steadfast]
+**Compare, Legionaries without the Prefect:** 10.2 : 11.3. We hold: 58 % (Discipline 7 − 0) [Steadfast, Life is Cheap]
 
 ## 4 · Forest Guardian
 
-The Forest Prince gives himself and Elf rank and file First Strike (Hatred). Note: the Forest Guard carry Spear and Sylvan Blades with Weapon Master; the calculation takes the Spear's extra rank and no weapon bonus.
+The Forest Prince gives himself and Elf rank and file First Strike (Hatred). The Forest Guard are Weapon Masters (Spear, Sylvan Blades, Hand Weapon): each round the app takes the weapon that takes the most, named behind the part.
 
 **We: Forest Guard** · `305 - 28 Forest Guard, Standard Bearer`
 
@@ -210,7 +210,7 @@ The Forest Prince gives himself and Elf rank and file First Strike (Hatred). Not
 | Forest Guard | 1 | 5 | 3 | 0 | 5 | Spear, Sylvan Blades, Weapon Master, Hand Weapon |
 
 Model rules: Strider (Forest), Standard Bearer, Elven Cloak
-<br>Not calculated: Elven Cloak, Weapon Master
+<br>Not calculated: Elven Cloak
 
 **We: Forest Prince** · `355 - Forest Prince, Light Troops, Sylvan Bow, Sylvan Blades, Hail Shot, Dragon's Brew, Forest Guardian`
 
@@ -241,24 +241,24 @@ Model rules: Parent Unit, Standard Bearer, Shield
 | Charge | 1 | 0 |
 | Rank Bonus | 4 | 4 |
 | Standard Bearer | 1 | 1 |
-| Casualty-based | 5.8 | 3.8 |
-| **Score** | **11.8** | **8.8** |
+| Casualty-based | 6.8 | 3.8 |
+| **Score** | **12.8** | **8.8** |
 
-They break: 83 % (Discipline 7 − 3)
+They break: 92 % (Discipline 7 − 4)
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 9 | We: Forest Prince | 5 | 4.9 | 3.2 | 2.7 | 2.7 | hit 2+, wound 3+, armour 6+ |
-| 6 | We: Forest Guard | 14 | 12.4 | 6.2 | 3.1 | 3.1 | hit 3+, wound 4+, armour 4+ |
+| 7 | We: Forest Guard · Spear | 14 | 12.4 | 6.2 | 4.1 | 4.1 | hit 3+, wound 4+, armour 5+ |
 | 4 | Opponent: State Infantry | 15 | 7.5 | 3.8 | 3.8 | 3.8 | hit 4+, wound 4+, armour - |
 
-Left: Forest Guard + Forest Prince 29 → 25.2; State Infantry 35 → 29.2
+Left: Forest Guard + Forest Prince 29 → 25.2; State Infantry 35 → 28.2
 
-**Compare, the Prince without Forest Guardian:** 10.6 : 8.8. They break: 42 % (Discipline 7 − 0) [Steadfast]
+**Compare, the Prince without Forest Guardian:** 11.4 : 8.8. They break: 42 % (Discipline 7 − 0) [Steadfast]
 
 ## 5 · Generosity: Bastard Swords for Nobility
 
-No ETC list takes Generosity, so the Paladin line is made up; the unit is real. The riders (not the horses) get a Bastard Sword; charging they use the lance, afterwards the sword (+1 Str).
+No ETC list takes Generosity, so the Paladin line is made up; the unit is real. The riders (not the horses) get a Bastard Sword; charging they use the lance, afterwards the sword (+1 Str). The Warrior Knights' Spiked Shields hit back, their Pride takes the Break Test on the lowest two of three dice.
 
 **We: Knights of the Realm** · `485 - 10 Knights of the Realm, Standard Bearer (Banner of Speed), Knight Banneret`
 
@@ -270,7 +270,7 @@ No ETC list takes Generosity, so the Paladin line is made up; the unit is real. 
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
 Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield
-<br>Not calculated: Banner of Speed, Knight Banneret
+<br>Not calculated: Banner of Speed
 
 **We: Paladin** · `200 - Paladin, Destrier, Shield, Lance, Generosity`
 
@@ -282,7 +282,6 @@ Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Sta
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
 Model rules: Generosity, Lance Formation, Shield, Swiftstride, Aegis (4+, against Magical Attacks), Clergy
-<br>Not calculated: Clergy
 
 **Opponent: Warrior Knights** · `320 - 6 Warrior Knights, Spiked Shield, Pride, Standard Bearer`
 
@@ -294,7 +293,6 @@ Model rules: Generosity, Lance Formation, Shield, Swiftstride, Aegis (4+, agains
 | Black Steed | 1 | 3 | 3 | 0 | 3 | Innate Weapons |
 
 Model rules: Courageous, Fearless, Swiftstride, Pride, Spiked Shield, Standard Bearer, Hell-Forged Armour, Shield
-<br>Not calculated: Hell-Forged Armour, Pride, Spiked Shield
 
 **2nd round** (after a charge)
 
@@ -302,23 +300,27 @@ Model rules: Courageous, Fearless, Swiftstride, Pride, Spiked Shield, Standard B
 |---|--:|--:|
 | Rank Bonus | 1 | 0 |
 | Standard Bearer | 1 | 1 |
-| Casualty-based | 1.1 | 0.6 |
-| **Score** | **3.1** | **1.6** |
+| Knight Banneret | 1 | 0 |
+| Casualty-based | 1 | 1.2 |
+| **Score** | **4** | **2.2** |
 
-They break: 34 % (Discipline 8 − 2) [Courageous]
+They break: 10 % (Discipline 8 − 2) [Courageous, Pride]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 6 | We: Paladin | 4 | 2 | 1 | 0.2 | 0.2 | hit 4+, wound 4+, armour 2+ |
-| 4 | Opponent: Warrior Rider | 3.5 | 2.4 | 1.6 | 0.5 | 0.5 | hit 3+, wound 3+, armour 3+ |
-| 3 | We: Realm Knight | 8.7 | 4.3 | 2.9 | 0.5 | 0.5 | hit 4+, wound 3+, armour 2+ |
-| 3 | We: Destrier | 8.7 | 4.3 | 2.2 | 0.4 | 0.4 | hit 4+, wound 4+, armour 2+ |
+| 6 | Opponent: Warrior Knights · Spiked Shield | 0.5 | 0.5 | 0.2 | 0.1 | 0.1 | hits, wound 4+, armour 3+ |
+| 4 | Opponent: Warrior Rider | 3.6 | 2.4 | 1.6 | 0.5 | 0.5 | hit 3+, wound 3+, armour 3+ |
+| 3 | We: Realm Knight | 8.1 | 4.1 | 2.7 | 0.5 | 0.5 | hit 4+, wound 3+, armour 2+ |
+| 3 | We: Destrier | 8.1 | 4.1 | 2 | 0.3 | 0.3 | hit 4+, wound 4+, armour 2+ |
 | 3 | We: Destrier | 1 | 0.5 | 0.2 | 0 | 0 | hit 4+, wound 4+, armour 2+ |
 | 3 | Opponent: Black Steed | 1.8 | 0.9 | 0.4 | 0.1 | 0.1 | hit 4+, wound 4+, armour 2+ |
+| 3 | Opponent: Warrior Knights · Spiked Shield | 2.4 | 2.4 | 1.6 | 0.5 | 0.5 | hits, wound 3+, armour 3+ |
+| 3 | Opponent: Warrior Knights · Spiked Shield | 0.1 | 0.1 | 0.1 | 0 | 0 | hits, wound 4+, armour 3+ |
 
-Left: Knights of the Realm + Paladin 10.2 → 9.6; Warrior Knights 1.9 → 0.9
+Left: Knights of the Realm + Paladin 9.6 → 8.4; Warrior Knights 1.9 → 0.9
 
-**Compare, Paladin without Generosity:** 2.9 : 1.8. They break: 17 % (Discipline 8 − 1) [Courageous]
+**Compare, Paladin without Generosity:** 3.8 : 2.4. They break: 4 % (Discipline 8 − 1) [Courageous, Pride]
 
 ## 6 · War Banner of Rymâ
 
@@ -334,7 +336,6 @@ Elf rank and file get Devastating Charge (+1 Str). The Avatar's default Crush At
 | Elven Horse | 1 | 3 | 3 | 0 | 4 | Innate Weapons |
 
 Model rules: Disciplined, Swiftstride, Standard Bearer, War Banner of Rymâ, Dragonforged Armour, Shield
-<br>Not calculated: Dragonforged Armour
 
 **Opponent: Avatar of Nature** · `480 - Avatar of Nature`
 
@@ -345,7 +346,7 @@ Model rules: Disciplined, Swiftstride, Standard Bearer, War Banner of Rymâ, Dra
 | Avatar of Nature | 6 | 6 | 7 | 4 | 3 | Crush Attack, Stomp Attack (D6), Magical Attacks, Impaling Roots, Hand Weapon |
 
 Model rules: Fearless, Forest Dweller, Solitary, Strider (Forest), Stubborn, Terror, Tree Singing, Aegis (5+), Weakness (Flaming Attacks)
-<br>Not calculated: Forest Dweller, Impaling Roots, Tree Singing, Weakness (Flaming Attacks)
+<br>Not calculated: Forest Dweller, Impaling Roots, Tree Singing
 
 **We charge**
 
@@ -354,8 +355,8 @@ Model rules: Fearless, Forest Dweller, Solitary, Strider (Forest), Stubborn, Ter
 | Charge | 1 | 0 |
 | Rank Bonus | 2 | 0 |
 | Standard Bearer | 1 | 0 |
-| Casualty-based | 3.8 | 0.4 |
-| **Score** | **7.8** | **0.4** |
+| Casualty-based | 3.8 | 0.3 |
+| **Score** | **7.8** | **0.3** |
 
 They break: 72 % (Discipline 9 − 4) [Stubborn]
 
@@ -363,15 +364,15 @@ They break: 72 % (Discipline 9 − 4) [Stubborn]
 |--:|---|--:|--:|--:|--:|--:|---|
 | 8 | We: Knight of Rymâ | 20 | 13.3 | 6.7 | 3.7 | 3.7 | hit 3+, wound 4+, armour 6+, aegis 5+ |
 | 5 | We: Elven Horse | 5 | 2.5 | 0.4 | 0.1 | 0.1 | hit 4+, wound 6+, armour 3+, aegis 5+ |
-| 3 | Opponent: Avatar of Nature · Crush Attack | 1 | 0.5 | 0.4 | 0.4 | 0.4 | hit 4+, wound 2+, armour - |
+| 3 | Opponent: Avatar of Nature · Crush Attack | 1 | 0.5 | 0.4 | 0.3 | 0.3 | hit 4+, wound 2+, armour -, aegis 6+ |
 
-Left: Knights of Rymâ 10 → 9.6; Avatar of Nature 1 → 0.4
+Left: Knights of Rymâ 10 → 9.7; Avatar of Nature 1 → 0.4
 
-**Compare, without the banner:** 6.6 : 0.4. They break: 58 % (Discipline 9 − 3) [Stubborn]
+**Compare, without the banner:** 6.6 : 0.3. They break: 58 % (Discipline 9 − 3) [Stubborn]
 
 ## 7 · Zealots' Banner against Navigator's Banner
 
-Zealots' Banner: Extra Support (2). Navigator's Banner: Aegis (5+) in the first round.
+Zealots' Banner: Extra Support (2). Navigator's Banner: Aegis (5+) in the first round. Spiked Shield: a passed Armour Save rolled 4+ hits the attacker back.
 
 **We: Warriors** · `669 - 22 Warriors, Spiked Shield, Greed, Standard Bearer (Zealots' Banner), Musician`
 
@@ -382,7 +383,7 @@ Zealots' Banner: Extra Support (2). Navigator's Banner: Aegis (5+) in the first 
 | Warrior | 2 | 5 | 4 | 1 | 4 | Hand Weapon |
 
 Model rules: Courageous, Fearless, Greed, Musician, Spiked Shield, Standard Bearer, Zealots' Banner, Hell-Forged Armour, Shield
-<br>Not calculated: Greed, Hell-Forged Armour, Spiked Shield
+<br>Not calculated: Greed
 
 **Opponent: Citizen Spears** · `485 - 35 Citizen Spears, Standard Bearer (Navigator's Banner)`
 
@@ -401,17 +402,18 @@ Model rules: Disciplined, Navigator's Banner, Standard Bearer, Shield
 | Charge | 1 | 0 |
 | Rank Bonus | 4 | 4 |
 | Standard Bearer | 1 | 1 |
-| Casualty-based | 3.7 | 1.7 |
-| **Score** | **9.7** | **6.7** |
+| Casualty-based | 4.3 | 1.7 |
+| **Score** | **10.3** | **6.7** |
 
 They break: 28 % (Discipline 8 − 0) [Steadfast]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
 | 6 | Opponent: Citizen Spear | 20 | 10 | 3.3 | 1.7 | 1.7 | hit 4+, wound 5+, armour 4+ |
+| 6 | We: Warriors · Spiked Shield | 1.7 | 1.7 | 1.1 | 0.6 | 0.6 | hits, wound 3+, armour 6+, aegis 5+ |
 | 5 | We: Warrior | 20 | 10 | 6.7 | 3.7 | 3.7 | hit 4+, wound 3+, armour 6+, aegis 5+ |
 
-Left: Warriors 22 → 20.3; Citizen Spears 35 → 31.3
+Left: Warriors 22 → 20.3; Citizen Spears 35 → 30.7
 
 ## 8 · Crush Attack of the Avatar of Nature
 
@@ -426,7 +428,7 @@ The Crush Attack is the default. Here it is the worse choice: six attacks of Str
 | Avatar of Nature | 6 | 6 | 7 | 4 | 3 | Crush Attack, Stomp Attack (D6), Magical Attacks, Impaling Roots, Hand Weapon |
 
 Model rules: Fearless, Forest Dweller, Solitary, Strider (Forest), Stubborn, Terror, Tree Singing, Aegis (5+), Weakness (Flaming Attacks)
-<br>Not calculated: Forest Dweller, Impaling Roots, Tree Singing, Weakness (Flaming Attacks)
+<br>Not calculated: Forest Dweller, Impaling Roots, Tree Singing
 
 **Opponent: State Infantry** · `375 - 35 State Infantry, Spear, Standard Bearer`
 
@@ -486,7 +488,7 @@ Model rules: Fearless, Green Tide, Mindless, Solitary, Stubborn, Symbol Of The W
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
 Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, Standard Bearer, Nobility, Shield
-<br>Not calculated: Knight Banneret, The Quest
+<br>Not calculated: The Quest
 
 **We charge**
 
@@ -495,10 +497,11 @@ Model rules: Fearless, Lance Formation, Swiftstride, Knight Banneret, Musician, 
 | Charge | 1 | 0 |
 | Rank Bonus | 1 | 1 |
 | Standard Bearer | 0 | 1 |
+| Knight Banneret | 0 | 1 |
 | Casualty-based | 1.5 | 1.5 |
-| **Score** | **3.5** | **3.5** |
+| **Score** | **3.5** | **4.5** |
 
-No Break Test (draw).
+We lose 1 Health Points [Stubborn, Unstable]
 
 | Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
 |--:|---|--:|--:|--:|--:|--:|---|
@@ -509,7 +512,7 @@ No Break Test (draw).
 
 Left: Great Green Idol 1 → 0.8; Knights of the Quest 9 → 7.5
 
-**Compare, Crush Attack switched off:** 3.4 : 3.5. No Break Test (draw).
+**Compare, Crush Attack switched off:** 3.4 : 4.5. We lose 1 Health Points [Stubborn, Unstable]
 
 ## 10 · Giant Slayer in a Lance
 
@@ -525,7 +528,7 @@ Giant Slayer gives a Crush Attack with +1 to hit against Height 5. The Idol is U
 | Destrier | 1 | 3 | 4 | 0 | 3 | Innate Weapons |
 
 Model rules: Lance Formation, Swiftstride, Banner of Speed, Knight Banneret, Standard Bearer, Nobility, Shield
-<br>Not calculated: Banner of Speed, Knight Banneret
+<br>Not calculated: Banner of Speed
 
 **We: Folk Hero** · `270 - Folk Hero, Destrier, Shield, Hand Weapon (Giant Slayer), Attached, Bannerman, Cleric`
 
@@ -558,8 +561,9 @@ Model rules: Fearless, Green Tide, Mindless, Solitary, Stubborn, Symbol Of The W
 | Rank Bonus | 1 | 1 |
 | Standard Bearer | 1 | 0 |
 | Battle Standard Bearer | 1 | 0 |
+| Knight Banneret | 1 | 0 |
 | Casualty-based | 3.1 | 1.5 |
-| **Score** | **7.1** | **2.5** |
+| **Score** | **8.1** | **2.5** |
 
 Opponent lose 3 Health Points [Stubborn, Unstable]
 
@@ -574,7 +578,7 @@ Opponent lose 3 Health Points [Stubborn, Unstable]
 
 Left: Knights of the Realm + Folk Hero 11 → 9.5; Great Green Idol 1 → 0.6
 
-**Compare, Crush Attack switched off:** 5.9 : 2.5. Opponent lose 2 Health Points [Stubborn, Unstable]
+**Compare, Crush Attack switched off:** 6.9 : 2.5. Opponent lose 2 Health Points [Stubborn, Unstable]
 
 ## 11 · Guardian Patu against Grind Attacks
 
@@ -619,6 +623,50 @@ They break: 100 % (Discipline 8 − 8)
 | 0 | We: Tegu Guard | 15 | 7.5 | 6.2 | 6.2 | 6.2 | hit 4+, wound 2+, armour - |
 
 Left: Tegu Guards 15 → 12.2; Naiads 5 → 1.9
+
+## 12 · Unholy Appetite in the 2nd round, weapon choice
+
+The Ghouls took Health Points in the first round, so now they reroll failed hits (Unholy Appetite). The Temple Dancers are Weapon Masters; their Shield only counts with a one-handed weapon.
+
+**We: Ghouls** · `540 - 39 Ghouls, Standard Bearer, Musician`
+
+39 × 20×20, Height 1, HP 1, Def 3, Res 4, Arm 0, Dis 6
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Ghoul | 2 | 3 | 3 | 0 | 4 | Poison Attacks, Unholy Appetite, Extra Support (2), Hand Weapon |
+
+Model rules: Ashes to Ashes, Fearless, Undead, Unruly, Unstable, Musician, Standard Bearer
+<br>Not calculated: Ashes to Ashes
+
+**Opponent: Dancers of Yema** · `270 - 10 Dancers of Yema, Standard Bearer`
+
+10 × 20×20, Height 1, HP 1, Def 6, Res 3, Arm 1, Dis 9
+
+| Part | Att | Off | Str | AP | Agi | Rules and weapons |
+|---|--:|--:|--:|--:|--:|---|
+| Temple Dancer | 1 | 6 | 4 | 1 | 6 | First Strike (Artistry of Death, 1 At), Weapon Master, Halberd, Paired Weapons, Spear, Hand Weapon |
+
+Model rules: Daeb Warfare, Standard Bearer, Aegis (5+, against Melee Attacks), Shield
+<br>Not calculated: Daeb Warfare
+
+**2nd round** (after a charge)
+
+| | We | Opponent |
+|---|--:|--:|
+| Rank Bonus | 4 | 1 |
+| Standard Bearer | 1 | 1 |
+| Casualty-based | 5.6 | 4.7 |
+| **Score** | **10.6** | **6.7** |
+
+They break: 72 % (Discipline 9 − 4)
+
+| Agi | Who | Attacks | Hits | Wounds | Unsaved | HP lost | Rolls |
+|--:|---|--:|--:|--:|--:|--:|---|
+| 6 | Opponent: Temple Dancer · Paired Weapons | 11.3 | 9.4 | 4.7 | 4.7 | 4.7 | hit 2+, wound 4+, armour - |
+| 4 | We: Ghoul | 20 | 15 | 10 | 5.6 | 5.6 | hit 4+, wound 4+, armour 6+, aegis 5+ |
+
+Left: Ghouls 23.9 → 19.2; Dancers of Yema 6.3 → 0.7
 
 ## When is a Crush Attack a bad idea?
 

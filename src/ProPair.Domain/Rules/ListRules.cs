@@ -40,6 +40,8 @@ public static partial class ListRules
     /// <summary>With this many different names only the translation knows, a list is written in that language.</summary>
     private const int ForeignNamesToBeSure = 2;
 
+    private static readonly string[] Grants = ["first strike", "devastating charge"];
+
     public static AnnotatedList Annotate(ArmyRules rules, string listText, ForeignNames? foreign = null)
     {
         var units = new Dictionary<string, UnitRules>();
@@ -166,9 +168,19 @@ public static partial class ListRules
             foreach (var segment in segments)
             {
                 if (segment.NameEnd <= segment.NameStart) continue;
+                var granting = segment.Children.Count > 0 && Grants.Contains(RuleName.Of(segment.Name(line)));
                 var option = Term(line, segment, segment.NameStart, segment.NameEnd, parent, mount, segment.Start);
                 var below = option is { Models.Count: > 0 } ? option.Name : mount;
+                var taken = _taken.Count;
                 Options(line, segment.Children, option ?? parent, below);
+                if (!granting || taken == 0) continue;
+                // what stands in its bracket only counts with the rule: not something the unit has on its own
+                _taken.RemoveRange(taken, _taken.Count - taken);
+                var written = _taken[taken - 1];
+                _taken[taken - 1] = written with
+                {
+                    Written = written.Written with { Name = line[segment.Start..segment.End] },
+                };
             }
         }
 
@@ -218,7 +230,9 @@ public static partial class ListRules
         private Found? Find(string name, UnitOption? parent)
         {
             var forms = Forms(name);
-            var option = Search(parent?.Options, forms) ?? Search(_unit?.Options, forms);
+            var option = Search(parent?.Options, forms) ?? Search(_unit?.Options, forms)
+                // some options carry their restriction in the name: "Great Weapon and Exclusive (Infernal Warrior)"
+                ?? Search(parent?.Options, forms, withoutBracket: true) ?? Search(_unit?.Options, forms, withoutBracket: true);
             if (option is not null) return new Found(option, option.Card ?? InArmy(forms));
 
             var own = _unit?.Models.Concat(_mounts.SelectMany(m => m.Models)).SelectMany(m => m.AllRules())
@@ -239,13 +253,13 @@ public static partial class ListRules
             forms.Select(rules.Names.GetValueOrDefault).FirstOrDefault(k => k is not null);
 
         /// <summary>Level by level, so the nearest option of that name wins.</summary>
-        private static UnitOption? Search(IReadOnlyList<UnitOption>? options, List<string> forms)
+        private static UnitOption? Search(IReadOnlyList<UnitOption>? options, List<string> forms, bool withoutBracket = false)
         {
             var level = options ?? [];
             while (level.Count > 0)
             {
                 foreach (var form in forms)
-                    if (level.FirstOrDefault(o => RuleName.Of(o.Name) == form) is { } hit)
+                    if (level.FirstOrDefault(o => RuleName.Of(withoutBracket ? RuleName.Base(o.Name) : o.Name) == form) is { } hit)
                         return hit;
                 level = level.SelectMany(o => o.Options).ToList();
             }

@@ -16,7 +16,8 @@ public static partial class RuleEffects
         "First Strike", "Lance", "Light Lance", "Lance Formation", "Shield", "Spear and Shield", "Parry", "Aegis", "Regeneration", "Standard Bearer", "Battle Standard Bearer",
         "Stubborn", "Unstable", "Light Troops", "Fight in Extra Rank", "Spear", "Distracting", "Courageous", "Battle Fever", "Beacon of Courage", "Commanding Presence", "Bodyguard",
         "Crush Attack", "Giant Slayer", "Repent!", "Grind Attack", "Extra Support", "Artistry of Death", "Bastard Sword",
-        "Sylvan Blades", "Guardian Patu", "Elven Finesse", "Attached",
+        "Sylvan Blades", "Guardian Patu", "Elven Finesse", "Attached", "Unholy Appetite", "Spiked Shield", "Resistance",
+        "Weakness", "Life is Cheap", "Shield Wall", "Sheltering Standard", "Pride", "Knight Banneret", "Weapon Master",
     };
 
     /// <summary>Rules that have no effect on the numbers of one round of melee (movement, shooting, magic, panic, …).</summary>
@@ -47,7 +48,7 @@ public static partial class RuleEffects
     };
 
     public static bool IsKnown(string name) =>
-        Modelled.Contains(name) || WithoutEffect.Contains(name) || JoinedEffects.IsSource(name);
+        Modelled.Contains(name) || WithoutEffect.Contains(name) || JoinedEffects.IsSource(name) || OwnEffects.IsSource(name);
 
     public static bool GivesCrush(RuleToken rule) =>
         rule.Is("Crush Attack") || rule.Is("Giant Slayer") || rule.Is("Repent!");

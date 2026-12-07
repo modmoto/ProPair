@@ -29,7 +29,7 @@ public static class MeleeInput
     private static ProfileSection Section(ProfileSectionDto s) => new(s.Kind,
         s.Rows.Select(r => new ProfileRow(r.Name, r.Mount is { } m ? new MountRef(m.Name, m.Card, m.Upgrade) : null,
             r.Cells.Select(c => new ProfileCell(c.Label, c.Value, c.Now, c.Conditional)).ToList(),
-            r.Rules.Select(Rule).ToList(), r.Tags)).ToList(),
+            r.Rules.Select(Rule).ToList(), r.Tags, r.OpenWeapon)).ToList(),
         s.Rules.Select(Rule).ToList());
 
     private static RuleRef Rule(RuleRefDto r) => new(r.Name, r.Card, r.Upgrade);

@@ -620,4 +620,61 @@ public class MeleeTests
             .Single(s => s.Kind == "Offensive").Rows;
         Assert.Equal(["7", null], rows.Select(r => r.Cells.Single().Now));
     }
+
+    [Theory]
+    [InlineData("Dragonforged Armour", "aegis 6+")]
+    [InlineData("Talisman of Shielding", "aegis 5+")]
+    [InlineData("Death Cheater", "regeneration 4+")]
+    public void AnOwnItemGivesItsSave(string item, string save) =>
+        Assert.Contains(save, Ours(Fight([new SideUnit(With("Us", 5))], With("Them", 20, rules: [item]))).Single().Detail);
+
+    [Fact]
+    public void ResistanceAndWeaknessRerollTheToWoundDice()
+    {
+        double Wounds(params string[] rules) =>
+            Ours(Fight([new SideUnit(With("Us", 5))], With("Them", 20, rules: rules))).Single().Wounds;
+        var plain = Wounds();
+        Assert.Equal(plain / 2, Wounds("Resistance"), 6);
+        Assert.Equal(plain * 1.5, Wounds("Weakness"), 6);
+        Assert.Equal(plain, Wounds("Resistance", "Weakness"), 6);
+        Assert.Equal(plain, Wounds("Resistance (Flaming Attacks)"), 6);
+    }
+
+    [Fact]
+    public void ASpikedShieldHitsBackForPassedArmourSaves()
+    {
+        var bearer = With("Them", 20, rules: ["Spiked Shield", "Shield"]) with { Arm = 3 };
+        var result = Fight([new SideUnit(With("Us", 5))], bearer);
+        var back = result.Steps.SelectMany(s => s.Lines).Single(l => l.Kind == "Spiked Shield");
+        Assert.Equal(("B", Ours(result).Single().Wounds / 2), (back.Side, back.Attacks));
+    }
+
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(10, false)]
+    public void UnholyAppetiteRerollsToHitAfterAHealthPointWasTaken(int resilience, bool rerolls)
+    {
+        var ghouls = new SideUnit(With("Us", 5, row: ["Unholy Appetite"]));
+        var them = new SideUnit(With("Them", 20) with { Res = resilience });
+        double HitRate(bool later)
+        {
+            var line = MeleeSimulation.Run(new MeleeSide("A", [ghouls], false, later), new MeleeSide("B", [them], false, later))
+                .Steps.SelectMany(s => s.Lines).Single(l => l.Side == "A");
+            return line.Hits / line.Attacks;
+        }
+
+        Assert.Equal(.5, HitRate(false), 6);
+        Assert.Equal(rerolls ? .75 : .5, HitRate(true), 6);
+    }
+
+    [Theory]
+    [InlineData(1, "Paired Weapons")]
+    [InlineData(6, "Great Weapon")]
+    public void OfSeveralWeaponsTheOneThatTakesTheMostIsUsed(int resilience, string weapon)
+    {
+        var unit = With("Us", 5, row: ["Paired Weapons", "Great Weapon"]);
+        unit = unit with { Attacks = [unit.Attacks[0] with { OpenWeapon = true }] };
+        var line = Ours(Fight([new SideUnit(unit)], With("Them", 20) with { Res = resilience })).Single();
+        Assert.Equal($"Us · {weapon}", line.Source);
+    }
 }

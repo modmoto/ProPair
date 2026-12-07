@@ -189,4 +189,25 @@ public class ListRulesTests
 
         Assert.Equal([1, 2], list.Lines.Select(l => l.Index));
     }
+
+    [Fact]
+    public void What_stands_in_the_bracket_of_first_strike_is_no_rule_of_its_own()
+    {
+        var rules = Rules(ListRules.Annotate(Army, "295 - 15 Myrmidons, First Strike (Fury)").Cards["@0"])
+            .Where(r => r.Upgrade).Select(r => r.Name);
+
+        Assert.Equal(["First Strike (Fury)"], rules);
+    }
+
+    [Fact]
+    public void An_upgrade_named_without_the_bracket_of_its_option_still_finds_it()
+    {
+        var army = Army with
+        {
+            Units = [new UnitRules("Bastion", [Model("Bastion")], [Option("Exclusive (Infernal Warrior)", "fury")])],
+        };
+        var list = ListRules.Annotate(army, "310 - Bastion, Exclusive");
+
+        Assert.Contains("fury", list.Lines.SelectMany(l => l.Terms).Select(t => t.Card));
+    }
 }
