@@ -5,7 +5,8 @@ public enum FieldKind { Unit, InUnit, Beside, Alone }
 public sealed record FieldPiece(MeleeUnit Unit, bool Mine, FieldKind Kind, int X, int Width, int BaseWidth, int BaseLength,
     int Columns, int Ranks, int File, string Mark, int Strikers);
 
-public sealed record FieldModel(MeleeUnit Unit, bool Mine, FieldKind Kind, int X, int Y, int Width, int Length, string Aim);
+public sealed record FieldModel(MeleeUnit Unit, bool Mine, FieldKind Kind, int X, int Y, int Width, int Length, string Aim,
+    bool Strikes);
 
 public sealed record FieldPlan(IReadOnlyList<FieldPiece> Pieces, IReadOnlyList<FieldModel> Models);
 

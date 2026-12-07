@@ -5,7 +5,13 @@ public static partial class MeleeSimulation
     public static FieldPlan Field(MeleeSide mine, MeleeSide theirs)
     {
         (mine, theirs) = Placed(mine, theirs);
+        (mine, theirs, _) = Arm(mine, theirs);
         var sides = new[] { Body.Build(mine), Body.Build(theirs) };
+        Afflicted(sides[0], sides[1]);
+        TakeWeapons(mine, sides[0]);
+        TakeWeapons(theirs, sides[1]);
+        ChooseSupport(mine, sides[0], sides[1]);
+        ChooseSupport(theirs, sides[1], sides[0]);
         Body.Touch(sides[0], sides[1]);
         Body.Touch(sides[1], sides[0]);
 
@@ -19,6 +25,7 @@ public static partial class MeleeSimulation
         for (var s = 0; s < 2; s++)
         {
             var own = s == 0;
+            var side = own ? mine : theirs;
             foreach (var body in sides[s])
             {
                 var struck = sides[1 - s].Sum(e => e.Targeted.Count(t => ReferenceEquals(t.Target, body)));
@@ -32,16 +39,30 @@ public static partial class MeleeSimulation
                     var columns = Math.Max(1, body.Columns);
                     var left = (int)Math.Ceiling(rf.Models - 1e-9);
                     var ranks = 0;
+                    var reach = SupportingRanks(side, body, rf);
+                    var striking = aims.Keys.ToHashSet();
+                    foreach (var c in inside.Where(c => aims.ContainsKey(c.Left)))
+                        striking.UnionWith(Enumerable.Range(c.File, c.Files).Select(file => body.Left + file * wide));
                     for (var rank = 0; left > 0 && rank < 200; rank++)
+                    {
+                        var first = models.Count;
                         for (var column = 0; column < columns && left > 0; column++)
                         {
                             if (inside.Any(c => rank < c.Ranks && column >= c.File && column < c.File + c.Files)) continue;
                             var x = body.Left + column * wide;
                             models.Add(new FieldModel(rf.Source, own, body.Alone ? FieldKind.Alone : FieldKind.Unit, x,
-                                rank * deep, wide, deep, rank == 0 ? aims.GetValueOrDefault(x, "") : ""));
+                                rank * deep, wide, deep, rank == 0 ? aims.GetValueOrDefault(x, "") : "",
+                                rank == 0 && aims.ContainsKey(x)));
                             ranks = rank + 1;
                             left--;
                         }
+
+                        if (rank == 0 || rank > reach) continue;
+                        foreach (var i in Enumerable.Range(first, models.Count - first)
+                                     .OrderByDescending(i => striking.Contains(models[i].X))
+                                     .Take((int)Math.Ceiling(body.Fighting(rank) - 1e-9)))
+                            models[i] = models[i] with { Strikes = true };
+                    }
 
                     pieces.Add(new FieldPiece(rf.Source, own, body.Alone ? FieldKind.Alone : FieldKind.Unit, body.Left,
                         columns * wide, wide, deep, columns, ranks, 0, marks[body], struck));
@@ -57,7 +78,8 @@ public static partial class MeleeSimulation
                     var wide = pool.Unit.Base.Wide();
                     var deep = pool.Unit.Base.Deep();
                     pieces.Add(new FieldPiece(pool.Source, own, kind, pool.Left, wide, wide, deep, 1, 1, pool.File, mark, hit));
-                    models.Add(new FieldModel(pool.Source, own, kind, pool.Left, 0, wide, deep, aims.GetValueOrDefault(pool.Left, "")));
+                    models.Add(new FieldModel(pool.Source, own, kind, pool.Left, 0, wide, deep, aims.GetValueOrDefault(pool.Left, ""),
+                        aims.ContainsKey(pool.Left)));
                 }
             }
         }

@@ -916,6 +916,13 @@ public static partial class MeleeSimulation
               * pool.Support.GetValueOrDefault(row)
             : 0;
 
+    private static int SupportingRanks(MeleeSide side, Body body, Pool pool) => pool.Support
+        .Where(support => support.Value > 0)
+        .Select(support => 1 + Effect(pool.Unit, support.Key, side.Charging && !side.LaterRound, !side.LaterRound).ExtraRanks
+                             + (pool.Unit.LanceFormation && body.Width == 3 ? 2 : 0))
+        .DefaultIfEmpty(0)
+        .Max();
+
     private static double Expected(Effective e, double attacks, IReadOnlyDictionary<Body, double> aim)
     {
         var lines = new List<AttackLine>();

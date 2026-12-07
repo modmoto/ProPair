@@ -1161,8 +1161,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.formation .model.theirs { fill: #c9622b; }
 .sheet.formation .model.mine.rear { fill: #8ea8e8; }
 .sheet.formation .model.theirs.rear { fill: #e0a583; }
-.sheet.formation .model.mine.idle { fill: #c3d0f3; }
-.sheet.formation .model.theirs.idle { fill: #ecd3c4; }
 .sheet.formation .model.mine.alone { fill: #1f3f94; }
 .sheet.formation .model.theirs.alone { fill: #8a3f14; }
 .sheet.formation .model.hero { fill: var(--fg); }

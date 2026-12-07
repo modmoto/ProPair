@@ -1041,6 +1041,15 @@ public class MeleeTests
     }
 
     [Fact]
+    public void ModelsInContactAndTheRankBehindThemStrike()
+    {
+        var side = Side("A", false, new SideUnit(Unit("Blocks", 20, baseSize: "20×20"), Width: 5));
+        var plan = MeleeSimulation.Field(side, Side("B", false, new SideUnit(Unit("Few", 3, baseSize: "20×20"), Width: 1)));
+        var strikes = plan.Models.Where(m => m.Mine).GroupBy(m => m.Y).Select(rank => rank.Count(m => m.Strikes));
+        Assert.Equal([3, 3, 0, 0], strikes);
+    }
+
+    [Fact]
     public void ATapEndsTheUnitThere()
     {
         var plan = MeleeSimulation.Field(Wall(), Wall());
