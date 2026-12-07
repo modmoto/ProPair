@@ -6,7 +6,7 @@ public sealed record SideUnit(MeleeUnit Unit, int? Width = null, bool Crush = tr
 
 public sealed record WeaponPick(int Row, string Weapon, bool Later = false);
 
-public sealed record WeaponOption(string Name, double HpLost);
+public sealed record WeaponOption(string Name, double HpLost, double HpTaken);
 
 public sealed record WeaponChoice(string Side, MeleeUnit Unit, int Row, string Part, string Selected, bool PerRound,
     IReadOnlyList<WeaponOption> Options);
@@ -105,10 +105,12 @@ public static class MeleeSimulation
                     var tried = sides.ToArray();
                     tried[part.Side] = Pick(tried[part.Side], part.Source, part.Row, option, forRound);
                     var result = Simulate(tried[0] with { LaterRound = round }, tried[1] with { LaterRound = round });
-                    return new WeaponOption(option, result.Steps.SelectMany(step => step.Lines)
+                    var dealt = result.Steps.SelectMany(step => step.Lines)
                         .Where(l => ReferenceEquals(l.Wielder, part.Source) && l.Row == part.Row
                             && l.Side == sides[part.Side].Name)
-                        .Sum(l => l.HpLost));
+                        .Sum(l => l.HpLost);
+                    var taken = (part.Side == 0 ? result.A : result.B).Units.Sum(u => u.HpLost);
+                    return new WeaponOption(option, dealt, taken);
                 }).ToList();
 
                 // without Weapon Master the weapon of the first round stays

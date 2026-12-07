@@ -211,11 +211,14 @@
 
     private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
 
-    private RenderFragment WeaponSelect(WeaponChoice choice) => @<select class="weapon" aria-label="Weapon @choice.Part"
-        value="@choice.Selected" @onchange="e => Wield(choice, (string)e.Value!)">
+    private RenderFragment WeaponSelect(WeaponChoice choice) => @<span class="weapons" role="radiogroup" aria-label="Weapon @choice.Part">
         @foreach (var option in choice.Options)
         {
-            <option value="@option.Name">@option.Name · @Fmt(option.HpLost) @Texts.MeleeCompare.Wounds</option>
+            var name = option.Name;
+            <button role="radio" aria-checked="@(name == choice.Selected ? "true" : "false")" class="@(name == choice.Selected ? "on" : "")" @onclick="() => Wield(choice, name)">
+                <b>@name</b>
+                <small>@Fmt(option.HpLost) @Texts.MeleeCompare.Dealt · @Fmt(option.HpTaken) @Texts.MeleeCompare.Taken</small>
+            </button>
         }
-    </select>;
+    </span>;
 }

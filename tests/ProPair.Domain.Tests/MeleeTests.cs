@@ -743,4 +743,14 @@ public class MeleeTests
             new MeleeSide("B", [new SideUnit(With("Them", 30, att: 0) with { Res = 6 })], false, true));
         Assert.Equal(second, Assert.Single(result.Weapons).Selected);
     }
+
+    [Fact]
+    public void AShieldCountsOnlyWithAOneHandedWeapon()
+    {
+        var unit = With("Us", 10, rules: ["Shield"], row: ["Weapon Master", "Sylvan Blades", "Hand Weapon"]);
+        unit = unit with { Attacks = [unit.Attacks[0] with { OpenWeapon = true }], Arm = 1, ShieldAddsArmour = true };
+        var choice = Assert.Single(Fight([new SideUnit(unit)], With("Them", 20)).Weapons);
+        double Taken(string weapon) => choice.Options.Single(o => o.Name == weapon).HpTaken;
+        Assert.True(Taken("Hand Weapon") < Taken("Sylvan Blades"));
+    }
 }

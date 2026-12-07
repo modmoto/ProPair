@@ -35,4 +35,6 @@
   <data name="TheyBreak" xml:space="preserve"><value>loro cedono</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Perso di {0}</value></data>
   <data name="NormalAttacks" xml:space="preserve"><value>attacchi normali</value></data>
+  <data name="Dealt" xml:space="preserve"><value>inflitte</value></data>
+  <data name="Taken" xml:space="preserve"><value>subite</value></data>
 </root>

@@ -201,6 +201,24 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to dealt.
+        /// </summary>
+        internal static string Dealt {
+            get {
+                return ResourceManager.GetString("Dealt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to taken.
+        /// </summary>
+        internal static string Taken {
+            get {
+                return ResourceManager.GetString("Taken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Nobody.
         /// </summary>
         internal static string NormalAttacks {

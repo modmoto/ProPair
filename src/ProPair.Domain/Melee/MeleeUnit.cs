@@ -48,6 +48,9 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
     int Res, int Arm, int Dis, IReadOnlyList<MeleeAttackRow> Attacks, IReadOnlyList<RuleToken> ModelRules,
     IReadOnlyList<RuleToken> Rules, IReadOnlyList<string> Unmodelled)
 {
+    // Sylvan Blades are Paired Weapons
+    private static readonly string[] TwoHanded = ["Great Weapon", "Halberd", "Paired Weapons", "Sylvan Blades"];
+
     public bool Has(string rule) => Rules.Any(r => r.Is(rule));
 
     /// <summary>Centauroid or Mount.</summary>
@@ -72,11 +75,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
     public bool HasShield => Has("Shield") || Rules.Any(r => r.Name.EndsWith(" and Shield", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>No Shield against Melee Attacks with a Two-Handed weapon.</summary>
-    public bool UsesShield => HasShield && (Has("Hand-and-a-Half") || !Wields("Great Weapon", "Halberd", "Paired Weapons"));
+    public bool UsesShield => HasShield && (Has("Hand-and-a-Half") || !Wields(TwoHanded));
 
     /// <summary>Parry: by rule, or a Hand Weapon with a Shield at Height 1–3.</summary>
     public bool Parry => Has("Parry") || (UsesShield && Height is >= 1 and <= 3
-        && !Wields("Great Weapon", "Halberd", "Paired Weapons", "Spear", "Lance", "Light Lance"));
+        && !Wields(TwoHanded) && !Wields("Spear", "Lance", "Light Lance"));
 
     private bool Wields(params string[] weapons) => Rules.Any(r => !r.Is("Lance Formation")
         && weapons.Any(w => r.Is(w) || r.Name.StartsWith(w + " and ", StringComparison.OrdinalIgnoreCase)));

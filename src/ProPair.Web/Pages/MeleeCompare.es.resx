@@ -35,4 +35,6 @@
   <data name="TheyBreak" xml:space="preserve"><value>se rompen</value></data>
   <data name="LostByArg0" xml:space="preserve"><value>Perdido por {0}</value></data>
   <data name="NormalAttacks" xml:space="preserve"><value>ataques normales</value></data>
+  <data name="Dealt" xml:space="preserve"><value>causadas</value></data>
+  <data name="Taken" xml:space="preserve"><value>sufridas</value></data>
 </root>
