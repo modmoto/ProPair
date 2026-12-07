@@ -9,6 +9,10 @@ public readonly record struct ModelBase(int Width, int Length)
 {
     public bool Known => Width > 0 && Length > 0;
 
+    public int Wide() => Known ? Width : 25;
+
+    public int Deep() => Known ? Length : 25;
+
     /// <summary>"25×25", "25x50"; anything else is unknown.</summary>
     public static ModelBase Parse(string text)
     {
@@ -66,7 +70,11 @@ public sealed record MeleeUnit(string Name, bool Character, int Models, int Heig
     /// <summary>Lance Formation: three files form a Proper Rank.</summary>
     public bool LanceFormation => Has("Lance Formation");
 
-    public bool Joins => Character || Has("Attached");
+    public bool StandsAlone => Has("Solitary") || Has("Towering Presence");
+
+    public bool Joins => (Character || Has("Attached")) && !StandsAlone;
+
+    public bool IsMainUnit => !Character && !Has("Attached") && !StandsAlone;
 
     public bool CanCrush => Attacks.Any(a => a.Att > 0 && a.Rules.Concat(ModelRules).Any(RuleEffects.GivesCrush));
 

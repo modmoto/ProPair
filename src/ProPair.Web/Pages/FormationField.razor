@@ -1,0 +1,233 @@
+@using System.Globalization
+@using ProPair.Domain.Melee
+@inject IJSRuntime Js
+
+<div class="sheet-backdrop formation-backdrop" @onclick="OnClose"></div>
+<section class="sheet formation" role="dialog" aria-label="@Texts.MeleeCompare.Formation">
+    <header>
+        <strong>@Texts.MeleeCompare.Formation</strong>
+        <button class="btn auto" @onclick="OnAuto">@Texts.MeleeCompare.Auto</button>
+        <button class="x" aria-label="@Texts.MeleeCompare.Close" @onclick="OnClose">✕</button>
+    </header>
+    <p class="muted hint">@Texts.MeleeCompare.FormationHint</p>
+
+    @foreach (var piece in _plan.Pieces.Where(p => !p.Mine && p.Kind == FieldKind.Unit))
+    {
+        <p class="side theirs">@piece.Unit.Name · @piece.Columns × @piece.Ranks</p>
+    }
+
+    <svg @ref="_svg" viewBox="@N(_left) @N(-_above) @N(_wide) @N(_above + _below)" role="img" aria-label="@Texts.MeleeCompare.Formation">
+        <defs>
+            <pattern id="raster" width="@MeleeField.Step" height="@MeleeField.Step" patternUnits="userSpaceOnUse">
+                <circle cx="0" cy="0" r=".5" />
+            </pattern>
+        </defs>
+        <rect class="dots" x="@N(_left)" y="@N(-_above)" width="@N(_wide)" height="@N(_above + _below)" fill="url(#raster)" />
+        @foreach (var piece in _plan.Pieces.Where(p => p.Kind == FieldKind.Unit))
+        {
+            var first = piece.X - (int)Math.Ceiling((piece.X - _left) / piece.BaseWidth) * piece.BaseWidth;
+            for (var row = 0; row < Rows(piece); row++)
+            {
+                for (var x = first; x < _left + _wide; x += piece.BaseWidth)
+                {
+                    <rect class="free" x="@N(x + .5)" y="@N(Top(piece.Mine, row * piece.BaseLength, piece.BaseLength) + .5)"
+                          width="@N(piece.BaseWidth - 1)" height="@N(piece.BaseLength - 1)" rx="2" />
+                }
+            }
+        }
+        @foreach (var model in _plan.Models)
+        {
+            var y = Top(model.Mine, model.Y, model.Length);
+            <rect class="@Look(model)" x="@N(model.X + .6)" y="@N(y + .6)" width="@N(model.Width - 1.2)" height="@N(model.Length - 1.2)" rx="2" />
+            @if (Letter(model) is { Length: > 0 } letter)
+            {
+                <circle class="badge" cx="@N(model.X + model.Width / 2.0)" cy="@N(y + model.Length / 2.0)" r="@N(_font * .75)" />
+                @Text(model.X + model.Width / 2.0, y + model.Length / 2.0, letter, "aim")
+            }
+        }
+        @foreach (var piece in _plan.Pieces.Where(p => p.Kind != FieldKind.Unit && !Badged(p)))
+        {
+            @Text(piece.X + piece.Width / 2.0, Top(piece.Mine, 0, piece.BaseLength) + piece.BaseLength / 2.0, piece.Mark, "name")
+        }
+        <rect class="touch" x="@N(_left)" y="@N(-_above)" width="@N(_wide)" height="@N(_above + _below)"
+              @onpointerdown="Down" @onpointermove="Move" @onpointerup="Up" @onpointercancel="Cancel" />
+    </svg>
+
+    @foreach (var piece in _plan.Pieces.Where(p => p.Mine && p.Kind == FieldKind.Unit))
+    {
+        <p class="side mine">@piece.Unit.Name · @piece.Columns × @piece.Ranks</p>
+    }
+
+    <ul class="strikers">
+        @foreach (var piece in _plan.Pieces.Where(p => p.Kind is FieldKind.Alone or FieldKind.Unit && Several(p.Mine)))
+        {
+            <li class="@(piece.Mine ? "mine" : "theirs")">
+                <b>@piece.Mark · @piece.Unit.Name</b>
+                <span>@string.Format(Texts.MeleeCompare.StrikeArg0, piece.Strikers)</span>
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public MeleeSide Mine { get; set; } = null!;
+    [Parameter, EditorRequired] public MeleeSide Theirs { get; set; } = null!;
+    [Parameter] public EventCallback<(MeleeSide Mine, MeleeSide Theirs)> OnChange { get; set; }
+    [Parameter] public EventCallback OnAuto { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private sealed record Grab(FieldPiece? Piece, double ClientX, double X, double Offset, bool Mine, double[] Box)
+    {
+        public bool Moved { get; set; }
+    }
+
+    private ElementReference _svg;
+    private MeleeSide _mine = null!;
+    private MeleeSide _theirs = null!;
+    private FieldPlan _plan = new([], []);
+    private Grab? _grab;
+    private double _left, _wide, _above, _below, _font;
+
+    protected override void OnParametersSet()
+    {
+        if (_grab is not null) return;
+        (_mine, _theirs) = (Mine, Theirs);
+        _plan = MeleeSimulation.Field(_mine, _theirs);
+        Frame();
+    }
+
+    private void Frame()
+    {
+        var margin = 2 * _plan.Pieces.Max(p => p.BaseWidth);
+        var reach = Math.Max(110, _plan.Pieces.Max(p => Math.Max(Math.Abs(p.X), Math.Abs(p.X + p.Width))) + margin);
+        (_left, _wide) = (-reach, 2 * reach);
+        double Depth(bool mine) => _plan.Models.Where(m => m.Mine == mine).Select(m => (double)(m.Y + m.Length))
+            .Concat(_plan.Pieces.Where(p => p.Mine == mine && p.Kind == FieldKind.Unit).Select(p => (double)Rows(p) * p.BaseLength))
+            .DefaultIfEmpty(40).Max() + 4;
+        (_above, _below) = (Depth(false), Depth(true));
+        _font = _wide / 315 * 12;
+    }
+
+    private static int Rows(FieldPiece unit) => Math.Max(3, unit.Ranks + 1);
+
+    private static double Top(bool mine, int depth, int length) => mine ? depth : -(depth + length);
+
+    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private bool Several(bool mine) => _plan.Pieces.Count(p => p.Mine == mine && p.Kind is FieldKind.Alone or FieldKind.Unit) > 1
+                                       || _plan.Pieces.Any(p => p.Mine == mine && p.Kind == FieldKind.Alone);
+
+    private string Letter(FieldModel model) => model.Kind != FieldKind.Alone && model.Aim.Length > 0 && Several(!model.Mine) ? model.Aim : "";
+
+    private bool Badged(FieldPiece piece) =>
+        _plan.Models.Any(m => m.Mine == piece.Mine && ReferenceEquals(m.Unit, piece.Unit) && Letter(m).Length > 0);
+
+    private string Look(FieldModel model)
+    {
+        var side = model.Mine ? "mine" : "theirs";
+        if (model.Kind == FieldKind.Alone && _plan.Pieces.Any(p => ReferenceEquals(p.Unit, model.Unit) && p.Mine == model.Mine && p.Kind == FieldKind.Alone && p.Columns == 1))
+            return $"model {side} alone";
+        if (model.Kind is FieldKind.InUnit or FieldKind.Beside) return "model hero";
+        return $"model {side} {(model.Y > 0 ? "rear" : model.Aim.Length == 0 ? "idle" : "")}";
+    }
+
+    private RenderFragment Text(double x, double y, string text, string look) => builder =>
+    {
+        builder.OpenElement(0, "text");
+        builder.AddAttribute(1, "class", look);
+        builder.AddAttribute(2, "x", N(x));
+        builder.AddAttribute(3, "y", N(y + _font * .35));
+        builder.AddAttribute(4, "font-size", N(_font));
+        builder.AddContent(5, text);
+        builder.CloseElement();
+    };
+
+    private (double X, double Y) Point(PointerEventArgs e, double[] box) =>
+        (_left + (e.ClientX - box[0]) / box[2] * _wide, -_above + (e.ClientY - box[1]) / box[3] * (_above + _below));
+
+    private void Down(PointerEventArgs e)
+    {
+        double[] box;
+        try { box = ((IJSInProcessRuntime)Js).Invoke<double[]>("proPair.box", _svg); }
+        catch (JSException) { return; }
+        var (x, y) = Point(e, box);
+        var hit = _plan.Models.LastOrDefault(m => x >= m.X && x < m.X + m.Width
+            && y >= Top(m.Mine, m.Y, m.Length) && y < Top(m.Mine, m.Y, m.Length) + m.Length);
+        var piece = hit is null ? null : _plan.Pieces.FirstOrDefault(p => ReferenceEquals(p.Unit, hit.Unit) && p.Mine == hit.Mine);
+        _grab = new Grab(piece, e.ClientX, x, piece is null ? 0 : x - piece.X, y >= 0, box);
+    }
+
+    private void Move(PointerEventArgs e)
+    {
+        if (_grab is not { Piece: { } grabbed } grab) return;
+        if (!grab.Moved && Math.Abs(e.ClientX - grab.ClientX) < 6) return;
+        if (!grab.Moved) Pin();
+        grab.Moved = true;
+        var piece = _plan.Pieces.First(p => ReferenceEquals(p.Unit, grabbed.Unit) && p.Mine == grabbed.Mine);
+        var x = Point(e, grab.Box).X;
+        if (piece.Kind == FieldKind.InUnit)
+        {
+            var unit = _plan.Pieces.First(p => p.Mine == piece.Mine && p.Kind == FieldKind.Unit);
+            var file = MeleeField.DragFile(unit, piece, (int)x);
+            if (file == piece.File) return;
+            Change(piece, u => u with { File = file });
+        }
+        else
+        {
+            var to = MeleeField.Drag(_plan, piece, (int)(x - grab.Offset));
+            if (to == piece.X) return;
+            Change(piece, u => u with { X = to });
+        }
+
+        _plan = MeleeSimulation.Field(_mine, _theirs);
+    }
+
+    private async Task Up(PointerEventArgs e)
+    {
+        if (_grab is not { } grab) return;
+        _grab = null;
+        if (!grab.Moved)
+        {
+            var (x, y) = Point(e, grab.Box);
+            var unit = _plan.Pieces.FirstOrDefault(p => p.Mine == grab.Mine && p.Kind == FieldKind.Unit);
+            if (unit is null || grab.Piece is { Kind: not FieldKind.Unit } || Math.Abs(y) > Rows(unit) * unit.BaseLength) return;
+            var (columns, left) = MeleeField.Tap(unit, (int)Math.Floor(x));
+            if (columns == unit.Columns && left == unit.X) return;
+            Resize(unit, columns, left);
+        }
+
+        Frame();
+        await OnChange.InvokeAsync((_mine, _theirs));
+    }
+
+    private void Cancel() => _grab = null;
+
+    private void Resize(FieldPiece unit, int columns, int left)
+    {
+        var dragged = _mine.Units.Concat(_theirs.Units).Any(u => u.X is not null);
+        Change(unit, u => u with { Width = columns, X = dragged ? left : null });
+        if (dragged)
+        {
+            var side = unit.Mine ? _mine : _theirs;
+            side = side with { Units = side.Units.Select(u => u.Unit.IsMainUnit ? u : u with { X = null }).ToList() };
+            if (unit.Mine) _mine = side;
+            else _theirs = side;
+        }
+
+        _plan = MeleeSimulation.Field(_mine, _theirs);
+    }
+
+    private void Pin()
+    {
+        foreach (var piece in _plan.Pieces)
+            Change(piece, u => piece.Kind == FieldKind.InUnit ? u with { File = piece.File } : u with { X = piece.X });
+    }
+
+    private void Change(FieldPiece piece, Func<SideUnit, SideUnit> change)
+    {
+        var side = piece.Mine ? _mine : _theirs;
+        side = side with { Units = side.Units.Select(u => ReferenceEquals(u.Unit, piece.Unit) ? change(u) : u).ToList() };
+        if (piece.Mine) _mine = side;
+        else _theirs = side;
+    }
+}

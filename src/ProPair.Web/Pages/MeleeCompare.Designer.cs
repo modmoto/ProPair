@@ -227,6 +227,24 @@ namespace ProPair.Web.Texts {
             }
         }
         
+        internal static string Auto {
+            get {
+                return ResourceManager.GetString("Auto", resourceCulture);
+            }
+        }
+        
+        internal static string FormationHint {
+            get {
+                return ResourceManager.GetString("FormationHint", resourceCulture);
+            }
+        }
+        
+        internal static string StrikeArg0 {
+            get {
+                return ResourceManager.GetString("StrikeArg0", resourceCulture);
+            }
+        }
+        
         internal static string TheyBreak {
             get {
                 return ResourceManager.GetString("TheyBreak", resourceCulture);

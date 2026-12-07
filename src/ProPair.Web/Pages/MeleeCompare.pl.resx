@@ -49,4 +49,7 @@
   <data name="SpreadWin" xml:space="preserve"><value>Wygrana</value></data>
   <data name="SpreadDraw" xml:space="preserve"><value>Remis</value></data>
   <data name="SpreadLoss" xml:space="preserve"><value>Przegrana</value></data>
+  <data name="Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="FormationHint" xml:space="preserve"><value>Dotknij wolnego pola, aby poszerzyć oddział, jego modelu, aby go zwęzić. Przeciągnij, aby przesunąć.</value></data>
+  <data name="StrikeArg0" xml:space="preserve"><value>atakuje {0}</value></data>
 </root>

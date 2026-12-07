@@ -6,7 +6,7 @@ namespace ProPair.Domain.Melee;
 
 /// <param name="Width">Models side by side; null: a full rank for the unit's Height. Not used for characters.</param>
 public sealed record SideUnit(MeleeUnit Unit, int? Width = null, bool Crush = true,
-    IReadOnlyList<WeaponPick>? Weapons = null);
+    IReadOnlyList<WeaponPick>? Weapons = null, int? X = null, int? File = null);
 
 public sealed record WeaponPick(int Row, string Weapon, bool Later = false);
 
@@ -64,7 +64,7 @@ public sealed record MeleeResult(IReadOnlyList<StepResult> Steps, SideOutcome A,
 /// simultaneous within a step; casualties leave after the step, so the side that strikes first gives the enemy fewer
 /// attacks in the later steps. Then the Combat Score and the Break Tests of the losing side.
 /// </summary>
-public static class MeleeSimulation
+public static partial class MeleeSimulation
 {
     private const int ImpactStep = 10;
     private const int StompStep = 0;
@@ -81,6 +81,7 @@ public static class MeleeSimulation
 
     public static MeleeResult Run(MeleeSide a, MeleeSide b)
     {
+        (a, b) = Placed(a, b);
         var (chosenA, chosenB, choices) = Arm(a, b);
         return Simulate(chosenA, chosenB) with { Weapons = choices };
     }
@@ -146,6 +147,7 @@ public static class MeleeSimulation
 
     public static SpreadSampler Spread(MeleeSide a, MeleeSide b)
     {
+        (a, b) = Placed(a, b);
         var (chosenA, chosenB, _) = Arm(a, b);
         return new SpreadSampler(dice => Roll(chosenA, chosenB, dice));
     }
@@ -157,6 +159,52 @@ public static class MeleeSimulation
         if (a.LaterRound || b.LaterRound) FightFirstRound(a, b, sideA, sideB, dice);
         Strike(a, b, sideA, sideB, dice);
         return (int)Math.Round(Score(a, sideA, sideB).Total - Score(b, sideB, sideA).Total, MidpointRounding.AwayFromZero);
+    }
+
+    private static (MeleeSide A, MeleeSide B) Placed(MeleeSide a, MeleeSide b)
+    {
+        if (a.Units.Concat(b.Units).Any(u => u.X is not null)) return (a, b);
+        var sideA = Body.Build(a);
+        var sideB = Body.Build(b);
+        var slotsA = sideA.SelectMany(body => body.Slots()).ToList();
+        var slotsB = sideB.SelectMany(body => body.Slots()).ToList();
+        if (slotsA.Count == 0 || slotsB.Count == 0) return (a, b);
+
+        var moveA = slotsA.Sum(x => x.To - x.From) <= slotsB.Sum(x => x.To - x.From);
+        var (moving, still) = moveA ? (slotsA, slotsB) : (slotsB, slotsA);
+        var widest = moving.Concat(still).Max(x => x.To - x.From);
+        int Touching(int by) =>
+            moving.Count(m => still.Any(t => m.From + by <= t.To && m.To + by >= t.From))
+            + still.Count(t => moving.Any(m => m.From + by <= t.To && m.To + by >= t.From));
+        var alone = (moveA ? sideA : sideB).Where(body => body.Alone).SelectMany(body => body.Slots()).ToList();
+        var aloneStill = (moveA ? sideB : sideA).Where(body => body.Alone).SelectMany(body => body.Slots()).ToList();
+        int AloneTouching(int by) =>
+            alone.Count(m => still.Any(t => m.From + by <= t.To && m.To + by >= t.From))
+            + aloneStill.Count(t => moving.Any(m => m.From + by <= t.To && m.To + by >= t.From));
+        var shift = moving.SelectMany(m => still.SelectMany(t => new[] { t.From - m.From, t.From - m.To, t.To - m.From, t.To - m.To }))
+            .Where(by => Math.Abs(by) < widest)
+            .Prepend(0)
+            .Distinct()
+            .OrderByDescending(Touching).ThenByDescending(AloneTouching).ThenBy(Math.Abs).ThenBy(by => by)
+            .First();
+
+        MeleeSide Pin(MeleeSide side, List<Body> bodies, int by)
+        {
+            var places = new Dictionary<MeleeUnit, int>(ReferenceEqualityComparer.Instance);
+            foreach (var body in bodies)
+            {
+                if (body.RankAndFile is { } rf) places[rf.Source] = body.Left + by;
+                foreach (var c in body.Characters.Where(c => !c.InFormation || body.RankAndFile is null))
+                    places[c.Source] = c.Left + by;
+            }
+
+            return side with
+            {
+                Units = side.Units.Select(u => places.TryGetValue(u.Unit, out var x) ? u with { X = x } : u).ToList(),
+            };
+        }
+
+        return (Pin(a, sideA, moveA ? shift : 0), Pin(b, sideB, moveA ? 0 : shift));
     }
 
     private static MeleeResult Simulate(MeleeSide a, MeleeSide b)
@@ -258,6 +306,7 @@ public static class MeleeSimulation
     /// <returns>Null for a unit that is not the rank and file of its side.</returns>
     public static FormationPreview? Preview(MeleeSide own, MeleeSide enemy, MeleeUnit unit)
     {
+        (own, enemy) = Placed(own, enemy);
         (own, enemy, _) = Arm(own, enemy);
         var bodies = Body.Build(own);
         var body = bodies.FirstOrDefault(b => ReferenceEquals(b.RankAndFile?.Source, unit));
@@ -286,8 +335,13 @@ public static class MeleeSimulation
 
     // ---- state ----------------------------------------------------------------------------------------------
 
-    private sealed class Pool(MeleeUnit unit, int models, bool crush = true, IReadOnlyList<WeaponPick>? picks = null)
+    private sealed class Pool(MeleeUnit unit, int models, bool crush = true, IReadOnlyList<WeaponPick>? picks = null,
+        int? x = null, int? file = null)
     {
+        public int? PlacedX => x;
+        public int? PlacedFile => file;
+        public int Left { get; set; }
+        public int File { get; set; }
         public IReadOnlyList<WeaponPick> Picks => picks ?? [];
         public MeleeUnit Source { get; } = unit;
         public MeleeUnit Unit { get; set; } = unit;
@@ -338,21 +392,29 @@ public static class MeleeSimulation
         public static List<Body> Build(MeleeSide side)
         {
             var bodies = new List<Body>();
-            var characters = side.Units.Where(u => u.Unit.Joins).ToList();
-            foreach (var u in side.Units.Where(u => !u.Unit.Joins))
-                bodies.Add(new Body
+            var joiners = side.Units.Where(u => u.Unit.Joins).ToList();
+            Pool Of(SideUnit u, int models) => new(u.Unit, models, u.Crush, u.Weapons, u.X, u.File);
+            Body Single(SideUnit u) => u.Unit.Character || u.Unit.Joins
+                ? new Body { Name = u.Unit.Name, Width = 1, Alone = true, Characters = { Of(u, 1) } }
+                : new Body
                 {
                     Name = u.Unit.Name,
-                    RankAndFile = new Pool(u.Unit, u.Unit.Models, u.Crush, u.Weapons),
+                    RankAndFile = Of(u, u.Unit.Models),
                     Width = u.Width ?? u.Unit.DefaultWidth,
-                });
+                    Alone = u.Unit.StandsAlone,
+                };
 
-            if (bodies.Count == 0)
-                foreach (var c in characters)
-                    bodies.Add(new Body { Name = c.Unit.Name, Width = 1, Characters = { new Pool(c.Unit, 1, c.Crush, c.Weapons) } });
+            foreach (var u in side.Units.Where(u => u.Unit.IsMainUnit))
+                bodies.Add(Single(u));
+            var mains = bodies.Count;
+            foreach (var u in side.Units.Where(u => u.Unit.StandsAlone))
+                bodies.Add(Single(u));
+            if (mains == 0)
+                foreach (var c in joiners)
+                    bodies.Add(Single(c));
             else
-                foreach (var c in characters)
-                    bodies[0].Characters.Add(new Pool(c.Unit, 1, c.Crush, c.Weapons));
+                foreach (var c in joiners)
+                    bodies[0].Characters.Add(Of(c, 1));
 
             foreach (var body in bodies.Where(b => b.RankAndFile is not null))
             {
@@ -383,6 +445,7 @@ public static class MeleeSimulation
                 body.StartRanks = body.Form.ProperRanks;
             }
 
+            Arrange(bodies);
             return bodies;
         }
 
@@ -415,44 +478,145 @@ public static class MeleeSimulation
             }
         }
 
-        /// <summary>Files of the front rank that touch the enemy; null: all of them.</summary>
-        private int? _contact;
+        public bool Alone { get; init; }
+        public int Left { get; set; }
 
-        /// <summary>Width of the front in mm; 0 if a base is unknown.</summary>
-        private int Frontage()
-        {
-            if (Wiped) return 0;
-            if (RankAndFile is null) return Characters.Where(c => c.Alive).Sum(c => c.Unit.Base.Width);
-            var beside = Characters.Where(c => c.Alive && !c.InFormation).ToList();
-            var files = Form.FrontFiles - Math.Min(2, beside.Count);
-            return files * RankAndFile.Unit.Base.Width + beside.Sum(c => c.Unit.Base.Width);
-        }
+        private int? _front;
+        private int _files;
+        private readonly Dictionary<Pool, Dictionary<Body, double>> _aim = [];
 
-        /// <summary>
-        /// Only models touching the enemy fight: those across its front and one at each corner. With several units on
-        /// one side the enemy's front is shared between them by their width.
-        /// </summary>
+        public IReadOnlyDictionary<Body, double> Aim(Pool pool) =>
+            _aim.GetValueOrDefault(pool) ?? (IReadOnlyDictionary<Body, double>)NoAim;
+
+        private static readonly Dictionary<Body, double> NoAim = [];
+
+        public List<(int From, Body Target)> Targeted { get; } = [];
+
         public static void Touch(List<Body> own, List<Body> enemy)
         {
-            var ours = own.Sum(b => b.Frontage());
-            var theirs = enemy.Sum(b => b.Frontage());
+            var targets = enemy.Where(e => !e.Wiped)
+                .Select(e => (Body: e, Span: e.Slots().ToList()))
+                .Where(e => e.Span.Count > 0)
+                .Select(e => (e.Body, From: e.Span.Min(x => x.From), To: e.Span.Max(x => x.To)))
+                .ToList();
+            var slots = own.SelectMany(b => b.Slots().Select(slot => (Body: b, Slot: slot))).ToList();
+            var aimed = new Body?[slots.Count];
+            var struck = new Dictionary<Body, int>();
+            foreach (var tied in new[] { false, true })
+                for (var i = 0; i < slots.Count; i++)
+                {
+                    if (aimed[i] is not null) continue;
+                    var (_, from, to) = slots[i].Slot;
+                    var touching = targets.Where(t => from <= t.To && to >= t.From).ToList();
+                    if (touching.Any(t => !t.Body.Alone)) touching = touching.Where(t => !t.Body.Alone).ToList();
+                    if (touching.Count == 0) continue;
+                    var most = touching.Max(t => Math.Min(to, t.To) - Math.Max(from, t.From));
+                    var best = touching.Where(t => Math.Min(to, t.To) - Math.Max(from, t.From) == most).ToList();
+                    if (best.Count > 1 && !tied) continue;
+                    aimed[i] = best.MinBy(t => struck.GetValueOrDefault(t.Body)).Body;
+                    struck[aimed[i]!] = struck.GetValueOrDefault(aimed[i]!) + 1;
+                }
+
             foreach (var body in own)
             {
-                var width = body.RankAndFile?.Unit.Base.Width ?? 0;
-                body._contact = ours > 0 && theirs > 0 && width > 0
-                    ? (int)((long)theirs * body.Frontage() / ours / width) + 2
-                    : null;
+                body._aim.Clear();
+                body.Targeted.Clear();
+                body.Targeted.AddRange(slots.Select((slot, i) => (slot, Target: aimed[i]))
+                    .Where(x => ReferenceEquals(x.slot.Body, body) && x.Target is not null)
+                    .Select(x => (x.slot.Slot.From, x.Target!)));
+                var mine = slots.Select((slot, i) => (slot.Body, slot.Slot.Pool, Target: aimed[i]))
+                    .Where(x => ReferenceEquals(x.Body, body) && x.Target is not null)
+                    .ToList();
+                foreach (var pool in mine.GroupBy(x => x.Pool))
+                    body._aim[pool.Key] = pool.GroupBy(x => x.Target!).ToDictionary(g => g.Key, g => (double)g.Count() / pool.Count());
+                body._front = mine.Count(x => ReferenceEquals(x.Pool, body.RankAndFile));
+                var covered = body.Characters.Where(c => c.Alive && c.InFormation && body._aim.ContainsKey(c)).Sum(c => c.Files);
+                body._files = body._front.Value + covered;
+                if (body.RankAndFile is { } rf && !body._aim.ContainsKey(rf) && covered > 0)
+                    body._aim[rf] = body._aim[body.Characters.First(c => c.InFormation && body._aim.ContainsKey(c))];
             }
         }
 
-        /// <summary>Rank-and-file models of this rank that fight; characters in the front take their places first.</summary>
+        public IEnumerable<(Pool Pool, int From, int To)> Slots()
+        {
+            if (RankAndFile is { Alive: true } rf)
+            {
+                var covered = Characters.Where(c => c.Alive && c.InFormation)
+                    .SelectMany(c => Enumerable.Range(c.File, c.Files)).ToHashSet();
+                var wide = rf.Unit.Base.Wide();
+                for (var column = 0; column < Columns; column++)
+                    if (!covered.Contains(column))
+                        yield return (rf, Left + column * wide, Left + (column + 1) * wide);
+            }
+
+            foreach (var c in Characters.Where(c => c.Alive))
+                yield return (c, c.Left, c.Left + c.Unit.Base.Wide());
+        }
+
+        public int Columns => RankAndFile is null
+            ? 0
+            : Math.Min(Width, (int)Math.Ceiling(RankAndFile.Models - 1e-9)
+                              + Characters.Where(c => c.Alive && c.InFormation).Sum(c => c.Files * c.Ranks));
+
         public double Fighting(int rank)
         {
             if (rank >= Form.RankAndFilePerRank.Count) return 0;
             var models = Form.RankAndFilePerRank[rank];
-            if (_contact is not { } files) return models;
-            if (rank == 0) files -= Characters.Where(c => c.Alive && c.InFormation).Sum(c => c.Files);
-            return Math.Clamp((double)files, 0, models);
+            if (_front is not { } front) return models;
+            return Math.Clamp((double)(rank == 0 ? front : _files), 0, models);
+        }
+
+        private static void Arrange(List<Body> bodies)
+        {
+            foreach (var body in bodies.Where(b => b.RankAndFile is not null))
+            {
+                var next = Math.Max(0, (body.Columns - body.Characters.Where(c => c.InFormation).Sum(c => c.Files)) / 2);
+                foreach (var c in body.Characters.Where(c => c.InFormation))
+                {
+                    c.File = Math.Clamp(c.PlacedFile ?? next, 0, Math.Max(0, body.Columns - c.Files));
+                    next = c.File + c.Files;
+                }
+            }
+
+            int Wide(Body b) => b.RankAndFile is { } rf
+                ? b.Columns * rf.Unit.Base.Wide()
+                : b.Characters[0].Unit.Base.Wide();
+
+            var units = bodies.Where(b => !b.Alone && b.RankAndFile is not null).ToList();
+            var row = units.Count > 0 ? units : bodies;
+            var at = -row.Sum(Wide) / 2;
+            foreach (var body in row)
+            {
+                var placed = body.RankAndFile?.PlacedX ?? (body.RankAndFile is null ? body.Characters[0].PlacedX : null);
+                body.Left = placed ?? at;
+                at += Wide(body);
+            }
+
+            var left = units.Count > 0 ? units.Min(b => b.Left) : 0;
+            var right = units.Count > 0 ? units.Max(b => b.Left + Wide(b)) : 0;
+            var onRight = true;
+            int Beside(int? placed, int wide)
+            {
+                if (placed is { } x) return x;
+                var free = onRight ? right : left - wide;
+                if (onRight) right += wide;
+                else left -= wide;
+                onRight = !onRight;
+                return free;
+            }
+
+            foreach (var body in units)
+                foreach (var c in body.Characters)
+                    c.Left = c.InFormation
+                        ? body.Left + c.File * body.RankAndFile!.Unit.Base.Wide()
+                        : Beside(c.PlacedX, c.Unit.Base.Wide());
+            if (units.Count > 0)
+                foreach (var body in bodies.Except(units))
+                    body.Left = Beside(body.RankAndFile?.PlacedX ?? (body.RankAndFile is null ? body.Characters[0].PlacedX : null),
+                        Wide(body));
+            foreach (var body in bodies.Where(b => b.RankAndFile is null))
+                foreach (var c in body.Characters)
+                    c.Left = body.Left;
         }
 
         /// <summary>The formation of the models that are alive.</summary>
@@ -643,6 +807,7 @@ public static class MeleeSimulation
             {
                 var unit = pool.Unit;
                 var front = Front(body, pool);
+                var aim = body.Aim(pool);
                 var impact = agility == ImpactStep ? SpecialPart(side, unit, enemy, e => e.Impact) : null;
                 var stomp = agility == StompStep ? SpecialPart(side, unit, enemy, e => e.Stomp) : null;
                 foreach (var (row, index) in unit.Attacks.Select((r, i) => (r, i)))
@@ -659,36 +824,36 @@ public static class MeleeSimulation
                         if (!e.Crushable)
                         {
                             var attacks = front * e.Att + rage + support;
-                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, enemy, losses, lines, reactions: struck, dice: dice);
+                            if (attacks > 0) Resolve(side.Name, source, "Attacks", e, attacks, false, aim, losses, lines, reactions: struck, dice: dice);
                         }
                         else if (front > 0)
                         {
                             var other = pool.Crush ? (E: e, Attacks: front * e.Att + rage) : (E: Crushed(e), Attacks: front);
-                            var compare = (pool.Source, Expected(other.E, other.Attacks, enemy));
+                            var compare = (pool.Source, Expected(other.E, other.Attacks, aim));
                             if (pool.Crush)
-                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, enemy, losses, lines, reactions: struck, dice: dice,
+                                Resolve(side.Name, source, "Crush Attack", Crushed(e), front, false, aim, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             else
-                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, enemy, losses, lines, reactions: struck, dice: dice,
+                                Resolve(side.Name, source, "Attacks", e, front * e.Att + rage, false, aim, losses, lines, reactions: struck, dice: dice,
                                     crush: compare);
                             // a Restricted Attack cannot be a Crush Attack
-                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck, dice: dice);
+                            if (support > 0) Resolve(side.Name, source, "Attacks", e, support, false, aim, losses, lines, reactions: struck, dice: dice);
                         }
                         else if (support > 0)
-                            Resolve(side.Name, source, "Attacks", e, support, false, enemy, losses, lines, reactions: struck, dice: dice);
+                            Resolve(side.Name, source, "Attacks", e, support, false, aim, losses, lines, reactions: struck, dice: dice);
                     }
 
                     if (e.Rules.Any(r => r.Is("Unholy Appetite")))
                         body.Appetite += lines.Skip(before).Sum(l => l.HpLost);
 
                     if (e.Agi == agility && front > 0 && Grind(row, e) is { } grind)
-                        Resolve(side.Name, source, "Grind Attack", grind.With, Hits(dice, e, "Grind Attack", front, grind.Hits), true, enemy, losses, lines,
+                        Resolve(side.Name, source, "Grind Attack", grind.With, Hits(dice, e, "Grind Attack", front, grind.Hits), true, aim, losses, lines,
                             reactions: struck, dice: dice);
                     if (agility == ImpactStep && ReferenceEquals(row, impact) && front > 0)
-                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), Hits(dice, e, "Impact Hits", front, e.Impact), true, enemy, losses, lines,
+                        Resolve(side.Name, source, "Impact Hits", Unarmed(row, e), Hits(dice, e, "Impact Hits", front, e.Impact), true, aim, losses, lines,
                             reactions: struck, dice: dice);
                     if (agility == StompStep && ReferenceEquals(row, stomp) && front > 0)
-                        Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), Hits(dice, e, "Stomp Attack", front, e.Stomp), true, enemy, losses,
+                        Resolve(side.Name, source, "Stomp Attack", Unarmed(row, e), Hits(dice, e, "Stomp Attack", front, e.Stomp), true, aim, losses,
                             lines, onlySmall: true, reactions: struck, dice: dice);
                     React(side, body, pool, struck, reactions);
                     for (var i = first; i < lines.Count; i++)
@@ -742,7 +907,7 @@ public static class MeleeSimulation
         : 0;
 
     private static double Front(Body body, Pool pool) =>
-        ReferenceEquals(pool, body.RankAndFile) ? body.Fighting(0) : pool.Alive ? 1 : 0;
+        ReferenceEquals(pool, body.RankAndFile) ? body.Fighting(0) : pool.Alive && body.Aim(pool).Count > 0 ? 1 : 0;
 
     private static double Supporting(Body body, Pool pool, MeleeAttackRow row, Effective e) =>
         ReferenceEquals(pool, body.RankAndFile)
@@ -751,21 +916,20 @@ public static class MeleeSimulation
               * pool.Support.GetValueOrDefault(row)
             : 0;
 
-    private static double Expected(Effective e, double attacks, List<Body> enemy)
+    private static double Expected(Effective e, double attacks, IReadOnlyDictionary<Body, double> aim)
     {
         var lines = new List<AttackLine>();
-        Resolve("", "", "", e, attacks, false, enemy, [], lines);
+        Resolve("", "", "", e, attacks, false, aim, [], lines);
         return lines.Sum(l => l.HpLost);
     }
 
     private static void Resolve(string side, string source, string kind, Effective e, double attacks, bool automatic,
-        List<Body> enemy, List<(Pool, double)> losses, List<AttackLine> lines, bool onlySmall = false,
+        IReadOnlyDictionary<Body, double> aim, List<(Pool, double)> losses, List<AttackLine> lines, bool onlySmall = false,
         (MeleeUnit Unit, double Other)? crush = null, List<Reaction>? reactions = null, Dice? dice = null)
     {
-        var targets = enemy.SelectMany(b => b.Targets().Select(t => (Body: b, t.Pool, t.Weight)))
+        var targets = aim.Keys.SelectMany(b => b.Targets().Select(t => (Body: b, t.Pool, t.Weight)))
             .Where(t => !onlySmall || t.Pool.Unit.Height <= 1).ToList();
-        // a body's share of the front, then the part of it inside the body
-        var bodyWeight = targets.GroupBy(t => t.Body).ToDictionary(g => g.Key, g => (double)g.Key.Form.FrontFiles);
+        var bodyWeight = targets.GroupBy(t => t.Body).ToDictionary(g => g.Key, g => aim[g.Key]);
         var totalBodies = bodyWeight.Values.Sum();
         if (totalBodies <= 0) return;
 

@@ -49,4 +49,7 @@
   <data name="SpreadWin" xml:space="preserve"><value>Victoria</value></data>
   <data name="SpreadDraw" xml:space="preserve"><value>Empate</value></data>
   <data name="SpreadLoss" xml:space="preserve"><value>Derrota</value></data>
+  <data name="Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="FormationHint" xml:space="preserve"><value>Toca una casilla libre para ensanchar la unidad, una de sus miniaturas para estrecharla. Arrastra para mover.</value></data>
+  <data name="StrikeArg0" xml:space="preserve"><value>{0} le atacan</value></data>
 </root>

@@ -993,4 +993,72 @@ public class MeleeTests
             Side("B", false, new SideUnit(Unit("B", 5))));
         Assert.Throws<ProPair.Domain.Common.DomainException>(combat.Check);
     }
+
+    private static MeleeSide Heroes() => Side("A", false,
+        new SideUnit(Unit("Hero one", 1, character: true, hp: 3, baseSize: "40×40")),
+        new SideUnit(Unit("Hero two", 1, character: true, hp: 3, baseSize: "40×40")));
+
+    private static MeleeSide Wall(int models = 20) => Side("B", false, new SideUnit(Unit("Wall", models, baseSize: "20×20")));
+
+    [Fact]
+    public void TwoHeroesSideBySideShareTheFiveModelsThreeToTwo()
+    {
+        var plan = MeleeSimulation.Field(Heroes(), Wall());
+        Assert.Equal([3, 2], plan.Pieces.Where(p => p.Mine).Select(p => p.Strikers).OrderByDescending(x => x));
+    }
+
+    [Fact]
+    public void AHeroClippedAtTheCornerIsStruckByOneModel()
+    {
+        var side = Heroes();
+        var clipped = side with { Units = [side.Units[0] with { X = -30 }, side.Units[1] with { X = 50 }] };
+        var plan = MeleeSimulation.Field(clipped, Wall());
+        Assert.Equal([4, 1], plan.Pieces.Where(p => p.Mine).Select(p => p.Strikers));
+    }
+
+    [Fact]
+    public void RankAndFileIsStruckBeforeASolitaryModelBesideIt()
+    {
+        var side = Side("A", false, new SideUnit(Unit("Blocks", 6, baseSize: "20×20"), Width: 3, X: -50),
+            new SideUnit(Unit("Beast", 1, hp: 6, baseSize: "40×40", rules: "Solitary"), X: 10));
+        var plan = MeleeSimulation.Field(side, Wall());
+        var beast = plan.Pieces.Single(p => p.Mine && p.Kind == FieldKind.Alone);
+        var blocks = plan.Pieces.Single(p => p.Mine && p.Kind == FieldKind.Unit);
+        Assert.Equal(4, blocks.Strikers);
+        Assert.Equal(1, beast.Strikers);
+    }
+
+    [Fact]
+    public void TheFieldShowsEveryModelWhateverTheWidth()
+    {
+        foreach (var width in Enumerable.Range(1, 23))
+        {
+            var side = Side("A", false, new SideUnit(Unit("Mob", 23, baseSize: "20×20"), Width: width),
+                new SideUnit(Unit("Boss", 1, character: true, baseSize: "40×40")));
+            var plan = MeleeSimulation.Field(side, Wall());
+            Assert.Equal(23, plan.Models.Count(m => m.Mine && m.Kind == FieldKind.Unit));
+        }
+    }
+
+    [Fact]
+    public void ATapEndsTheUnitThere()
+    {
+        var plan = MeleeSimulation.Field(Wall(), Wall());
+        var unit = plan.Pieces.First(p => p.Mine);
+        Assert.Equal((7, unit.X), MeleeField.Tap(unit, unit.X + 6 * 20 + 1));
+        Assert.Equal((7, unit.X - 40), MeleeField.Tap(unit, unit.X - 25));
+        Assert.Equal((4, unit.X), MeleeField.Tap(unit, unit.X + 3 * 20 + 1));
+        Assert.Equal((4, unit.X + 20), MeleeField.Tap(unit, unit.X + 21));
+    }
+
+    [Fact]
+    public void ALoneModelBesideAWideUnitIsMovedIntoContact()
+    {
+        var side = Side("A", false, new SideUnit(Unit("Blocks", 5)),
+            new SideUnit(Unit("Beast", 1, hp: 6, baseSize: "50×50", rules: "Solitary")));
+        var plan = MeleeSimulation.Field(side, Side("B", false, new SideUnit(Unit("Few", 9), Width: 3)));
+        Assert.True(plan.Pieces.Single(p => p.Mine && p.Kind == FieldKind.Alone).Strikers
+                    + plan.Models.Count(m => !m.Mine && m.Aim == "A") > 0
+                    || plan.Models.Any(m => m.Mine && m.Kind == FieldKind.Alone && m.Aim.Length > 0));
+    }
 }

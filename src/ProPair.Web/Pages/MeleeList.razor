@@ -111,13 +111,18 @@ else
         else Reset();
     }
 
-    private void PickOpponent(int line) => Flip(_oppLines, line);
+    private void PickOpponent(int line) => _ = FlipAsync(Player, _oppLines, line);
 
-    private void PickOwn(int line) => Flip(_ownLines, line);
+    private void PickOwn(int line) => _ = FlipAsync(_own!, _ownLines, line);
 
-    private static void Flip(HashSet<int> set, int line)
+    private async Task FlipAsync(PlayerDto player, HashSet<int> set, int line)
     {
-        if (!set.Remove(line)) set.Add(line);
+        if (set.Remove(line)) return;
+        var rules = await RulesStore.StoredAsync(player);
+        bool Main(int index) => rules is not null && MeleeInput.Find(rules, index) is { Unit.IsMainUnit: true };
+        if (Main(line)) set.RemoveWhere(Main);
+        set.Add(line);
+        StateHasChanged();
     }
 
     private void ChooseSide()

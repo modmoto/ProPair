@@ -38,6 +38,7 @@ public sealed record MeleeCombat(MeleeSide A, MeleeSide B)
         && unit.Models is > 0 and <= 200 && unit.Hp is > 0 and <= 30 && unit.Height is >= 0 and <= 10
         && unit.Base.Width is >= 0 and <= 500 && unit.Base.Length is >= 0 and <= 500
         && u.Width is null or (> 0 and <= 200)
+        && u.X is null or (>= -5000 and <= 5000) && u.File is null or (>= 0 and <= 200)
         && u.Weapons is null or { Count: <= 24 }
         && unit.Attacks.All(row => row is { Rules.Count: <= 60, Tags: not null } && row.Att is >= 0 and <= 30)
         && unit.Rules.Concat(unit.ModelRules).Concat(unit.Attacks.SelectMany(row => row.Rules))

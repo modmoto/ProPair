@@ -90,6 +90,11 @@
         </div>
     }
 
+    <div class="unitshead">
+        <button class="fieldbtn" aria-label="@Texts.MeleeCompare.Formation" @onclick="() => _field = true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" /></svg>
+        </button>
+    </div>
     <ul class="units">
         @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })
         {
@@ -100,10 +105,6 @@
                     @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
                     {
                         <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
-                    }
-                    @if (Preview(unit, own) is { } formation)
-                    {
-                        <button class="formation-link" aria-label="@Texts.MeleeCompare.Formation @unit.Name" @onclick="() => _editing = (unit, own)">@formation.Width×@formation.Ranks.Count</button>
                     }
                     @* fell before it could strike: the weapon can still be changed here *@
                     @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))
@@ -144,9 +145,9 @@
     }
 </section>
 
-@if (_editing is { } edited && Preview(edited.Unit, edited.Own) is { } shown)
+@if (_field)
 {
-    <FormationPicker Unit="edited.Unit" Formation="shown" OnWidth="w => SetWidth(edited.Unit, w)" OnClose="() => _editing = null" />
+    <FormationField Mine="_mine" Theirs="_theirs" OnChange="Place" OnAuto="Auto" OnClose="() => _field = false" />
 }
 
 @code {
@@ -161,7 +162,9 @@
     private int _version;
     private bool _details;
     private bool _later;
-    private (MeleeUnit Unit, bool Own)? _editing;
+    private bool _field;
+    private readonly Dictionary<MeleeUnit, int> _places = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<MeleeUnit, int> _files = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<MeleeUnit, int> _widths = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<MeleeUnit> _noCrush = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<MeleeUnit, List<WeaponPick>> _weapons = new(ReferenceEqualityComparer.Instance);
@@ -187,7 +190,36 @@
     }
 
     private SideUnit Unit(MeleeUnit unit) =>
-        new(unit, Width(unit), !_noCrush.Contains(unit), _weapons.GetValueOrDefault(unit));
+        new(unit, Of(_widths, unit), !_noCrush.Contains(unit), _weapons.GetValueOrDefault(unit),
+            Of(_places, unit), Of(_files, unit));
+
+    private static int? Of(Dictionary<MeleeUnit, int> values, MeleeUnit unit) => values.TryGetValue(unit, out var v) ? v : null;
+
+    private void Place((MeleeSide Mine, MeleeSide Theirs) sides)
+    {
+        foreach (var u in sides.Mine.Units.Concat(sides.Theirs.Units))
+        {
+            Keep(_widths, u.Unit, u.Width);
+            Keep(_places, u.Unit, u.X);
+            Keep(_files, u.Unit, u.File);
+        }
+
+        _version++;
+    }
+
+    private static void Keep(Dictionary<MeleeUnit, int> values, MeleeUnit unit, int? value)
+    {
+        if (value is { } v) values[unit] = v;
+        else values.Remove(unit);
+    }
+
+    private void Auto()
+    {
+        _widths.Clear();
+        _places.Clear();
+        _files.Clear();
+        _version++;
+    }
 
     private static AttackLine? FirstLine(MeleeResult result, WeaponChoice choice) => result.Steps.SelectMany(s => s.Lines)
         .FirstOrDefault(l => l.Side == choice.Side && l.Row == choice.Row && ReferenceEquals(l.Wielder, choice.Unit));
@@ -202,21 +234,10 @@
         _version++;
     }
 
-    private FormationPreview? Preview(MeleeUnit unit, bool own) =>
-        MeleeSimulation.Preview(own ? _mine : _theirs, own ? _theirs : _mine, unit);
-
     private void Crush(MeleeUnit unit, bool on)
     {
         if (on) _noCrush.Remove(unit);
         else _noCrush.Add(unit);
-        _version++;
-    }
-
-    private int? Width(MeleeUnit unit) => _widths.TryGetValue(unit, out var w) ? w : null;
-
-    private void SetWidth(MeleeUnit unit, int width)
-    {
-        _widths[unit] = Math.Clamp(width, 1, Math.Max(1, unit.Models));
         _version++;
     }
 
