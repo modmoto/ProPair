@@ -122,7 +122,13 @@ internal static class ListPage
         var text = string.Create(invariant,
             $"{when}: {outcome} {Math.Max(s.OurScore, s.TheirScore):0.#}–{Math.Min(s.OurScore, s.TheirScore):0.#} · wounds on it {s.WoundsOnThem:0.#}, on us {s.WoundsOnUs:0.#}");
         if (s.Wiped) text += " · wiped out";
-        else if (s.Outcome == CombatOutcome.Win) text += string.Create(invariant, $" · breaks {s.BreakChance * 100:0}%");
+        else if (s.Outcome == CombatOutcome.Draw) text += " · no break test";
+        else if (s.Outcome == CombatOutcome.Loss)
+        {
+            if (s.OurBreakChance is { } we) text += string.Create(invariant, $" · we break {we * 100:0}%");
+        }
+        else if (s.Unstable) text += " · Unstable";
+        else text += string.Create(invariant, $" · breaks {s.BreakChance * 100:0}%");
         return s.Holds is null ? text : $"{text} · {s.Holds}";
     }
 

@@ -65,4 +65,6 @@
   <data name="WoundsArg0Arg1" xml:space="preserve"><value>Wunden auf sie {0}, auf uns {1}</value></data>
   <data name="BreaksArg0" xml:space="preserve"><value>bricht {0}</value></data>
   <data name="Wiped" xml:space="preserve"><value>ausgelöscht</value></data>
+  <data name="WeBreakArg0" xml:space="preserve"><value>wir brechen {0}</value></data>
+  <data name="NoBreakTest" xml:space="preserve"><value>kein Aufriebstest</value></data>
 </root>

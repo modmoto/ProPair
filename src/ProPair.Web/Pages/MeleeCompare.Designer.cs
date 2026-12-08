@@ -375,6 +375,24 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to we break {0}.
+        /// </summary>
+        internal static string WeBreakArg0 {
+            get {
+                return ResourceManager.GetString("WeBreakArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no break test.
+        /// </summary>
+        internal static string NoBreakTest {
+            get {
+                return ResourceManager.GetString("NoBreakTest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to We charge.
         /// </summary>
         internal static string WeCharge {

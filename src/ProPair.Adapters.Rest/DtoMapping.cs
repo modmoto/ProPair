@@ -95,7 +95,8 @@ internal static class DtoMapping
     private static SavedCombatDto ToDto(Domain.Preparations.SavedCombat c) => new(c.Id, c.PlayerId.Value, c.Anchor.Line,
         c.OwnPlayerId.Value, Camel(c.Case), c.Ours.Select(ToDto).ToList(), c.Theirs.Select(ToDto).ToList(),
         new CombatSummaryDto(c.Summary.OurScore, c.Summary.TheirScore, c.Summary.WoundsOnUs, c.Summary.WoundsOnThem,
-            c.Summary.BreakChance, c.Summary.Holds, c.Summary.Wiped),
+            c.Summary.BreakChance, c.Summary.Holds, c.Summary.Wiped,
+            c.Summary.OurBreakChance, c.Summary.Unstable),
         Camel(c.Summary.Outcome), Camel(c.Summary.Verdict), c.Author, c.UpdatedAt);
 
     private static CombatUnitDto ToDto(Domain.Preparations.CombatUnit u) => new(u.Line, u.LineText, u.Name, u.Models,

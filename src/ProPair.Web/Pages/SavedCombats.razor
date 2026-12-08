@@ -71,7 +71,13 @@
             string.Format(Texts.MeleeCompare.WoundsArg0Arg1, Fmt(c.Result.WoundsOnThem), Fmt(c.Result.WoundsOnUs)),
         };
         if (c.Result.Wiped) parts.Add(Texts.MeleeCompare.Wiped);
-        else if (c.Outcome == "win") parts.Add(string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(c.Result.BreakChance)));
+        else if (c.Outcome == "draw") parts.Add(Texts.MeleeCompare.NoBreakTest);
+        else if (c.Outcome == "loss")
+        {
+            if (c.Result.OurBreakChance is { } ours) parts.Add(string.Format(Texts.MeleeCompare.WeBreakArg0, Format.Percent(ours)));
+        }
+        else if (c.Result.Unstable) parts.Add("Unstable");
+        else parts.Add(string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(c.Result.BreakChance)));
         if (c.Result.Holds is { } holds) parts.Add(holds);
         return string.Join(" · ", parts);
     }

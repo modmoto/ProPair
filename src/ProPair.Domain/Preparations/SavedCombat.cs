@@ -10,7 +10,7 @@ public enum CombatOutcome { Win, Draw, Loss }
 public enum CombatVerdict { Good, Close, Bad }
 
 public sealed record CombatSummary(double OurScore, double TheirScore, double WoundsOnUs, double WoundsOnThem,
-    double BreakChance, string? Holds, bool Wiped)
+    double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false)
 {
     public const double GoodBreakChance = .75;
     public const double BadBreakChance = .25;
@@ -35,7 +35,7 @@ public sealed record CombatSummary(double OurScore, double TheirScore, double Wo
         var unstable = result.B.Units.Any(u => u.Test?.HealthPointLosses is not null);
         return new CombatSummary(Math.Round(result.A.Score, 1), Math.Round(result.B.Score, 1),
             Math.Round(result.A.Units.Sum(u => u.HpLost), 1), Math.Round(result.B.Units.Sum(u => u.HpLost), 1),
-            unstable ? 1 : result.B.BreakChance, holds, wiped);
+            unstable ? 1 : result.B.BreakChance, holds, wiped, result.A.BreakChance, unstable);
     }
 }
 

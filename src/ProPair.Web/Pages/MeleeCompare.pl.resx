@@ -65,4 +65,6 @@
   <data name="WoundsArg0Arg1" xml:space="preserve"><value>rany: ona {0}, my {1}</value></data>
   <data name="BreaksArg0" xml:space="preserve"><value>ucieka {0}</value></data>
   <data name="Wiped" xml:space="preserve"><value>wybita</value></data>
+  <data name="WeBreakArg0" xml:space="preserve"><value>uciekamy {0}</value></data>
+  <data name="NoBreakTest" xml:space="preserve"><value>bez testu paniki</value></data>
 </root>

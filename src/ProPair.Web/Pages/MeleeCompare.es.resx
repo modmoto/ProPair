@@ -65,4 +65,6 @@
   <data name="WoundsArg0Arg1" xml:space="preserve"><value>heridas a ellos {0}, a nosotros {1}</value></data>
   <data name="BreaksArg0" xml:space="preserve"><value>huye {0}</value></data>
   <data name="Wiped" xml:space="preserve"><value>aniquilada</value></data>
+  <data name="WeBreakArg0" xml:space="preserve"><value>huimos {0}</value></data>
+  <data name="NoBreakTest" xml:space="preserve"><value>sin chequeo de huida</value></data>
 </root>
