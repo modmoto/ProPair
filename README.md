@@ -10,7 +10,7 @@ Pairing matrix for tabletop team tournaments (The 9th Age). Design: [docs/design
 - **New Recruit import:** tournaments, teams and lists, synced daily
 - **Lists and army rules:** tap units and special rules
 - **Team collaboration:** invite link, guests can rate without a login
-- **PDF export** of the matrix, lists and comparisons
+- **PDF export** of the matrix, lists and comparisons ([example](docs/examples/example-team.pdf))
 - **Pairing recommendations** in three modes, with the most likely path
 - **Compare matchups** and save the results at the opponent's unit
 - **Online pairing** over a link

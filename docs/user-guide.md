@@ -63,7 +63,9 @@ Results are approximations based on expected values, not dice rolls. Scores less
 
 ![Opponent list in compare mode](images/compare.png)
 
-**Save a comparison** with the save icon. It is stored at the opponent's unit, for one situation: we charge, they charge, or the second round after either. Saved comparisons show on the opponent's list, in the lists during a pairing, and in the PDF. The colour shows the outcome from your side: red when you lose, green when the opponent is wiped out, otherwise the break chance of the loser. Tap a saved comparison to open the calculation again; **✕** removes it.
+![Result of a comparison, saved](images/compare-result.png)
+
+**Save a comparison:** tap the save icon in the header of the result sheet, next to the title. It turns into a check mark when saved. Saving needs a player picked under "Who are you?" (or a sign-in). It is stored at the opponent's unit, for one situation: we charge, they charge, or the second round after either. Saved comparisons show on the opponent's list, in the lists during a pairing, and in the PDF. The colour shows the outcome from your side: red when you lose, green when the opponent is wiped out, otherwise the break chance of the loser. Tap a saved comparison to open the calculation again; **✕** removes it.
 
 ## Team collaboration
 
@@ -121,7 +123,9 @@ At the end you see your result against perfect play: the best result possible ag
 
 ## PDF export
 
-On the team overview, tap the PDF icon. The export contains the matrix, the lists with their marks and notes, and the saved comparisons. It is meant for offline use and for printing, and it works for guests with the team's link.
+On the team overview, tap the PDF icon. The export contains the matrix, the lists with their marks and notes, and the saved comparisons. It is meant for offline use and for printing, and it works for guests with the team's link. You can choose which opponents to include before downloading.
+
+Example: [example-team.pdf](examples/example-team.pdf) (demo team Germany, ETC 2026, all opponents, invented ratings).
 
 ## Offline use and installing the app
 
