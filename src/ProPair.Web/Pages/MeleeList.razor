@@ -60,7 +60,7 @@ else
 
 @if (_step is Step.Result)
 {
-    <MeleeSheet Ours="_mine!" Theirs="_theirs!" OnSave="OnSave" OnClose="() => _step = Step.Own" />
+    <MeleeSheet Ours="_mine!" Theirs="_theirs!" OnSave="OnSave" OnBack="() => _step = Step.Own" OnClose="Reset" />
 }
 
 @code {

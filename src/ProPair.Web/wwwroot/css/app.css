@@ -1214,6 +1214,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .format-filter button { flex: 1; border: 0; background: none; min-height: 44px; cursor: pointer; }
 .format-filter button.on { background: #fff; }
 .sheet.melee header { position: relative; }
+.sheet.melee header strong { margin-right: auto; }
+.sheet.melee header .back { width: var(--tap); height: var(--tap); margin-left: -.6rem; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .sheet.melee .savebtn { position: absolute; top: 50%; right: 2.5rem; transform: translateY(-50%); display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--accent); cursor: pointer; }
 .sheet.melee .savebtn.done { color: var(--mark-green); }
 .sheet.melee .savebtn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

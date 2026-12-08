@@ -6,9 +6,13 @@
 @* The comparison of two groups in close combat: the score first, then the formations, then every Agility Step.
    Calculated here, in the browser. The headings of the score are the terms of the rules, English in every language. *@
 
-<div class="sheet-backdrop" @onclick="OnClose"></div>
+<div class="sheet-backdrop" @onclick="() => (OnBack.HasDelegate ? OnBack : OnClose).InvokeAsync()"></div>
 <section class="sheet melee" role="dialog" aria-label="@Texts.MeleeCompare.Title">
     <header>
+        @if (OnBack.HasDelegate)
+        {
+            <button class="back" aria-label="@Texts.MeleeCompare.Back" title="@Texts.MeleeCompare.Back" @onclick="OnBack">‹</button>
+        }
         <strong>@Texts.MeleeCompare.Title</strong>
         @if (OnSave.HasDelegate)
         {
@@ -176,6 +180,8 @@
     [Parameter, EditorRequired] public MeleePicked Ours { get; set; } = null!;
     [Parameter, EditorRequired] public MeleePicked Theirs { get; set; } = null!;
     [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter] public EventCallback OnBack { get; set; }
 
     [Parameter] public SavedCombatDto? Saved { get; set; }
 
