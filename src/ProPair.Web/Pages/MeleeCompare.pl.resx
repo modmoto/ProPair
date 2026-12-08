@@ -59,12 +59,14 @@
   <data name="IfChargingArg0" xml:space="preserve"><value>Gdy szarżuje na {0}</value></data>
   <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>Runda 2, po szarży {0}</value></data>
   <data name="RoundTwoChargingArg0" xml:space="preserve"><value>Runda 2 po szarży na {0}</value></data>
-  <data name="ItLoses" xml:space="preserve"><value>przegrywa</value></data>
-  <data name="ItWins" xml:space="preserve"><value>wygrywa</value></data>
-  <data name="ItDraws" xml:space="preserve"><value>remisuje</value></data>
-  <data name="WoundsArg0Arg1" xml:space="preserve"><value>rany: ona {0}, my {1}</value></data>
-  <data name="BreaksArg0" xml:space="preserve"><value>ucieka {0}</value></data>
-  <data name="Wiped" xml:space="preserve"><value>wybita</value></data>
-  <data name="WeBreakArg0" xml:space="preserve"><value>uciekamy {0}</value></data>
-  <data name="NoBreakTest" xml:space="preserve"><value>bez testu paniki</value></data>
+  <data name="ItLosesByArg0" xml:space="preserve"><value>Przegrywa o {0}</value></data>
+  <data name="ItWinsByArg0" xml:space="preserve"><value>Wygrywa o {0}</value></data>
+  <data name="ItDraws" xml:space="preserve"><value>Remis</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>Ucieka {0}</value></data>
+  <data name="WeBreakArg0" xml:space="preserve"><value>Uciekamy {0}</value></data>
+  <data name="NoBreakTest" xml:space="preserve"><value>Bez testu paniki</value></data>
+  <data name="Wiped" xml:space="preserve"><value>Wybita</value></data>
+  <data name="WoundsOnThemArg0" xml:space="preserve"><value>Rany zadane: {0}</value></data>
+  <data name="WoundsOnUsArg0" xml:space="preserve"><value>Rany otrzymane: {0}</value></data>
+  <data name="ToList" xml:space="preserve"><value>Do listy</value></data>
 </root>

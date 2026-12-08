@@ -4,7 +4,7 @@
 
 @* The army list of an opponent with the comparison: tick units and characters, choose my side, see the result. *@
 
-@if (_own is not null && _step is Step.Own)
+@if (_own is not null && _step is Step.Own or Step.Result)
 {
     <div class="owncompare">
         <ArmyList Player="_own" ShowNotes="false" Comparing="true" Chosen="_ownLines" OnPick="PickOwn" />
@@ -47,7 +47,8 @@ else
                 <button class="btn" @onclick="() => _step = Step.Opponent">@Texts.MeleeCompare.Back</button>
                 break;
             case Step.Own:
-                <button class="btn" @onclick="BackFromOwn">@Texts.MeleeCompare.Back</button>
+                <button class="btn" @onclick="Reset">@Texts.MeleeCompare.ToList</button>
+                <button class="btn" aria-label="@Texts.MeleeCompare.Back" @onclick="BackFromOwn">‹</button>
                 <span>@Texts.MeleeCompare.Mine: @string.Format(Texts.MeleeCompare.SelectedArg0, _ownLines.Count)</span>
                 <button class="btn primary" disabled="@(_ownLines.Count == 0)" @onclick="ShowAsync">@Texts.MeleeCompare.ShowResult</button>
                 break;

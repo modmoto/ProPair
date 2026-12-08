@@ -15,6 +15,7 @@ internal static class Theme
     public static readonly Color Chip = Color.FromHex("#e8ebf1");
     public static readonly Color Soft = Color.FromHex("#f6f7f9");
     public static readonly Color Accent = Color.FromHex("#2b5fd9");
+    public static readonly Color Wound = Color.FromHex("#c62f27");
     public static readonly Color White = Color.FromHex("#ffffff");
     public static readonly Color NoteYellow = Color.FromHex("#fff7d6");
     public static readonly Color NoteBlue = Color.FromHex("#eef3fd");

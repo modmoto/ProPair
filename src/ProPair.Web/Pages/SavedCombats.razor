@@ -1,15 +1,41 @@
+@using ProPair.Domain.Melee
 @using ProPair.Web.Services
 @inject ListRulesStore RulesStore
+@inject RuleFlyoutState Flyout
 
 
 @foreach (var c in Combats)
 {
     var combat = c;
+    var r = combat.Result;
     <div class="savedcombat @combat.Verdict">
-        <button class="open" @onclick="() => OpenAsync(combat)">
-            <b>@Head(combat)</b>
-            <span>@Numbers(combat)</span>
-        </button>
+        <div class="open" role="button" tabindex="0" @onclick="() => OpenAsync(combat)" @onkeydown="e => KeyAsync(e, () => OpenAsync(combat))">
+            <div class="row">
+                <span>@When(combat)</span>
+                <span>
+                    <b>@Outcome(combat)</b>
+                    (<span class="us">@Fmt(r.OurScore)</span> : <span class="them">@Fmt(r.TheirScore)</span>)
+                </span>
+            </div>
+            <div class="row">
+                @Wounds("us", Texts.MeleeCompare.WoundsOnThemArg0, r.FirstWoundsOnThem, r.WoundsOnThem)
+                @Wounds("them", Texts.MeleeCompare.WoundsOnUsArg0, r.FirstWoundsOnUs, r.WoundsOnUs)
+                <span>
+                    @Break(combat)
+                    @if (!r.Wiped && r.Rules is { Count: > 0 } rules)
+                    {
+                        @(" (")
+                        @for (var i = 0; i < rules.Count; i++)
+                        {
+                            var name = rules[i];
+                            <span class="rule" role="button" tabindex="0" @onclick="() => RuleAsync(combat, name)" @onclick:stopPropagation="true"
+                                  @onkeydown="e => KeyAsync(e, () => RuleAsync(combat, name))" @onkeydown:stopPropagation="true">@name</span>@(i < rules.Count - 1 ? ", " : "")
+                        }
+                        <text>)</text>
+                    }
+                </span>
+            </div>
+        </div>
         @if (OnRemove.HasDelegate)
         {
             <button class="remove" aria-label="@Texts.MeleeCompare.RemoveSaved" title="@Texts.MeleeCompare.RemoveSaved"
@@ -44,7 +70,24 @@
         (_ours, _theirs, _open) = (ours, theirs, combat);
     }
 
-    private static string Head(SavedCombatDto c)
+    private static Task KeyAsync(KeyboardEventArgs e, Func<Task> action) =>
+        e.Key is "Enter" or " " ? action() : Task.CompletedTask;
+
+    private async Task RuleAsync(SavedCombatDto combat, string name)
+    {
+        var loser = combat.Outcome == "loss" ? OwnPlayers.FirstOrDefault(p => p.Id == combat.OwnPlayerId) : Player;
+        if (loser is null) return;
+        var rules = await RulesStore.GetAsync(loser);
+        var card = rules?.Cards.FirstOrDefault(c => c.Value.Name == name || c.Value.Name.StartsWith(name + " ("));
+        if (card?.Key is { } key) Flyout.Open(rules!, key);
+        else if (CoreRules.BreakTest.TryGetValue(name, out var text))
+            Flyout.Open(new ListRulesDto([], new Dictionary<string, RuleCardDto>
+            {
+                [name] = new(name, [new RuleSectionDto(name, "Rule", [new RuleFieldDto("", [new TextRunDto(text)])])], []),
+            }), name);
+    }
+
+    private static string When(SavedCombatDto c)
     {
         var ours = string.Join(", ", c.Ours.Select(u => u.Character || u.Models < 2 ? u.Name : $"{u.Models}× {u.Name}"));
         var when = c.Case switch
@@ -54,32 +97,39 @@
             "afterWeCharged" => Texts.MeleeCompare.RoundTwoChargedByArg0,
             _ => Texts.MeleeCompare.RoundTwoChargingArg0,
         };
-        var outcome = c.Outcome switch
-        {
-            "win" => Texts.MeleeCompare.ItLoses,
-            "loss" => Texts.MeleeCompare.ItWins,
-            _ => Texts.MeleeCompare.ItDraws,
-        };
-        var score = $"{Fmt(Math.Max(c.Result.OurScore, c.Result.TheirScore))}–{Fmt(Math.Min(c.Result.OurScore, c.Result.TheirScore))}";
-        return $"{string.Format(when, ours)}: {outcome} {score}";
+        return string.Format(when, ours);
     }
 
-    private static string Numbers(SavedCombatDto c)
+    private static string Outcome(SavedCombatDto c)
     {
-        var parts = new List<string>
+        var by = Fmt(Math.Round(Math.Abs(c.Result.OurScore - c.Result.TheirScore), 1));
+        return c.Outcome switch
         {
-            string.Format(Texts.MeleeCompare.WoundsArg0Arg1, Fmt(c.Result.WoundsOnThem), Fmt(c.Result.WoundsOnUs)),
+            "win" => string.Format(Texts.MeleeCompare.ItLosesByArg0, by),
+            "loss" => string.Format(Texts.MeleeCompare.ItWinsByArg0, by),
+            _ => Texts.MeleeCompare.ItDraws,
         };
-        if (c.Result.Wiped) parts.Add(Texts.MeleeCompare.Wiped);
-        else if (c.Outcome == "draw") parts.Add(Texts.MeleeCompare.NoBreakTest);
-        else if (c.Outcome == "loss")
-        {
-            if (c.Result.OurBreakChance is { } ours) parts.Add(string.Format(Texts.MeleeCompare.WeBreakArg0, Format.Percent(ours)));
-        }
-        else if (c.Result.Unstable) parts.Add("Unstable");
-        else parts.Add(string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(c.Result.BreakChance)));
-        if (c.Result.Holds is { } holds) parts.Add(holds);
-        return string.Join(" · ", parts);
+    }
+
+    private static string Break(SavedCombatDto c)
+    {
+        var r = c.Result;
+        if (r.Wiped) return Texts.MeleeCompare.Wiped;
+        if (c.Outcome == "draw" || r.Rules?.Contains("Unstable") == true) return Texts.MeleeCompare.NoBreakTest;
+        if (c.Outcome == "win") return string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(r.BreakChance));
+        return r.OurBreakChance is { } ours ? string.Format(Texts.MeleeCompare.WeBreakArg0, Format.Percent(ours)) : "";
+    }
+
+    private RenderFragment Wounds(string side, string label, double? first, double last)
+    {
+        var amount = first is { } before ? $"{Fmt(before)} + {Fmt(last)}" : Fmt(last);
+        var text = string.Format(label, amount);
+        return @<span class="wounds @side" title="@text" aria-label="@text">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+                <path d="M12 6l-2 4l4 3l-2 4v3" />
+            </svg>@amount
+        </span>;
     }
 
     private static string Fmt(double value) => Format.Factor(value);

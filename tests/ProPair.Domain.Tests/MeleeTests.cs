@@ -14,6 +14,20 @@ public class MeleeTests
 
     private static MeleeSide Side(string name, bool charging, params SideUnit[] units) => new(name, units, charging);
 
+    [Fact]
+    public void ALaterRoundKeepsTheWoundsOfTheFirstAndNamesTheRulesOfTheLosersTest()
+    {
+        var a = Side("A", true, new SideUnit(Unit("Knights", 10, att: 5, str: 6)));
+        var b = Side("B", false, new SideUnit(Unit("Levies", 30, str: 3, rules: "Stubborn")));
+
+        Assert.Null(MeleeSimulation.Run(a, b).FirstRound);
+        var later = MeleeSimulation.Run(a with { LaterRound = true }, b with { LaterRound = true });
+        var summary = ProPair.Domain.Preparations.CombatSummary.Of(later);
+
+        Assert.True(summary.FirstWoundsOnThem > 0);
+        Assert.Contains("Stubborn", summary.Rules!);
+    }
+
     [Theory]
     [InlineData(4, 4, 4)]
     [InlineData(5, 4, 3)]

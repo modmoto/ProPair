@@ -59,6 +59,9 @@ public sealed class CombatDoc
     public bool Wiped { get; set; }
     public double? OurBreakChance { get; set; }
     public bool Unstable { get; set; }
+    public List<string>? Rules { get; set; }
+    public double? FirstWoundsOnUs { get; set; }
+    public double? FirstWoundsOnThem { get; set; }
     public string Author { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; }
 }

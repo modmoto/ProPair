@@ -100,7 +100,8 @@ public sealed record CombatUnitDto(int Line, string LineText, string Name, int M
     int? Width, int? X, int? File, bool Crush, IReadOnlyList<WeaponPickDto> Weapons);
 
 public sealed record CombatSummaryDto(double OurScore, double TheirScore, double WoundsOnUs, double WoundsOnThem,
-    double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false);
+    double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false, IReadOnlyList<string>? Rules = null,
+    double? FirstWoundsOnUs = null, double? FirstWoundsOnThem = null);
 
 public sealed record SavedCombatDto(Guid Id, Guid PlayerId, int Line, Guid OwnPlayerId, string Case,
     IReadOnlyList<CombatUnitDto> Ours, IReadOnlyList<CombatUnitDto> Theirs, CombatSummaryDto Result,

@@ -10,7 +10,8 @@ public enum CombatOutcome { Win, Draw, Loss }
 public enum CombatVerdict { Good, Close, Bad }
 
 public sealed record CombatSummary(double OurScore, double TheirScore, double WoundsOnUs, double WoundsOnThem,
-    double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false)
+    double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false, IReadOnlyList<string>? Rules = null,
+    double? FirstWoundsOnUs = null, double? FirstWoundsOnThem = null)
 {
     public const double GoodBreakChance = .75;
     public const double BadBreakChance = .25;
@@ -33,9 +34,18 @@ public sealed record CombatSummary(double OurScore, double TheirScore, double Wo
             .FirstOrDefault(name => tests.Any(t => t!.Rules.Any(r => r.Name == name)));
         var wiped = result.B.Units.All(u => u.Wiped);
         var unstable = result.B.Units.Any(u => u.Test?.HealthPointLosses is not null);
+        var losers = result.Winner switch
+        {
+            "A" => result.B.Units,
+            "B" => result.A.Units,
+            _ => [],
+        };
+        var rules = losers.SelectMany(u => u.Test?.Rules ?? []).Select(r => r.Name).Distinct().ToList();
         return new CombatSummary(Math.Round(result.A.Score, 1), Math.Round(result.B.Score, 1),
             Math.Round(result.A.Units.Sum(u => u.HpLost), 1), Math.Round(result.B.Units.Sum(u => u.HpLost), 1),
-            unstable ? 1 : result.B.BreakChance, holds, wiped, result.A.BreakChance, unstable);
+            unstable ? 1 : result.B.BreakChance, holds, wiped, result.A.BreakChance, unstable, rules,
+            result.FirstRound is { } a ? Math.Round(a.OnA, 1) : null,
+            result.FirstRound is { } b ? Math.Round(b.OnB, 1) : null);
     }
 }
 

@@ -1147,7 +1147,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .what small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.35; }
 .sheet.melee .scoretop { display: flex; justify-content: center; align-items: flex-end; gap: .8rem; margin-top: .4rem; }
 .sheet.melee .scoretop div { flex: 1; text-align: center; border-radius: 10px; padding: .2rem; color: var(--muted); }
-.sheet.melee .scoretop div.lead { background: #f1f3f6; color: var(--fg); }
+.sheet.melee .scoretop div.lead { color: var(--fg); }
 .sheet.melee .scoretop small { display: block; font-size: .75rem; }
 .sheet.melee .scoretop b { font-size: 2.4rem; line-height: 1.1; }
 .sheet.melee .scoretop > span { font-size: 1.8rem; padding-bottom: .3rem; }
@@ -1222,7 +1222,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .savedcombat.close { background: var(--mark-yellow-bg); border-color: var(--mark-yellow); }
 .savedcombat.bad { background: var(--mark-red-bg); border-color: var(--mark-red); }
 .savedcombat button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.savedcombat .open { flex: 1; min-width: 0; min-height: var(--tap); padding: .3rem .5rem; text-align: left; }
-.savedcombat .open b, .savedcombat .open span { display: block; }
+.savedcombat .open { flex: 1; min-width: 0; min-height: var(--tap); padding: .3rem .5rem; cursor: pointer; }
+.savedcombat .row { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; }
+.savedcombat .us { color: var(--accent); }
+.savedcombat .them { color: #c62f27; }
+.savedcombat .wounds { display: inline-flex; align-items: center; gap: .2rem; font-weight: 600; white-space: nowrap; }
+.savedcombat .wounds svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.savedcombat .rule { text-decoration: underline dotted; text-underline-offset: 3px; }
 .savedcombat .remove { flex: none; width: var(--tap); color: var(--muted); }
-
+.comparebar button { white-space: nowrap; }

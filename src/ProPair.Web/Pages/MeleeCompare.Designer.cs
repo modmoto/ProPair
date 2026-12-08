@@ -321,25 +321,25 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to loses.
+        ///   Looks up a localized string similar to Loses by {0}.
         /// </summary>
-        internal static string ItLoses {
+        internal static string ItLosesByArg0 {
             get {
-                return ResourceManager.GetString("ItLoses", resourceCulture);
+                return ResourceManager.GetString("ItLosesByArg0", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to wins.
+        ///   Looks up a localized string similar to Wins by {0}.
         /// </summary>
-        internal static string ItWins {
+        internal static string ItWinsByArg0 {
             get {
-                return ResourceManager.GetString("ItWins", resourceCulture);
+                return ResourceManager.GetString("ItWinsByArg0", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to draws.
+        ///   Looks up a localized string similar to Draw.
         /// </summary>
         internal static string ItDraws {
             get {
@@ -348,16 +348,7 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to wounds on it {0}, on us {1}.
-        /// </summary>
-        internal static string WoundsArg0Arg1 {
-            get {
-                return ResourceManager.GetString("WoundsArg0Arg1", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to breaks {0}.
+        ///   Looks up a localized string similar to Breaks {0}.
         /// </summary>
         internal static string BreaksArg0 {
             get {
@@ -366,16 +357,7 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to wiped out.
-        /// </summary>
-        internal static string Wiped {
-            get {
-                return ResourceManager.GetString("Wiped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to we break {0}.
+        ///   Looks up a localized string similar to We break {0}.
         /// </summary>
         internal static string WeBreakArg0 {
             get {
@@ -384,11 +366,47 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to no break test.
+        ///   Looks up a localized string similar to No break test.
         /// </summary>
         internal static string NoBreakTest {
             get {
                 return ResourceManager.GetString("NoBreakTest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wiped out.
+        /// </summary>
+        internal static string Wiped {
+            get {
+                return ResourceManager.GetString("Wiped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wounds on them: {0}.
+        /// </summary>
+        internal static string WoundsOnThemArg0 {
+            get {
+                return ResourceManager.GetString("WoundsOnThemArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wounds on us: {0}.
+        /// </summary>
+        internal static string WoundsOnUsArg0 {
+            get {
+                return ResourceManager.GetString("WoundsOnUsArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To the list.
+        /// </summary>
+        internal static string ToList {
+            get {
+                return ResourceManager.GetString("ToList", resourceCulture);
             }
         }
         

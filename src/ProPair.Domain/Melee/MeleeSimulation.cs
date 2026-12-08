@@ -57,7 +57,10 @@ public sealed record MeleeResult(IReadOnlyList<StepResult> Steps, SideOutcome A,
     IReadOnlyList<string> NotConsidered, IReadOnlyList<string> Assumptions)
 {
     public IReadOnlyList<WeaponChoice> Weapons { get; init; } = [];
+    public FirstRoundWounds? FirstRound { get; init; }
 }
+
+public sealed record FirstRoundWounds(double OnA, double OnB);
 
 /// <summary>
 /// One Round of Combat of two sides, with average values: attacks by Agility Step, highest first (charging +1 Agility),
@@ -211,7 +214,7 @@ public static partial class MeleeSimulation
     {
         var sideA = Body.Build(a);
         var sideB = Body.Build(b);
-        if (a.LaterRound || b.LaterRound) FightFirstRound(a, b, sideA, sideB);
+        var first = a.LaterRound || b.LaterRound ? FightFirstRound(a, b, sideA, sideB) : null;
         var steps = Strike(a, b, sideA, sideB);
         var scoreA = Score(a, sideA, sideB);
         var scoreB = Score(b, sideB, sideA);
@@ -221,7 +224,7 @@ public static partial class MeleeSimulation
         var outcomeB = Outcome(b, sideB, sideA, scoreB, scoreA, winner != "B" && winner != "Draw");
         var notConsidered = a.Units.Concat(b.Units).SelectMany(u => RuleEffects.NotConsidered(u.Unit))
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
-        return new MeleeResult(steps, outcomeA, outcomeB, winner, notConsidered, Assumptions);
+        return new MeleeResult(steps, outcomeA, outcomeB, winner, notConsidered, Assumptions) { FirstRound = first };
     }
 
     /// <summary>All attacks of one Round of Combat; returns what happened at each Agility Step.</summary>
@@ -278,12 +281,14 @@ public static partial class MeleeSimulation
     /// Before a later round: the first one is fought with its charge, the loser is taken to hold, and the survivors
     /// are what the next round starts with.
     /// </summary>
-    private static void FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB,
+    private static FirstRoundWounds FightFirstRound(MeleeSide a, MeleeSide b, List<Body> sideA, List<Body> sideB,
         Dice? dice = null)
     {
         var first = a with { LaterRound = false };
         var second = b with { LaterRound = false };
         Strike(first, second, sideA, sideB, dice);
+        var wounds = new FirstRoundWounds(sideA.SelectMany(body => body.Pools).Sum(pool => pool.HpLost),
+            sideB.SelectMany(body => body.Pools).Sum(pool => pool.HpLost));
         var scoreA = Score(first, sideA, sideB);
         var scoreB = Score(second, sideB, sideA);
         var difference = (int)Math.Round(Math.Abs(scoreA.Total - scoreB.Total), MidpointRounding.AwayFromZero);
@@ -300,6 +305,7 @@ public static partial class MeleeSimulation
         }
 
         foreach (var body in sideA.Concat(sideB)) body.StartNextRound();
+        return wounds;
     }
 
     /// <summary>The formation a unit of side <paramref name="own"/> starts with, and the attacks it makes in it.</summary>

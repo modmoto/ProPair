@@ -97,7 +97,8 @@ internal static class Mapping
         Ours = c.Ours.Select(ToDoc).ToList(), Theirs = c.Theirs.Select(ToDoc).ToList(),
         OurScore = c.Summary.OurScore, TheirScore = c.Summary.TheirScore, WoundsOnUs = c.Summary.WoundsOnUs,
         WoundsOnThem = c.Summary.WoundsOnThem, BreakChance = c.Summary.BreakChance, Holds = c.Summary.Holds,
-        Wiped = c.Summary.Wiped, OurBreakChance = c.Summary.OurBreakChance, Unstable = c.Summary.Unstable, Author = c.Author, UpdatedAt = c.UpdatedAt,
+        Wiped = c.Summary.Wiped, OurBreakChance = c.Summary.OurBreakChance, Unstable = c.Summary.Unstable, Rules = c.Summary.Rules?.ToList(),
+        FirstWoundsOnUs = c.Summary.FirstWoundsOnUs, FirstWoundsOnThem = c.Summary.FirstWoundsOnThem, Author = c.Author, UpdatedAt = c.UpdatedAt,
     };
 
     private static CombatUnitDoc ToDoc(CombatUnit u) => new()
@@ -110,7 +111,7 @@ internal static class Mapping
     private static SavedCombat ToDomain(CombatDoc c) => new(c.Id, new PlayerId(c.PlayerId), new PlayerId(c.OwnPlayerId),
         Enum.Parse<CombatCase>(c.Case), c.Ours.Select(ToDomain).ToList(), c.Theirs.Select(ToDomain).ToList(),
         new CombatSummary(c.OurScore, c.TheirScore, c.WoundsOnUs, c.WoundsOnThem, c.BreakChance, c.Holds, c.Wiped, c.OurBreakChance,
-            c.Unstable),
+            c.Unstable, c.Rules, c.FirstWoundsOnUs, c.FirstWoundsOnThem),
         c.Author, c.UpdatedAt);
 
     private static CombatUnit ToDomain(CombatUnitDoc u) => new(u.Line, u.LineText, u.Name, u.Models, u.Character,

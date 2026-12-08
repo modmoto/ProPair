@@ -59,12 +59,14 @@
   <data name="IfChargingArg0" xml:space="preserve"><value>If it charges {0}</value></data>
   <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>Round 2, charged by {0}</value></data>
   <data name="RoundTwoChargingArg0" xml:space="preserve"><value>Round 2 after charging {0}</value></data>
-  <data name="ItLoses" xml:space="preserve"><value>loses</value></data>
-  <data name="ItWins" xml:space="preserve"><value>wins</value></data>
-  <data name="ItDraws" xml:space="preserve"><value>draws</value></data>
-  <data name="WoundsArg0Arg1" xml:space="preserve"><value>wounds on it {0}, on us {1}</value></data>
-  <data name="BreaksArg0" xml:space="preserve"><value>breaks {0}</value></data>
-  <data name="Wiped" xml:space="preserve"><value>wiped out</value></data>
-  <data name="WeBreakArg0" xml:space="preserve"><value>we break {0}</value></data>
-  <data name="NoBreakTest" xml:space="preserve"><value>no break test</value></data>
+  <data name="ItLosesByArg0" xml:space="preserve"><value>Loses by {0}</value></data>
+  <data name="ItWinsByArg0" xml:space="preserve"><value>Wins by {0}</value></data>
+  <data name="ItDraws" xml:space="preserve"><value>Draw</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>Breaks {0}</value></data>
+  <data name="WeBreakArg0" xml:space="preserve"><value>We break {0}</value></data>
+  <data name="NoBreakTest" xml:space="preserve"><value>No break test</value></data>
+  <data name="Wiped" xml:space="preserve"><value>Wiped out</value></data>
+  <data name="WoundsOnThemArg0" xml:space="preserve"><value>Wounds on them: {0}</value></data>
+  <data name="WoundsOnUsArg0" xml:space="preserve"><value>Wounds on us: {0}</value></data>
+  <data name="ToList" xml:space="preserve"><value>To the list</value></data>
 </root>

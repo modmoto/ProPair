@@ -82,7 +82,7 @@ internal static class ListPage
                     {
                         var (edge, fill) = Theme.Verdict(combat.Summary.Verdict);
                         column.Item().PaddingBottom(1).PaddingLeft(12).Background(fill).BorderLeft(3).BorderColor(edge)
-                            .PaddingLeft(6).PaddingVertical(2).Text(Short(combat)).FontSize(CombatSize);
+                            .PaddingLeft(6).PaddingVertical(2).Text(t => Combat(t, combat));
                     }
                 }
 
@@ -101,36 +101,72 @@ internal static class ListPage
             });
         });
 
-    private static string Short(SavedCombat combat)
+    private static string When(SavedCombat combat)
     {
         var ours = string.Join(", ", combat.Ours.Select(u => u.Character || u.Models < 2 ? u.Name : $"{u.Models}× {u.Name}"));
-        var when = combat.Case switch
+        return combat.Case switch
         {
             CombatCase.WeCharge => $"If charged by {ours}",
             CombatCase.TheyCharge => $"If it charges {ours}",
             CombatCase.AfterWeCharged => $"Round 2, charged by {ours}",
             _ => $"Round 2 after charging {ours}",
         };
-        var s = combat.Summary;
-        var outcome = s.Outcome switch
-        {
-            CombatOutcome.Win => "loses",
-            CombatOutcome.Loss => "wins",
-            _ => "draws",
-        };
-        var invariant = CultureInfo.InvariantCulture;
-        var text = string.Create(invariant,
-            $"{when}: {outcome} {Math.Max(s.OurScore, s.TheirScore):0.#}–{Math.Min(s.OurScore, s.TheirScore):0.#} · wounds on it {s.WoundsOnThem:0.#}, on us {s.WoundsOnUs:0.#}");
-        if (s.Wiped) text += " · wiped out";
-        else if (s.Outcome == CombatOutcome.Draw) text += " · no break test";
-        else if (s.Outcome == CombatOutcome.Loss)
-        {
-            if (s.OurBreakChance is { } we) text += string.Create(invariant, $" · we break {we * 100:0}%");
-        }
-        else if (s.Unstable) text += " · Unstable";
-        else text += string.Create(invariant, $" · breaks {s.BreakChance * 100:0}%");
-        return s.Holds is null ? text : $"{text} · {s.Holds}";
     }
+
+    private static string Outcome(CombatSummary s)
+    {
+        var by = Number(Math.Abs(s.OurScore - s.TheirScore));
+        return s.Outcome switch
+        {
+            CombatOutcome.Win => $"Loses by {by}",
+            CombatOutcome.Loss => $"Wins by {by}",
+            _ => "Draw",
+        };
+    }
+
+    private static string Break(CombatSummary s)
+    {
+        var rules = s.Rules is { Count: > 0 } names ? $" ({string.Join(", ", names)})" : "";
+        if (s.Wiped) return "Wiped out";
+        if (s.Outcome == CombatOutcome.Draw || s.Rules?.Contains("Unstable") == true) return "No break test" + rules;
+        if (s.Outcome == CombatOutcome.Win) return $"Breaks {Number(s.BreakChance * 100, "0")}%{rules}";
+        return s.OurBreakChance is { } ours ? $"We break {Number(ours * 100, "0")}%{rules}" : "";
+    }
+
+    private static string Wounds(double? first, double last) =>
+        first is { } before ? $"{Number(before)} + {Number(last)}" : Number(last);
+
+    private static string Number(double value, string format = "0.#") => value.ToString(format, CultureInfo.InvariantCulture);
+
+    private static string Short(SavedCombat combat)
+    {
+        var s = combat.Summary;
+        return $"{When(combat)}   {Outcome(s)} ({Number(s.OurScore)} : {Number(s.TheirScore)})\n"
+            + $"{Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)}   {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}   {Break(s)}";
+    }
+
+    private static void Combat(TextDescriptor t, SavedCombat combat)
+    {
+        var s = combat.Summary;
+        t.DefaultTextStyle(x => x.FontSize(CombatSize));
+        t.Span($"{When(combat)}   ");
+        t.Span(Outcome(s)).Bold();
+        t.Span(" (");
+        t.Span(Number(s.OurScore)).FontColor(Theme.Accent);
+        t.Span(" : ");
+        t.Span(Number(s.TheirScore)).FontColor(Theme.Wound);
+        t.Line(")");
+        Heart(t, Theme.Accent);
+        t.Span($" {Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)}   ").FontColor(Theme.Accent).SemiBold();
+        Heart(t, Theme.Wound);
+        t.Span($" {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}   ").FontColor(Theme.Wound).SemiBold();
+        t.Span(Break(s));
+    }
+
+    private static void Heart(TextDescriptor t, Color color) =>
+        t.Element().Width(CombatSize).Height(CombatSize).Svg(
+            $"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{color.ToString()[..7]}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"
+            + "<path d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/><path d='M12 6l-2 4l4 3l-2 4v3'/></svg>");
 
     private static void Header(IContainer header, Book book, OpponentReport opponent, Player player)
     {
