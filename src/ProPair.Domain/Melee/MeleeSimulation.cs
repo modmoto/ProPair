@@ -26,6 +26,7 @@ public sealed record AttackLine(string Side, string Source, string Kind, double 
 {
     public MeleeUnit? Wielder { get; init; }
     public int Row { get; init; }
+    public bool Automatic { get; init; }
 }
 
 /// <summary>One rank as it stands: the places characters cover, then the rank-and-file models.</summary>
@@ -988,7 +989,7 @@ public static partial class MeleeSimulation
         }
 
         lines.Add(new AttackLine(side, source, kind, attacks, hits, wounds, unsaved, hpLost, detail, crush?.Unit,
-            crush?.Other));
+            crush?.Other) { Automatic = automatic });
     }
 
     /// <param name="ArmourPassed">Wounds saved by armour with a roll of 4+.</param>
@@ -1049,7 +1050,7 @@ public static partial class MeleeSimulation
             var lost = Lost(dice, shot, hits);
             losses.Add((target, lost));
             lines.Add(new AttackLine(side, from.Unit.Name, kind, hits, shot.Hits, shot.Wounds, shot.Unsaved, lost,
-                shot.Detail));
+                shot.Detail) { Automatic = true });
         }
     }
 
@@ -1067,7 +1068,7 @@ public static partial class MeleeSimulation
         if (automatic)
         {
             hits = attacks;
-            hitText = "hits";
+            hitText = "";
         }
         else
         {
@@ -1090,7 +1091,7 @@ public static partial class MeleeSimulation
             hits = attacks * (chance + (e.Fury ? p6Hit : 0));
             // a 1 always fails, so a reroll of failed hits or of 1s rolls it again
             ones = attacks * (hatred || rerollOnes ? 1 / 36.0 : 1 / 6.0);
-            hitText = $"hit {need}+";
+            hitText = $"hit {need}+, ";
         }
 
         // twice Poison Attacks: a 5 wounds as well
@@ -1181,7 +1182,7 @@ public static partial class MeleeSimulation
         var shownAegis = needArmour >= 7 ? bareNeed : aegisNeed;
         if (shownAegis < 7 && !e.Divine) saves += $", aegis {shownAegis}+";
         if (regenerationNeed < 7 && !e.Flaming) saves += $", regeneration {regenerationNeed}+";
-        var detail = $"{hitText}, wound {needWound}+, {saves}";
+        var detail = $"{hitText}wound {needWound}+, {saves}";
         var passed = (wounds - lethal) * fourUp;
         return new Shot(hits, wounds, unsaved, unsaved * multiple, detail, passed, ones, acid, wallSaved,
             wounding?.Outcomes(target.Hp) ?? [1]);

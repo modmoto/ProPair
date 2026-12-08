@@ -151,7 +151,7 @@
                     <span class="what"><strong>@(choice?.Part ?? line.Source)</strong>
                         @if (line.Kind != "Attacks") { <em> · @line.Kind</em> }
                         @if (choice is not null && ReferenceEquals(line, FirstLine(r, choice))) { @WeaponSelect(choice) }
-                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @if (Fmt(line.Unsaved) != Fmt(line.HpLost)) { <text>@Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved → </text> }@Hurt(line.Side != _mine.Name, line.HpLost)<br />@line.Detail</small>
+                        <small>@if (line.Automatic) { <text>@Fmt(line.Hits) @Texts.MeleeCompare.AutoHits → </text> } else { <text>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → </text> }@Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @if (Fmt(line.Unsaved) != Fmt(line.HpLost)) { <text>@Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved → </text> }@Hurt(line.Side != _mine.Name, line.HpLost)<br />@line.Detail</small>
                         @if (line.Crusher is { } crusher)
                         {
                             var crushes = !_noCrush.Contains(crusher);

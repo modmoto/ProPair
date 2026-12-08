@@ -69,4 +69,5 @@
   <data name="WoundsOnThemArg0" xml:space="preserve"><value>Ferite su di loro: {0}</value></data>
   <data name="WoundsOnUsArg0" xml:space="preserve"><value>Ferite su di noi: {0}</value></data>
   <data name="ToList" xml:space="preserve"><value>Alla lista</value></data>
+  <data name="AutoHits" xml:space="preserve"><value>Colpi automatici</value></data>
 </root>

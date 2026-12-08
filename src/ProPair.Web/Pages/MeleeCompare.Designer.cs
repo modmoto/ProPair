@@ -501,6 +501,15 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Auto hits.
+        /// </summary>
+        internal static string AutoHits {
+            get {
+                return ResourceManager.GetString("AutoHits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unsaved.
         /// </summary>
         internal static string Unsaved {

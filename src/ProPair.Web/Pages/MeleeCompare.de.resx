@@ -69,4 +69,5 @@
   <data name="WoundsOnThemArg0" xml:space="preserve"><value>Wunden auf sie: {0}</value></data>
   <data name="WoundsOnUsArg0" xml:space="preserve"><value>Wunden auf uns: {0}</value></data>
   <data name="ToList" xml:space="preserve"><value>Zur Liste</value></data>
+  <data name="AutoHits" xml:space="preserve"><value>Auto-Treffer</value></data>
 </root>
