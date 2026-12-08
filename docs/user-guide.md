@@ -59,6 +59,8 @@ Below the matrix, swipe left and right (or use the arrows) to go through the lis
 3. Tap **Choose my side** and tick your own units. If no player is picked as "me", the app asks whose list fights for you.
 4. The result sheet shows who charges, the expected wounds per attack step, the Combat Score, and the chance that the loser breaks.
 
+The example below: a Chosen Lord and 29 Chaos Barbarians against a Duke on a Hippogriff and 6 Knights of the Realm. The **Result spread** shows the chances per margin. To the right of 0 is the chance to win by that many wounds or more (here 73% to win by 1 or more, 61% by 2 or more, 50% by 3 or more). To the left is the chance to lose by that many or more. The legend gives the total for loss, draw and win (here 18%, 9%, 73%).
+
 Results are approximations based on expected values, not dice rolls. Scores less than 0.5 apart are a draw without a break test.
 
 ![Opponent list in compare mode](images/compare.png)
