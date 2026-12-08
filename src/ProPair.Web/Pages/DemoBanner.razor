@@ -1,4 +1,8 @@
 <p class="demo-banner">
-    @Texts.DemoBanner.DemoWithInventedRatingsEveryoneWhoTriesIt
+    @(IsSingle ? Texts.DemoBanner.SingleDemo : Texts.DemoBanner.DemoWithInventedRatingsEveryoneWhoTriesIt)
     <a href="@Routes.Tournaments">@Texts.DemoBanner.SearchYourTournamentToStart</a>.
 </p>
+
+@code {
+    [Parameter] public bool IsSingle { get; set; }
+}

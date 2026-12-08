@@ -39,4 +39,5 @@
   <data name="ChangePlayer" xml:space="preserve"><value>Cambia giocatore</value></data>
   <data name="WrongPlayer" xml:space="preserve"><value>Giocatore sbagliato?</value></data>
   <data name="NoListKnownYet" xml:space="preserve"><value>Lista non ancora nota</value></data>
+  <data name="AllPlayersGoBackToTheStart" xml:space="preserve"><value>Tutti i giocatori tornano all'inizio.</value></data>
 </root>

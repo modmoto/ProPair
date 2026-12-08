@@ -111,7 +111,7 @@ else
     <RosterWarning Team="_prep.Own" ShowName="true" />
     @if (_prep.IsShowcase)
     {
-        <DemoBanner />
+        <DemoBanner IsSingle="_prep.IsSingle" />
     }
     @* as long as nobody is chosen it asks here (and below the matrix); afterwards the button in the bar above opens it *@
     @if (!_prep.IsSingle)
@@ -213,7 +213,7 @@ else
         <header>
             <strong>@Texts.Preparation.ResetTheDemo</strong>
         </header>
-        <p>@Texts.Preparation.AllTeamsGoBackToTheStart</p>
+        <p>@(_prep?.IsSingle == true ? Texts.Preparation.AllPlayersGoBackToTheStart : Texts.Preparation.AllTeamsGoBackToTheStart)</p>
         <p class="muted">@Texts.Preparation.ThisAlsoHappensEveryMonday</p>
         <div class="dialogbuttons">
             <button class="btn danger" disabled="@_resetting" @onclick="ResetDemoAsync">@Texts.Preparation.ResetDemo</button>

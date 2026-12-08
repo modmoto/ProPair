@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Fake\etc-2026.json" LogicalName="etc-2026.json" />
+    <EmbeddedResource Include="Fake\esc-2026.json" LogicalName="esc-2026.json" />
   </ItemGroup>
 
   <ItemGroup>

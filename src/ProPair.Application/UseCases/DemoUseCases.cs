@@ -11,28 +11,47 @@ namespace ProPair.Application.UseCases;
 /// <summary>The shared preparation of one team of the demo tournament.</summary>
 public sealed record DemoPreparation(Tournament Tournament, Participant Own);
 
-/// <summary>The way in behind /demo: the demo tournament ETC 2026, created on the first call.</summary>
+/// <summary>
+/// The way in behind /demo (ETC 2026, teams) and /demo-single (ESC 2026, singles), each created on the first call.
+/// </summary>
 public sealed class OpenDemo(ITournamentSource source, ITournamentRepository tournaments, IClock clock)
 {
-    private const string SourceId = Tournament.DemoPrefix + "etc-2026";
-    private const string Name = "ETC 2026 (Demo)";
+    private sealed record Showcase(string SourceId, string ExternalId, string Name);
+
+    private static readonly Showcase Teams = new(Tournament.DemoPrefix + "etc-2026", Tournament.ShowcaseExternalId,
+        "ETC 2026 (Demo)");
+
+    private static readonly Showcase Singles = new(Tournament.DemoPrefix + "esc-2026",
+        Tournament.SingleShowcaseExternalId, "ESC 2026 (Demo)");
+
     private const int MaxAttempts = 3;
 
-    public async Task<Tournament> ExecuteAsync(CancellationToken ct = default)
+    public Task<Tournament> ExecuteAsync(CancellationToken ct = default) => OpenAsync(Teams, ct);
+
+    public Task<Tournament> SinglesAsync(CancellationToken ct = default) => OpenAsync(Singles, ct);
+
+    /// <summary>The demo tournament this participant belongs to.</summary>
+    internal async Task<Tournament> OfAsync(ParticipantId participant, CancellationToken ct) =>
+        await tournaments.FindByExternalIdAsync(Singles.ExternalId, ct) is { } singles &&
+        singles.Participants.Any(p => p.Id == participant)
+            ? singles
+            : await ExecuteAsync(ct);
+
+    private async Task<Tournament> OpenAsync(Showcase showcase, CancellationToken ct)
     {
         for (var attempt = 1; ; attempt++)
         {
             // its own external id, so nothing prepared in another demo tournament gets handed out
-            if (await tournaments.FindByExternalIdAsync(Tournament.ShowcaseExternalId, ct) is { } found) return found;
-            try { return await CreateAsync(ct); }
+            if (await tournaments.FindByExternalIdAsync(showcase.ExternalId, ct) is { } found) return found;
+            try { return await CreateAsync(showcase, ct); }
             catch (ConcurrencyException) when (attempt < MaxAttempts) { } // two first visitors at once
         }
     }
 
-    private async Task<Tournament> CreateAsync(CancellationToken ct)
+    private async Task<Tournament> CreateAsync(Showcase showcase, CancellationToken ct)
     {
-        var found = await source.GetAsync(SourceId, ct) ?? throw new NotFoundException("Demo tournament");
-        var data = found with { ExternalId = Tournament.ShowcaseExternalId, Name = Name };
+        var found = await source.GetAsync(showcase.SourceId, ct) ?? throw new NotFoundException("Demo tournament");
+        var data = found with { ExternalId = showcase.ExternalId, Name = showcase.Name };
         var lineups = SourceMapping.Lineups(data) ?? throw new NotFoundException("Demo tournament");
         var start = DateOnly.FromDateTime(clock.Now.UtcDateTime).AddDays(14);
         var tournament = SourceMapping.NewTournament(data, lineups, start, start.AddDays(1), clock.Now);
@@ -51,7 +70,7 @@ public sealed class OpenDemoTeam(OpenDemo demo, DemoSeed seed)
     {
         for (var attempt = 1; ; attempt++)
         {
-            var tournament = await demo.ExecuteAsync(ct);
+            var tournament = await demo.OfAsync(team, ct);
             var own = tournament.GetParticipant(team);
             try
             {
@@ -74,13 +93,16 @@ public sealed class ResetDemo(
 
     public async Task ExecuteAsync(CancellationToken ct = default)
     {
-        if (await tournaments.FindByExternalIdAsync(Tournament.ShowcaseExternalId, ct) is not { } tournament) return;
-        foreach (var own in tournament.Participants)
+        foreach (var externalId in new[] { Tournament.ShowcaseExternalId, Tournament.SingleShowcaseExternalId })
         {
-            var copies = await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct);
-            if (copies.Count == 0) continue;
-            foreach (var copy in copies) await RemoveAsync(copy.Id, ct);
-            await seed.EnsureAsync(tournament, own, ct); // at once: open pages and links stay good
+            if (await tournaments.FindByExternalIdAsync(externalId, ct) is not { } tournament) continue;
+            foreach (var own in tournament.Participants)
+            {
+                var copies = await preparations.ListByParticipantAsync(tournament.Id, own.Id, ct);
+                if (copies.Count == 0) continue;
+                foreach (var copy in copies) await RemoveAsync(copy.Id, ct);
+                await seed.EnsureAsync(tournament, own, ct); // at once: open pages and links stay good
+            }
         }
     }
 
@@ -148,11 +170,12 @@ public sealed class DemoSeed(
             var matrix = Matrix.Create(preparation.Id, opponent.Id,
                 own.Roster.Select(p => p.Id).ToList(), opponent.Roster.Select(p => p.Id).ToList());
             // against the first opponent the first player's row stays half open: something left to rate
-            var open = index > 0 ? [] : opponent.Roster.Skip(opponent.Roster.Count / 2)
+            // singles: every fourth opponent is still to rate
+            var open = (tournament.IsSingle ? index % 4 > 0 : index > 0) ? [] : opponent.Roster.Skip(opponent.Roster.Count / 2)
                 .Select(p => new CellKey(own.Roster[0].Id, p.Id)).ToHashSet();
             DemoRatings.Fill(matrix, own, opponent, preparation.RatingScale, clock.Now, open.Contains);
             if (index == 0)
-                matrix.SetNote(new CellKey(own.Roster[1].Id, opponent.Roster[0].Id),
+                matrix.SetNote(new CellKey(own.Roster[tournament.IsSingle ? 0 : 1].Id, opponent.Roster[0].Id),
                     "Fine on a table with a lot of terrain.", Author, clock.Now);
             await matrices.SaveAsync(matrix, ct);
         }

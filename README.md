@@ -130,6 +130,7 @@ The provider needs the client with the scopes `openid profile email roles pro-pa
 ## Status (POC)
 
 - Tournaments from New Recruit (sync) plus 4 demo tournaments (`FakeTournamentSource`). Demo tournaments are not offered in the UI; import one with `POST /api/tournaments/import` `{"externalId": "demo-etc-2026"}`.
+- `/demo-single`: the same for singles with the ESC 2026 (real lists, invented nicknames), one shared preparation per player.
 - `/demo`: the tournament ETC 2026 (real teams and lists, players by nickname, invented ratings) with one shared preparation per team; everybody is admin there, no account needed (design #84, not linked anywhere). It is reset every week (night to Monday, 04:00 German time, job `reset-demo`) or with **Reset demo** in a demo preparation.
 - Flow: choose tournament → "That's us" on the own team → opponent → rate the matrix. Matrix and pairing switch the opponent in the header.
 - One team per tournament and account: the tournament then opens it directly. The **Change team** icon on the overview page gets out again.

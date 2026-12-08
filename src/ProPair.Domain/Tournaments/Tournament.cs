@@ -63,14 +63,17 @@ public sealed class Tournament : AggregateRoot<TournamentId>
     /// <summary>For trying the app: ratings in it mean nothing.</summary>
     public bool IsDemo => ExternalId.StartsWith(DemoPrefix);
 
-    /// <summary>The one demo tournament behind /demo.</summary>
+    /// <summary>The demo tournament behind /demo.</summary>
     public const string ShowcaseExternalId = DemoPrefix + "showcase-etc-2026-nicknames";
 
+    /// <summary>The demo tournament behind /demo-single.</summary>
+    public const string SingleShowcaseExternalId = DemoPrefix + "showcase-esc-2026";
+
     /// <summary>
-    /// The demo tournament: open to everybody, one shared preparation per team, reset every week. Opening a team joins
+    /// A demo tournament: open to everybody, one shared preparation per team, reset every week. Opening a team joins
     /// nobody's teams and no device lists it.
     /// </summary>
-    public bool IsShowcase => ExternalId == ShowcaseExternalId;
+    public bool IsShowcase => ExternalId is ShowcaseExternalId or SingleShowcaseExternalId;
 
     public string Name { get; private set; }
     public string GameSystemId { get; }

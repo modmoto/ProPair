@@ -38,16 +38,17 @@ internal static class Endpoints
         api.MapGet("/source-tournaments", async (SearchSourceTournaments uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(ct)).Select(t => new SourceTournamentDto(t.ExternalId, t.Name, t.StartDate)));
 
-        // behind the page /demo: the demo tournament, created on the first call; open to everybody
+        // behind the pages /demo and /demo-single: the demo tournaments, created on the first call; open to everybody
         var demo = api.MapGroup("/demo");
         demo.MapPost("", async (OpenDemo uc, CancellationToken ct) => new DemoDto((await uc.ExecuteAsync(ct)).Slug));
+        demo.MapPost("/single", async (OpenDemo uc, CancellationToken ct) => new DemoDto((await uc.SinglesAsync(ct)).Slug));
         // picking a team: its shared preparation, created and rated on the first visit
         demo.MapPost("/teams/{participantId:guid}", async (Guid participantId, OpenDemoTeam uc, CancellationToken ct) =>
         {
             var opened = await uc.ExecuteAsync(new ParticipantId(participantId), ct);
             return new PreparationCreatedDto(opened.Tournament.Slug, opened.Own.Slug);
         });
-        // back to the start, all teams of the demo (also every Monday, see the sync process)
+        // back to the start, all preparations of the demos (also every Monday, see the sync process)
         demo.MapPost("/reset", async (ResetDemo uc, CancellationToken ct) =>
         {
             await uc.ExecuteAsync(ct);

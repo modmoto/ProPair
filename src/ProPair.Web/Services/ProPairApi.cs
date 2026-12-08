@@ -142,7 +142,8 @@ public sealed class ProPairApi(HttpClient http)
     public async Task<PreparationDto> GetPreparationAsync(PrepAddress at, Guid? me = null) =>
         await ReadAsync<PreparationDto>(await http.GetAsync(Url(at, "", ("me", me?.ToString()))));
 
-    public async Task<DemoDto> OpenDemoAsync() => await ReadAsync<DemoDto>(await http.PostAsync("api/demo", null));
+    public async Task<DemoDto> OpenDemoAsync(bool single = false) =>
+        await ReadAsync<DemoDto>(await http.PostAsync(single ? "api/demo/single" : "api/demo", null));
 
     public async Task<PreparationCreatedDto> OpenDemoTeamAsync(Guid participantId) =>
         await ReadAsync<PreparationCreatedDto>(await http.PostAsync($"api/demo/teams/{participantId}", null));

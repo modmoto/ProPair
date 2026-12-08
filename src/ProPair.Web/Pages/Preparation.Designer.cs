@@ -359,5 +359,11 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoListKnownYet", resourceCulture);
             }
         }
+        
+        internal static string AllPlayersGoBackToTheStart {
+            get {
+                return ResourceManager.GetString("AllPlayersGoBackToTheStart", resourceCulture);
+            }
+        }
     }
 }

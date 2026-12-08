@@ -22,7 +22,7 @@ else
     <h1>@_tournament.Name</h1>
     @if (_tournament.IsShowcase)
     {
-        <DemoBanner />
+        <DemoBanner IsSingle="_tournament.IsSingle" />
     }
     <NewRecruitStatus TournamentId="_tournament.Id" ListsVisible="_tournament.ListsVisible" IsDemo="_tournament.IsDemo"
                 LastSyncedAt="_tournament.LastSyncedAt" OnSynced="LoadAsync" />

@@ -7,7 +7,8 @@ namespace ProPair.Adapters.NewRecruit.Fake;
 /// <summary>
 /// Demo tournaments for trying the app without New Recruit: ETC 2026 with the national teams and the lists they
 /// played (<c>etc-2026.json</c>, taken from New Recruit and cleaned like a synced tournament; nicknames only, no
-/// real names), plus smaller ones with invented teams and players.
+/// real names), the singles championship ESC 2026 the same way with invented nicknames (<c>esc-2026.json</c>), plus
+/// smaller ones with invented teams and players.
 /// </summary>
 public sealed class FakeTournamentSource : ITournamentSource
 {
@@ -67,36 +68,27 @@ public sealed class FakeTournamentSource : ITournamentSource
             ("Linz Legion", ["ID", "VS", "EoS"]),
             ("Salzburg Sentinels", ["BH", "O&G", "WDG"]),
         ]),
-        Singles("demo-single-2026", "Graz Open 2026 (Demo)", new DateOnly(2026, 12, 12),
-            ["EoS", "VC", "OK", "DE", "SE", "WDG", "UD", "HbE", "DH", "BH", "ID", "KoE"]),
+        Esc2026(),
     ];
 
-    private static SourceTournament Etc2026()
+    private static SourceTournament Etc2026() => new("demo-etc-2026", "ETC 2026 (Demo)", new DateOnly(2026, 8, 7),
+        new DateOnly(2026, 8, 9), IsTeamTournament: true, ListsVisible: true, Recorded("etc-2026.json"));
+
+    private static SourceTournament Esc2026() => new("demo-esc-2026", "ESC 2026 (Demo)", new DateOnly(2026, 8, 5),
+        new DateOnly(2026, 8, 7), IsTeamTournament: false, ListsVisible: true, Recorded("esc-2026.json"));
+
+    private static IReadOnlyList<SourceTeam> Recorded(string resource)
     {
-        using var stream = typeof(FakeTournamentSource).Assembly.GetManifestResourceStream("etc-2026.json")
-                           ?? throw new InvalidOperationException("etc-2026.json is not embedded.");
-        var teams = JsonSerializer.Deserialize<List<RecordedTeam>>(stream, JsonSerializerOptions.Web)!;
-        return new SourceTournament("demo-etc-2026", "ETC 2026 (Demo)", new DateOnly(2026, 8, 7), new DateOnly(2026, 8, 9),
-            IsTeamTournament: true, ListsVisible: true, teams
-                .Select(t => new SourceTeam(t.Name,
-                    t.Players.Select(p => new SourcePlayer(p.Name, p.Army, p.List)).ToList()))
-                .ToList());
+        using var stream = typeof(FakeTournamentSource).Assembly.GetManifestResourceStream(resource)
+                           ?? throw new InvalidOperationException($"{resource} is not embedded.");
+        return JsonSerializer.Deserialize<List<RecordedTeam>>(stream, JsonSerializerOptions.Web)!
+            .Select(t => new SourceTeam(t.Name, t.Players.Select(p => new SourcePlayer(p.Name, p.Army, p.List)).ToList()))
+            .ToList();
     }
 
     private sealed record RecordedTeam(string Name, List<RecordedPlayer> Players);
 
     private sealed record RecordedPlayer(string Name, string Army, string List);
-
-    private static SourceTournament Singles(string id, string name, DateOnly start, string[] armies)
-    {
-        var entries = armies.Select((shortName, i) =>
-        {
-            var player = $"{FirstNames[i * 3 % FirstNames.Length]} {LastInitials[i * 5 % LastInitials.Length]}.";
-            return new SourceTeam(player,
-                [ArmyListTranslator.Translate(player, [FakeLists.For(ArmyByShort[shortName], i)])]);
-        }).ToList();
-        return new SourceTournament(id, name, start, start.AddDays(1), IsTeamTournament: false, ListsVisible: true, entries);
-    }
 
     private static SourceTournament Build(string id, string name, DateOnly start, int size,
         (string Team, string[] Armies)[] teams)

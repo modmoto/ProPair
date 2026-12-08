@@ -6,4 +6,5 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="DemoWithInventedRatingsEveryoneWhoTriesIt" xml:space="preserve"><value>Demo con le liste dell'ETC 2026 e valutazioni inventate – chi la prova vede le tue modifiche.</value></data>
   <data name="SearchYourTournamentToStart" xml:space="preserve"><value>Cerca il tuo torneo per iniziare</value></data>
+  <data name="SingleDemo" xml:space="preserve"><value>Demo con le liste dell'ESC 2026, nomi e valutazioni inventati: chiunque la provi vede le tue modifiche.</value></data>
 </root>

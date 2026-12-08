@@ -1,8 +1,9 @@
 @page "/demo"
+@page "/demo-single"
 @inject ProPairApi Api
 @inject NavigationManager Nav
 
-@* Not linked anywhere: leads to the demo tournament, where the visitor picks a team. *@
+@* Not linked anywhere: leads to a demo tournament, where the visitor picks a team (/demo) or a player (/demo-single). *@
 
 <PageTitle>ProPair – @Texts.Demo.DemoText</PageTitle>
 
@@ -22,7 +23,7 @@ else
     {
         try
         {
-            var demo = await Api.OpenDemoAsync();
+            var demo = await Api.OpenDemoAsync(Nav.Uri.Split('?')[0].TrimEnd('/').EndsWith("/demo-single"));
             Nav.NavigateTo(Routes.Tournament(demo.Tournament), replace: true);
         }
         catch (ApiException e) { _error = e.Message; }

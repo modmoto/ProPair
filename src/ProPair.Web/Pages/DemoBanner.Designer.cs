@@ -76,5 +76,11 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("SearchYourTournamentToStart", resourceCulture);
             }
         }
+        
+        internal static string SingleDemo {
+            get {
+                return ResourceManager.GetString("SingleDemo", resourceCulture);
+            }
+        }
     }
 }

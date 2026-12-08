@@ -403,6 +403,7 @@ Tactical DDD after Evans/Vernon:
 | 117 | Name on New Recruit | Profile: a field **Your name on New Recruit**. It finds the own row in every team (instead of the account name) and has to match the roster name completely; left empty, the account name counts as before (48, including the first-name match). A choice made within a preparation still wins. It changes nothing else: ratings and team mates keep showing the account name. |
 | 118 | Single tournaments | Preparation also for single events: one player prepares against all opposing lists (rating, note, list marks), without any pairing. |
 | 119 | Melee: several parts in one row | The army books write identical parts of one model as one row with the number in the name ("Wretched One (2)", "Crew (3)"). Each of them makes its own attacks, Crush Attacks and Grind Attacks, and together they use the model's Supporting Attacks. Impact Hits and Stomp Attack stay once per model (rule text). |
+| 119 | Singles demo | `/demo-single` works like `/demo`: the tournament ESC 2026 (42 lists as played) with invented nicknames, every player's shared preparation partly rated, reset every Monday together with the team demo. Not linked anywhere. |
 
 ## Open points
 

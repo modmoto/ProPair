@@ -41,6 +41,25 @@ public class DemoTests
     }
 
     [Fact]
+    public async Task The_singles_demo_is_a_tournament_of_its_own()
+    {
+        var teams = await Open.ExecuteAsync();
+        var singles = await Open.SinglesAsync();
+
+        Assert.True(singles is { IsShowcase: true, IsSingle: true });
+        Assert.NotEqual(teams.Id, singles.Id);
+
+        var demo = await OpenTeam.ExecuteAsync(singles.Participants[0].Id);
+        var view = await Overview.ExecuteAsync(At(demo));
+        Assert.Equal(singles.Id, view.Tournament.Id);
+        Assert.Contains(view.Opponents, o => o.Rating is null);
+        Assert.Contains(view.Opponents, o => o.Rating is not null);
+
+        await Reset.ExecuteAsync();
+        Assert.Equal(singles.Id, (await Overview.ExecuteAsync(At(demo))).Tournament.Id);
+    }
+
+    [Fact]
     public async Task Picking_a_team_leads_into_its_shared_preparation_where_everybody_is_admin()
     {
         var demo = await GermanyAsync();

@@ -47,7 +47,7 @@ public class PdfExportTests
     [InlineData(false), InlineData(true)]
     public async Task Renders_a_single_tournament(bool summaryOnly)
     {
-        var t = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-single-2026"))!;
+        var t = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-esc-2026"))!;
         var prep = await TestPreparation.StartAsync(_store, t, t.Participants[0].Id);
         var export = new ExportPreparationPdf(_store, _store, _store, Renderer, new FixedClock());
 
