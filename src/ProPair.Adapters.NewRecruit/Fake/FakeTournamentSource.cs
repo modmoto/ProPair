@@ -7,7 +7,7 @@ namespace ProPair.Adapters.NewRecruit.Fake;
 /// <summary>
 /// Demo tournaments for trying the app without New Recruit: ETC 2026 with the national teams and the lists they
 /// played (<c>etc-2026.json</c>, taken from New Recruit and cleaned like a synced tournament; nicknames only, no
-/// real names), the singles championship ESC 2026 the same way with invented nicknames (<c>esc-2026.json</c>), plus
+/// real names), the singles championship ESC 2026 the same way with the New Recruit names (<c>esc-2026.json</c>), plus
 /// smaller ones with invented teams and players.
 /// </summary>
 public sealed class FakeTournamentSource : ITournamentSource

@@ -1,7 +1,6 @@
 using ProPair.Application.Ports;
 using ProPair.Domain.Common;
 using ProPair.Domain.Players;
-using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.UseCases;
 
@@ -30,9 +29,6 @@ public sealed class GetOpponentMmr(IMmrRepository mmr)
 {
     public async Task<IReadOnlyDictionary<PlayerId, int>> ExecuteAsync(MatrixView view, CancellationToken ct = default)
     {
-        // the names of the singles demo are invented
-        if (view.Tournament.ExternalId == Tournament.SingleShowcaseExternalId) return new Dictionary<PlayerId, int>();
-
         var players = view.Opponent.Roster.Where(p => !p.IsDummy).ToList();
         var known = await mmr.FindAsync(players.Select(p => PlayerMmr.KeyOf(p.Name)).ToList(), ct);
         return players.Where(p => known.ContainsKey(PlayerMmr.KeyOf(p.Name)))

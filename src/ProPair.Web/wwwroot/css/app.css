@@ -656,9 +656,9 @@ button { color: inherit; }
 .opphead .muted { font-size: .8rem; }
 .opphead .mmr { font-size: 1.05rem; }
 .opplists .sheet-levels { margin-top: .6rem; }
-.rate-row { display: flex; align-items: flex-end; gap: .35rem; }
-.rate-row .sheet-levels { flex: 1; min-width: 0; gap: .25rem; }
-.rate-row .step { flex: none; width: 2.1rem; min-height: var(--tap); padding: 0; font-size: 1.3rem; }
+.rate-row { display: flex; align-items: stretch; gap: .35rem; margin-top: .6rem; }
+.opplists .rate-row .sheet-levels { flex: 1; min-width: 0; gap: .25rem; margin: 0; }
+.rate-row .step { flex: none; display: grid; place-items: center; width: 2.1rem; min-height: var(--tap); margin: 0; padding: 0; }
 .rate-row .lvl { padding: 0; min-width: 0; }
 .opplists .subtle { margin-top: .3rem; }
 .listpanel.embedded { margin-top: .2rem; padding: 0; border: none; background: transparent; }
