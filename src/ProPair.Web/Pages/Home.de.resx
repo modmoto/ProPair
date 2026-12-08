@@ -26,7 +26,6 @@
   <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
   <data name="YouVisitedAsAGuest" xml:space="preserve"><value>Als Gast besucht</value></data>
   <data name="AcceptTheInvite" xml:space="preserve"><value>Einladung annehmen</value></data>
-  <data name="All" xml:space="preserve"><value>Alle</value></data>
   <data name="TeamEvents" xml:space="preserve"><value>Teams</value></data>
   <data name="SingleEvents" xml:space="preserve"><value>Einzel</value></data>
 </root>

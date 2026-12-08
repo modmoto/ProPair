@@ -257,12 +257,6 @@ namespace ProPair.Web.Texts {
             }
         }
         
-        internal static string All {
-            get {
-                return ResourceManager.GetString("All", resourceCulture);
-            }
-        }
-        
         internal static string TeamEvents {
             get {
                 return ResourceManager.GetString("TeamEvents", resourceCulture);
