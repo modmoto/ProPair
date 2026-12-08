@@ -1142,7 +1142,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .units .weapons { flex-basis: 100%; }
 .sheet.melee .steplines li.theirs { border-left-color: #c9622b; background: #fdf1e9; }
 .sheet.melee .amount { flex: none; width: 4.2rem; font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
-.sheet.melee .amount small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }
 .sheet.melee .what { font-size: .82rem; min-width: 0; }
 .sheet.melee .what small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.35; }
 .sheet.melee .scoretop { display: flex; justify-content: center; align-items: flex-end; gap: .8rem; margin-top: .4rem; }
@@ -1234,6 +1233,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet.melee .hurt { display: inline-flex; align-items: center; gap: .15rem; vertical-align: bottom; font-weight: 600; white-space: nowrap; }
 .sheet.melee .hurt.onus { color: #c62f27; }
 .sheet.melee .hurt.onthem { color: var(--accent); }
+.sheet.melee .amount .hurt { font-weight: 700; }
+.sheet.melee .steplines .hurt { color: inherit; }
 .savedcombat .rule { text-decoration: underline dotted; text-underline-offset: 3px; }
 .savedcombat .remove { flex: none; width: var(--tap); color: var(--muted); }
 .comparebar button { white-space: nowrap; }

@@ -123,8 +123,7 @@
                         <button class="unitname" @onclick="() => Show(own ? Ours : Theirs, unit)">@unit.Name</button>
                         @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
                         {
-                            var hurt = string.Format(own ? Texts.MeleeCompare.WoundsOnUsArg0 : Texts.MeleeCompare.WoundsOnThemArg0, Fmt(u.HpLost));
-                            <span class="muted">(@Fmt(u.ModelsStart) → <span class="hurt @(own ? "onus" : "onthem")" title="@hurt" aria-label="@hurt"><BrokenHeart />@Fmt(u.HpLost)</span> → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
+                            <span class="muted">(@Fmt(u.ModelsStart) → @Hurt(own, u.HpLost) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
                         }
                         @* fell before it could strike: the weapon can still be changed here *@
                         @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))
@@ -147,12 +146,12 @@
             @foreach (var line in step.Lines)
             {
                 <li class="@(line.Side == _mine.Name ? "mine" : "theirs")">
-                    <span class="amount">@Fmt(line.HpLost) <small>@Texts.MeleeCompare.Wounds</small></span>
+                    <span class="amount">@Hurt(line.Side != _mine.Name, line.HpLost)</span>
                     @{ var choice = r.Weapons.FirstOrDefault(c => c.Side == line.Side && c.Row == line.Row && ReferenceEquals(c.Unit, line.Wielder)); }
                     <span class="what"><strong>@(choice?.Part ?? line.Source)</strong>
                         @if (line.Kind != "Attacks") { <em> · @line.Kind</em> }
                         @if (choice is not null && ReferenceEquals(line, FirstLine(r, choice))) { @WeaponSelect(choice) }
-                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved<br />@line.Detail</small>
+                        <small>@Fmt(line.Attacks) @Texts.MeleeCompare.Attacks → @Fmt(line.Hits) @Texts.MeleeCompare.Hits → @Fmt(line.Wounds) @Texts.MeleeCompare.Wounds → @if (Fmt(line.Unsaved) != Fmt(line.HpLost)) { <text>@Fmt(line.Unsaved) @Texts.MeleeCompare.Unsaved → </text> }@Hurt(line.Side != _mine.Name, line.HpLost)<br />@line.Detail</small>
                         @if (line.Crusher is { } crusher)
                         {
                             var crushes = !_noCrush.Contains(crusher);
@@ -330,6 +329,12 @@
     }
 
     private static string Fmt(double value) => Format.Factor(Math.Round(value, 1));
+
+    private RenderFragment Hurt(bool onUs, double lost)
+    {
+        var text = string.Format(onUs ? Texts.MeleeCompare.WoundsOnUsArg0 : Texts.MeleeCompare.WoundsOnThemArg0, Fmt(lost));
+        return @<span class="hurt @(onUs ? "onus" : "onthem")" title="@text" aria-label="@text"><BrokenHeart />@Fmt(lost)</span>;
+    }
 
     private RenderFragment WeaponSelect(WeaponChoice choice) => @<span class="weapons" role="radiogroup" aria-label="Weapon @choice.Part">
         @foreach (var option in choice.Options)
