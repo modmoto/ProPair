@@ -1068,7 +1068,7 @@ public static partial class MeleeSimulation
         if (automatic)
         {
             hits = attacks;
-            hitText = "";
+            hitText = "auto hits, ";
         }
         else
         {

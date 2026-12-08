@@ -822,8 +822,8 @@ public class MeleeTests
         var ogre = With("Ogre", 3, height: 3, hp: 3, row: ["Great Weapon", "Impact Hits (1)", "Stomp Attack (1)"]);
         ogre = ogre with { Attacks = [ogre.Attacks[0] with { Str = 6, AP = 2, PrintedStr = 4, PrintedAP = 0 }] };
         var them = With("Them", 20) with { Arm = 4 };
-        Assert.Equal("wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Impact Hits"));
-        Assert.Equal("wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Stomp Attack"));
+        Assert.Equal("auto hits, wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Impact Hits"));
+        Assert.Equal("auto hits, wound 4+, armour 3+", Detail(ogre, them, charging: true, kind: "Stomp Attack"));
         Assert.Contains("wound 2+, armour 5+", Detail(ogre, them, charging: true));
     }
 
@@ -847,14 +847,14 @@ public class MeleeTests
         };
         var back = Fight([new SideUnit(With("Us", 5) with { Arm = 3 })], bearer).Steps.SelectMany(s => s.Lines)
             .Single(l => l.Kind == "Spiked Shield");
-        Assert.Equal("wound 4+, armour 5+", back.Detail);
+        Assert.Equal("auto hits, wound 4+, armour 5+", back.Detail);
     }
 
     [Theory]
-    [InlineData("Diseased", "B", 1 / 6.0, "wound 5+, armour -")]
-    [InlineData("Burning Armour", "B", 1 / 6.0, "wound 4+, armour -")]
-    [InlineData("Mirror Scales", "B", 1 / 6.0, "wound 4+, armour -")]
-    [InlineData("Sacred Aquila", "A", 1 / 6.0, "wound 5+, armour -")]
+    [InlineData("Diseased", "B", 1 / 6.0, "auto hits, wound 5+, armour -")]
+    [InlineData("Burning Armour", "B", 1 / 6.0, "auto hits, wound 4+, armour -")]
+    [InlineData("Mirror Scales", "B", 1 / 6.0, "auto hits, wound 4+, armour -")]
+    [InlineData("Sacred Aquila", "A", 1 / 6.0, "auto hits, wound 5+, armour -")]
     public void HitsCausedByARuleStandOnTheirOwnLineInTheAgilityStep(string rule, string side, double perAttack,
         string detail)
     {
