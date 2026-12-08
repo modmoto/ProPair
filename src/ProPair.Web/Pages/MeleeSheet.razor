@@ -1,5 +1,7 @@
 @using ProPair.Domain.Melee
+@using ProPair.Domain.Preparations
 @using ProPair.Web.Services
+@inject RuleFlyoutState Flyout
 
 @* The comparison of two groups in close combat: the score first, then the formations, then every Agility Step.
    Calculated here, in the browser. The headings of the score are the terms of the rules, English in every language. *@
@@ -8,6 +10,23 @@
 <section class="sheet melee" role="dialog" aria-label="@Texts.MeleeCompare.Title">
     <header>
         <strong>@Texts.MeleeCompare.Title</strong>
+        @if (OnSave.HasDelegate)
+        {
+            var saved = _savedVersion == _version;
+            <button class="savebtn @(saved ? "done" : "")" disabled="@(saved || _saving)" @onclick="SaveAsync"
+                    title="@Texts.MeleeCompare.Save" aria-label="@Texts.MeleeCompare.Save">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    @if (saved)
+                    {
+                        <path d="M4 12.5l5 5L20 6.5" />
+                    }
+                    else
+                    {
+                        <path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h8V3M7 21v-7h10v7" />
+                    }
+                </svg>
+            </button>
+        }
         <button class="x" aria-label="@Texts.MeleeCompare.Close" @onclick="OnClose">✕</button>
     </header>
 
@@ -92,12 +111,12 @@
 
     <div class="unitsrow">
         <ul class="units">
-            @foreach (var (units, side, own) in new[] { (Mine, r.A, true), (Theirs, r.B, false) })
+            @foreach (var (units, side, own) in new[] { (Ours.Units, r.A, true), (Theirs.Units, r.B, false) })
             {
                 @foreach (var unit in units)
                 {
                     <li class="@(own ? "mine" : "theirs")">
-                        <button class="unitname" @onclick="() => OnShow.InvokeAsync(unit)">@unit.Name</button>
+                        <button class="unitname" @onclick="() => Show(own ? Ours : Theirs, unit)">@unit.Name</button>
                         @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
                         {
                             <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
@@ -153,10 +172,13 @@
 @code {
     private enum Charge { Mine, Theirs }
 
-    [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Mine { get; set; } = [];
-    [Parameter, EditorRequired] public IReadOnlyList<MeleeUnit> Theirs { get; set; } = [];
-    [Parameter] public EventCallback<MeleeUnit> OnShow { get; set; }
+    [Parameter, EditorRequired] public MeleePicked Ours { get; set; } = null!;
+    [Parameter, EditorRequired] public MeleePicked Theirs { get; set; } = null!;
     [Parameter] public EventCallback OnClose { get; set; }
+
+    [Parameter] public SavedCombatDto? Saved { get; set; }
+
+    [Parameter] public EventCallback<SaveCombatRequest> OnSave { get; set; }
 
     private Charge _charge = Charge.Mine;
     private int _version;
@@ -170,6 +192,64 @@
     private readonly Dictionary<MeleeUnit, List<WeaponPick>> _weapons = new(ReferenceEqualityComparer.Instance);
     private MeleeSide _mine = new("", [], false);
     private MeleeSide _theirs = new("", [], false);
+    private int? _savedVersion;
+    private bool _saving;
+
+    protected override void OnInitialized()
+    {
+        if (Saved is null) return;
+        _charge = Saved.Case is "weCharge" or "afterWeCharged" ? Charge.Mine : Charge.Theirs;
+        _later = Saved.Case is "afterWeCharged" or "afterTheyCharged";
+        Restore(Ours, Saved.Ours);
+        Restore(Theirs, Saved.Theirs);
+        _savedVersion = _version;
+    }
+
+    private void Restore(MeleePicked side, IReadOnlyList<CombatUnitDto> stored)
+    {
+        foreach (var unit in side.Units)
+        {
+            if (stored.FirstOrDefault(s => s.Line == side.Line(unit)) is not { } kept) continue;
+            Keep(_widths, unit, kept.Width);
+            Keep(_places, unit, kept.X);
+            Keep(_files, unit, kept.File);
+            if (!kept.Crush) _noCrush.Add(unit);
+            if (kept.Weapons.Count > 0)
+                _weapons[unit] = kept.Weapons.Select(w => new WeaponPick(w.Row, w.Weapon, w.Later)).ToList();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var result = CombatSummary.Of(Result());
+        var fight = _charge == Charge.Mine
+            ? _later ? "afterWeCharged" : "weCharge"
+            : _later ? "afterTheyCharged" : "theyCharge";
+        var version = _version;
+        _saving = true;
+        try
+        {
+            await OnSave.InvokeAsync(new SaveCombatRequest(Ours.Player.Id, fight, Stored(Ours), Stored(Theirs),
+                new CombatSummaryDto(result.OurScore, result.TheirScore, result.WoundsOnUs, result.WoundsOnThem,
+                    result.BreakChance, result.Holds, result.Wiped), ""));
+            _savedVersion = version;
+        }
+        finally { _saving = false; }
+    }
+
+    private List<CombatUnitDto> Stored(MeleePicked side)
+    {
+        var lines = side.Player.ListText.Split('\n');
+        return side.Units.Select(u => new CombatUnitDto(side.Line(u), lines[side.Line(u)], u.Name, u.Models, u.Character,
+            Of(_widths, u), Of(_places, u), Of(_files, u), !_noCrush.Contains(u),
+            (_weapons.GetValueOrDefault(u) ?? []).Select(w => new WeaponPickDto(w.Row, w.Weapon, w.Later)).ToList())).ToList();
+    }
+
+    private void Show(MeleePicked side, MeleeUnit unit)
+    {
+        var (rules, card) = side.Card(unit);
+        Flyout.Open(rules, card);
+    }
 
     // the 2nd round follows the charge picked before it
     private bool Picked(Charge charge) => !_later && _charge == charge;
@@ -182,9 +262,9 @@
 
     private MeleeResult Result()
     {
-        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Mine.Select(Unit).ToList(),
+        _mine = new MeleeSide(Texts.MeleeCompare.Mine, Ours.Units.Select(Unit).ToList(),
             _charge == Charge.Mine, _later);
-        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Select(Unit).ToList(),
+        _theirs = new MeleeSide(Texts.MeleeCompare.Opponent, Theirs.Units.Select(Unit).ToList(),
             _charge == Charge.Theirs, _later);
         return MeleeSimulation.Run(_mine, _theirs);
     }

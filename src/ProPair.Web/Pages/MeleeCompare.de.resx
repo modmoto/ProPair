@@ -53,4 +53,16 @@
   <data name="MoreRanksArg0" xml:space="preserve">
     <value>Glieder +{0}</value>
   </data>
+  <data name="Save" xml:space="preserve"><value>In der Liste speichern</value></data>
+  <data name="RemoveSaved" xml:space="preserve"><value>Gespeicherten Vergleich entfernen</value></data>
+  <data name="IfChargedByArg0" xml:space="preserve"><value>Wenn angegriffen von {0}</value></data>
+  <data name="IfChargingArg0" xml:space="preserve"><value>Wenn sie {0} angreift</value></data>
+  <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>2. Runde, angegriffen von {0}</value></data>
+  <data name="RoundTwoChargingArg0" xml:space="preserve"><value>2. Runde nach Angriff auf {0}</value></data>
+  <data name="ItLoses" xml:space="preserve"><value>verliert</value></data>
+  <data name="ItWins" xml:space="preserve"><value>gewinnt</value></data>
+  <data name="ItDraws" xml:space="preserve"><value>unentschieden</value></data>
+  <data name="WoundsArg0Arg1" xml:space="preserve"><value>Wunden auf sie {0}, auf uns {1}</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>bricht {0}</value></data>
+  <data name="Wiped" xml:space="preserve"><value>ausgelöscht</value></data>
 </root>

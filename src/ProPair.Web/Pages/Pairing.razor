@@ -131,6 +131,7 @@ else
             {
                 <div class="settle" @key="current.Id">
                     <ArmyList Player="current" Marks="MarksOf(current.Id)" Note="NoteOf(current.Id)"
+                              Combats="CombatsOf(current.Id)" OwnPlayers="_p.Own.Players"
                               MatchupNotes="MatchupNotesOf(current.Id)" Taken="@(!Remaining(current.Id, false))"
                               ShowNotes="_showNotes" OnToggleNotes="ToggleNotesAsync" />
                 </div>
@@ -230,6 +231,7 @@ else
                 {
                     var player = Player(id);
                     <ArmyList Player="player" Marks="MarksOf(id)" Note="NoteOf(id)" MatchupNotes="MatchupNotesOf(id)"
+                              Combats="CombatsOf(id)" OwnPlayers="_p.Own.Players"
                               ShowNotes="_showNotes" OnToggleNotes="ToggleNotesAsync" />
                 }
             </div>
@@ -786,6 +788,7 @@ else
     };
 
     private IReadOnlyList<ListMarkDto> MarksOf(Guid id) => (_p!.ListMarks ?? []).Where(m => m.PlayerId == id).ToList();
+    private IReadOnlyList<SavedCombatDto> CombatsOf(Guid id) => (_p!.Combats ?? []).Where(c => c.PlayerId == id).ToList();
     private NoteDto? NoteOf(Guid id) => (_p!.PlayerNotes ?? []).FirstOrDefault(n => n.PlayerId == id)?.Note;
 
     /// <summary>Notes from the matrix on this opponent's matchups, labelled with our player.</summary>

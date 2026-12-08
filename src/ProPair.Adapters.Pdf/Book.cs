@@ -52,6 +52,9 @@ internal sealed class Book(PreparationReport report)
             .ToList();
     }
 
+    public ILookup<int, SavedCombat> Combats(Player player) =>
+        report.Preparation.CombatsFor(player, Own.Roster).ToLookup(c => c.Anchor.Line);
+
     public int RatedCells(OpponentReport opponent) =>
         Own.Roster.Sum(own => opponent.Team.Roster.Count(opp => Rating(opponent.Matrix, own, opp, Scale) is not null));
 

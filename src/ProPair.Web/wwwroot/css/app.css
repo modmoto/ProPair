@@ -1213,3 +1213,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .format-filter { margin-bottom: .75rem; }
 .format-filter button { flex: 1; border: 0; background: none; min-height: 44px; cursor: pointer; }
 .format-filter button.on { background: #fff; }
+.sheet.melee header { position: relative; }
+.sheet.melee .savebtn { position: absolute; top: 50%; right: 2.5rem; transform: translateY(-50%); display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--accent); cursor: pointer; }
+.sheet.melee .savebtn.done { color: var(--mark-green); }
+.sheet.melee .savebtn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.savedcombat { display: flex; align-items: stretch; margin: 2px -.5rem 2px 0; border-left: 4px solid; border-radius: 4px; font-size: .78rem; line-height: 1.35; }
+.savedcombat.good { background: var(--mark-green-bg); border-color: var(--mark-green); }
+.savedcombat.close { background: var(--mark-yellow-bg); border-color: var(--mark-yellow); }
+.savedcombat.bad { background: var(--mark-red-bg); border-color: var(--mark-red); }
+.savedcombat button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.savedcombat .open { flex: 1; min-width: 0; min-height: var(--tap); padding: .3rem .5rem; text-align: left; }
+.savedcombat .open b, .savedcombat .open span { display: block; }
+.savedcombat .remove { flex: none; width: var(--tap); color: var(--muted); }
+

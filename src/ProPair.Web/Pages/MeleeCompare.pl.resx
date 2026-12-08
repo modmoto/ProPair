@@ -53,4 +53,16 @@
   <data name="MoreRanksArg0" xml:space="preserve">
     <value>Szeregi +{0}</value>
   </data>
+  <data name="Save" xml:space="preserve"><value>Zapisz na liście</value></data>
+  <data name="RemoveSaved" xml:space="preserve"><value>Usuń zapisane porównanie</value></data>
+  <data name="IfChargedByArg0" xml:space="preserve"><value>Gdy szarżuje na nią {0}</value></data>
+  <data name="IfChargingArg0" xml:space="preserve"><value>Gdy szarżuje na {0}</value></data>
+  <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>Runda 2, po szarży {0}</value></data>
+  <data name="RoundTwoChargingArg0" xml:space="preserve"><value>Runda 2 po szarży na {0}</value></data>
+  <data name="ItLoses" xml:space="preserve"><value>przegrywa</value></data>
+  <data name="ItWins" xml:space="preserve"><value>wygrywa</value></data>
+  <data name="ItDraws" xml:space="preserve"><value>remisuje</value></data>
+  <data name="WoundsArg0Arg1" xml:space="preserve"><value>rany: ona {0}, my {1}</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>ucieka {0}</value></data>
+  <data name="Wiped" xml:space="preserve"><value>wybita</value></data>
 </root>

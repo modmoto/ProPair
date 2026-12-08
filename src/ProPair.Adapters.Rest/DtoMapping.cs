@@ -89,7 +89,21 @@ internal static class DtoMapping
                     p.Id.Value, m.LineIndex, m.Color.ToString().ToLowerInvariant(), m.Note, m.Author, m.UpdatedAt)))
                 .ToList(),
             v.Tournament.Slug, v.Caller?.Name, v.Caller?.Player?.Value, v.Tournament.IsShowcase,
-            v.Caller?.NonPlaying ?? false, v.Preparation.Id.Value, v.Tournament.IsSingle);
+            v.Caller?.NonPlaying ?? false, v.Preparation.Id.Value, v.Tournament.IsSingle,
+            v.Opponent.Roster.SelectMany(p => v.Preparation.CombatsFor(p, v.Own.Roster)).Select(ToDto).ToList());
+
+    private static SavedCombatDto ToDto(Domain.Preparations.SavedCombat c) => new(c.Id, c.PlayerId.Value, c.Anchor.Line,
+        c.OwnPlayerId.Value, Camel(c.Case), c.Ours.Select(ToDto).ToList(), c.Theirs.Select(ToDto).ToList(),
+        new CombatSummaryDto(c.Summary.OurScore, c.Summary.TheirScore, c.Summary.WoundsOnUs, c.Summary.WoundsOnThem,
+            c.Summary.BreakChance, c.Summary.Holds, c.Summary.Wiped),
+        Camel(c.Summary.Outcome), Camel(c.Summary.Verdict), c.Author, c.UpdatedAt);
+
+    private static CombatUnitDto ToDto(Domain.Preparations.CombatUnit u) => new(u.Line, u.LineText, u.Name, u.Models,
+        u.Character, u.Width, u.X, u.File, u.Crush,
+        u.Weapons.Select(w => new WeaponPickDto(w.Row, w.Weapon, w.Later)).ToList());
+
+    private static string Camel(Enum value) =>
+        value.ToString() is var name ? char.ToLowerInvariant(name[0]) + name[1..] : "";
 
     public static MeDto ToDto(this IReadOnlyList<MyTeam> teams, User user) => new(user.DisplayName,
         teams.Select(t => new MyTeamDto(t.Preparation.Id.Value, t.Tournament.Name, t.Tournament.Slug,
@@ -138,7 +152,7 @@ internal static class DtoMapping
             v.FixedScore, v.Advice is { } advice ? advice.ToDto(v.Mode!.Value, scale) : null,
             v.UnratedCells, v.Session.Moves.Count, v.Session.Moves.Select(ToDto).ToList(),
             matrix.ListMarks, matrix.PlayerNotes, matrix.CellNotes, // lists and notes during the pairing, also offline
-            matrix.TournamentSlug, matrix.IsShowcase, matrix.PreparationId, v.Session.Revision);
+            matrix.TournamentSlug, matrix.IsShowcase, matrix.PreparationId, v.Session.Revision, matrix.Combats);
     }
 
     public static PairingMoveDto ToDto(this Domain.Pairing.PairingMove move) => move switch

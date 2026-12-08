@@ -15,6 +15,8 @@ public sealed class MatrixSource(ProPairApi api, PrepAddress at, string opponent
     public Task SetPlayerNoteAsync(Guid playerId, SetNoteRequest request) => api.SetPlayerNoteAsync(at, playerId, request);
     public Task SetListMarkAsync(Guid playerId, int lineIndex, SetListMarkRequest request) =>
         api.SetListMarkAsync(at, playerId, lineIndex, request);
+    public Task SaveCombatAsync(Guid playerId, SaveCombatRequest request) => api.SaveCombatAsync(at, playerId, request);
+    public Task RemoveCombatAsync(Guid playerId, Guid id) => api.RemoveCombatAsync(at, playerId, id);
     public Task<IReadOnlyList<RatingChangeDto>> GetHistoryAsync(Guid own, Guid them) =>
         api.GetCellHistoryAsync(at, opponent, own, them);
 }

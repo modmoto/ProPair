@@ -85,13 +85,29 @@ public sealed record MatrixDto(
     IReadOnlyList<RatingLevelDto> Scale, IReadOnlyList<CellDto> Cells,
     IReadOnlyList<CellNoteDto> CellNotes, IReadOnlyList<PlayerNoteDto> PlayerNotes, IReadOnlyList<ListMarkDto> ListMarks,
     string TournamentSlug = "", string? CallerName = null, Guid? MyPlayerId = null, bool IsShowcase = false,
-    bool NotPlaying = false, Guid PreparationId = default, bool IsSingle = false);
+    bool NotPlaying = false, Guid PreparationId = default, bool IsSingle = false,
+    IReadOnlyList<SavedCombatDto>? Combats = null);
 
 /// <summary>Color: red | orange | yellow | green | blue | pink.</summary>
 public sealed record ListMarkDto(Guid PlayerId, int LineIndex, string Color, string? Note, string Author, DateTimeOffset UpdatedAt);
 
 /// <summary>Color null removes the mark. LineText guards against marking a line of a changed list.</summary>
 public sealed record SetListMarkRequest(string LineText, string? Color, string? Note, string Author);
+
+public sealed record WeaponPickDto(int Row, string Weapon, bool Later);
+
+public sealed record CombatUnitDto(int Line, string LineText, string Name, int Models, bool Character,
+    int? Width, int? X, int? File, bool Crush, IReadOnlyList<WeaponPickDto> Weapons);
+
+public sealed record CombatSummaryDto(double OurScore, double TheirScore, double WoundsOnUs, double WoundsOnThem,
+    double BreakChance, string? Holds, bool Wiped);
+
+public sealed record SavedCombatDto(Guid Id, Guid PlayerId, int Line, Guid OwnPlayerId, string Case,
+    IReadOnlyList<CombatUnitDto> Ours, IReadOnlyList<CombatUnitDto> Theirs, CombatSummaryDto Result,
+    string Outcome, string Verdict, string Author, DateTimeOffset UpdatedAt);
+
+public sealed record SaveCombatRequest(Guid OwnPlayerId, string Case, IReadOnlyList<CombatUnitDto> Ours,
+    IReadOnlyList<CombatUnitDto> Theirs, CombatSummaryDto Result, string Author);
 
 public sealed record NoteDto(string Text, string Author, DateTimeOffset UpdatedAt);
 
@@ -164,7 +180,7 @@ public sealed record PairingDto(
     int UnratedCells, int MoveCount, IReadOnlyList<PairingMoveDto> Moves,
     IReadOnlyList<ListMarkDto>? ListMarks = null, IReadOnlyList<PlayerNoteDto>? PlayerNotes = null,
     IReadOnlyList<CellNoteDto>? CellNotes = null, string TournamentSlug = "", bool IsShowcase = false,
-    Guid PreparationId = default, int Revision = 0);
+    Guid PreparationId = default, int Revision = 0, IReadOnlyList<SavedCombatDto>? Combats = null);
 
 public sealed record DefendersRequest(Guid Own, Guid Opponent);
 

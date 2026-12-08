@@ -42,6 +42,7 @@ public sealed class Preparation : AggregateRoot<PreparationId>
 {
     private readonly Dictionary<PlayerId, Note> _playerNotes;
     private readonly Dictionary<ListLineKey, ListMark> _listMarks;
+    private readonly List<SavedCombat> _combats;
     private readonly List<Member> _members;
 
     public TeamId TeamId { get; }
@@ -64,12 +65,16 @@ public sealed class Preparation : AggregateRoot<PreparationId>
     /// <summary>Coloured marks on single lines of players' lists.</summary>
     public IReadOnlyDictionary<ListLineKey, ListMark> ListMarks => _listMarks;
 
+    public IReadOnlyList<SavedCombat> Combats => _combats;
+
     public Preparation(PreparationId id, TeamId teamId, TournamentId tournamentId, ParticipantId ownParticipantId,
         RatingScale ratingScale, InviteLink? invite = null,
         IDictionary<PlayerId, Note>? playerNotes = null, IDictionary<ListLineKey, ListMark>? listMarks = null,
-        IEnumerable<Member>? members = null, UserId? createdBy = null, DateTimeOffset createdAt = default) : base(id)
+        IEnumerable<Member>? members = null, UserId? createdBy = null, DateTimeOffset createdAt = default,
+        IEnumerable<SavedCombat>? combats = null) : base(id)
     {
         CreatedAt = createdAt;
+        _combats = combats?.ToList() ?? [];
         _members = members?.ToList() ?? [];
         CreatedBy = createdBy;
         _playerNotes = new Dictionary<PlayerId, Note>(playerNotes ?? new Dictionary<PlayerId, Note>());
@@ -214,6 +219,12 @@ public sealed class Preparation : AggregateRoot<PreparationId>
                 _listMarks.Remove(key, out var mark);
                 _listMarks.TryAdd(key with { PlayerId = now }, mark!);
             }
+
+            for (var i = 0; i < _combats.Count; i++)
+            {
+                if (_combats[i].PlayerId == former) _combats[i] = _combats[i] with { PlayerId = now };
+                if (_combats[i].OwnPlayerId == former) _combats[i] = _combats[i] with { OwnPlayerId = now };
+            }
         }
     }
 
@@ -266,5 +277,60 @@ public sealed class Preparation : AggregateRoot<PreparationId>
             result.Add(mark with { LineIndex = index });
         }
         return result;
+    }
+
+    public void SaveCombat(SavedCombat combat, string listText, string ownListText)
+    {
+        if (string.IsNullOrWhiteSpace(combat.Author)) throw new DomainException("Author is required.");
+        if (combat.Ours.Count is 0 or > SavedCombat.MaxUnits || combat.Theirs.Count is 0 or > SavedCombat.MaxUnits)
+            throw new DomainException("A saved comparison needs units on both sides.");
+        if (!InList(combat.Theirs, listText) || !InList(combat.Ours, ownListText))
+            throw new DomainException("List line not found – the list may have changed.");
+
+        _combats.RemoveAll(combat.SameFight);
+        if (_combats.Count(c => c.PlayerId == combat.PlayerId) >= SavedCombat.MaxPerPlayer)
+            throw new DomainException("Too many saved comparisons for this list.");
+        _combats.Add(combat);
+    }
+
+    public void RemoveCombat(PlayerId playerId, Guid id) => _combats.RemoveAll(c => c.PlayerId == playerId && c.Id == id);
+
+    public IReadOnlyList<SavedCombat> CombatsFor(Tournaments.Player player, IReadOnlyList<Tournaments.Player> ownRoster)
+    {
+        var result = new List<SavedCombat>();
+        foreach (var combat in _combats.Where(c => c.PlayerId == player.Id).OrderBy(c => c.Case).ThenBy(c => c.UpdatedAt))
+        {
+            if (ownRoster.FirstOrDefault(p => p.Id == combat.OwnPlayerId) is not { } own) continue;
+            if (Find(combat.Theirs, player.ListText) is not { } theirs || Find(combat.Ours, own.ListText) is not { } ours)
+                continue;
+            result.Add(combat with { Theirs = theirs, Ours = ours });
+        }
+
+        return result;
+    }
+
+    private static bool InList(IReadOnlyList<CombatUnit> units, string listText)
+    {
+        var lines = listText.Split('\n');
+        return units.All(u => u.Line >= 0 && u.Line < lines.Length && lines[u.Line].Trim() == u.LineText.Trim());
+    }
+
+    private static List<CombatUnit>? Find(IReadOnlyList<CombatUnit> units, string listText)
+    {
+        var lines = listText.Split('\n').Select(l => l.Trim()).ToArray();
+        var found = new List<CombatUnit>();
+        var taken = new HashSet<int>();
+        foreach (var unit in units)
+        {
+            var text = unit.LineText.Trim();
+            var index = unit.Line < lines.Length && lines[unit.Line] == text && !taken.Contains(unit.Line)
+                ? unit.Line
+                : Enumerable.Range(0, lines.Length).FirstOrDefault(i => lines[i] == text && !taken.Contains(i), -1);
+            if (index < 0) return null;
+            taken.Add(index);
+            found.Add(unit with { Line = index });
+        }
+
+        return found;
     }
 }

@@ -46,6 +46,11 @@
                     <span class="marknote">@mark.Note</span>
                 }
             </div>
+            if (!Comparing && Combats.Any(c => c.Line == index))
+            {
+                <SavedCombats @key="index" Combats="Combats.Where(c => c.Line == index).ToList()" Player="Player"
+                              OwnPlayers="OwnPlayers" OnSave="OnSaveCombat" OnRemove="OnRemoveCombat" />
+            }
             @if (editing)
             {
                 <div class="markeditor settle">
@@ -81,6 +86,10 @@
     [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
     [Parameter] public IReadOnlyList<ListMarkDto> Marks { get; set; } = [];
     [Parameter] public NoteDto? Note { get; set; }
+    [Parameter] public IReadOnlyList<SavedCombatDto> Combats { get; set; } = [];
+    [Parameter] public IReadOnlyList<PlayerDto> OwnPlayers { get; set; } = [];
+    [Parameter] public EventCallback<SaveCombatRequest> OnSaveCombat { get; set; }
+    [Parameter] public EventCallback<Guid> OnRemoveCombat { get; set; }
     [Parameter] public bool HasAuthor { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 

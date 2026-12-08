@@ -336,6 +336,23 @@ internal static class Endpoints
                 return Results.NoContent();
             });
 
+        prep.MapPut("/players/{playerId:guid}/combats",
+            async ([AsParameters] Address at, Guid playerId, SaveCombatRequest req, SaveCombat uc, CancellationToken ct) =>
+            {
+                if (!Enum.TryParse<CombatCase>(req.Case, ignoreCase: true, out var fight) || !Enum.IsDefined(fight))
+                    throw new DomainException($"Unknown case '{req.Case}'.");
+                await uc.ExecuteAsync(at.Ref, new PlayerId(playerId), new PlayerId(req.OwnPlayerId), fight,
+                    Units(req.Ours), Units(req.Theirs), Summary(req.Result), req.Author, ct);
+                return Results.NoContent();
+            });
+
+        prep.MapDelete("/players/{playerId:guid}/combats/{id:guid}",
+            async ([AsParameters] Address at, Guid playerId, Guid id, RemoveCombat uc, CancellationToken ct) =>
+            {
+                await uc.ExecuteAsync(at.Ref, new PlayerId(playerId), id, ct);
+                return Results.NoContent();
+            });
+
         prep.MapPost("/matrices/{opp}/demo-fill",
             async ([AsParameters] Address at, string opp, FillDemoRatings fill, GetMatrix get, GetOpponentMmr mmr,
                 CancellationToken ct) =>
@@ -447,6 +464,20 @@ internal static class Endpoints
     }
 
     private const string SeatHeader = "X-Seat";
+
+    private static List<CombatUnit> Units(IReadOnlyList<CombatUnitDto>? units) => Input.Each(units, "units")
+        .Take(SavedCombat.MaxUnits + 1)
+        .Select(u => u is { LineText.Length: <= 500, Name.Length: <= 100, Weapons.Count: <= 24 }
+                     && u.Weapons.All(w => w is { Weapon.Length: <= 100 })
+            ? new CombatUnit(u.Line, u.LineText, u.Name, u.Models, u.Character, u.Width, u.X, u.File, u.Crush,
+                u.Weapons.Select(w => new WeaponPick(w.Row, w.Weapon, w.Later)).ToList())
+            : throw new DomainException("A unit of the comparison is not valid."))
+        .ToList();
+
+    private static CombatSummary Summary(CombatSummaryDto? result) =>
+        Input.Required(result, "result") is { Holds: null or "Steady" or "Steadfast" } r
+            ? new CombatSummary(r.OurScore, r.TheirScore, r.WoundsOnUs, r.WoundsOnThem, r.BreakChance, r.Holds, r.Wiped)
+            : throw new DomainException("The result of the comparison is not valid.");
 
     private static List<PlayerId> Players(LockInRequest req) =>
         Input.Required(req.Players, "players").Select(p => new PlayerId(p)).ToList();

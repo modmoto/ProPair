@@ -49,6 +49,11 @@
                     <span class="marknote">@mark.Note</span>
                 }
             </div>
+            if (ShowNotes && Combats.Any(c => c.Line == index))
+            {
+                <SavedCombats @key="index" Combats="Combats.Where(c => c.Line == index).ToList()" Player="Player"
+                              OwnPlayers="OwnPlayers" />
+            }
         }
     </div>
     @if (ShowNotes && (Note is not null || MatchupNotes.Count > 0))
@@ -70,6 +75,8 @@
     [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
     [Parameter] public IReadOnlyList<ListMarkDto> Marks { get; set; } = [];
     [Parameter] public NoteDto? Note { get; set; }
+    [Parameter] public IReadOnlyList<SavedCombatDto> Combats { get; set; } = [];
+    [Parameter] public IReadOnlyList<PlayerDto> OwnPlayers { get; set; } = [];
 
     /// <summary>Notes on matchups with this player: (name of the other player, note).</summary>
     [Parameter] public IReadOnlyList<(string Against, NoteDto Note)> MatchupNotes { get; set; } = [];
@@ -86,7 +93,7 @@
     [Parameter] public IReadOnlySet<int> Chosen { get; set; } = new HashSet<int>();
     [Parameter] public EventCallback<int> OnPick { get; set; }
 
-    private bool HasNotes => Note is not null || MatchupNotes.Count > 0 || Marks.Count > 0;
+    private bool HasNotes => Note is not null || MatchupNotes.Count > 0 || Marks.Count > 0 || Combats.Count > 0;
 
     private ListRulesDto? _rules;
     private (string, string) _rulesFor;

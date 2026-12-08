@@ -42,6 +42,46 @@ public sealed class ListMarkDoc
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+public sealed class CombatDoc
+{
+    public Guid Id { get; set; }
+    public Guid PlayerId { get; set; }
+    public Guid OwnPlayerId { get; set; }
+    public string Case { get; set; } = "";
+    public List<CombatUnitDoc> Ours { get; set; } = [];
+    public List<CombatUnitDoc> Theirs { get; set; } = [];
+    public double OurScore { get; set; }
+    public double TheirScore { get; set; }
+    public double WoundsOnUs { get; set; }
+    public double WoundsOnThem { get; set; }
+    public double BreakChance { get; set; }
+    public string? Holds { get; set; }
+    public bool Wiped { get; set; }
+    public string Author { get; set; } = "";
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public sealed class CombatUnitDoc
+{
+    public int Line { get; set; }
+    public string LineText { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Models { get; set; }
+    public bool Character { get; set; }
+    public int? Width { get; set; }
+    public int? X { get; set; }
+    public int? File { get; set; }
+    public bool Crush { get; set; }
+    public List<WeaponPickDoc> Weapons { get; set; } = [];
+}
+
+public sealed class WeaponPickDoc
+{
+    public int Row { get; set; }
+    public string Weapon { get; set; } = "";
+    public bool Later { get; set; }
+}
+
 public sealed class CellNoteDoc
 {
     public Guid Own { get; set; }
@@ -106,6 +146,7 @@ public sealed class PreparationDoc : IVersionedDocument
     public InviteDoc? Invite { get; set; }
     public List<PlayerNoteDoc> PlayerNotes { get; set; } = [];
     public List<ListMarkDoc> ListMarks { get; set; } = [];
+    public List<CombatDoc> Combats { get; set; } = [];
     public List<MemberDoc> Members { get; set; } = [];
     public Guid? CreatedBy { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

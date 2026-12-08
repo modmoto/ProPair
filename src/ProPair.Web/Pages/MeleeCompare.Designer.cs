@@ -267,6 +267,114 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save to the list.
+        /// </summary>
+        internal static string Save {
+            get {
+                return ResourceManager.GetString("Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove saved comparison.
+        /// </summary>
+        internal static string RemoveSaved {
+            get {
+                return ResourceManager.GetString("RemoveSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If charged by {0}.
+        /// </summary>
+        internal static string IfChargedByArg0 {
+            get {
+                return ResourceManager.GetString("IfChargedByArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If it charges {0}.
+        /// </summary>
+        internal static string IfChargingArg0 {
+            get {
+                return ResourceManager.GetString("IfChargingArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Round 2, charged by {0}.
+        /// </summary>
+        internal static string RoundTwoChargedByArg0 {
+            get {
+                return ResourceManager.GetString("RoundTwoChargedByArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Round 2 after charging {0}.
+        /// </summary>
+        internal static string RoundTwoChargingArg0 {
+            get {
+                return ResourceManager.GetString("RoundTwoChargingArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to loses.
+        /// </summary>
+        internal static string ItLoses {
+            get {
+                return ResourceManager.GetString("ItLoses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to wins.
+        /// </summary>
+        internal static string ItWins {
+            get {
+                return ResourceManager.GetString("ItWins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to draws.
+        /// </summary>
+        internal static string ItDraws {
+            get {
+                return ResourceManager.GetString("ItDraws", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to wounds on it {0}, on us {1}.
+        /// </summary>
+        internal static string WoundsArg0Arg1 {
+            get {
+                return ResourceManager.GetString("WoundsArg0Arg1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to breaks {0}.
+        /// </summary>
+        internal static string BreaksArg0 {
+            get {
+                return ResourceManager.GetString("BreaksArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to wiped out.
+        /// </summary>
+        internal static string Wiped {
+            get {
+                return ResourceManager.GetString("Wiped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to We charge.
         /// </summary>
         internal static string WeCharge {

@@ -168,6 +168,12 @@ public sealed class ProPairApi(HttpClient http)
     public async Task SetListMarkAsync(PrepAddress at, Guid playerId, int lineIndex, SetListMarkRequest request) =>
         await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/players/{playerId}/marks/{lineIndex}"), request));
 
+    public async Task SaveCombatAsync(PrepAddress at, Guid playerId, SaveCombatRequest request) =>
+        await EnsureAsync(await http.PutAsJsonAsync(Url(at, $"/players/{playerId}/combats"), request));
+
+    public async Task RemoveCombatAsync(PrepAddress at, Guid playerId, Guid id) =>
+        await EnsureAsync(await http.DeleteAsync(Url(at, $"/players/{playerId}/combats/{id}")));
+
     public async Task<MatrixDto> FillDemoAsync(PrepAddress at, string opponent) =>
         await ReadAsync<MatrixDto>(await http.PostAsync(Url(at, $"/matrices/{opponent}/demo-fill"), null));
 

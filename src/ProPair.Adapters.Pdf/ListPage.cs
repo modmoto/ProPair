@@ -1,5 +1,7 @@
+using System.Globalization;
 using ProPair.Application.Ports;
 using ProPair.Domain.Common;
+using ProPair.Domain.Preparations;
 using ProPair.Domain.Tournaments;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
@@ -10,6 +12,7 @@ namespace ProPair.Adapters.Pdf;
 internal static class ListPage
 {
     private const float FontSize = 10.5f;
+    private const float CombatSize = 9;
     private const int RatingColumns = 4;
 
     // header: name and army line stand within the top and bottom edge of the army chip
@@ -32,6 +35,7 @@ internal static class ListPage
         {
             var lines = book.Lines(player);
             var note = book.PlayerNote(player);
+            var combats = book.Combats(player);
             var matchups = book.Own.Roster
                 .Select(own => (Own: own, Note: Book.CellNote(opponent.Matrix, own, player)))
                 .Where(m => m.Note is not null)
@@ -41,7 +45,7 @@ internal static class ListPage
             page.Frame(book, header => Header(header, book, opponent, player), HeaderHeight);
 
             var content = page.Content();
-            if (EstimatedHeight(book, lines, note, matchups) <= ContentHeight * MaxShrink)
+            if (EstimatedHeight(book, lines, combats, note, matchups) <= ContentHeight * MaxShrink)
                 content = content.ScaleToFit();
 
             content.Column(column =>
@@ -53,7 +57,7 @@ internal static class ListPage
                     column.Item().Text(player.IsDummy
                         ? "Placeholder: player or list is missing in New Recruit."
                         : "No list.").FontColor(Theme.Muted);
-                foreach (var (text, mark) in lines)
+                foreach (var ((text, mark), index) in lines.Select((l, i) => (l, i)))
                 {
                     if (text.Length == 0)
                     {
@@ -74,6 +78,12 @@ internal static class ListPage
                         t.Span(text);
                         if (!string.IsNullOrEmpty(mark?.Note)) t.Span($"  – {mark.Note}").Italic();
                     });
+                    foreach (var combat in combats[index])
+                    {
+                        var (edge, fill) = Theme.Verdict(combat.Summary.Verdict);
+                        column.Item().PaddingBottom(1).PaddingLeft(12).Background(fill).BorderLeft(3).BorderColor(edge)
+                            .PaddingLeft(6).PaddingVertical(2).Text(Short(combat)).FontSize(CombatSize);
+                    }
                 }
 
                 if (note is null && matchups.Count == 0) return;
@@ -90,6 +100,31 @@ internal static class ListPage
                     });
             });
         });
+
+    private static string Short(SavedCombat combat)
+    {
+        var ours = string.Join(", ", combat.Ours.Select(u => u.Character || u.Models < 2 ? u.Name : $"{u.Models}× {u.Name}"));
+        var when = combat.Case switch
+        {
+            CombatCase.WeCharge => $"If charged by {ours}",
+            CombatCase.TheyCharge => $"If it charges {ours}",
+            CombatCase.AfterWeCharged => $"Round 2, charged by {ours}",
+            _ => $"Round 2 after charging {ours}",
+        };
+        var s = combat.Summary;
+        var outcome = s.Outcome switch
+        {
+            CombatOutcome.Win => "loses",
+            CombatOutcome.Loss => "wins",
+            _ => "draws",
+        };
+        var invariant = CultureInfo.InvariantCulture;
+        var text = string.Create(invariant,
+            $"{when}: {outcome} {Math.Max(s.OurScore, s.TheirScore):0.#}–{Math.Min(s.OurScore, s.TheirScore):0.#} · wounds on it {s.WoundsOnThem:0.#}, on us {s.WoundsOnUs:0.#}");
+        if (s.Wiped) text += " · wiped out";
+        else if (s.Outcome == CombatOutcome.Win) text += string.Create(invariant, $" · breaks {s.BreakChance * 100:0}%");
+        return s.Holds is null ? text : $"{text} · {s.Holds}";
+    }
 
     private static void Header(IContainer header, Book book, OpponentReport opponent, Player player)
     {
@@ -143,14 +178,16 @@ internal static class ListPage
         container.PaddingTop(10).PaddingBottom(5).BorderBottom(.7f).BorderColor(Theme.Line).PaddingBottom(2)
             .Text(text.ToUpperInvariant()).FontSize(8).Bold().LetterSpacing(.1f).FontColor(Theme.Muted);
 
-    private static float EstimatedHeight(Book book, IReadOnlyList<(string Text, Domain.Preparations.ListMark? Mark)> lines,
-        Note? note, IReadOnlyList<(Player Own, Note Note)> matchups)
+    private static float EstimatedHeight(Book book, IReadOnlyList<(string Text, ListMark? Mark)> lines,
+        ILookup<int, SavedCombat> combats, Note? note, IReadOnlyList<(Player Own, Note Note)> matchups)
     {
         const float headingHeight = 28;
         var width = Theme.ContentWidth - 20;
         var ratings = MathF.Ceiling(book.Own.Roster.Count / (float)RatingColumns) * 22;
         var list = TextFit.Height(
             lines.Select(l => l.Mark?.Note is { } n ? $"{l.Text}  – {n}" : l.Text), FontSize, width, 5);
+        var saved = combats.SelectMany(g => g).Select(Short).ToList();
+        list += saved.Count == 0 ? 0 : TextFit.Height(saved, CombatSize, width - 12) + saved.Count * 5;
         var notes = (note is null ? [] : new[] { note.Text })
             .Concat(matchups.Select(m => $"vs {m.Own.Name}: {m.Note.Text}"))
             .ToList();

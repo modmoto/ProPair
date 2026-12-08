@@ -1,0 +1,80 @@
+@using ProPair.Web.Services
+@inject ListRulesStore RulesStore
+
+
+@foreach (var c in Combats)
+{
+    var combat = c;
+    <div class="savedcombat @combat.Verdict">
+        <button class="open" @onclick="() => OpenAsync(combat)">
+            <b>@Head(combat)</b>
+            <span>@Numbers(combat)</span>
+        </button>
+        @if (OnRemove.HasDelegate)
+        {
+            <button class="remove" aria-label="@Texts.MeleeCompare.RemoveSaved" title="@Texts.MeleeCompare.RemoveSaved"
+                    @onclick="() => OnRemove.InvokeAsync(combat.Id)">✕</button>
+        }
+    </div>
+}
+
+@if (_open is not null)
+{
+    <MeleeSheet @key="_open" Ours="_ours!" Theirs="_theirs!" Saved="_open" OnSave="OnSave" OnClose="() => _open = null" />
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<SavedCombatDto> Combats { get; set; } = [];
+
+    [Parameter, EditorRequired] public PlayerDto Player { get; set; } = default!;
+    [Parameter] public IReadOnlyList<PlayerDto> OwnPlayers { get; set; } = [];
+    [Parameter] public EventCallback<SaveCombatRequest> OnSave { get; set; }
+    [Parameter] public EventCallback<Guid> OnRemove { get; set; }
+
+    private SavedCombatDto? _open;
+    private MeleePicked? _ours;
+    private MeleePicked? _theirs;
+
+    private async Task OpenAsync(SavedCombatDto combat)
+    {
+        if (OwnPlayers.FirstOrDefault(p => p.Id == combat.OwnPlayerId) is not { } own) return;
+        var ours = await MeleePicked.LoadAsync(RulesStore, own, combat.Ours.Select(u => u.Line));
+        var theirs = await MeleePicked.LoadAsync(RulesStore, Player, combat.Theirs.Select(u => u.Line));
+        if (ours is null || theirs is null) return;
+        (_ours, _theirs, _open) = (ours, theirs, combat);
+    }
+
+    private static string Head(SavedCombatDto c)
+    {
+        var ours = string.Join(", ", c.Ours.Select(u => u.Character || u.Models < 2 ? u.Name : $"{u.Models}× {u.Name}"));
+        var when = c.Case switch
+        {
+            "weCharge" => Texts.MeleeCompare.IfChargedByArg0,
+            "theyCharge" => Texts.MeleeCompare.IfChargingArg0,
+            "afterWeCharged" => Texts.MeleeCompare.RoundTwoChargedByArg0,
+            _ => Texts.MeleeCompare.RoundTwoChargingArg0,
+        };
+        var outcome = c.Outcome switch
+        {
+            "win" => Texts.MeleeCompare.ItLoses,
+            "loss" => Texts.MeleeCompare.ItWins,
+            _ => Texts.MeleeCompare.ItDraws,
+        };
+        var score = $"{Fmt(Math.Max(c.Result.OurScore, c.Result.TheirScore))}–{Fmt(Math.Min(c.Result.OurScore, c.Result.TheirScore))}";
+        return $"{string.Format(when, ours)}: {outcome} {score}";
+    }
+
+    private static string Numbers(SavedCombatDto c)
+    {
+        var parts = new List<string>
+        {
+            string.Format(Texts.MeleeCompare.WoundsArg0Arg1, Fmt(c.Result.WoundsOnThem), Fmt(c.Result.WoundsOnUs)),
+        };
+        if (c.Result.Wiped) parts.Add(Texts.MeleeCompare.Wiped);
+        else if (c.Outcome == "win") parts.Add(string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(c.Result.BreakChance)));
+        if (c.Result.Holds is { } holds) parts.Add(holds);
+        return string.Join(" · ", parts);
+    }
+
+    private static string Fmt(double value) => Format.Factor(value);
+}

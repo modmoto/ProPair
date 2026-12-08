@@ -1,7 +1,6 @@
 @using ProPair.Domain.Melee
 @using ProPair.Web.Services
 @inject ListRulesStore RulesStore
-@inject RuleFlyoutState Flyout
 
 @* The army list of an opponent with the comparison: tick units and characters, choose my side, see the result. *@
 
@@ -60,7 +59,7 @@ else
 
 @if (_step is Step.Result)
 {
-    <MeleeSheet Mine="_mine" Theirs="_theirs" OnShow="Show" OnClose="() => _step = Step.Own" />
+    <MeleeSheet Ours="_mine!" Theirs="_theirs!" OnSave="OnSave" OnClose="() => _step = Step.Own" />
 }
 
 @code {
@@ -75,6 +74,8 @@ else
     /// <summary>Extra buttons left of "Compare".</summary>
     [Parameter] public RenderFragment? Actions { get; set; }
 
+    [Parameter] public EventCallback<SaveCombatRequest> OnSave { get; set; }
+
     /// <summary>The list of the opponent: gets what it needs to show the checkboxes.</summary>
     [Parameter] public RenderFragment<MeleeView>? ChildContent { get; set; }
 
@@ -85,9 +86,8 @@ else
     private readonly HashSet<int> _oppLines = [];
     private readonly HashSet<int> _ownLines = [];
     private PlayerDto? _own;
-    private IReadOnlyList<MeleeUnit> _mine = [];
-    private IReadOnlyList<MeleeUnit> _theirs = [];
-    private readonly Dictionary<MeleeUnit, (ListRulesDto Rules, string Card)> _cards = new(ReferenceEqualityComparer.Instance);
+    private MeleePicked? _mine;
+    private MeleePicked? _theirs;
 
     protected override void OnParametersSet()
     {
@@ -147,30 +147,10 @@ else
 
     private async Task ShowAsync()
     {
-        var theirs = await UnitsAsync(Player, _oppLines);
-        var mine = await UnitsAsync(_own!, _ownLines);
-        if (theirs.Count == 0 || mine.Count == 0) return;
+        var theirs = await MeleePicked.LoadAsync(RulesStore, Player, _oppLines);
+        var mine = await MeleePicked.LoadAsync(RulesStore, _own!, _ownLines);
+        if (theirs is null || mine is null) return;
         (_theirs, _mine) = (theirs, mine);
         _step = Step.Result;
-    }
-
-    private async Task<List<MeleeUnit>> UnitsAsync(PlayerDto player, IEnumerable<int> lines)
-    {
-        var rules = await RulesStore.GetAsync(player);
-        var units = new List<MeleeUnit>();
-        if (rules is null) return units;
-        foreach (var line in lines.Order())
-        {
-            if (MeleeInput.Find(rules, line) is not { } found) continue;
-            units.Add(found.Unit);
-            _cards[found.Unit] = (rules, found.Card);
-        }
-
-        return units;
-    }
-
-    private void Show(MeleeUnit unit)
-    {
-        if (_cards.TryGetValue(unit, out var card)) Flyout.Open(card.Rules, card.Card);
     }
 }

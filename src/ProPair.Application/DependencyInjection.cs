@@ -54,6 +54,8 @@ public static class DependencyInjection
         services.AddScoped<GetCellHistory>();
         services.AddScoped<SetPlayerNote>();
         services.AddScoped<SetListMark>();
+        services.AddScoped<SaveCombat>();
+        services.AddScoped<RemoveCombat>();
         services.AddScoped<GetPairing>();
         services.AddScoped<PlayPairingMove>();
         services.AddScoped<UndoPairingMove>();

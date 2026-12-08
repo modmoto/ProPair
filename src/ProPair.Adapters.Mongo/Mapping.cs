@@ -74,6 +74,7 @@ internal static class Mapping
         Members = p.Members.Select(m => new MemberDoc
             { UserId = m.UserId.Value, IsAdmin = m.IsAdmin, JoinedAt = m.JoinedAt }).ToList(),
         CreatedBy = p.CreatedBy?.Value, CreatedAt = p.CreatedAt,
+        Combats = p.Combats.Select(ToDoc).ToList(),
     };
 
     public static Preparation ToDomain(PreparationDoc d) => WithVersion(new Preparation(
@@ -87,8 +88,32 @@ internal static class Mapping
         d.ListMarks.ToDictionary(m => new ListLineKey(new PlayerId(m.PlayerId), m.LineIndex),
             m => new ListMark(m.LineIndex, m.LineText, Enum.Parse<MarkColor>(m.Color), m.Note, m.Author, m.UpdatedAt)),
         d.Members.Select(m => new Member(new UserId(m.UserId), m.IsAdmin, m.JoinedAt)),
-        d.CreatedBy is { } creator ? new UserId(creator) : null, d.CreatedAt),
+        d.CreatedBy is { } creator ? new UserId(creator) : null, d.CreatedAt, d.Combats.Select(ToDomain)),
         d.Version);
+
+    private static CombatDoc ToDoc(SavedCombat c) => new()
+    {
+        Id = c.Id, PlayerId = c.PlayerId.Value, OwnPlayerId = c.OwnPlayerId.Value, Case = c.Case.ToString(),
+        Ours = c.Ours.Select(ToDoc).ToList(), Theirs = c.Theirs.Select(ToDoc).ToList(),
+        OurScore = c.Summary.OurScore, TheirScore = c.Summary.TheirScore, WoundsOnUs = c.Summary.WoundsOnUs,
+        WoundsOnThem = c.Summary.WoundsOnThem, BreakChance = c.Summary.BreakChance, Holds = c.Summary.Holds,
+        Wiped = c.Summary.Wiped, Author = c.Author, UpdatedAt = c.UpdatedAt,
+    };
+
+    private static CombatUnitDoc ToDoc(CombatUnit u) => new()
+    {
+        Line = u.Line, LineText = u.LineText, Name = u.Name, Models = u.Models, Character = u.Character,
+        Width = u.Width, X = u.X, File = u.File, Crush = u.Crush,
+        Weapons = u.Weapons.Select(w => new WeaponPickDoc { Row = w.Row, Weapon = w.Weapon, Later = w.Later }).ToList(),
+    };
+
+    private static SavedCombat ToDomain(CombatDoc c) => new(c.Id, new PlayerId(c.PlayerId), new PlayerId(c.OwnPlayerId),
+        Enum.Parse<CombatCase>(c.Case), c.Ours.Select(ToDomain).ToList(), c.Theirs.Select(ToDomain).ToList(),
+        new CombatSummary(c.OurScore, c.TheirScore, c.WoundsOnUs, c.WoundsOnThem, c.BreakChance, c.Holds, c.Wiped),
+        c.Author, c.UpdatedAt);
+
+    private static CombatUnit ToDomain(CombatUnitDoc u) => new(u.Line, u.LineText, u.Name, u.Models, u.Character,
+        u.Width, u.X, u.File, u.Crush, u.Weapons.Select(w => new Domain.Melee.WeaponPick(w.Row, w.Weapon, w.Later)).ToList());
 
     public static UserDoc ToDoc(User u) => new()
     {

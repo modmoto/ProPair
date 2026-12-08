@@ -38,6 +38,13 @@ internal static class Theme
         _ => (Color.FromHex("#e46fc0"), Color.FromHex("#fbe1f3")),
     };
 
+    public static (Color Line, Color Background) Verdict(CombatVerdict verdict) => Mark(verdict switch
+    {
+        CombatVerdict.Good => MarkColor.Green,
+        CombatVerdict.Close => MarkColor.Yellow,
+        _ => MarkColor.Red,
+    });
+
     /// <summary>A4 page with a header of fixed height and the footer "tournament · team   page / pages".</summary>
     public static void Frame(this PageDescriptor page, Book book, Action<IContainer> header,
         float headerHeight = HeaderHeight)

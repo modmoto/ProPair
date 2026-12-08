@@ -180,7 +180,8 @@ else
                     </div>
                     <p class="subtle">@string.Format(Texts.Matrix.YourRatingArg0VsArg1, me.Name, opp.Name)</p>
                 }
-                <MeleeList Player="opp" OwnPlayers="_matrix.Own.Players" Me="_me">
+                <MeleeList Player="opp" OwnPlayers="_matrix.Own.Players" Me="_me"
+                           OnSave="@(HasAuthor ? EventCallback.Factory.Create<SaveCombatRequest>(this, r => SaveCombatAsync(opp.Id, r)) : default)">
                     <Actions>
                         @if (_matrix.IsSingle && _me is { } own)
                         {
@@ -189,6 +190,9 @@ else
                     </Actions>
                     <ChildContent Context="view">
                     <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
+                               Combats="CombatsFor(opp.Id)" OwnPlayers="_matrix.Own.Players"
+                               OnSaveCombat="@(HasAuthor ? EventCallback.Factory.Create<SaveCombatRequest>(this, r => SaveCombatAsync(opp.Id, r)) : default)"
+                               OnRemoveCombat="@(HasAuthor ? EventCallback.Factory.Create<Guid>(this, id => RemoveCombatAsync(opp.Id, id)) : default)"
                                HasAuthor="HasAuthor" Comparing="view.Comparing" Chosen="view.Chosen"
                                OnPick="i => view.OnPick(i)"
                                OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
@@ -389,6 +393,19 @@ else
         catch (HttpRequestException) { _error = Texts.Matrix.NoConnection; }
     }
 
+    private async Task SaveCombatAsync(Guid playerId, SaveCombatRequest combat)
+    {
+        var source = _source;
+        var request = combat with { Author = Author! };
+        await WriteAsync(() => source.SaveCombatAsync(playerId, request), refresh: true);
+    }
+
+    private async Task RemoveCombatAsync(Guid playerId, Guid id)
+    {
+        var source = _source;
+        await WriteAsync(() => source.RemoveCombatAsync(playerId, id), refresh: true);
+    }
+
     /// <param name="refresh">Loading again after a change: dropped if another change is waiting by then.</param>
     private async Task LoadAsync(bool refresh = false)
     {
@@ -432,7 +449,9 @@ else
 
     private NoteDto? CellNote(Guid own, Guid opp) => _cellNotes.GetValueOrDefault((own, opp));
     private NoteDto? PlayerNote(Guid id) => _playerNotes.GetValueOrDefault(id);
-    private bool HasPlayerNote(Guid id) => _playerNotes.ContainsKey(id) || _matrix!.ListMarks.Any(m => m.PlayerId == id);
+    private bool HasPlayerNote(Guid id) => _playerNotes.ContainsKey(id) || _matrix!.ListMarks.Any(m => m.PlayerId == id)
+        || CombatsFor(id).Count > 0;
+    private IReadOnlyList<SavedCombatDto> CombatsFor(Guid id) => (_matrix!.Combats ?? []).Where(c => c.PlayerId == id).ToList();
     private IReadOnlyList<ListMarkDto> MarksFor(Guid id) => _matrix!.ListMarks.Where(m => m.PlayerId == id).ToList();
 
     // every write keeps the source it was made for: queued changes never move to the next opponent

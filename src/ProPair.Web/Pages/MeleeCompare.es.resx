@@ -53,4 +53,16 @@
   <data name="MoreRanksArg0" xml:space="preserve">
     <value>Filas +{0}</value>
   </data>
+  <data name="Save" xml:space="preserve"><value>Guardar en la lista</value></data>
+  <data name="RemoveSaved" xml:space="preserve"><value>Quitar comparación guardada</value></data>
+  <data name="IfChargedByArg0" xml:space="preserve"><value>Si {0} la carga</value></data>
+  <data name="IfChargingArg0" xml:space="preserve"><value>Si carga a {0}</value></data>
+  <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>Ronda 2, cargada por {0}</value></data>
+  <data name="RoundTwoChargingArg0" xml:space="preserve"><value>Ronda 2 tras cargar a {0}</value></data>
+  <data name="ItLoses" xml:space="preserve"><value>pierde</value></data>
+  <data name="ItWins" xml:space="preserve"><value>gana</value></data>
+  <data name="ItDraws" xml:space="preserve"><value>empata</value></data>
+  <data name="WoundsArg0Arg1" xml:space="preserve"><value>heridas a ellos {0}, a nosotros {1}</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>huye {0}</value></data>
+  <data name="Wiped" xml:space="preserve"><value>aniquilada</value></data>
 </root>
