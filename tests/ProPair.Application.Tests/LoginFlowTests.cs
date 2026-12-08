@@ -36,7 +36,7 @@ public class LoginFlowTests
     {
         var tournament = await TournamentAsync();
         var user = await SignIn.ExecuteAsync("sub-1", "Simon");
-        var started = await new StartPreparation(_store, _store, _store, _clock)
+        var started = await new StartPreparation(_store, _store, _store, _store, _clock)
             .ExecuteAsync(tournament.Id, tournament.Participants[0].Id, user);
         var plain = new PreparationRef(tournament.Slug, started.Own.Slug, null, user);
 
@@ -101,6 +101,7 @@ public class LoginFlowTests
         Assert.Null(before.Opponents[0].Mine);
 
         await mine.ExecuteAsync(at, own.Roster[1].Id);
+        Assert.Equal(own.Roster[1].Name, user.NewRecruitName);
         // the stored link wins over what the device says
         var after = await GetPreparation.ExecuteAsync(at, me: own.Roster[0].Id);
         Assert.Equal(own.Roster[1].Id, after.Caller!.Player);
@@ -124,7 +125,7 @@ public class LoginFlowTests
         var member = await SignIn.ExecuteAsync("sub-2", "B");
         prep.Preparation.Join(member.Id, _clock.Now);
         var stranger = await SignIn.ExecuteAsync("sub-3", "C");
-        var leave = new LeaveTeam(_store, _store);
+        var leave = new LeaveTeam(_store, _store, _store);
 
         await Assert.ThrowsAsync<DomainException>(() => leave.ExecuteAsync(prep.Captain, prep.Preparation.Id));
         await Assert.ThrowsAsync<NotFoundException>(() => leave.ExecuteAsync(stranger, prep.Preparation.Id));

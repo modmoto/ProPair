@@ -123,11 +123,29 @@ namespace ProPair.Web.Texts {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to That's us.
+        ///   Looks up a localized string similar to Create pairing matrix.
         /// </summary>
-        internal static string ThatSUs {
+        internal static string CreatePairingMatrix {
             get {
-                return ResourceManager.GetString("ThatSUs", resourceCulture);
+                return ResourceManager.GetString("CreatePairingMatrix", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Join.
+        /// </summary>
+        internal static string Join {
+            get {
+                return ResourceManager.GetString("Join", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not you? Show all teams.
+        /// </summary>
+        internal static string NotYouShowAllTeams {
+            get {
+                return ResourceManager.GetString("NotYouShowAllTeams", resourceCulture);
             }
         }
         
@@ -253,12 +271,6 @@ namespace ProPair.Web.Texts {
         internal static string AskYourTeamForTheLink {
             get {
                 return ResourceManager.GetString("AskYourTeamForTheLink", resourceCulture);
-            }
-        }
-        
-        internal static string ThatSMe {
-            get {
-                return ResourceManager.GetString("ThatSMe", resourceCulture);
             }
         }
         

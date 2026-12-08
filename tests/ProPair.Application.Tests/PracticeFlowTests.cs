@@ -21,7 +21,7 @@ public class PracticeFlowTests
         var tournament = (await new ImportTournament(new FakeTournamentSource(), _store, new FixedClock()).ExecuteAsync("demo-trio-2026"))!;
         var own = tournament.Participants[0];
         var opp = tournament.Participants[1];
-        var started = await new StartPreparation(_store, _store, _store, new FixedClock()).ExecuteAsync(tournament.Id, own.Id, user);
+        var started = await new StartPreparation(_store, _store, _store, _store, new FixedClock()).ExecuteAsync(tournament.Id, own.Id, user);
         var at = new PreparationRef(tournament.Slug, started.Own.Slug, null, user);
         var getMatrix = new GetMatrix(_store, _store, _store, new FixedClock());
         var rate = new SetRating(getMatrix, _store, new FixedClock());

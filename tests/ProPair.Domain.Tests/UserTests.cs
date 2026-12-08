@@ -76,4 +76,17 @@ public class UserTests
         Assert.Equal("Dana", user.PlayerIn(Prep, team)!.Name);
         Assert.Throws<DomainException>(() => user.PlayAs(new string('x', User.MaxNameLength + 1)));
     }
+
+    [Fact]
+    public void Picking_a_player_remembers_the_name_and_disowning_forgets_only_that_one()
+    {
+        var user = User.Register("s", "Dana");
+
+        user.PickedAs("Zwase");
+        user.PickedAs(new string('x', User.MaxNameLength + 1));
+        user.Disown("Scrub");
+        Assert.Equal("Zwase", user.NewRecruitName);
+        user.Disown("zwase");
+        Assert.Null(user.NewRecruitName);
+    }
 }

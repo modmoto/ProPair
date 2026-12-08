@@ -67,13 +67,24 @@ public sealed class User : AggregateRoot<UserId>
         NewRecruitName = clean.Length > 0 ? clean : null;
     }
 
+    public void PickedAs(string playerName)
+    {
+        if (playerName.Trim().Length <= MaxNameLength) PlayAs(playerName);
+    }
+
+    public void Disown(string playerName)
+    {
+        if (NewRecruitName is not null && Same(NewRecruitName, playerName)) NewRecruitName = null;
+    }
+
     public void Pin(TournamentId? tournament) => PinnedTournamentId = tournament;
 
-    public void LinkPlayer(PreparationId preparation, Participant own, PlayerId player)
+    public Player LinkPlayer(PreparationId preparation, Participant own, PlayerId player)
     {
         var linked = own.Roster.FirstOrDefault(p => p.Id == player && !p.IsDummy)
                      ?? throw new DomainException("This player is not in your team.");
         _playerLinks[preparation] = linked.Name;
+        return linked;
     }
 
     /// <summary>"I don't play": nobody's row is mine, whatever the names say.</summary>

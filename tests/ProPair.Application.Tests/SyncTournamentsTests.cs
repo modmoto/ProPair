@@ -55,6 +55,10 @@ public class SyncTournamentsTests
         Assert.Equal(own.Roster[0].Id, tournament.SoloPlayer(own));
         Assert.DoesNotContain(status.ToDos, d => d.Kind == ToDoKind.PickPlayer);
         Assert.Equal(own.Id, preparation.Preparation.OwnParticipantId);
+        Assert.Equal(own.Roster[0].Name, preparation.Captain.NewRecruitName);
+        await new DeletePreparation(_store, _store, _store, _store, _store, _store, new FixedClock())
+            .ExecuteAsync(preparation.Edit);
+        Assert.Null(preparation.Captain.NewRecruitName);
     }
 
     [Fact]

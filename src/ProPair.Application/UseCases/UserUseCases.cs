@@ -64,7 +64,11 @@ public sealed class SetMyPlayer(
         var user = at.Caller ?? throw new ForbiddenException("Sign in first.");
         var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         if (nonPlaying) user.LinkNonPlaying(preparation.Id);
-        else if (player is { } id) user.LinkPlayer(preparation.Id, tournament.GetParticipant(preparation.OwnParticipantId), id);
+        else if (player is { } id)
+        {
+            var picked = user.LinkPlayer(preparation.Id, tournament.GetParticipant(preparation.OwnParticipantId), id);
+            if (!tournament.IsShowcase) user.PickedAs(picked.Name);
+        }
         else user.UnlinkPlayer(preparation.Id);
         await users.SaveAsync(user, ct);
     }
@@ -79,8 +83,18 @@ public sealed class SetNewRecruitName(IUserRepository users)
     }
 }
 
+internal static class SoloName
+{
+    public static void Disown(User user, Tournament? tournament, Preparation preparation)
+    {
+        var own = tournament?.Participants.FirstOrDefault(p => p.Id == preparation.OwnParticipantId);
+        if (own is not null && tournament!.SoloPlayer(own) is not null) user.Disown(own.Roster[0].Name);
+    }
+}
+
 /// <summary>Takes a team out of the user's profile.</summary>
-public sealed class LeaveTeam(IPreparationRepository preparations, IUserRepository users)
+public sealed class LeaveTeam(
+    IPreparationRepository preparations, ITournamentRepository tournaments, IUserRepository users)
 {
     private const int MaxAttempts = 5;
 
@@ -100,6 +114,8 @@ public sealed class LeaveTeam(IPreparationRepository preparations, IUserReposito
             catch (ConcurrencyException) when (attempt < MaxAttempts) { }
         }
         user.UnlinkPlayer(id);
+        var left = (await preparations.GetAsync(id, ct))!;
+        SoloName.Disown(user, await tournaments.GetAsync(left.TournamentId, ct), left);
         await users.SaveAsync(user, ct);
     }
 }

@@ -13,7 +13,7 @@
   <data name="Vs" xml:space="preserve"><value>contre</value></data>
   <data name="ShowAllArg0" xml:space="preserve"><value>Tout afficher ({0})</value></data>
   <data name="MyTeams" xml:space="preserve"><value>Mes équipes</value></data>
-  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Aucune équipe. Cherche un tournoi et appuie sur « C'est nous ».</value></data>
+  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Aucune équipe. Cherche un tournoi et appuie sur « Créer la matrice ».</value></data>
   <data name="PlayerNotPickedYet" xml:space="preserve"><value>joueur pas encore choisi</value></data>
   <data name="YouAreArg0" xml:space="preserve"><value>tu es {0}</value></data>
   <data name="PinArg0" xml:space="preserve"><value>Épingler {0}</value></data>

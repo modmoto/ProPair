@@ -13,7 +13,7 @@
   <data name="Vs" xml:space="preserve"><value>vs</value></data>
   <data name="ShowAllArg0" xml:space="preserve"><value>Pokaż wszystkie ({0})</value></data>
   <data name="MyTeams" xml:space="preserve"><value>Moje drużyny</value></data>
-  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Brak drużyn. Wyszukaj turniej i naciśnij „To my”.</value></data>
+  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Brak drużyn. Wyszukaj turniej i naciśnij „Utwórz macierz”.</value></data>
   <data name="PlayerNotPickedYet" xml:space="preserve"><value>gracz jeszcze nie wybrany</value></data>
   <data name="YouAreArg0" xml:space="preserve"><value>jesteś {0}</value></data>
   <data name="PinArg0" xml:space="preserve"><value>Przypnij {0}</value></data>

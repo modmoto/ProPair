@@ -15,7 +15,7 @@ public class TeamChoiceFlowTests
     private readonly InMemoryStore _store = new();
     private readonly FixedClock _clock = new();
 
-    private StartPreparation Start => new(_store, _store, _store, _clock);
+    private StartPreparation Start => new(_store, _store, _store, _store, _clock);
     private DeletePreparation Delete => new(_store, _store, _store, _store, _store, _store, _clock);
     private GetPreparation Overview => new(_store, _store, _store, _clock);
     private GetMatrix Matrices => new(_store, _store, _store, _clock);
@@ -130,7 +130,7 @@ public class TeamChoiceFlowTests
         var tournament = await TournamentAsync();
         var own = tournament.Participants[0];
         var user = await UserAsync("Simon");
-        var start = new StartPreparation(_store, _store, new SlowPreparations(_store), _clock);
+        var start = new StartPreparation(_store, _store, new SlowPreparations(_store), _store, _clock);
 
         var calls = Enumerable.Range(0, 4)
             .Select(_ => Task.Run(() => start.ExecuteAsync(tournament.Id, own.Id, user)))

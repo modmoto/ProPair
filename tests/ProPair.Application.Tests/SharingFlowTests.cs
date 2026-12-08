@@ -78,7 +78,7 @@ public class SharingFlowTests
         var (prep, jonas) = await SetUpAsync();
         var mine = prep.Edit with { Key = null };
         var tournament = (await _store.GetAsync(prep.Preparation.TournamentId))!;
-        var start = new StartPreparation(_store, _store, _store, _clock);
+        var start = new StartPreparation(_store, _store, _store, _store, _clock);
         var theirs = await start.ExecuteAsync(tournament.Id, tournament.Participants[team].Id, jonas);
 
         var refused = await Assert.ThrowsAsync<ConflictException>(() => SetMember.ExecuteAsync(mine, jonas.Id, false));
@@ -103,7 +103,7 @@ public class SharingFlowTests
     {
         var (prep, jonas) = await SetUpAsync();
         var tournament = (await _store.GetAsync(prep.Preparation.TournamentId))!;
-        await new StartPreparation(_store, _store, _store, _clock)
+        await new StartPreparation(_store, _store, _store, _store, _clock)
             .ExecuteAsync(tournament.Id, tournament.Participants[1].Id, jonas);
         prep.Preparation.Join(jonas.Id, _clock.Now); // as data from before the rule may look
 

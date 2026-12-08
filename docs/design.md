@@ -407,6 +407,7 @@ Tactical DDD after Evans/Vernon:
 | 120 | Singles: opponent page | Arrows beside the rating and swiping lead to the previous/next opponent with a list, in the order of the overview as it was when the visit began. The own list opens with **List** next to Compare. |
 | 121 | MMR | New Recruit's **tournament** MMR, shown as "(1699 MMR)" behind the opponent's name above their list, nowhere else. Tournaments and reports do not carry it, so the sync process copies the whole public ranking once a night. Matched by name; unknown names and names used by several accounts show nothing. |
 | 122 | Sharing says it edits | Single preparations can be shared like team ones. The share sheet states that everyone invited can edit and calls the link **Edit link**; sheet and invite page leave out "team" for singles. |
+| 123 | Found by the New Recruit name | Picking a player ("Who are you?", or creating a singles preparation) stores that name in the profile; "I don't play" and the demos do not. Team tournament without a team of one's own: the team with the name is on top and highlighted, only it offers **Create pairing matrix** (replaces "That's us"/"That's me"), or **Join** if somebody already prepares it (then the usual "ask for the link / Start my own"); **Not you? Show all teams** brings the others back. Nothing is created without a tap. Singles: the preparation is created and opened right away; deleting or leaving it ("Wrong player?") forgets the name, so it does not come back. Only a full match counts. |
 
 ## Open points
 

@@ -5,6 +5,21 @@ namespace ProPair.Domain.Tests;
 public class OwnTeamsTests
 {
     [Fact]
+    public void Only_the_team_with_my_name_offers_a_matrix_unless_all_are_asked_for()
+    {
+        string[][] teams = [["Scrub", "Zwase"], ["Dana"]];
+        var withMe = OwnTeams.WithPlayer(" zwase ", teams, t => t);
+
+        Assert.Same(teams[0], Assert.Single(withMe));
+        Assert.True(OwnTeams.CanCreate(teams[0], withMe, isSingle: false, showAll: false));
+        Assert.False(OwnTeams.CanCreate(teams[1], withMe, isSingle: false, showAll: false));
+        Assert.True(OwnTeams.CanCreate(teams[1], withMe, isSingle: false, showAll: true));
+        Assert.Empty(OwnTeams.WithPlayer(null, teams, t => t));
+        Assert.Null(OwnTeams.OpensItself(withMe, isSingle: false));
+        Assert.Same(teams[0], OwnTeams.OpensItself(withMe, isSingle: true));
+    }
+
+    [Fact]
     public void Without_a_team_one_can_be_picked() =>
         Assert.Equal(new TeamChoice(null, true), OwnTeams.Of([]));
 

@@ -7,8 +7,8 @@
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using ProPair.Domain.Tournaments
 
-@* One tournament: "That's us" starts one's own copy of a team's preparation. Who has a team here gets it straight away.
-   In the demo tournament it opens the team's shared preparation, for everybody. *@
+@* One tournament: "Create pairing matrix" starts one's own copy of a team's preparation. Who has a team here gets it
+   straight away, and so does a player of a singles tournament found by their New Recruit name. In the demo tournament it opens the team's shared preparation, for everybody. *@
 
 <PageTitle>ProPair – @(_tournament?.Name ?? Texts.TournamentTeams.Tournament)</PageTitle>
 
@@ -34,11 +34,15 @@ else
     <input class="search" type="search" placeholder="@search" aria-label="@search"
            @bind="_query" @bind:event="oninput" />
     var hits = Hits();
+    if (_canPick && !_showAll && !_tournament.IsSingle && _withMe.Count > 0)
+    {
+        <button class="textbutton" @onclick="() => _showAll = true">@Texts.TournamentTeams.NotYouShowAllTeams</button>
+    }
     <div class="cards">
         @foreach (var (p, hit) in hits)
         {
             var mine = _mine.GetValueOrDefault(p.Slug);
-            <div class="card team" @key="p.Id">
+            <div class="card team @(_canPick && _withMe.Contains(p) ? "has-me" : "")" @key="p.Id">
                 <div class="teaminfo">
                     <strong>@p.Name</strong>
                     @if (p.Players.Count == 0)
@@ -61,9 +65,9 @@ else
                 {
                     <a class="btn primary" href="@Routes.Preparation(mine)">@Texts.TournamentTeams.Open</a>
                 }
-                @if (_canPick && _claims?.Team != p.Id)
+                @if (_canPick && _claims?.Team != p.Id && OwnTeams.CanCreate(p, _withMe, _tournament.IsSingle, _showAll))
                 {
-                    <button class="btn thats-us" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => PickAsync(p)">@(_tournament.IsSingle ? Texts.TournamentTeams.ThatSMe : Texts.TournamentTeams.ThatSUs)</button>
+                    <button class="btn create" disabled="@(_busy || p.Players.Count == 0)" @onclick="() => PickAsync(p)">@(_taken.Contains(p.Id) ? Texts.TournamentTeams.Join : Texts.TournamentTeams.CreatePairingMatrix)</button>
                 }
                 @if (_claims is { } c && c.Team == p.Id)
                 {
@@ -104,6 +108,10 @@ else
     private TournamentDto? _tournament;
     private Dictionary<string, PrepAddress> _mine = [];   // teams we can open, by team slug
     private bool _canPick;
+    private string? _name;                              // the New Recruit name of the profile
+    private IReadOnlyList<ParticipantDto> _withMe = []; // teams with that player
+    private HashSet<Guid> _taken = [];                  // of those, the ones somebody already prepares
+    private bool _showAll;
     private bool _signedIn;
     private (Guid Team, string Message)? _refused;
     private (Guid Team, IReadOnlyList<TeamClaimDto> Others)? _claims;   // others already prepare the picked team
@@ -113,7 +121,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_tournament?.Slug != Tour) (_tournament, _refused, _claims, _error) = (null, null, null, null);
+        if (_tournament?.Slug != Tour) (_tournament, _refused, _claims, _error, _showAll) = (null, null, null, null, false);
         await LoadAsync();
     }
 
@@ -124,7 +132,7 @@ else
             var tournament = await Api.GetTournamentAsync(Tour);
             if (tournament.IsShowcase) // the demo: every team is there for everybody, none counts as one's own
             {
-                (_mine, _canPick, _tournament) = ([], true, tournament);
+                (_mine, _canPick, _withMe, _taken, _tournament) = ([], true, [], [], tournament);
                 return;
             }
             var (mine, memberOf) = await TeamsToOpenAsync(tournament);
@@ -136,7 +144,20 @@ else
                 return;
             }
             (_mine, _canPick, _tournament) = (mine, choice.CanPickTeam, tournament);
+            _withMe = choice.CanPickTeam
+                ? OwnTeams.WithPlayer(_name, tournament.Participants, p => p.Players.Select(x => x.Name))
+                : [];
+            if (mine.Count == 0 && OwnTeams.OpensItself(_withMe, tournament.IsSingle) is { } me)
+            {
+                await StartAsync(me, replace: true);
+                return;
+            }
             if (tournament.Slug != Tour) Nav.NavigateTo(Routes.Tournament(tournament.Slug), replace: true); // renamed
+            var taken = new HashSet<Guid>();
+            if (!tournament.IsSingle)
+                foreach (var candidate in _withMe)
+                    if ((await Api.GetTeamClaimsAsync(tournament.Id, candidate.Id)).Count > 0) taken.Add(candidate.Id);
+            _taken = taken;
         }
         catch (ApiException e) { _error = e.Message; }
         catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnectionTheTournamentNeedsTheNetwork; }
@@ -152,11 +173,14 @@ else
             .Where(k => k.Tournament == tournament.Slug && tournament.Participants.Any(p => p.Slug == k.Team))
             .ToDictionary(k => k.Team, k => new PrepAddress(k.Tournament, k.Team, k.Key));
         var memberOf = new List<string>();
+        _name = null;
         _signedIn = await Session.UserAsync() is not null;
         if (!_signedIn) return (teams, memberOf);
         try
         {
-            foreach (var t in (await Api.GetMeAsync()).Teams.Where(t => t.TournamentSlug == tournament.Slug))
+            var profile = await Api.GetMeAsync();
+            _name = profile.NewRecruitName;
+            foreach (var t in profile.Teams.Where(t => t.TournamentSlug == tournament.Slug))
             {
                 teams[t.TeamSlug] = new PrepAddress(t.TournamentSlug, t.TeamSlug, null);
                 memberOf.Add(t.TeamSlug);
@@ -166,12 +190,13 @@ else
         return (teams, memberOf);
     }
 
-    /// <summary>Our own teams first, then the tournament order.</summary>
+    /// <summary>Our own teams first, then those we play for, then the tournament order.</summary>
     private List<(ParticipantDto Team, TeamSearchHit Hit)> Hits() =>
         _tournament!.Participants
             .Select(p => (p, hit: TeamSearch.Match(_query, p.Name, p.Players.Select(x => x.Name))))
             .Where(x => x.hit is not null)
             .OrderByDescending(x => _mine.ContainsKey(x.p.Slug))
+            .ThenByDescending(x => _withMe.Contains(x.p))
             .Select(x => (x.p, x.hit!))
             .ToList();
 
@@ -227,7 +252,7 @@ else
             : string.Format(Texts.TournamentTeams.ActiveArg0DAgo, (int)passed.TotalDays);
     }
 
-    private async Task StartAsync(ParticipantDto team)
+    private async Task StartAsync(ParticipantDto team, bool replace = false)
     {
         _busy = true;
         _error = null;
@@ -238,7 +263,7 @@ else
             var at = new PrepAddress(created.TournamentSlug, created.TeamSlug, null);
             await Known.ForgetTeamAsync(at.Tournament, at.Team); // a guest link to another copy of this team
             Switch.Claimed(at);
-            Nav.NavigateTo(Routes.Preparation(at));
+            Nav.NavigateTo(Routes.Preparation(at), replace: replace);
         }
         catch (ApiException e) { _refused = (team.Id, e.Message); }
         catch (HttpRequestException) { _error = Texts.TournamentTeams.NoConnection; }

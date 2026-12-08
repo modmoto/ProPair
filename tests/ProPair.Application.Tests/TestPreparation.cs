@@ -13,7 +13,7 @@ internal sealed record TestPreparation(Preparation Preparation, PreparationRef E
     {
         var clock = new FixedClock();
         var captain = await new SignInUser(store).ExecuteAsync($"captain-{Guid.NewGuid()}", "Captain");
-        var started = await new StartPreparation(store, store, store, clock).ExecuteAsync(tournament.Id, own, captain);
+        var started = await new StartPreparation(store, store, store, store, clock).ExecuteAsync(tournament.Id, own, captain);
         var link = started.Preparation.CreateInvite(new Actor(captain.Id, AccessLevel.Admin), clock.Now);
         await store.SaveAsync(started.Preparation);
         var guest = new PreparationRef(tournament.Slug, started.Own.Slug, link.Token.Value);

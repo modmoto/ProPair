@@ -17,7 +17,7 @@ public class InviteFlowTests
     private GetInvite Invite => new(_store, _store, _store, _store, _clock);
     private AcceptInvite Accept => new(_store, _store, _store, _store,
         new DeletePreparation(_store, _store, _store, _store, _store, _store, _clock), _clock);
-    private StartPreparation Start => new(_store, _store, _store, _clock);
+    private StartPreparation Start => new(_store, _store, _store, _store, _clock);
     private GetPreparation Overview => new(_store, _store, _store, _clock);
     private GetMatrix Matrices => new(_store, _store, _store, _clock);
 

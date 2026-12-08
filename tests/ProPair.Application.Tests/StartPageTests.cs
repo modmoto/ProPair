@@ -24,7 +24,7 @@ public class StartPageTests
     }
 
     private async Task JoinAsync(User user, Tournament tournament) =>
-        await new StartPreparation(_store, _store, _store, _clock)
+        await new StartPreparation(_store, _store, _store, _store, _clock)
             .ExecuteAsync(tournament.Id, tournament.Participants[0].Id, user);
 
     private async Task<User> UserAsync() => await new SignInUser(_store).ExecuteAsync("sub", "Us 0");

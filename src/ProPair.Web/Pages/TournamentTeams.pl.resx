@@ -11,7 +11,9 @@
   <data name="NoPlayersListsKnownYet" xml:space="preserve"><value>Na razie brak znanych graczy i list</value></data>
   <data name="Player" xml:space="preserve"><value>Gracz:</value></data>
   <data name="Open" xml:space="preserve"><value>Otwórz</value></data>
-  <data name="ThatSUs" xml:space="preserve"><value>To my</value></data>
+  <data name="CreatePairingMatrix" xml:space="preserve"><value>Utwórz macierz</value></data>
+  <data name="Join" xml:space="preserve"><value>Dołącz</value></data>
+  <data name="NotYouShowAllTeams" xml:space="preserve"><value>To nie ty? Pokaż wszystkie drużyny</value></data>
   <data name="NoTeamOrPlayerFound" xml:space="preserve"><value>Nie znaleziono drużyny ani gracza.</value></data>
   <data name="NoConnectionTheTournamentNeedsTheNetwork" xml:space="preserve"><value>Brak połączenia – turniej wymaga sieci.</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
@@ -26,7 +28,6 @@
   <data name="StartMyOwn" xml:space="preserve"><value>Zacznij własne</value></data>
   <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
   <data name="StartingATeamNeedsAnAccount" xml:space="preserve"><value>Do założenia drużyny potrzebne jest konto.</value></data>
-  <data name="ThatSMe" xml:space="preserve"><value>To ja</value></data>
   <data name="SearchPlayer" xml:space="preserve"><value>Szukaj gracza</value></data>
   <data name="NoPlayerFound" xml:space="preserve"><value>Nie znaleziono gracza.</value></data>
   <data name="NoListKnownYet" xml:space="preserve"><value>Lista jeszcze nieznana</value></data>

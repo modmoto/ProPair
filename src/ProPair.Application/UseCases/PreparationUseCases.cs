@@ -21,11 +21,12 @@ public sealed record PreparationRef(string Tournament, string Team, string? Key,
 public sealed record StartedPreparation(Preparation Preparation, Tournament Tournament, Participant Own);
 
 /// <summary>
-/// "That's us": starts one's own copy of a team's preparation and makes the caller its admin. Anybody signed in may,
+/// "Create pairing matrix": starts one's own copy of a team's preparation and makes the caller its admin. Anybody signed in may,
 /// however many copies the team has – nobody is locked out. One prepares one team per tournament.
 /// </summary>
 public sealed class StartPreparation(
-    ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations, IClock clock)
+    ITournamentRepository tournaments, ITeamRepository teams, IPreparationRepository preparations,
+    IUserRepository users, IClock clock)
 {
     public const string DemoTaken = "The demo team belongs to everybody.";
     public const string AlreadyInATeam = "You already have a team in this tournament – leave it first.";
@@ -56,6 +57,12 @@ public sealed class StartPreparation(
 
         var preparation = Preparation.Start(team, tournament, ownParticipantId, clock.Now, caller.Id);
         await preparations.SaveAsync(preparation, ct);
+        if (tournament.SoloPlayer(participant) is not null)
+        {
+            caller.PickedAs(participant.Roster[0].Name);
+            await users.SaveAsync(caller, ct);
+        }
+
         return new StartedPreparation(preparation, tournament, participant);
     }
 }
@@ -66,7 +73,7 @@ public sealed class StartPreparation(
 public sealed record TeamClaim(string? Name, DateTimeOffset LastActiveAt);
 
 /// <summary>
-/// What "That's us" says before it makes another copy, so that team mates find each other. Copies without a single
+/// What the tournament page says before it makes another copy, so that team mates find each other. Copies without a single
 /// rating are only mentioned for a day. Names and times only: no progress, nothing an opponent could use.
 /// </summary>
 public sealed class ListTeamClaims(
@@ -200,6 +207,7 @@ public sealed class DeletePreparation(
             var (preparation, access, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
             if (tournament.IsShowcase) throw new ForbiddenException("The demo stays.");
             if (access != AccessLevel.Admin) throw ForbiddenException.AdminsOnly();
+            if (at.Caller is not null) SoloName.Disown(at.Caller, tournament, preparation);
             try
             {
                 await RemoveAsync(preparation, at.Caller, ct);

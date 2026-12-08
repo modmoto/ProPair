@@ -13,7 +13,7 @@
   <data name="Vs" xml:space="preserve"><value>gegen</value></data>
   <data name="ShowAllArg0" xml:space="preserve"><value>Alle {0} anzeigen</value></data>
   <data name="MyTeams" xml:space="preserve"><value>Meine Teams</value></data>
-  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Keine Teams. Suche ein Turnier und tippe auf „Das sind wir“.</value></data>
+  <data name="NoTeamsSearchATournamentAndPressThat" xml:space="preserve"><value>Keine Teams. Suche ein Turnier und tippe auf „Pairing-Matrix erstellen“.</value></data>
   <data name="PlayerNotPickedYet" xml:space="preserve"><value>Spieler noch nicht gewählt</value></data>
   <data name="YouAreArg0" xml:space="preserve"><value>du bist {0}</value></data>
   <data name="PinArg0" xml:space="preserve"><value>{0} anheften</value></data>

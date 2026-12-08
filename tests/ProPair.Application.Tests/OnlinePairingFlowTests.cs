@@ -122,7 +122,7 @@ public class OnlinePairingFlowTests
     {
         var (tournament, _, _) = await SetUpAsync();
         var user = await new SignInUser(_store).ExecuteAsync("sub-1", "Simon");
-        var started = await new StartPreparation(_store, _store, _store, _clock)
+        var started = await new StartPreparation(_store, _store, _store, _store, _clock)
             .ExecuteAsync(tournament.Id, tournament.Participants[2].Id, user);
         var at = new PreparationRef(tournament.Slug, started.Own.Slug, null, user);
         var host = await Host.CreateAsync(at, tournament.Participants[1].Slug);
@@ -271,7 +271,7 @@ public class OnlinePairingFlowTests
     {
         var (tournament, prep, opp) = await SetUpAsync();
         var user = await new SignInUser(_store).ExecuteAsync("sub-2", "Franz");
-        var theirs = await new StartPreparation(_store, _store, _store, _clock)
+        var theirs = await new StartPreparation(_store, _store, _store, _store, _clock)
             .ExecuteAsync(tournament.Id, tournament.Participants[1].Id, user);
         var code = (await Host.CreateAsync(prep.Edit, opp)).Pairing.InviteCode.Value;
         var joined = await Guest.JoinAsync(code, null, null, null);
