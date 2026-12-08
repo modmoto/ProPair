@@ -27,6 +27,7 @@ else if (_step is Step.PickOwn)
 else
 {
     <div class="comparetoggle">
+        @Actions
         <button class="compare-btn @(_step is Step.Opponent ? "on" : "")" aria-pressed="@(_step is Step.Opponent)" @onclick="Toggle">
             @(_step is Step.Opponent ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
         </button>
@@ -70,6 +71,9 @@ else
 
     /// <summary>The player who rates; the own side starts with their list.</summary>
     [Parameter] public PlayerDto? Me { get; set; }
+
+    /// <summary>Extra buttons left of "Compare".</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     /// <summary>The list of the opponent: gets what it needs to show the checkboxes.</summary>
     [Parameter] public RenderFragment<MeleeView>? ChildContent { get; set; }

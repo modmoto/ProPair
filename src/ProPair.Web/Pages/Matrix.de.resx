@@ -23,4 +23,5 @@
   <data name="NoConnection" xml:space="preserve"><value>Keine Verbindung.</value></data>
   <data name="NoConnectionTheMatrixNeedsTheNetwork" xml:space="preserve"><value>Keine Verbindung – die Matrix braucht das Netz.</value></data>
   <data name="YourList" xml:space="preserve"><value>Deine Liste</value></data>
+  <data name="List" xml:space="preserve"><value>Liste</value></data>
 </root>

@@ -226,5 +226,11 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("YourList", resourceCulture);
             }
         }
+        
+        internal static string List {
+            get {
+                return ResourceManager.GetString("List", resourceCulture);
+            }
+        }
     }
 }

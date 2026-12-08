@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject KnownPreparations Known
 @inject ListRulesStore RulesStore
+@inject Overviews Overviews
 
 <PageTitle>@(_matrix is null ? "ProPair" : $"ProPair – {_matrix.Own.Name} {Texts.Matrix.Vs} {_matrix.Opponent.Name}")</PageTitle>
 
@@ -52,14 +53,7 @@ else
         <p class="list-changed-hint muted"><i class="list-changed">i</i> @Texts.Matrix.NewListFromNewRecruitRatingsAndNotes</p>
     }
 
-    if (_matrix.IsSingle)
-    {
-        @foreach (var own in _matrix.Own.Players)
-        {
-            <button class="btn" aria-pressed="@(_shown == own ? "true" : "false")" @onclick="() => ShowOwn(own)">@Texts.Matrix.YourList</button>
-        }
-    }
-    else
+    if (!_matrix.IsSingle)
     {
     <div class="matrix-wrap settle" @key="_matrix.Opponent.Id">
         <table class="matrix" style="--cols:@_matrix.Opponent.Players.Count">
@@ -161,6 +155,11 @@ else
                 @if (_me is not null)
                 {
                     var me = _me;
+                    <div class="@(_matrix.IsSingle ? "rate-row" : null)">
+                    @if (_matrix.IsSingle)
+                    {
+                        <button class="btn step" aria-label="@Texts.Matrix.PreviousList" disabled="@(_order.Count < 2)" @onclick="() => MoveList(-1)">‹</button>
+                    }
                     <div class="sheet-levels">
                         @foreach (var l in _matrix.Scale)
                         {
@@ -170,12 +169,24 @@ else
                         <button class="lvl clear" disabled="@(!HasAuthor || mine is null)" title="@Texts.Matrix.ClearRating"
                                 aria-label="@Texts.Matrix.ClearRating" @onclick="() => SetAsync(me.Id, opp.Id, null)"><TrashIcon /></button>
                     </div>
+                    @if (_matrix.IsSingle)
+                    {
+                        <button class="btn step" aria-label="@Texts.Matrix.NextList" disabled="@(_order.Count < 2)" @onclick="() => MoveList(1)">›</button>
+                    }
+                    </div>
                     <p class="subtle">@string.Format(Texts.Matrix.YourRatingArg0VsArg1, me.Name, opp.Name)</p>
                 }
                 <MeleeList Player="opp" OwnPlayers="_matrix.Own.Players" Me="_me">
+                    <Actions>
+                        @if (_matrix.IsSingle && _me is { } own)
+                        {
+                            <button class="compare-btn" title="@Texts.Matrix.YourList" @onclick="() => ShowOwn(own)">@Texts.Matrix.List</button>
+                        }
+                    </Actions>
+                    <ChildContent Context="view">
                     <ListPanel Player="opp" Marks="MarksFor(opp.Id)" Note="PlayerNote(opp.Id)"
-                               HasAuthor="HasAuthor" Comparing="context.Comparing" Chosen="context.Chosen"
-                               OnPick="i => context.OnPick(i)"
+                               HasAuthor="HasAuthor" Comparing="view.Comparing" Chosen="view.Chosen"
+                               OnPick="i => view.OnPick(i)"
                                OnSaveNote="text => SavePlayerNoteAsync(opp.Id, text)"
                                OnMark="m => SaveListMarkAsync(opp.Id, m)">
                         <Footer>
@@ -186,6 +197,7 @@ else
                             }
                         </Footer>
                     </ListPanel>
+                    </ChildContent>
                 </MeleeList>
             </div>
         </section>
@@ -244,6 +256,8 @@ else
     private PlayerDto? _shown;               // a teammate's list, opened from the row header
     private int _listIndex;                  // opponent list shown in the carousel
     private double? _touchX;
+    private List<string> _order = [];       // singles: opponents to step through
+    private PrepAddress? _orderOf;
     private (Guid Own, Guid Opp)? _sheet;    // flyout of a tapped cell: rating, note, history
     private int _saved;                      // saved rating changes, refreshes an open history
     private readonly SemaphoreSlim _writeQueue = new(1, 1); // keep edits in order, one request at a time
@@ -280,6 +294,15 @@ else
         if (!_matrix.IsShowcase) // the demo is not linked anywhere, also not under "Recently opened"
             await Known.TrackAsync(current, _matrix.IsGuest, _matrix.TournamentName, _matrix.Own.Name, _matrix.PreparationId);
         if (current != at) Nav.NavigateTo(Routes.Matrix(current, Opp), replace: true); // renamed tournament
+        else if (_matrix.IsSingle && (_orderOf != at || !_order.Contains(Opp))) await LoadOrderAsync(at);
+    }
+
+    private async Task LoadOrderAsync(PrepAddress at)
+    {
+        var entries = await Overviews.CachedAsync(at);
+        if (entries?.Any(o => o.Slug == Opp) != true) entries = await Overviews.OpponentsAsync(at, _me?.Id);
+        _order = entries?.Where(o => o.Team.Total > 0).Select(o => o.Slug).ToList() ?? [];
+        _orderOf = at;
     }
 
     private void Reset()
@@ -313,8 +336,16 @@ else
         _listIndex = Math.Max(_matrix!.Opponent.Players.ToList().IndexOf(player), 0);
     }
 
+    /// <summary>Singles: the next opponent, in the order of the overview as it was when the visit began.</summary>
     private void MoveList(int delta)
     {
+        if (_matrix!.IsSingle)
+        {
+            var at = _order.IndexOf(Opp);
+            if (at >= 0 && _order.Count > 1)
+                Nav.NavigateTo(Routes.Matrix(_at!, _order[(at + delta + _order.Count) % _order.Count]), replace: true);
+            return;
+        }
         var count = _matrix!.Opponent.Players.Count;
         if (count == 0) return;
         _listIndex = ((_listIndex + delta) % count + count) % count;
