@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IOnlinePairingRepository, OnlinePairingRepository>();
         services.AddSingleton<RulesCache>();
         services.AddScoped<IRulesRepository, RulesRepository>();
+        services.AddScoped<IMmrRepository, MmrRepository>();
         services.AddScoped<IMeleeSpreads, MeleeSpreadRepository>();
         return services;
     }

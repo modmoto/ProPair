@@ -6,7 +6,7 @@ public interface ISyncQueue
     void RequestTournamentSync(string externalId);
     void RequestUpcomingSync();
 
-    /// <summary>Everything the database gets from outside: army rules, their French names, upcoming tournaments.</summary>
+    /// <summary>Everything the database gets from outside: army rules, their French names, MMR, upcoming tournaments.</summary>
     void RequestFullSync();
 
     void RequestDatabaseReset();

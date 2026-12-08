@@ -18,7 +18,7 @@ public sealed record ImportTournamentRequest(string ExternalId);
 /// <param name="ArmyIcon">Image of the army below img/armies/, if the game system has one.</param>
 public sealed record PlayerDto(Guid Id, string Name, string ArmyId, string ArmyName, string ArmyShort, string ListText,
     DateTimeOffset? ListChangedAt = null, bool IsDummy = false, string? ArmyIcon = null,
-    IReadOnlyList<Guid>? FormerIds = null);
+    IReadOnlyList<Guid>? FormerIds = null, int? Mmr = null);
 
 /// <param name="LeftOut">Players with a list who did not fit into the roster.</param>
 public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDto> Players, IReadOnlyList<string>? LeftOut = null,

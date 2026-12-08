@@ -37,6 +37,7 @@ internal sealed class MongoContext
         QuizInvites = db.GetCollection<QuizInviteDoc>("quizInvites");
         Rules = db.GetCollection<RulesDoc>("rules");
         ForeignNames = db.GetCollection<ForeignNamesDoc>("foreignNames");
+        PlayerMmr = db.GetCollection<PlayerMmrDoc>("playerMmr");
         MeleeSpreads = db.GetCollection<MeleeSpreadDoc>("meleeSpreads");
     }
 
@@ -51,6 +52,7 @@ internal sealed class MongoContext
     public IMongoCollection<QuizInviteDoc> QuizInvites { get; }
     public IMongoCollection<RulesDoc> Rules { get; }
     public IMongoCollection<ForeignNamesDoc> ForeignNames { get; }
+    public IMongoCollection<PlayerMmrDoc> PlayerMmr { get; }
     public IMongoCollection<MeleeSpreadDoc> MeleeSpreads { get; }
 
     /// <summary>

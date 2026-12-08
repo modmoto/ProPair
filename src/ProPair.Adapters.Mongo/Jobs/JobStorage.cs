@@ -40,6 +40,7 @@ internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
         // rules first: quick, and there is only one worker
         jobs.Enqueue<RulesSyncJob>(j => j.SyncAsync());
         jobs.Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync());
+        jobs.Enqueue<MmrSyncJob>(j => j.SyncAsync());
         RequestUpcomingSync();
     }
 

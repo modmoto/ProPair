@@ -654,6 +654,7 @@ button { color: inherit; }
 .opphead { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .4rem; }
 .opphead strong { font-size: 1.05rem; }
 .opphead .muted { font-size: .8rem; }
+.opphead .mmr { font-size: 1.05rem; }
 .opplists .sheet-levels { margin-top: .6rem; }
 .rate-row { display: flex; align-items: flex-end; gap: .35rem; }
 .rate-row .sheet-levels { flex: 1; min-width: 0; gap: .25rem; }

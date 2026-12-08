@@ -273,8 +273,11 @@ internal static class Endpoints
             (await uc.ExecuteAsync(at.Ref, me is { } id ? new PlayerId(id) : null, ct)).ToDto());
 
         prep.MapGet("/matrices/{opp}",
-            async ([AsParameters] Address at, string opp, GetMatrix uc, CancellationToken ct) =>
-                (await uc.ExecuteAsync(at.Ref, opp, ct)).ToDto());
+            async ([AsParameters] Address at, string opp, GetMatrix uc, GetOpponentMmr mmr, CancellationToken ct) =>
+            {
+                var view = await uc.ExecuteAsync(at.Ref, opp, ct);
+                return view.ToDto(await mmr.ExecuteAsync(view, ct));
+            });
 
         // practice pairing on this matrix (stateless: all picks so far in every call)
         prep.MapPost("/matrices/{opp}/practice",
@@ -334,10 +337,12 @@ internal static class Endpoints
             });
 
         prep.MapPost("/matrices/{opp}/demo-fill",
-            async ([AsParameters] Address at, string opp, FillDemoRatings fill, GetMatrix get, CancellationToken ct) =>
+            async ([AsParameters] Address at, string opp, FillDemoRatings fill, GetMatrix get, GetOpponentMmr mmr,
+                CancellationToken ct) =>
             {
                 await fill.ExecuteAsync(at.Ref, opp, ct);
-                return (await get.ExecuteAsync(at.Ref, opp, ct)).ToDto();
+                var view = await get.ExecuteAsync(at.Ref, opp, ct);
+                return view.ToDto(await mmr.ExecuteAsync(view, ct));
             });
 
         // offline PDF; ?opponent=…&opponent=… limits it to these teams, ?summary=true to their overview pages

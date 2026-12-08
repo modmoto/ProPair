@@ -51,6 +51,8 @@ app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rules", j => j.SyncAsync(), Cron.Daily(4));
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rule-names", j => j.SyncForeignNamesAsync(), Cron.Daily(4));
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<MmrSyncJob>("sync-mmr", j => j.SyncAsync(), Cron.Daily(4));
 // the demo tournament goes back to the start in the night from Sunday to Monday, 04:00 German time
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<ResetDemoJob>("reset-demo", j => j.RunAsync(), Cron.Weekly(DayOfWeek.Monday, 4),
@@ -72,6 +74,7 @@ app.MapGet("/", () => Results.Text("""
     POST /sync/tournaments/{newRecruitId}      – one tournament
     POST /sync/backfill?from=yyyy-MM-dd&to=…   – also finished tournaments (testing)
     POST /sync/rules                           – army rules and French names
+    POST /sync/mmr                             – tournament MMR of all players
     GET  /hangfire                             – jobs
     """));
 
@@ -83,6 +86,9 @@ app.MapPost("/sync/rules", (IBackgroundJobClient jobs) => Results.Accepted(value
     jobs.Enqueue<RulesSyncJob>(j => j.SyncAsync()),
     jobs.Enqueue<RulesSyncJob>(j => j.SyncForeignNamesAsync()),
 }));
+
+app.MapPost("/sync/mmr", (IBackgroundJobClient jobs) =>
+    Results.Accepted(value: jobs.Enqueue<MmrSyncJob>(j => j.SyncAsync())));
 
 app.MapPost("/sync/tournaments/{externalId}", (string externalId, IBackgroundJobClient jobs) =>
     Results.Accepted(value: jobs.Enqueue<TournamentSyncJob>(j => j.SyncOneAsync(externalId))));

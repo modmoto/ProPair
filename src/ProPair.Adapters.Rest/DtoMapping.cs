@@ -67,9 +67,15 @@ internal static class DtoMapping
 
     private static ProgressDto ToDto(this RatingProgress p) => new(p.Rated, p.Total, p.IsComplete);
 
-    public static MatrixDto ToDto(this MatrixView v) =>
+    private static ParticipantDto WithMmr(this ParticipantDto p, IReadOnlyDictionary<Domain.Common.PlayerId, int>? mmr) =>
+        mmr is null ? p : p with
+        {
+            Players = p.Players.Select(x => mmr.TryGetValue(new(x.Id), out var value) ? x with { Mmr = value } : x).ToList(),
+        };
+
+    public static MatrixDto ToDto(this MatrixView v, IReadOnlyDictionary<Domain.Common.PlayerId, int>? mmr = null) =>
         new(v.Tournament.Name, v.Access == AccessLevel.Guest,
-            v.Tournament.IsDemo, v.Own.ToDto(), v.Opponent.ToDto(),
+            v.Tournament.IsDemo, v.Own.ToDto(), v.Opponent.ToDto().WithMmr(mmr),
             v.Preparation.RatingScale.ToDto(),
             v.Matrix.Cells.Select(c => new CellDto(c.Key.OwnPlayerId.Value, c.Key.OpponentPlayerId.Value, c.Value))
                 .ToList(),

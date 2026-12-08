@@ -86,6 +86,7 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 - Army: detected from the list text (names + translations FR/DE/ES/IT/PL, otherwise typical units). Not recognised → "?".
 - Runs at 04:00 UTC and once when the process starts outside Development (a deployment).
 - "Update from New Recruit" in a tournament and `/admin` (admins only).
+- MMR (design #121): the tournament ranking comes from the New Recruit website without login, daily 04:00 UTC (job `sync-mmr`, collection `playerMmr`), matched by player name. Local or manual: `POST http://localhost:5090/sync/mmr`.
 - The same process runs the weekly reset of the demo tournament (`reset-demo`, design #84).
 - Manual: `POST /sync/upcoming`, `POST /sync/tournaments/{nrId}`, `POST /sync/backfill?from=…&to=…` (also past tournaments, for testing only).
 - NR logs every call: requests one after another, 400 ms pause, one worker.

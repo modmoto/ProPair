@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton(options);
         services.AddHttpClient<IRulesSource, RulesRepositoryClient>(Configure);
         services.AddHttpClient<IForeignNamesSource, TranslationClient>(Configure);
+        services.AddHttpClient<IMmrSource, LadderClient>(Configure);
         return services;
 
         static void Configure(HttpClient client)

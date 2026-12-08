@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<AcceptInvite>();
         services.AddScoped<GetPreparation>();
         services.AddScoped<GetMatrix>();
+        services.AddScoped<GetOpponentMmr>();
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
         services.AddScoped<OpenDemo>();
@@ -85,6 +86,8 @@ public static class DependencyInjection
         services.AddScoped<SyncRules>();
         services.AddScoped<SyncForeignNames>();
         services.AddScoped<RulesSyncJob>();
+        services.AddScoped<SyncMmr>();
+        services.AddScoped<MmrSyncJob>();
         return services;
     }
 }

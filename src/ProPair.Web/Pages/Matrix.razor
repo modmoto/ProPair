@@ -150,6 +150,10 @@ else
                 <header class="opphead">
                     <ArmyChip Player="opp" />
                     <strong>@opp.Name</strong>
+                    @if (opp.Mmr is { } mmr)
+                    {
+                        <span class="mmr">(@mmr MMR)</span>
+                    }
                     <span class="muted">@opp.ArmyName</span>
                 </header>
                 @if (_me is not null)
