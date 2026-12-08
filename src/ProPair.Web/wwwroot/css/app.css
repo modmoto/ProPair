@@ -1224,10 +1224,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .savedcombat button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .savedcombat .open { flex: 1; min-width: 0; min-height: var(--tap); padding: .3rem .5rem; cursor: pointer; }
 .savedcombat .row { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; }
+.savedcombat .exchange { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .savedcombat .us { color: var(--accent); }
 .savedcombat .them { color: #c62f27; }
 .savedcombat .wounds { display: inline-flex; align-items: center; gap: .2rem; font-weight: 600; white-space: nowrap; }
-.savedcombat .wounds svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brokenheart { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sheet.melee .hurt { display: inline-flex; align-items: center; gap: .15rem; vertical-align: bottom; font-weight: 600; white-space: nowrap; }
+.sheet.melee .hurt.onus { color: #c62f27; }
+.sheet.melee .hurt.onthem { color: var(--accent); }
 .savedcombat .rule { text-decoration: underline dotted; text-underline-offset: 3px; }
 .savedcombat .remove { flex: none; width: var(--tap); color: var(--muted); }
 .comparebar button { white-space: nowrap; }

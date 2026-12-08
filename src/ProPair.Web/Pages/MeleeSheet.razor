@@ -119,7 +119,8 @@
                         <button class="unitname" @onclick="() => Show(own ? Ours : Theirs, unit)">@unit.Name</button>
                         @if (side.Units.FirstOrDefault(u => ReferenceEquals(u.Lead, unit)) is { } u)
                         {
-                            <span class="muted">(@Fmt(u.ModelsStart) → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
+                            var hurt = string.Format(own ? Texts.MeleeCompare.WoundsOnUsArg0 : Texts.MeleeCompare.WoundsOnThemArg0, Fmt(u.HpLost));
+                            <span class="muted">(@Fmt(u.ModelsStart) → <span class="hurt @(own ? "onus" : "onthem")" title="@hurt" aria-label="@hurt"><BrokenHeart />@Fmt(u.HpLost)</span> → @Fmt(u.ModelsLeft) @Texts.MeleeCompare.Left)</span>
                         }
                         @* fell before it could strike: the weapon can still be changed here *@
                         @foreach (var open in r.Weapons.Where(c => ReferenceEquals(c.Unit, unit) && c.Side == side.Name && FirstLine(r, c) is null))

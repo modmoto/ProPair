@@ -141,26 +141,26 @@ internal static class ListPage
     private static string Short(SavedCombat combat)
     {
         var s = combat.Summary;
-        return $"{When(combat)}   {Outcome(s)} ({Number(s.OurScore)} : {Number(s.TheirScore)})\n"
-            + $"{Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)}   {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}   {Break(s)}";
+        return $"{Outcome(s)} ({Number(s.OurScore)} : {Number(s.TheirScore)})   {When(combat)}\n"
+            + $"{Break(s)}   {Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)} vs {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}";
     }
 
     private static void Combat(TextDescriptor t, SavedCombat combat)
     {
         var s = combat.Summary;
         t.DefaultTextStyle(x => x.FontSize(CombatSize));
-        t.Span($"{When(combat)}   ");
         t.Span(Outcome(s)).Bold();
         t.Span(" (");
         t.Span(Number(s.OurScore)).FontColor(Theme.Accent);
         t.Span(" : ");
         t.Span(Number(s.TheirScore)).FontColor(Theme.Wound);
-        t.Line(")");
+        t.Line($")   {When(combat)}");
+        t.Span($"{Break(s)}   ");
         Heart(t, Theme.Accent);
-        t.Span($" {Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)}   ").FontColor(Theme.Accent).SemiBold();
+        t.Span($" {Wounds(s.FirstWoundsOnThem, s.WoundsOnThem)}").FontColor(Theme.Accent).SemiBold();
+        t.Span(" vs ");
         Heart(t, Theme.Wound);
-        t.Span($" {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}   ").FontColor(Theme.Wound).SemiBold();
-        t.Span(Break(s));
+        t.Span($" {Wounds(s.FirstWoundsOnUs, s.WoundsOnUs)}").FontColor(Theme.Wound).SemiBold();
     }
 
     private static void Heart(TextDescriptor t, Color color) =>

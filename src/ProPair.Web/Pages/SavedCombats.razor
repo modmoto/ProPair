@@ -11,15 +11,13 @@
     <div class="savedcombat @combat.Verdict">
         <div class="open" role="button" tabindex="0" @onclick="() => OpenAsync(combat)" @onkeydown="e => KeyAsync(e, () => OpenAsync(combat))">
             <div class="row">
-                <span>@When(combat)</span>
                 <span>
                     <b>@Outcome(combat)</b>
                     (<span class="us">@Fmt(r.OurScore)</span> : <span class="them">@Fmt(r.TheirScore)</span>)
                 </span>
+                <span>@When(combat)</span>
             </div>
             <div class="row">
-                @Wounds("us", Texts.MeleeCompare.WoundsOnThemArg0, r.FirstWoundsOnThem, r.WoundsOnThem)
-                @Wounds("them", Texts.MeleeCompare.WoundsOnUsArg0, r.FirstWoundsOnUs, r.WoundsOnUs)
                 <span>
                     @Break(combat)
                     @if (!r.Wiped && r.Rules is { Count: > 0 } rules)
@@ -33,6 +31,11 @@
                         }
                         <text>)</text>
                     }
+                </span>
+                <span class="exchange">
+                    @Wounds("us", Texts.MeleeCompare.WoundsOnThemArg0, r.FirstWoundsOnThem, r.WoundsOnThem)
+                    <span>vs</span>
+                    @Wounds("them", Texts.MeleeCompare.WoundsOnUsArg0, r.FirstWoundsOnUs, r.WoundsOnUs)
                 </span>
             </div>
         </div>
@@ -125,10 +128,7 @@
         var amount = first is { } before ? $"{Fmt(before)} + {Fmt(last)}" : Fmt(last);
         var text = string.Format(label, amount);
         return @<span class="wounds @side" title="@text" aria-label="@text">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
-                <path d="M12 6l-2 4l4 3l-2 4v3" />
-            </svg>@amount
+            <BrokenHeart />@amount
         </span>;
     }
 
