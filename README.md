@@ -1,6 +1,27 @@
 # ProPair
 
-Pairing matrix for tabletop team tournaments (The 9th Age). Design: [docs/design.md](docs/design.md).
+Pairing matrix for tabletop team tournaments (The 9th Age). Design: [docs/design.md](docs/design.md). User guide: [docs/user-guide.md](docs/user-guide.md).
+
+## Key features
+
+- **Pairing matrix** for 3v3 to 8v8, with 16 T9A armies
+- **Rating in one tap:** tap a cell, pick a value, the team rates together through a link
+- **Single matrix** for single tournaments
+- **New Recruit import:** tournaments, teams and lists, synced daily
+- **Lists and army rules:** tap units and special rules
+- **Team collaboration:** invite link, guests can rate without a login
+- **PDF export** of the matrix, lists and comparisons
+- **Pairing recommendations** in three modes, with the most likely path
+- **Compare matchups** and save the results at the opponent's unit
+- **Online pairing** over a link
+- **Practice pairing** against the computer
+- **Mobile first and offline first:** works on a phone, pairs without network, installable as an app
+
+<p align="center">
+  <img src="docs/images/matrix.png" alt="Matrix on a phone" width="200">
+  <img src="docs/images/pairing.png" alt="Pairing with recommendations" width="200">
+  <img src="docs/images/compare.png" alt="Opponent list in compare mode" width="200">
+</p>
 
 ## Run locally
 
