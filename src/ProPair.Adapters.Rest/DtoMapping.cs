@@ -115,7 +115,7 @@ internal static class DtoMapping
 
     public static InviteDto ToDto(this InviteView v) => new(v.Tournament.Name, v.Tournament.Slug, v.Team.Name,
         v.Team.Slug, v.InvitedBy, v.IsMember,
-        v.Other is { } o ? new OtherCopyDto(o.Own.Name, o.Own.Slug, o.Deletes, o.CanRelease, o.GoesSilently) : null);
+        v.Other is { } o ? new OtherCopyDto(o.Own.Name, o.Own.Slug, o.Deletes, o.CanRelease, o.GoesSilently) : null, v.Tournament.IsSingle);
 
     private static string Role(AccessLevel level) => level.ToString().ToLowerInvariant();
 

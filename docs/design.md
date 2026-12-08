@@ -406,6 +406,7 @@ Tactical DDD after Evans/Vernon:
 | 119 | Singles demo | `/demo-single` works like `/demo`: the tournament ESC 2026 (42 lists as played) under the players' New Recruit names, every player's shared preparation partly rated, reset every Monday together with the team demo. Not linked anywhere. |
 | 120 | Singles: opponent page | Arrows beside the rating and swiping lead to the previous/next opponent with a list, in the order of the overview as it was when the visit began. The own list opens with **List** next to Compare. |
 | 121 | MMR | New Recruit's **tournament** MMR, shown as "(1699 MMR)" behind the opponent's name above their list, nowhere else. Tournaments and reports do not carry it, so the sync process copies the whole public ranking once a night. Matched by name; unknown names and names used by several accounts show nothing. |
+| 122 | Sharing says it edits | Single preparations can be shared like team ones. The share sheet states that everyone invited can edit and calls the link **Edit link**; sheet and invite page leave out "team" for singles. |
 
 ## Open points
 
@@ -418,8 +419,7 @@ Tactical DDD after Evans/Vernon:
 
 ### Single tournaments (118)
 
-- Sharing, profile and invite pages still say "team".
-- Decide whether a single preparation should be shareable at all (today it is, like a team one).
+- Profile, "switch team" on the invite page and the sign-in hints still say "team".
 
 ### List analysis
 

@@ -7,7 +7,7 @@
   <data name="Share" xml:space="preserve"><value>Teilen</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="People" xml:space="preserve"><value>Personen</value></data>
-  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Link" xml:space="preserve"><value>Bearbeiten-Link</value></data>
   <data name="Copied" xml:space="preserve"><value>Kopiert ✓</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
   <data name="Share2" xml:space="preserve"><value>Teilen…</value></data>
@@ -43,4 +43,9 @@
   <data name="ThisLinkHasExpired" xml:space="preserve"><value>Dieser Link ist abgelaufen.</value></data>
   <data name="ValidUntilArg0" xml:space="preserve"><value>Gültig bis {0}</value></data>
   <data name="ValidUntilYouResetIt" xml:space="preserve"><value>Gültig, bis du ihn zurücksetzt.</value></data>
+  <data name="EditHintTeam" xml:space="preserve"><value>Such dir aus, mit wem du dein Team zusammen bearbeiten willst. Wen du einlädst, der kann bearbeiten.</value></data>
+  <data name="EditHintSingle" xml:space="preserve"><value>Such dir aus, mit wem du dich zusammen vorbereiten willst. Wen du einlädst, der kann bearbeiten.</value></data>
+  <data name="OneLinkSingle" xml:space="preserve"><value>Ein Link. Wer ihn öffnet, tritt bei oder macht als Gast weiter.</value></data>
+  <data name="Members" xml:space="preserve"><value>Mitglieder</value></data>
+  <data name="RemoveYourselfSingle" xml:space="preserve"><value>Dich selbst aus dieser Vorbereitung entfernen?</value></data>
 </root>

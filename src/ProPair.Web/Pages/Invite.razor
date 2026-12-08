@@ -25,8 +25,8 @@ else
     <section class="teaminvite">
         <p class="muted">@_invite.TournamentName</p>
         <h1>@(_invite.InvitedBy is { } by
-                  ? string.Format(Texts.Invite.Arg0InvitedYouToArg1, by, _invite.TeamName)
-                  : string.Format(Texts.Invite.YouAreInvitedToArg0, _invite.TeamName))</h1>
+                  ? string.Format(_invite.IsSingle ? Texts.Invite.Arg0InvitedYouToPrepareArg1 : Texts.Invite.Arg0InvitedYouToArg1, by, _invite.TeamName)
+                  : string.Format(_invite.IsSingle ? Texts.Invite.YouAreInvitedToPrepareArg0 : Texts.Invite.YouAreInvitedToArg0, _invite.TeamName))</h1>
         @if (_invite.Other is { GoesSilently: false } other)
         {
             <SwitchTeamPanel TeamName="@_invite.TeamName" Other="other" Busy="_busy"
@@ -37,7 +37,7 @@ else
             <button class="btn primary wide" disabled="@_busy" @onclick="() => AcceptAsync(false)">@Texts.Invite.AcceptInvite</button>
             @if (!_signedIn)
             {
-                <p class="muted">@Texts.Invite.SignInAndTheTeamStaysWithYou</p>
+                <p class="muted">@(_invite.IsSingle ? Texts.Invite.SignInAndThePreparationStaysWithYou : Texts.Invite.SignInAndTheTeamStaysWithYou)</p>
                 <button class="textbutton guest" disabled="@_busy" @onclick="ContinueAsGuestAsync">@Texts.Invite.ContinueAsGuest</button>
             }
         }

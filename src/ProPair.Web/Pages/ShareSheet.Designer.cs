@@ -409,5 +409,50 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("ValidUntilYouResetIt", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who you want to work on your team with. Everyone you invite can edit..
+        /// </summary>
+        internal static string EditHintTeam {
+            get {
+                return ResourceManager.GetString("EditHintTeam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who you want to prepare with. Everyone you invite can edit..
+        /// </summary>
+        internal static string EditHintSingle {
+            get {
+                return ResourceManager.GetString("EditHintSingle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One link. Whoever opens it joins, or goes on as a guest..
+        /// </summary>
+        internal static string OneLinkSingle {
+            get {
+                return ResourceManager.GetString("OneLinkSingle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Members.
+        /// </summary>
+        internal static string Members {
+            get {
+                return ResourceManager.GetString("Members", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove yourself from this preparation?.
+        /// </summary>
+        internal static string RemoveYourselfSingle {
+            get {
+                return ResourceManager.GetString("RemoveYourselfSingle", resourceCulture);
+            }
+        }
     }
 }

@@ -200,7 +200,7 @@ else
 
 @if (_sharing && _prep is not null)
 {
-    <ShareSheet At="_at" Title="@($"{_prep.TournamentName} · {_prep.Own.Name}")" OnClose="CloseSharingAsync" />
+    <ShareSheet At="_at" IsSingle="_prep.IsSingle" Title="@($"{_prep.TournamentName} · {_prep.Own.Name}")" OnClose="CloseSharingAsync" />
 }
 @if (_exporting && _prep is not null)
 {

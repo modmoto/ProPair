@@ -157,5 +157,32 @@ namespace ProPair.Web.Texts {
                 return ResourceManager.GetString("NoConnection", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invited you to the preparation of {1}.
+        /// </summary>
+        internal static string Arg0InvitedYouToPrepareArg1 {
+            get {
+                return ResourceManager.GetString("Arg0InvitedYouToPrepareArg1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are invited to the preparation of {0}.
+        /// </summary>
+        internal static string YouAreInvitedToPrepareArg0 {
+            get {
+                return ResourceManager.GetString("YouAreInvitedToPrepareArg0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You sign in once, and the preparation stays with you on every device..
+        /// </summary>
+        internal static string SignInAndThePreparationStaysWithYou {
+            get {
+                return ResourceManager.GetString("SignInAndThePreparationStaysWithYou", resourceCulture);
+            }
+        }
     }
 }

@@ -17,6 +17,8 @@
         <button role="tab" aria-selected="@_peopleTab" class="@(_peopleTab ? "on" : "")" @onclick="() => _peopleTab = true">@Texts.ShareSheet.People</button>
     </div>
 
+    <p class="muted">@(IsSingle ? Texts.ShareSheet.EditHintSingle : Texts.ShareSheet.EditHintTeam)</p>
+
     @if (_access is null)
     {
         @if (_error is null) { <p class="muted">@Texts.ShareSheet.Loading</p> }
@@ -25,7 +27,7 @@
     {
         @if (_access.Invite is not { } link)
         {
-            <p class="muted">@Texts.ShareSheet.OneLinkForYourTeamChat</p>
+            <p class="muted">@(IsSingle ? Texts.ShareSheet.OneLinkSingle : Texts.ShareSheet.OneLinkForYourTeamChat)</p>
             <button class="btn primary wide" disabled="@_busy" @onclick="CreateAsync">@Texts.ShareSheet.GenerateInviteLink</button>
         }
         else
@@ -94,7 +96,7 @@
     @if (_access is not null)
     {
         <div class="who">
-            <h3>@Texts.ShareSheet.WhoIsInTheTeam</h3>
+            <h3>@(IsSingle ? Texts.ShareSheet.Members : Texts.ShareSheet.WhoIsInTheTeam)</h3>
             @foreach (var m in _access.Members)
             {
                 <div class="who-row" @key="m.UserId">
@@ -115,7 +117,7 @@
                     @if (_removing == m.UserId)
                     {
                         <div class="confirm" role="alert">
-                            <span>@(m.IsYou ? Texts.ShareSheet.RemoveYourself : string.Format(Texts.ShareSheet.RemoveArg02, m.Name))</span>
+                            <span>@(m.IsYou ? (IsSingle ? Texts.ShareSheet.RemoveYourselfSingle : Texts.ShareSheet.RemoveYourself) : string.Format(Texts.ShareSheet.RemoveArg02, m.Name))</span>
                             @if (!m.IsYou && _access.Invite is { IsExpired: false })
                             {
                                 <span>@Texts.ShareSheet.TheyCanComeBackWithTheLink</span>
@@ -137,6 +139,7 @@
     [Parameter, EditorRequired] public PrepAddress At { get; set; } = default!;
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public bool IsSingle { get; set; }
 
     private AccessDto? _access;
     private bool _peopleTab;             // the link is the default tab

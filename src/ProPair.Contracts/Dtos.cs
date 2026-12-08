@@ -220,7 +220,7 @@ public sealed record OtherCopyDto(string TeamName, string TeamSlug, bool Deletes
 /// <param name="IsMember">Nothing to accept: the caller is in already, or it is the demo.</param>
 public sealed record InviteDto(
     string TournamentName, string TournamentSlug, string TeamName, string TeamSlug, string? InvitedBy, bool IsMember,
-    OtherCopyDto? Other = null);
+    OtherCopyDto? Other = null, bool IsSingle = false);
 
 /// <param name="Switch">Give up the other copy in this tournament.</param>
 public sealed record AcceptInviteRequest(bool Switch = false);

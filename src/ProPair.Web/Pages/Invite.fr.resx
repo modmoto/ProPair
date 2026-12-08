@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Invitation" xml:space="preserve"><value>Invitation</value></data>
   <data name="ThisLinkDoesNotWorkAnyMore" xml:space="preserve"><value>Ce lien ne marche plus</value></data>
-  <data name="AskATeamMateForANewOne" xml:space="preserve"><value>Demande-en un nouveau à un coéquipier.</value></data>
+  <data name="AskATeamMateForANewOne" xml:space="preserve"><value>Demande-en un nouveau à la personne qui te l'a envoyé.</value></data>
   <data name="ToTheStartPage" xml:space="preserve"><value>Vers l'accueil</value></data>
   <data name="Loading" xml:space="preserve"><value>Chargement…</value></data>
   <data name="Arg0InvitedYouToArg1" xml:space="preserve"><value>{0} t'invite dans l'équipe {1}</value></data>
@@ -15,4 +15,7 @@
   <data name="SignInAndTheTeamStaysWithYou" xml:space="preserve"><value>Une connexion, et l'équipe te suit sur tous tes appareils.</value></data>
   <data name="ContinueAsGuest" xml:space="preserve"><value>Continuer en invité</value></data>
   <data name="NoConnection" xml:space="preserve"><value>Pas de connexion.</value></data>
+  <data name="Arg0InvitedYouToPrepareArg1" xml:space="preserve"><value>{0} t'a invité à la préparation de {1}</value></data>
+  <data name="YouAreInvitedToPrepareArg0" xml:space="preserve"><value>Tu es invité à la préparation de {0}</value></data>
+  <data name="SignInAndThePreparationStaysWithYou" xml:space="preserve"><value>Connecte-toi une fois et la préparation te suit sur tous tes appareils.</value></data>
 </root>
