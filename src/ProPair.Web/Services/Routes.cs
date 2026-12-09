@@ -20,6 +20,7 @@ public static class Routes
     public static string Practice(string tournament, string team, string opponent) => $"practice/{tournament}/{team}/{opponent}";
     public static string Tournament(string slug) => $"tournaments/{slug}";
     public static string Preparation(PrepAddress at) => Page(at, "");
+    public static string Accuracy(PrepAddress at) => $"accuracy/{at.Tournament}/{at.Team}{(at.Key is null ? "" : $"?k={Uri.EscapeDataString(at.Key)}")}";
     public static string Matrix(PrepAddress at, string opponent) => Page(at, $"/{opponent}");
     public static string Pairing(PrepAddress at, string opponent) => Page(at, $"/{opponent}/pairing");
     public static string PairingLists(PrepAddress at, string opponent) => Page(at, $"/{opponent}/pairing/lists");

@@ -88,6 +88,7 @@ else
     </div>
     <h1>@_prep.TournamentName</h1>
     <p class="muted">@_prep.Own.Name · @(_prep.IsSingle ? _me?.ArmyName : $"{_prep.TeamSize} v {_prep.TeamSize}") @(_prep.IsGuest ? "· " + Texts.Preparation.Guest : "")</p>
+    <p><a class="link" href="@Routes.Accuracy(_at)">@Texts.Accuracy.LinkText</a></p>
     @if (_prep.IsGuest && Key is not null)
     {
         <div class="signin-hint">

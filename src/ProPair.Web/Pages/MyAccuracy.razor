@@ -1,0 +1,77 @@
+@inject ProPairApi Api
+
+<h2>@Texts.Accuracy.MyTitle</h2>
+@if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+else if (_data is null)
+{
+    <p class="muted">@Texts.Accuracy.Loading</p>
+}
+else if (_data.Tournaments.Count == 0)
+{
+    <p class="muted">@Texts.Accuracy.NoFinished</p>
+}
+else
+{
+    <section class="acc-hero">
+        <div class="acc-headline">
+            <div>
+                <small class="muted">@Texts.Accuracy.Rating</small>
+                <div class="acc-big">@decimal.Round(_data.Rating, 0, MidpointRounding.AwayFromZero).ToString("0")</div>
+            </div>
+            <small class="muted acc-baseline">
+                <strong>@ConfidenceText()</strong><br />
+                @string.Format(Texts.Accuracy.GamesInTournaments, _data.Stats.Games, _data.Tournaments.Count)
+            </small>
+        </div>
+        <div class="acc-pills">
+            <div class="acc-pill"><small>@Texts.Accuracy.Exact</small><b>@decimal.Round(_data.Stats.Exact, 0).ToString("0") %</b></div>
+            <div class="acc-pill"><small>@Texts.Accuracy.WithinOne</small><b>@decimal.Round(_data.Stats.WithinOne, 0).ToString("0") %</b></div>
+            <div class="acc-pill"><small>@Texts.Accuracy.Tendency</small><b>@TendencyText()</b></div>
+        </div>
+    </section>
+    <section class="acc-panel">
+        <h2>@Texts.Accuracy.PerTournament</h2>
+        <div class="acc-trend">
+            @foreach (var t in _data.Tournaments)
+            {
+                <div class="acc-col" title="@t.TournamentName">
+                    <b>@decimal.Round(t.Stats.Accuracy, 0).ToString("0")</b>
+                    <span class="acc-colbar @(t.IsSingle ? "single" : "")" style="height:@(decimal.Round(t.Stats.Accuracy * 0.9m, 0).ToString("0"))px"></span>
+                    <small class="muted">@(t.IsSingle ? Texts.Accuracy.SingleTournament : Texts.Accuracy.TeamTournament)</small>
+                    <small class="muted">@string.Format(Texts.Accuracy.GamesCount, t.Stats.Games)</small>
+                </div>
+            }
+        </div>
+    </section>
+    <Calibration Rows="_data.Calibration" />
+    <p class="subtle acc-note">@Texts.Accuracy.MyExplanation</p>
+}
+
+@code {
+    private MyAccuracyDto? _data;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _data = await Api.GetMyAccuracyAsync(); }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Accuracy.NoConnection; }
+    }
+
+    private string ConfidenceText() => _data!.Confidence switch
+    {
+        "Established" => Texts.Accuracy.Established,
+        "Growing" => Texts.Accuracy.Growing,
+        _ => Texts.Accuracy.Provisional,
+    };
+
+    private string TendencyText() => _data!.Stats.Tendency switch
+    {
+        "Optimist" => $"{Texts.Accuracy.Optimist} {_data.Stats.Bias:+0.0;-0.0}",
+        "Pessimist" => $"{Texts.Accuracy.Pessimist} {_data.Stats.Bias:+0.0;-0.0}",
+        _ => Texts.Accuracy.Balanced,
+    };
+}

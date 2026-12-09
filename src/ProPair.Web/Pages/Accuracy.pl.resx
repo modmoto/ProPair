@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Trafność prognoz</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Trafność prognoz</value></data>
+  <data name="Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="Loading" xml:space="preserve"><value>Ładowanie…</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Brak połączenia.</value></data>
+  <data name="Ranking" xml:space="preserve"><value>Ranking</value></data>
+  <data name="Cloud" xml:space="preserve"><value>Chmura</value></data>
+  <data name="Games" xml:space="preserve"><value>Gry</value></data>
+  <data name="ResultsNotInYet" xml:space="preserve"><value>Wyniki tego turnieju jeszcze nie dotarły. Są pobierane po ostatniej rundzie.</value></data>
+  <data name="TeamAccuracy" xml:space="preserve"><value>Trafność drużyny</value></data>
+  <data name="PlayerAccuracy" xml:space="preserve"><value>Trafność gracza {0}</value></data>
+  <data name="BaselineHint" xml:space="preserve"><value>Typowanie wszędzie poziomu neutralnego dałoby {0}</value></data>
+  <data name="Exact" xml:space="preserve"><value>Dokładnie</value></data>
+  <data name="WithinOne" xml:space="preserve"><value>Najwyżej o jeden poziom</value></data>
+  <data name="Tendency" xml:space="preserve"><value>Tendencja</value></data>
+  <data name="Optimist" xml:space="preserve"><value>Optymista</value></data>
+  <data name="Pessimist" xml:space="preserve"><value>Pesymista</value></data>
+  <data name="Balanced" xml:space="preserve"><value>Wyważony</value></data>
+  <data name="WhoPredictedBest" xml:space="preserve"><value>Kto trafił najlepiej</value></data>
+  <data name="GamesCount" xml:space="preserve"><value>{0} gier</value></data>
+  <data name="ExactPercent" xml:space="preserve"><value>{0}% dokładnie</value></data>
+  <data name="FewGames" xml:space="preserve"><value>mało gier</value></data>
+  <data name="Explanation" xml:space="preserve"><value>Trafność to 100 minus średnia odległość między prognozą a wynikiem na skali ocen. Gra liczy się osobie, która ustawiła ocenę obecną w komórce w dniu rozgrywki.</value></data>
+  <data name="CloudHelp" xml:space="preserve"><value>Co się stało (pionowo) wobec tego, co przewidziano (poziomo). Wielkość bańki to liczba gier.</value></data>
+  <data name="MorePessimistic" xml:space="preserve"><value>← bardziej pesymistycznie</value></data>
+  <data name="MoreOptimistic" xml:space="preserve"><value>bardziej optymistycznie →</value></data>
+  <data name="LegendExact" xml:space="preserve"><value>dokładnie</value></data>
+  <data name="LegendOneOff" xml:space="preserve"><value>o jeden poziom</value></data>
+  <data name="LegendFar" xml:space="preserve"><value>o dwa lub więcej</value></data>
+  <data name="BubbleTitle" xml:space="preserve"><value>{0} gier: przewidziano {1}, wynik {2}</value></data>
+  <data name="WhatItMeant" xml:space="preserve"><value>Co naprawdę oznaczała ocena</value></data>
+  <data name="SaidTimes" xml:space="preserve"><value>wskazano {0}×</value></data>
+  <data name="AverageResult" xml:space="preserve"><value>średni wynik</value></data>
+  <data name="RatedGames" xml:space="preserve"><value>Ocenione gry</value></data>
+  <data name="Round" xml:space="preserve"><value>R{0}</value></data>
+  <data name="Vs" xml:space="preserve"><value>vs</value></data>
+  <data name="OffBy" xml:space="preserve"><value>o {0}</value></data>
+  <data name="Unrated" xml:space="preserve"><value>{0} rozegranych gier nie miało oceny i nie jest liczonych.</value></data>
+  <data name="Unmatched" xml:space="preserve"><value>{0} zgłoszonych gier nie udało się przypisać do gracza.</value></data>
+  <data name="NoGames" xml:space="preserve"><value>Brak jeszcze ocenionych gier.</value></data>
+  <data name="Everybody" xml:space="preserve"><value>Drużyna</value></data>
+  <data name="MyTitle" xml:space="preserve"><value>Moja trafność prognoz</value></data>
+  <data name="Rating" xml:space="preserve"><value>Ocena trafności</value></data>
+  <data name="Provisional" xml:space="preserve"><value>Wstępna – ustala się z każdą grą</value></data>
+  <data name="Growing" xml:space="preserve"><value>Rośnie</value></data>
+  <data name="Established" xml:space="preserve"><value>Ustalona</value></data>
+  <data name="GamesInTournaments" xml:space="preserve"><value>{0} gier w {1} turniejach</value></data>
+  <data name="PerTournament" xml:space="preserve"><value>Na turniej</value></data>
+  <data name="TeamTournament" xml:space="preserve"><value>Drużynowy</value></data>
+  <data name="SingleTournament" xml:space="preserve"><value>Indywidualny</value></data>
+  <data name="NoFinished" xml:space="preserve"><value>Brak jeszcze zakończonego turnieju z twoimi ocenami.</value></data>
+  <data name="MyExplanation" xml:space="preserve"><value>Turnieje indywidualne mają niewiele gier, jeden mówi niewiele. Ocena rośnie z wszystkimi twoimi turniejami.</value></data>
+</root>

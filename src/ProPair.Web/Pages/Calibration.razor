@@ -1,0 +1,17 @@
+<section class="acc-panel">
+    <h2>@Texts.Accuracy.WhatItMeant</h2>
+    @foreach (var row in Rows)
+    {
+        <div class="acc-calibration">
+            <span class="rating acc-chip" style="background:@row.Predicted.Color">@row.Predicted.Label</span>
+            <small class="muted acc-said">@string.Format(Texts.Accuracy.SaidTimes, row.Games)</small>
+            <i aria-hidden="true">→</i>
+            <span class="rating acc-chip" style="background:@row.MeanActual.Color">@row.MeanActual.Label</span>
+            <span>@Texts.Accuracy.AverageResult <strong>@row.MeanActualScore.ToString("+0.0;-0.0;0.0")</strong></span>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CalibrationRowDto> Rows { get; set; } = [];
+}

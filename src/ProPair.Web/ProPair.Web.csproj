@@ -185,6 +185,26 @@
     <EmbeddedResource Update="Pages\Authentication.pl.resx">
       <DependentUpon>Authentication.resx</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Accuracy.Designer.cs</LastGenOutput>
+      <CustomToolNamespace>ProPair.Web.Texts</CustomToolNamespace>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.de.resx">
+      <DependentUpon>Accuracy.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.fr.resx">
+      <DependentUpon>Accuracy.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.it.resx">
+      <DependentUpon>Accuracy.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.es.resx">
+      <DependentUpon>Accuracy.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Accuracy.pl.resx">
+      <DependentUpon>Accuracy.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\CellHistory.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>CellHistory.Designer.cs</LastGenOutput>

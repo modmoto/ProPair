@@ -1,0 +1,245 @@
+@page "/accuracy/{Tour}/{Team}"
+@inject ProPairApi Api
+@inject NavigationManager Nav
+@inject KnownPreparations Known
+
+<PageTitle>ProPair – @Texts.Accuracy.Title</PageTitle>
+
+@if (_noAccess)
+{
+    <NoAccess Tournament="@Tour" />
+}
+else if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+else if (_data is null)
+{
+    <p class="muted">@Texts.Accuracy.Loading</p>
+}
+else
+{
+    <div class="prephead">
+        <a class="link" href="@Routes.Preparation(_at)">← @Texts.Accuracy.Back</a>
+    </div>
+    <h1>@Texts.Accuracy.Title</h1>
+    <p class="muted">@_data.TeamName · @_data.TournamentName</p>
+
+    @if (!_data.ResultsAvailable)
+    {
+        <p class="muted">@Texts.Accuracy.ResultsNotInYet</p>
+    }
+    else
+    {
+        <nav class="segmented acc-tabs" aria-label="@Texts.Accuracy.Title">
+            @foreach (var (tab, label) in Tabs())
+            {
+                <button type="button" class="@(_tab == tab ? "on" : "")" aria-current="@(_tab == tab ? "true" : null)"
+                        @onclick="() => _tab = tab">@label</button>
+            }
+        </nav>
+
+        @if (_tab != AccuracyTab.Ranking && _data.Ranking.Count > 1)
+        {
+            <div class="acc-authors" role="group" aria-label="@Texts.Accuracy.RatedGames">
+                <button type="button" class="@(_author is null ? "on" : "")" @onclick="() => PickAsync(null)">@Texts.Accuracy.Everybody</button>
+                @foreach (var r in _data.Ranking)
+                {
+                    <button type="button" class="@(string.Equals(_author, r.Author, StringComparison.OrdinalIgnoreCase) ? "on" : "")"
+                            @onclick="() => PickAsync(r.Author)">@r.Author</button>
+                }
+            </div>
+        }
+
+        @switch (_tab)
+        {
+            case AccuracyTab.Ranking:
+                <section class="acc-hero">
+                    <div class="acc-headline">
+                        <div>
+                            <small class="muted">@Texts.Accuracy.TeamAccuracy</small>
+                            <div class="acc-big">@Num(_data.Stats.Accuracy)</div>
+                        </div>
+                        <small class="muted acc-baseline">@string.Format(Texts.Accuracy.BaselineHint, Num(_data.Stats.Baseline))</small>
+                    </div>
+                    <div class="acc-pills">
+                        <div class="acc-pill"><small>@Texts.Accuracy.Exact</small><b>@Num(_data.Stats.Exact) %</b></div>
+                        <div class="acc-pill"><small>@Texts.Accuracy.WithinOne</small><b>@Num(_data.Stats.WithinOne) %</b></div>
+                        <div class="acc-pill"><small>@Texts.Accuracy.Tendency</small><b>@Tendency(_data.Stats)</b></div>
+                    </div>
+                </section>
+                <section class="acc-panel">
+                    <h2>@Texts.Accuracy.WhoPredictedBest</h2>
+                    @if (_data.Ranking.Count == 0)
+                    {
+                        <p class="muted">@Texts.Accuracy.NoGames</p>
+                    }
+                    @for (var i = 0; i < _data.Ranking.Count; i++)
+                    {
+                        var r = _data.Ranking[i];
+                        <button type="button" class="acc-row @(r.Provisional ? "few" : "")" @onclick="() => OpenGamesAsync(r.Author)">
+                            <span class="acc-rank">@(i + 1)</span>
+                            <span class="acc-main">
+                                <span class="acc-line"><strong>@r.Author</strong><strong>@Num(r.Stats.Accuracy)</strong></span>
+                                <span class="acc-bar"><i style="width:@Bar(r.Stats.Accuracy)%"></i></span>
+                                <small class="muted">
+                                    @string.Format(Texts.Accuracy.GamesCount, r.Stats.Games) ·
+                                    @string.Format(Texts.Accuracy.ExactPercent, Num(r.Stats.Exact)) ·
+                                    @Tendency(r.Stats)@(r.Provisional ? " · " + Texts.Accuracy.FewGames : "")
+                                </small>
+                            </span>
+                        </button>
+                    }
+                </section>
+                <p class="subtle acc-note">@Texts.Accuracy.Explanation</p>
+                break;
+
+            case AccuracyTab.Cloud:
+                <section class="acc-panel">
+                    <p class="muted acc-help">@Texts.Accuracy.CloudHelp</p>
+                    @{ var levels = _data.Scale; var columns = levels.Reverse().ToList(); }
+                    <div class="acc-grid" style="--n:@levels.Count">
+                        @for (var row = 0; row < levels.Count; row++)
+                        {
+                            var actual = levels[row];
+                            <div class="acc-axis">@Chip(actual)</div>
+                            @foreach (var predicted in columns)
+                            {
+                                var distance = Math.Abs(levels.ToList().FindIndex(l => l.Key == predicted.Key) - row);
+                                var cell = _data.Cloud.FirstOrDefault(c => c.Predicted.Key == predicted.Key && c.Actual.Key == actual.Key);
+                                <div class="acc-cell @(distance == 0 ? "diag" : "")">
+                                    @if (cell is not null)
+                                    {
+                                        <span class="acc-bubble d@(Math.Min(distance, 2))" style="--s:@(Math.Min(18 + 7 * cell.Games, 52))px"
+                                              title="@string.Format(Texts.Accuracy.BubbleTitle, cell.Games, predicted.Label, actual.Label)">@cell.Games</span>
+                                    }
+                                </div>
+                            }
+                        }
+                        <div></div>
+                        @foreach (var predicted in columns)
+                        {
+                            <div class="acc-axis x">@Chip(predicted)</div>
+                        }
+                    </div>
+                    <div class="acc-ends muted"><span>@Texts.Accuracy.MorePessimistic</span><span>@Texts.Accuracy.MoreOptimistic</span></div>
+                    <div class="acc-legend">
+                        <span><i class="d0"></i>@Texts.Accuracy.LegendExact</span>
+                        <span><i class="d1"></i>@Texts.Accuracy.LegendOneOff</span>
+                        <span><i class="d2"></i>@Texts.Accuracy.LegendFar</span>
+                    </div>
+                </section>
+                <Calibration Rows="_data.Calibration" />
+                break;
+
+            case AccuracyTab.Games:
+                <section class="acc-panel">
+                    <h2>@(_author is null ? Texts.Accuracy.RatedGames : string.Format(Texts.Accuracy.PlayerAccuracy, _author))
+                        <small class="muted">@Num(_data.Stats.Accuracy)</small></h2>
+                    @if (_data.Games.Count == 0)
+                    {
+                        <p class="muted">@Texts.Accuracy.NoGames</p>
+                    }
+                    @foreach (var g in _data.Games)
+                    {
+                        <div class="acc-game">
+                            <span class="acc-who">
+                                <strong>@(g.Round is { } round ? string.Format(Texts.Accuracy.Round, round) + " · " : "")@g.OwnName @Texts.Accuracy.Vs @g.OpponentName</strong>
+                                <small class="muted">@g.Author · @g.OpponentTeam</small>
+                            </span>
+                            <span class="acc-result">
+                                <span class="acc-pair">@Chip(g.Predicted) <i aria-hidden="true">→</i> @Chip(g.Actual)</span>
+                                <small class="muted">@Points(g.OwnPoints) : @Points(g.OpponentPoints) · @Off(g)</small>
+                            </span>
+                        </div>
+                    }
+                </section>
+                break;
+        }
+
+        @if (_data.Unrated > 0)
+        {
+            <p class="subtle acc-note">@string.Format(Texts.Accuracy.Unrated, _data.Unrated)</p>
+        }
+        @if (_data.Unmatched > 0)
+        {
+            <p class="subtle acc-note">@string.Format(Texts.Accuracy.Unmatched, _data.Unmatched)</p>
+        }
+    }
+}
+
+@code {
+    [Parameter] public string Tour { get; set; } = "";
+    [Parameter] public string Team { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "k")] public string? Key { get; set; }
+
+    private enum AccuracyTab { Ranking, Cloud, Games }
+
+    private PrepAddress _at = default!;
+    private TeamAccuracyDto? _data;
+    private bool _noAccess;
+    private string? _error;
+    private string? _author;
+    private AccuracyTab _tab;
+
+    private IEnumerable<(AccuracyTab, string)> Tabs() =>
+    [
+        (AccuracyTab.Ranking, Texts.Accuracy.Ranking), (AccuracyTab.Cloud, Texts.Accuracy.Cloud),
+        (AccuracyTab.Games, Texts.Accuracy.Games),
+    ];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (await Known.AddKeyAsync(Nav, Tour, Team, Key)) return;
+        var at = new PrepAddress(Tour, Team, Key);
+        if (at == _at) return;
+        _at = at;
+        (_data, _error, _noAccess, _author, _tab) = (null, null, false, null, AccuracyTab.Ranking);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var (at, author) = (_at, _author);
+        try
+        {
+            var data = await Api.GetTeamAccuracyAsync(at, author);
+            if (at != _at || author != _author) return;
+            _data = data;
+        }
+        catch (ApiException e) when (e.IsNoAccess) { (_data, _noAccess) = (null, true); }
+        catch (ApiException e) { _error = e.Message; }
+        catch (HttpRequestException) { _error = Texts.Accuracy.NoConnection; }
+    }
+
+    private async Task PickAsync(string? author)
+    {
+        _author = author;
+        await LoadAsync();
+    }
+
+    private async Task OpenGamesAsync(string author)
+    {
+        _tab = AccuracyTab.Games;
+        await PickAsync(author);
+    }
+
+    private static string Num(decimal value) => decimal.Round(value, 0, MidpointRounding.AwayFromZero).ToString("0");
+
+    private static string Bar(decimal value) => Math.Clamp(value, 0, 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Points(decimal value) => value.ToString("0.##");
+
+    private static string Tendency(AccuracyStatsDto s) => s.Tendency switch
+    {
+        "Optimist" => $"{Texts.Accuracy.Optimist} {s.Bias:+0.0;-0.0}",
+        "Pessimist" => $"{Texts.Accuracy.Pessimist} {s.Bias:+0.0;-0.0}",
+        _ => Texts.Accuracy.Balanced,
+    };
+
+    private static string Off(AccuracyGameDto g) =>
+        g.LevelDistance == 0 ? Texts.Accuracy.LegendExact : string.Format(Texts.Accuracy.OffBy, g.LevelDistance);
+
+    private static RenderFragment Chip(RatingLevelDto level) =>
+        @<span class="rating acc-chip" style="background:@level.Color">@level.Label</span>;
+}

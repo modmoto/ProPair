@@ -138,6 +138,12 @@ public sealed class ProPairApi(HttpClient http)
         return $"api/preparations/{at.Tournament}/{at.Team}{path}{(text.Length > 0 ? "?" + text : "")}";
     }
 
+    public async Task<TeamAccuracyDto> GetTeamAccuracyAsync(PrepAddress at, string? author = null) =>
+        await ReadAsync<TeamAccuracyDto>(await http.GetAsync(Url(at, "/accuracy", ("author", author))));
+
+    public async Task<MyAccuracyDto> GetMyAccuracyAsync() =>
+        await ReadAsync<MyAccuracyDto>(await http.GetAsync("api/me/accuracy"));
+
     /// <param name="me">Own player who is asking: adds their progress per opponent.</param>
     public async Task<PreparationDto> GetPreparationAsync(PrepAddress at, Guid? me = null) =>
         await ReadAsync<PreparationDto>(await http.GetAsync(Url(at, "", ("me", me?.ToString()))));
