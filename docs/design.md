@@ -415,7 +415,7 @@ Tactical DDD after Evans/Vernon:
 | 128 | Prediction accuracy: attribution | A game counts for the author of the rating standing at the end of the game's UTC day, so corrections after the game do not count. Authors are matched to profiles by display name. Games nobody rated are shown as a count, not scored. |
 | 129 | Global accuracy rating | (100·Σaccuracy + 10·70) / (n + 10): pulled to 70 while games are few, so a singles player with 3 games per tournament accumulates. Confidence Provisional / Growing / Established by game count. Shown on the profile with per tournament bars (T team, S singles). |
 | 130 | Results source | Results are fetched from New Recruit by a daily job (05:00, `sync-results`; also `POST /sync/results[/{externalId}]`), refetched daily for 7 days after the end, up to 90 days back, demos skipped. Stored in `GameResults`. Route `/accuracy/{tour}/{team}` (tabs Ranking / Cloud / Games, author filter via `?author=`), API `GET api/preparations/{t}/{team}/accuracy` and `GET api/me/accuracy`. |
-| 130 | Practice levels and sizes | The random practice matrix (62) has a **size** (3, 5 or 8 players per team) and a **level** (easy, medium, hard), chosen independently on the practice page; every change starts a new game. The level sets the shares of the five ratings (`PracticeMatrix`): easy + 25 / 0/+ 30 / 0 25 / 0/- 13 / - 7 %, medium (as before) 13 / 25 / 32 / 20 / 10 %, hard 10 / 18 / 24 / 25 / 23 %. Every level keeps green, middle and bad matchups, and never more than half bad (hard: 48 %), as a matrix that is mostly red is unrealistic and hard to pair. Matrices of the user's teams are unchanged. The size and level are sent with the request (`Players`, `Level`) and are not recorded with the pairing. |
+| 131 | Practice levels and sizes | The random practice matrix (62) has a **size** (3, 5 or 8 players per team) and a **level** (easy, medium, hard), chosen independently on the practice page; every change starts a new game. The level sets the shares of the five ratings (`PracticeMatrix`): easy + 25 / 0/+ 30 / 0 25 / 0/- 13 / - 7 %, medium (as before) 13 / 25 / 32 / 20 / 10 %, hard 10 / 18 / 24 / 25 / 23 %. Every level keeps green, middle and bad matchups, and never more than half bad (hard: 48 %), as a matrix that is mostly red is unrealistic and hard to pair. Matrices of the user's teams are unchanged. The size and level are sent with the request (`Players`, `Level`) and are not recorded with the pairing. |
 
 ## Open points
 
@@ -448,7 +448,7 @@ The user collects the data and then hands it over.
 
 - Captain quiz: analyse the export (70).
 - Practice pairings: analyse the export (83).
-- Practice levels (130): adjust what counts as good, middling and bad in the shares of easy / medium / hard once real
+- Practice levels (131): adjust what counts as good, middling and bad in the shares of easy / medium / hard once real
   matrices are checked.
 - Practice matrices: check with real matrices whether teams rate their own side positive in sum, and how both teams'
   views of the same games differ; then calibrate the random matrices (62) and the computer opponent (today he sees the
