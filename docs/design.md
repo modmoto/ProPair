@@ -442,6 +442,16 @@ Tactical DDD after Evans/Vernon:
 - Legal: T9A is CC BY-ND 4.0 – ask whether LLM-paraphrased rule text shown to users counts as an adaptation.
 - PRO gating of browser code is soft; only server work (narration) can be locked.
 
+### Warhammer 40k
+
+Researched Dec 2026, nothing decided.
+
+- Tournament tools: Best Coast Pairings (BCP, standard, used by the WTC), Tabletop Herald, TourneyKeeper, T3 (tabletopturniere.de), New Recruit.
+- BCP [terms](https://www.bestcoastpairings.com/eula) forbid robots and copying without written permission: ask before any import; no public API found.
+- The [WTC 2026 event pack](https://wtc-belgium.com/wp-content/uploads/2026/06/2026-WTC40K-11th-edition-Event-Pack-v1.1.pdf) forbids apps that propose pairing strategies: recommendations need an off switch per tournament.
+- The pairing flow of the GW team companion (3-8 players) matches `PairingState`; new are layout choice by the defender and one Force Disposition per player.
+- Build: `GameSystem` 40k with factions and icons; army detection and list cleanup for Warhammer App exports; sync and MMR per game system; expected battle points (0-20) as rating scale and round win thresholds (8 players: +12); T9A-only features (rules, melee) hidden; names per platform in the profile; manual list import for non-NR events.
+
 ### After data collection
 
 The user collects the data and then hands it over.
