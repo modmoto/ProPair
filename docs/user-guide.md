@@ -127,7 +127,7 @@ At the end you see your result against perfect play: the best result possible ag
 
 On the team overview, tap the PDF icon. The export contains the matrix, the lists with their marks and notes, and the saved comparisons. It is meant for offline use and for printing, and it works for guests with the team's link. You can choose which opponents to include before downloading.
 
-Example: [example-team.pdf](examples/example-team.pdf) (demo team Germany, ETC 2026, all opponents, invented ratings).
+Example: [example-team.pdf](examples/example-team.pdf) (demo team Germany, ETC 2026, only the opponent Ukraine, invented ratings, one saved comparison).
 
 ## Offline use and installing the app
 
