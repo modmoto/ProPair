@@ -339,6 +339,14 @@ public sealed class MeleeSpreadDoc
     public DateTime CalculatedAt { get; set; }
 }
 
+/// <summary>The results of one tournament as JSON: they are read and replaced as a whole.</summary>
+public sealed class GameResultsDoc
+{
+    [BsonId] public Guid TournamentId { get; set; }
+    public string Json { get; set; } = "";
+    public DateTime FetchedAt { get; set; }
+}
+
 public sealed class ForeignNamesDoc
 {
     [BsonId] public string Language { get; set; } = "";

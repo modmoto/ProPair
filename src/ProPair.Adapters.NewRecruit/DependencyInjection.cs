@@ -37,6 +37,7 @@ public static class DependencyInjection
             throw new InvalidOperationException("NewRecruit:Login / NewRecruit:Password missing (user secrets or env vars).");
         services.AddSingleton(options);
         services.AddHttpClient<ITournamentSource, NewRecruitClient>(c => c.Timeout = TimeSpan.FromSeconds(60));
+        services.AddHttpClient<IGameResultSource, NewRecruitClient>(c => c.Timeout = TimeSpan.FromSeconds(120));
         return services;
     }
 }

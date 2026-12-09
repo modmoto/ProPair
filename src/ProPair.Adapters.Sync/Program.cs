@@ -53,6 +53,9 @@ app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<RulesSyncJob>("sync-rule-names", j => j.SyncForeignNamesAsync(), Cron.Daily(4));
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<MmrSyncJob>("sync-mmr", j => j.SyncAsync(), Cron.Daily(4));
+// results of tournaments that just ended (for the prediction accuracy)
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<GameResultSyncJob>("sync-results", j => j.SyncRecentAsync(), Cron.Daily(5));
 // the demo tournament goes back to the start in the night from Sunday to Monday, 04:00 German time
 app.Services.GetRequiredService<IRecurringJobManager>()
     .AddOrUpdate<ResetDemoJob>("reset-demo", j => j.RunAsync(), Cron.Weekly(DayOfWeek.Monday, 4),
@@ -75,6 +78,8 @@ app.MapGet("/", () => Results.Text("""
     POST /sync/backfill?from=yyyy-MM-dd&to=…   – also finished tournaments (testing)
     POST /sync/rules                           – army rules and French names
     POST /sync/mmr                             – tournament MMR of all players
+    POST /sync/results                         – results of recently ended tournaments
+    POST /sync/results/{newRecruitId}          – results of one tournament
     GET  /hangfire                             – jobs
     """));
 
@@ -89,6 +94,12 @@ app.MapPost("/sync/rules", (IBackgroundJobClient jobs) => Results.Accepted(value
 
 app.MapPost("/sync/mmr", (IBackgroundJobClient jobs) =>
     Results.Accepted(value: jobs.Enqueue<MmrSyncJob>(j => j.SyncAsync())));
+
+app.MapPost("/sync/results", (IBackgroundJobClient jobs) =>
+    Results.Accepted(value: jobs.Enqueue<GameResultSyncJob>(j => j.SyncRecentAsync())));
+
+app.MapPost("/sync/results/{externalId}", (string externalId, IBackgroundJobClient jobs) =>
+    Results.Accepted(value: jobs.Enqueue<GameResultSyncJob>(j => j.SyncOneAsync(externalId))));
 
 app.MapPost("/sync/tournaments/{externalId}", (string externalId, IBackgroundJobClient jobs) =>
     Results.Accepted(value: jobs.Enqueue<TournamentSyncJob>(j => j.SyncOneAsync(externalId))));

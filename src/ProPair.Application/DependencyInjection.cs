@@ -28,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<GetPreparation>();
         services.AddScoped<GetMatrix>();
         services.AddScoped<GetOpponentMmr>();
+        services.AddScoped<SyncGameResults>();
+        services.AddScoped<GameResultSyncJob>();
+        services.AddScoped<GetTeamAccuracy>();
+        services.AddScoped<GetMyAccuracy>();
         services.AddScoped<SetRating>();
         services.AddScoped<FillDemoRatings>();
         services.AddScoped<OpenDemo>();

@@ -9,7 +9,7 @@ namespace ProPair.Adapters.NewRecruit.Api;
 /// New Recruit API (POST + JSON, login via headers). Requests go one at a time with a pause in between.
 /// Only translates – which tournaments we keep is decided in the use cases.
 /// </summary>
-public sealed class NewRecruitClient(HttpClient http, NewRecruitOptions options) : ITournamentSource
+public sealed class NewRecruitClient(HttpClient http, NewRecruitOptions options) : ITournamentSource, IGameResultSource
 {
     private const int PageSize = 50;
     private static readonly SemaphoreSlim OneAtATime = new(1, 1);
@@ -44,6 +44,10 @@ public sealed class NewRecruitClient(HttpClient http, NewRecruitOptions options)
             (t.Teams ?? []).Select(team => new SourceTeam(team.Name.Trim(),
                 (team.Players ?? []).Select(p => ArmyListTranslator.Translate(p.Name.Trim(), p.Lists ?? [])).ToList())).ToList());
     }
+
+    /// <summary>The games played so far (endpoint <c>reports</c>, big answers: up to a few MB per tournament).</summary>
+    public async Task<IReadOnlyList<ProPair.Domain.Accuracy.GameResult>> GetGamesAsync(string externalId, CancellationToken ct = default) =>
+        ReportsTranslator.Translate(await PostAsync<System.Text.Json.Nodes.JsonNode>("reports", new { id_tournament = externalId }, ct));
 
     private async Task<T?> PostAsync<T>(string path, object body, CancellationToken ct)
     {

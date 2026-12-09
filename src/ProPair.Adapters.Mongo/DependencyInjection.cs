@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IRulesRepository, RulesRepository>();
         services.AddScoped<IMmrRepository, MmrRepository>();
         services.AddScoped<IMeleeSpreads, MeleeSpreadRepository>();
+        services.AddScoped<IGameResultRepository, GameResultRepository>();
         return services;
     }
 
