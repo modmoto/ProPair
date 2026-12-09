@@ -26,6 +26,26 @@ else if (_p is null)
 else
 {
     <h1>@_p.Title</h1>
+    @if (Tour is null)
+    {
+        @* random matrix: size and level, independent of each other; a new game starts on every change *@
+        <div class="practice-setup">
+            <div class="segmented" role="group" aria-label="@Texts.Practice.TeamSize">
+                @foreach (var n in Sizes)
+                {
+                    <button class="@(_players == n ? "on" : "")" aria-pressed="@(_players == n)" disabled="@_busy"
+                            @onclick="() => SetupAsync(n, _level)">@n</button>
+                }
+            </div>
+            <div class="segmented" role="group" aria-label="@Texts.Practice.Level">
+                @foreach (var l in Levels)
+                {
+                    <button class="@(_level == l ? "on" : "")" aria-pressed="@(_level == l)" disabled="@_busy"
+                            @onclick="() => SetupAsync(_players, l)">@LevelName(l)</button>
+                }
+            </div>
+        </div>
+    }
     @* current score of the fixed matchups, like the pairing (while stepping through: as it was then) *@
     <div class="titlebar">
         <span class="matchup muted">@_p.Own.Name @Texts.Practice.Vs @_p.Opponent.Name</span>
@@ -242,6 +262,10 @@ else
     private readonly List<List<Guid>> _picks = [];
     private readonly List<Guid> _attackers = [];   // attacker step: our first tap, until the second one
     private int _seed;
+    private static readonly int[] Sizes = [3, 5, 8];
+    private static readonly string[] Levels = ["easy", "medium", "hard"];
+    private int _players = 8;       // random matrix only
+    private string _level = "medium"; // random matrix only
     private bool _busy;
     private bool _signedOut;
     private bool _theirView;
@@ -343,6 +367,21 @@ else
         await SendAsync();
     }
 
+    private Task SetupAsync(int players, string level)
+    {
+        if (players == _players && level == _level) return Task.CompletedTask;
+        (_players, _level) = (players, level);
+        _withHints = false;
+        return StartAsync();
+    }
+
+    private static string LevelName(string level) => level switch
+    {
+        "easy" => Texts.Practice.Easy,
+        "hard" => Texts.Practice.Hard,
+        _ => Texts.Practice.Medium,
+    };
+
     private Task NewGameAsync()
     {
         _withHints = false;
@@ -370,7 +409,7 @@ else
         try
         {
             var wasDone = Done;
-            _p = await Api.PracticeAsync(At, Opp, new PracticeRequest(_seed, _picks.Select(p => (IReadOnlyList<Guid>)p).ToList(), _withHints));
+            _p = await Api.PracticeAsync(At, Opp, new PracticeRequest(_seed, _picks.Select(p => (IReadOnlyList<Guid>)p).ToList(), _withHints, _players, _level));
             _lastPending = Done && !wasDone && _picks.Count > 0 && AutomaticGames.Count > 0;
         }
         catch (ApiException e) when (e.IsSignedOut) { _signedOut = true; }

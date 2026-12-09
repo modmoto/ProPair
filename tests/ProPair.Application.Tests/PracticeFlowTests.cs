@@ -126,6 +126,39 @@ public class PracticeFlowTests
         return view;
     }
 
+    [Theory]
+    [InlineData(3, PracticeLevel.Easy)]
+    [InlineData(5, PracticeLevel.Medium)]
+    [InlineData(8, PracticeLevel.Hard)]
+    public async Task Random_practice_has_the_chosen_size_and_can_be_played_to_the_end(int players, PracticeLevel level)
+    {
+        var play = new PlayPractice(new GetMatrix(_store, _store, _store, new FixedClock()), _store.Recorder);
+        var view = await play.RandomAsync(7, [], players: players, level: level);
+        Assert.Equal(players, view.Own.Roster.Count);
+        Assert.Equal(players, view.Opponent.Roster.Count);
+
+        var picks = new List<IReadOnlyList<PlayerId>>();
+        while (view.State.Step != PairingStep.Done)
+        {
+            var s = view.State;
+            picks.Add(s.Step switch
+            {
+                PairingStep.Defenders => [s.RemainingOwn[0]],
+                PairingStep.Attackers => s.RemainingOwn.Where(p => p != s.OwnDefender).Take(2).ToList(),
+                _ => [s.OpponentAttackers[0]],
+            });
+            view = await play.RandomAsync(7, picks, players: players, level: level);
+        }
+        Assert.NotNull(view.Result);
+    }
+
+    [Fact]
+    public async Task Random_practice_refuses_other_sizes()
+    {
+        var play = new PlayPractice(new GetMatrix(_store, _store, _store, new FixedClock()), _store.Recorder);
+        await Assert.ThrowsAsync<DomainException>(() => play.RandomAsync(1, [], players: 4));
+    }
+
     [Fact]
     public async Task Random_practice_gives_the_same_matrix_for_the_same_seed()
     {

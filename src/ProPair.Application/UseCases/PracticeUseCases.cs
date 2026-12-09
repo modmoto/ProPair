@@ -63,13 +63,17 @@ public sealed class PlayPractice(GetMatrix getMatrix, PairingRecorder recorder)
     private const int MaxGames = 64;
 
     /// <param name="user">Who is practising, for the record of the finished pairing.</param>
+    /// <param name="players">Team size: one of <see cref="PracticeMatrix.Sizes"/>.</param>
+    /// <param name="level">How many bad matchups the matrix has; independent of the size.</param>
     public async Task<PracticeView> RandomAsync(int seed, IReadOnlyList<IReadOnlyList<PlayerId>> picks, bool hints = false,
-        UserId? user = null, CancellationToken ct = default)
+        UserId? user = null, int players = 8, PracticeLevel level = PracticeLevel.Medium, CancellationToken ct = default)
     {
-        var (own, opponent) = PracticeTeams.Create(seed);
+        if (!PracticeMatrix.Sizes.Contains(players))
+            throw new DomainException($"Practice matrices have {string.Join(", ", PracticeMatrix.Sizes)} players per team.");
+        var (own, opponent) = PracticeTeams.Create(seed, players);
         var scale = PracticeTeams.Scale;
         var rnd = new Random(seed);
-        var ours = PracticeMatrix.Random(own.Roster.Count, scale.Levels.Count, rnd);
+        var ours = PracticeMatrix.Random(own.Roster.Count, scale.Levels.Count, rnd, level);
         var played = Play("Random practice", seed, own, opponent, scale, ours, rnd, picks, hints);
         return await RecordedAsync(played, PairingKind.PracticeRandom, null, hints, user, ct);
     }

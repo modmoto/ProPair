@@ -146,6 +146,32 @@ public class PracticeTests
         Assert.Contains(sums, s => s < 0);
     }
 
+    [Theory]
+    [InlineData(PracticeLevel.Easy, 0.15, 0.25)]
+    [InlineData(PracticeLevel.Medium, 0.25, 0.35)]
+    [InlineData(PracticeLevel.Hard, 0.40, 0.50)]
+    public void Levels_set_the_share_of_bad_matchups_but_keep_every_kind(PracticeLevel level, double min, double max)
+    {
+        var rnd = new Random(3);
+        var cells = Enumerable.Range(0, 400).SelectMany(_ => PracticeMatrix.Random(8, 5, rnd, level).Cast<int>()).ToList();
+
+        Assert.InRange(cells.Count(c => c >= 3) / (double)cells.Count, min, max); // 0/- and -
+        Assert.All(Enumerable.Range(0, 5), l => Assert.Contains(l, cells));        // green, middle and bad all appear
+    }
+
+    [Fact]
+    public void Harder_levels_bring_less()
+    {
+        double Average(PracticeLevel level)
+        {
+            var rnd = new Random(5);
+            return Enumerable.Range(0, 300).Average(_ => PracticeMatrix.Random(8, 5, rnd, level).Cast<int>().Average(c => 2 - c));
+        }
+
+        Assert.True(Average(PracticeLevel.Easy) > Average(PracticeLevel.Medium));
+        Assert.True(Average(PracticeLevel.Medium) > Average(PracticeLevel.Hard));
+    }
+
     [Fact]
     public void Random_teams_are_the_same_for_the_same_seed()
     {

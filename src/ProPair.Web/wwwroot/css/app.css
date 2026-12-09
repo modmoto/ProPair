@@ -883,6 +883,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .practice-result .decision .loss { color: #c0392b; font-weight: 600; text-align: right; }
 .practice-result .actions { display: flex; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
 .matrix.pairing td.differs { box-shadow: inset 0 0 0 3px var(--fg); }
+.practice-setup { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .7rem; }
+.practice-setup .segmented button { min-width: 2.4rem; }
 .review-nav { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .4rem; }
 .review-nav strong { text-align: center; font-size: .9rem; }
 .practice-hints { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; margin: 0 0 .7rem; padding: .6rem .7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }

@@ -195,23 +195,40 @@ public sealed class PracticeGame
         $"{string.Join(",", s.OwnAttackers)}|{string.Join(",", s.OpponentAttackers)}";
 }
 
+/// <summary>How hard a random practice matrix is to pair: the more bad matchups, the less room for a good pairing.</summary>
+public enum PracticeLevel { Easy, Medium, Hard }
+
 /// <summary>Matrices for practice, as level indices into a rating scale (0 = best level).</summary>
 public static class PracticeMatrix
 {
     /// <summary>How often the opponent rates a middle cell one level differently.</summary>
     public const double DefaultNoise = 0.3;
 
-    // default scale (+, 0/+, 0, 0/-, -): clear games are rarer than middle ones, and a team tends to see its own
-    // matrix slightly positive (an assumption, not yet checked against real matrices)
-    private static readonly double[] FiveLevels = [0.13, 0.25, 0.32, 0.20, 0.10];
+    /// <summary>The sizes offered for random practice matrices.</summary>
+    public static readonly int[] Sizes = [3, 5, 8];
 
-    /// <summary>A random matrix of the given size; with the default scale it leans slightly our way.</summary>
-    public static int[,] Random(int players, int levels, Random rnd)
+    // Share of each level of the default scale (+, 0/+, 0, 0/-, -). Clear games are rarer than middle ones, and a
+    // team tends to see its own matrix slightly positive (an assumption, not yet checked against real matrices).
+    // Every level keeps some of everything: green, middle and bad matchups; never more than half bad (0/- and -).
+    private static readonly double[] Easy = [0.25, 0.30, 0.25, 0.13, 0.07];   // 20 % bad
+    private static readonly double[] Medium = [0.13, 0.25, 0.32, 0.20, 0.10]; // 30 % bad
+    private static readonly double[] Hard = [0.10, 0.18, 0.24, 0.25, 0.23];   // 48 % bad
+
+    private static double[] Shares(PracticeLevel level) => level switch
     {
+        PracticeLevel.Easy => Easy,
+        PracticeLevel.Hard => Hard,
+        _ => Medium,
+    };
+
+    /// <summary>A random matrix of the given size; with the default scale it follows the shares of the level.</summary>
+    public static int[,] Random(int players, int levels, Random rnd, PracticeLevel level = PracticeLevel.Medium)
+    {
+        var shares = Shares(level);
         var m = new int[players, players];
         for (var i = 0; i < players; i++)
         for (var j = 0; j < players; j++)
-            m[i, j] = levels == FiveLevels.Length ? Draw(rnd) : rnd.Next(levels);
+            m[i, j] = levels == shares.Length ? Draw(shares, rnd) : rnd.Next(levels);
         return m;
     }
 
@@ -237,12 +254,12 @@ public static class PracticeMatrix
         return m;
     }
 
-    private static int Draw(Random rnd)
+    private static int Draw(double[] shares, Random rnd)
     {
         var x = rnd.NextDouble();
-        for (var k = 0; k < FiveLevels.Length; k++)
-            if ((x -= FiveLevels[k]) < 0) return k;
-        return FiveLevels.Length - 1;
+        for (var k = 0; k < shares.Length; k++)
+            if ((x -= shares[k]) < 0) return k;
+        return shares.Length - 1;
     }
 }
 

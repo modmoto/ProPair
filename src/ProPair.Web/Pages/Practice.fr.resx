@@ -53,4 +53,9 @@
   <data name="Defender" xml:space="preserve"><value>Défenseur</value></data>
   <data name="Attackers" xml:space="preserve"><value>Attaquants</value></data>
   <data name="Choice" xml:space="preserve"><value>Choix</value></data>
+  <data name="TeamSize" xml:space="preserve"><value>Taille de l'équipe</value></data>
+  <data name="Level" xml:space="preserve"><value>Niveau</value></data>
+  <data name="Easy" xml:space="preserve"><value>Facile</value></data>
+  <data name="Medium" xml:space="preserve"><value>Moyen</value></data>
+  <data name="Hard" xml:space="preserve"><value>Difficile</value></data>
 </root>

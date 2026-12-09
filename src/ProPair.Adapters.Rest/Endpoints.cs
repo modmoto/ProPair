@@ -10,6 +10,7 @@ using ProPair.Domain.Matrices;
 using ProPair.Domain.Melee;
 using ProPair.Domain.Pairing;
 using ProPair.Domain.Pairing.Advice;
+using ProPair.Domain.Pairing.Practice;
 using ProPair.Domain.Preparations;
 
 namespace ProPair.Adapters.Rest;
@@ -181,7 +182,7 @@ internal static class Endpoints
 
         // practice on a random matrix: the client keeps the picks and sends them all every time
         me.MapPost("/practice/random", async (PracticeRequest req, Caller caller, PlayPractice uc, CancellationToken ct) =>
-            (await uc.RandomAsync(req.Seed, Picks(req), req.Hints, caller.Required.Id, ct)).ToDto());
+            (await uc.RandomAsync(req.Seed, Picks(req), req.Hints, caller.Required.Id, req.Players, Level(req), ct)).ToDto());
 
         me.MapPut("/new-recruit-name",
             async (SetNewRecruitNameRequest req, Caller caller, SetNewRecruitName uc, CancellationToken ct) =>
@@ -502,6 +503,10 @@ internal static class Endpoints
     private static async Task<PairingDto> Play(PlayPairingMove uc, PreparationRef at, string opponent, PairingMove move,
         AdviceMode? mode, CancellationToken ct) =>
         (await uc.ExecuteAsync(at, opponent, move, mode, ct)).ToDto();
+
+    private static PracticeLevel Level(PracticeRequest req) =>
+        Enum.TryParse<PracticeLevel>(req.Level, ignoreCase: true, out var level) ? level
+            : throw new DomainException("Level is easy, medium or hard.");
 
     private static IReadOnlyList<IReadOnlyList<PlayerId>> Picks(PracticeRequest req) =>
         Input.Each(req.Picks, "picks").Select(p => (IReadOnlyList<PlayerId>)p.Select(id => new PlayerId(id)).ToList())

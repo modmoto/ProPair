@@ -310,7 +310,10 @@ public sealed record PracticeMatrixDto(string TournamentSlug, string TournamentN
 
 /// <summary>Our picks so far, one per step (defender: 1, attackers: 2, choice: the opponent attacker we take).</summary>
 /// <param name="Hints">Also return what the app's strategies recommend for the next step.</param>
-public sealed record PracticeRequest(int Seed, IReadOnlyList<IReadOnlyList<Guid>> Picks, bool Hints = false);
+/// <param name="Players">Random practice only: team size (3, 5 or 8).</param>
+/// <param name="Level">Random practice only: easy | medium | hard (how many bad matchups).</param>
+public sealed record PracticeRequest(int Seed, IReadOnlyList<IReadOnlyList<Guid>> Picks, bool Hints = false,
+    int Players = 8, string Level = "medium");
 
 /// <summary>What one strategy (safe | optimal | avoidminus) recommends at a step (0 = first decision).</summary>
 public sealed record PracticeHintDto(int StepIndex, string Mode, IReadOnlyList<Guid> Players);
