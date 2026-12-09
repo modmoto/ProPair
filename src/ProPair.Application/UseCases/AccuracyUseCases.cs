@@ -153,7 +153,8 @@ public sealed class GetTeamAccuracy(
     IPreparationRepository preparations, ITournamentRepository tournaments, IMatrixRepository matrices,
     IGameResultRepository results, IClock clock)
 {
-    public async Task<TeamAccuracy> ExecuteAsync(PreparationRef at, CancellationToken ct = default)
+    /// <param name="author">Only the games this person rated (stats, cloud and games); the ranking always shows everybody.</param>
+    public async Task<TeamAccuracy> ExecuteAsync(PreparationRef at, string? author = null, CancellationToken ct = default)
     {
         var (preparation, _, tournament) = await Access.OpenAsync(preparations, tournaments, at, clock, ct);
         var own = tournament.GetParticipant(preparation.OwnParticipantId);
@@ -163,10 +164,13 @@ public sealed class GetTeamAccuracy(
 
         var all = await matrices.ListFollowingAsync(preparation, own, ct);
         var collected = AccuracyGames.Collect(preparation, tournament, own, all, stored);
-        var rated = collected.Games.Select(g => g.Rated).ToList();
-        return new TeamAccuracy(preparation, tournament, own, true, collected.Games, collected.Unrated,
-            collected.Unmatched, AccuracyStats.Of(rated), AccuracyReport.Ranking(rated), AccuracyReport.Cloud(rated),
-            AccuracyReport.Calibration(rated));
+        var shown = string.IsNullOrWhiteSpace(author)
+            ? collected.Games
+            : collected.Games.Where(g => string.Equals(g.Author, author, StringComparison.OrdinalIgnoreCase)).ToList();
+        var rated = shown.Select(g => g.Rated).ToList();
+        return new TeamAccuracy(preparation, tournament, own, true, shown, collected.Unrated,
+            collected.Unmatched, AccuracyStats.Of(rated), AccuracyReport.Ranking(collected.Games.Select(g => g.Rated)),
+            AccuracyReport.Cloud(rated), AccuracyReport.Calibration(rated));
     }
 }
 

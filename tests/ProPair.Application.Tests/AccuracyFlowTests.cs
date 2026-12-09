@@ -61,7 +61,7 @@ public class AccuracyFlowTests
     public async Task Without_results_the_report_says_so()
     {
         var (_, _, _, prep) = await StartAsync();
-        var report = await Get.ExecuteAsync(prep.Guest);
+        var report = await Get.ExecuteAsync(prep.Guest, null);
         Assert.False(report.ResultsAvailable);
         Assert.Empty(report.Games);
     }
@@ -75,13 +75,32 @@ public class AccuracyFlowTests
         _results.Stored = new TournamentResults(tournament.Id, _clock.Now,
             [new GameResult(1, own.Roster[0].Name, opp.Roster[0].Name, 15, 5, _clock.Now)]);
 
-        var report = await Get.ExecuteAsync(prep.Guest);
+        var report = await Get.ExecuteAsync(prep.Guest, null);
 
         var game = Assert.Single(report.Games);
         Assert.Equal("Eve", game.Author);
         Assert.True(game.Rated.Exact);
         Assert.Equal(100, report.Stats.Accuracy);
         Assert.Equal("Eve", Assert.Single(report.Ranking).Author);
+    }
+
+    [Fact]
+    public async Task One_person_can_be_picked_while_the_ranking_stays_complete()
+    {
+        var (tournament, own, opp, prep) = await StartAsync();
+        await Rate(prep, opp, own.Roster[0], opp.Roster[0], "plus", "Eve");
+        await Rate(prep, opp, own.Roster[1], opp.Roster[1], "zero", "Bob");
+        _results.Stored = new TournamentResults(tournament.Id, _clock.Now,
+        [
+            new GameResult(1, own.Roster[0].Name, opp.Roster[0].Name, 15, 5),
+            new GameResult(1, own.Roster[1].Name, opp.Roster[1].Name, 15, 5),
+        ]);
+
+        var report = await Get.ExecuteAsync(prep.Guest, "eve");
+
+        Assert.Equal("Eve", Assert.Single(report.Games).Author);
+        Assert.Equal(1, report.Stats.Games);
+        Assert.Equal(2, report.Ranking.Count);
     }
 
     [Fact]
@@ -93,7 +112,7 @@ public class AccuracyFlowTests
         _results.Stored = new TournamentResults(tournament.Id, _clock.Now,
             [new GameResult(1, opp.Roster[0].Name, own.Roster[0].Name, 17, 3)]);
 
-        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest)).Games);
+        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest, null)).Games);
 
         Assert.Equal(3, game.OwnPoints);
         Assert.True(game.Rated.Exact);
@@ -110,7 +129,7 @@ public class AccuracyFlowTests
         _results.Stored = new TournamentResults(tournament.Id, _clock.Now,
             [new GameResult(1, own.Roster[0].Name, opp.Roster[0].Name, 16, 4, day)]);
 
-        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest)).Games);
+        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest, null)).Games);
 
         Assert.Equal("Eve", game.Author);
         Assert.Equal("zero-minus", game.Rated.Predicted.Key);
@@ -126,7 +145,7 @@ public class AccuracyFlowTests
         _results.Stored = new TournamentResults(tournament.Id, _clock.Now,
             [new GameResult(1, own.Roster[0].Name, opp.Roster[0].Name, 10, 10, day.AddHours(12))]);
 
-        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest)).Games);
+        var game = Assert.Single((await Get.ExecuteAsync(prep.Guest, null)).Games);
         Assert.Equal("Eve", game.Author);
     }
 
@@ -141,7 +160,7 @@ public class AccuracyFlowTests
             new GameResult(2, opp.Roster[1].Name, opp.Roster[2].Name, 12, 8),   // not our game at all
         ]);
 
-        var report = await Get.ExecuteAsync(prep.Guest);
+        var report = await Get.ExecuteAsync(prep.Guest, null);
 
         Assert.Empty(report.Games);
         Assert.Equal(1, report.Unrated);

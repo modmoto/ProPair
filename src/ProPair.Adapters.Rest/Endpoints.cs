@@ -167,6 +167,10 @@ internal static class Endpoints
         me.MapGet("", async (Caller caller, GetProfile uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(caller.Required, ct)).ToDto(caller.Required));
 
+        // how well I predicted my games, over all tournaments
+        me.MapGet("/accuracy", async (Caller caller, GetMyAccuracy uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(caller.Required, ct)).ToDto());
+
         // featured tournament and to-dos across all my teams
         me.MapGet("/start", async (Caller caller, GetStartPage uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(caller.Required, ct)).ToDto());
@@ -271,6 +275,11 @@ internal static class Endpoints
         // ?me={own player id} adds that player's progress and sorts their unfinished opponents first
         prep.MapGet("", async ([AsParameters] Address at, Guid? me, GetPreparation uc, CancellationToken ct) =>
             (await uc.ExecuteAsync(at.Ref, me is { } id ? new PlayerId(id) : null, ct)).ToDto());
+
+        // how well the team predicted its games, once the results are in
+        // ?author= shows only what one person rated (the ranking stays complete)
+        prep.MapGet("/accuracy", async ([AsParameters] Address at, string? author, GetTeamAccuracy uc, CancellationToken ct) =>
+            (await uc.ExecuteAsync(at.Ref, author, ct)).ToDto());
 
         prep.MapGet("/matrices/{opp}",
             async ([AsParameters] Address at, string opp, GetMatrix uc, GetOpponentMmr mmr, CancellationToken ct) =>
