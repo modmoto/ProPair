@@ -448,9 +448,9 @@ Researched Dec 2026, nothing decided.
 
 - Tournament tools: Best Coast Pairings (BCP, standard, used by the WTC), Tabletop Herald, TourneyKeeper, T3 (tabletopturniere.de), New Recruit.
 - BCP [terms](https://www.bestcoastpairings.com/eula) forbid robots and copying without written permission: ask before any import; no public API found.
-- The [WTC 2026 event pack](https://wtc-belgium.com/wp-content/uploads/2026/06/2026-WTC40K-11th-edition-Event-Pack-v1.1.pdf) forbids apps that propose pairing strategies: recommendations need an off switch per tournament.
+- The [WTC 2026 event pack](https://wtc-belgium.com/wp-content/uploads/2026/06/2026-WTC40K-11th-edition-Event-Pack-v1.1.pdf) (p. 18, "AI assisted pairings") forbids algorithms/apps using AI methods that propose pairing strategies; open whether our solver counts (ask the WTC, else an off switch per tournament).
 - The pairing flow of the GW team companion (3-8 players) matches `PairingState`; new are layout choice by the defender and one Force Disposition per player.
-- Build: `GameSystem` 40k with factions and icons; army detection and list cleanup for Warhammer App exports; sync and MMR per game system; expected battle points (0-20) as rating scale and round win thresholds (8 players: +12); T9A-only features (rules, melee) hidden; names per platform in the profile; manual list import for non-NR events.
+- Build: `GameSystem` 40k with factions and icons; army detection and list cleanup for Warhammer App exports; sync and MMR per game system; expected battle points (0-20) as rating scale and round win thresholds (8 players: +12); T9A-only features (rules, melee) hidden; names per platform in the profile. No manual list entry (user, Dec 2026).
 
 ### After data collection
 
