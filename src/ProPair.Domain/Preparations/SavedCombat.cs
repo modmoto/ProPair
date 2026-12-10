@@ -9,9 +9,11 @@ public enum CombatOutcome { Win, Draw, Loss }
 
 public enum CombatVerdict { Good, Close, Bad }
 
+public sealed record UnitBreak(string Name, double Chance);
+
 public sealed record CombatSummary(double OurScore, double TheirScore, double WoundsOnUs, double WoundsOnThem,
     double BreakChance, string? Holds, bool Wiped, double? OurBreakChance = null, bool Unstable = false, IReadOnlyList<string>? Rules = null,
-    double? FirstWoundsOnUs = null, double? FirstWoundsOnThem = null)
+    double? FirstWoundsOnUs = null, double? FirstWoundsOnThem = null, IReadOnlyList<UnitBreak>? Breaks = null)
 {
     public const double GoodBreakChance = .75;
     public const double BadBreakChance = .25;
@@ -45,7 +47,9 @@ public sealed record CombatSummary(double OurScore, double TheirScore, double Wo
             Math.Round(result.A.Units.Sum(u => u.HpLost), 1), Math.Round(result.B.Units.Sum(u => u.HpLost), 1),
             unstable ? 1 : result.B.BreakChance, holds, wiped, result.A.BreakChance, unstable, rules,
             result.FirstRound is { } a ? Math.Round(a.OnA, 1) : null,
-            result.FirstRound is { } b ? Math.Round(b.OnB, 1) : null);
+            result.FirstRound is { } b ? Math.Round(b.OnB, 1) : null,
+            losers.Where(u => u.Test is { HealthPointLosses: null })
+                .Select(u => new UnitBreak(u.Name, Math.Round(u.BreakChance, 4))).ToList());
     }
 }
 

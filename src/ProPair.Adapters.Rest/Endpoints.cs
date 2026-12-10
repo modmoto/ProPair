@@ -487,8 +487,10 @@ internal static class Endpoints
     private static CombatSummary Summary(CombatSummaryDto? result) =>
         Input.Required(result, "result") is { Holds: null or "Steady" or "Steadfast" } r
         && (r.Rules is null || r.Rules is { Count: <= 20 } && r.Rules.All(name => name is { Length: <= 60 }))
+        && (r.Breaks is null || r.Breaks is { Count: <= 12 } && r.Breaks.All(b => b.Name is { Length: <= 60 } && b.Chance is >= 0 and <= 1))
             ? new CombatSummary(r.OurScore, r.TheirScore, r.WoundsOnUs, r.WoundsOnThem, r.BreakChance, r.Holds, r.Wiped,
-                r.OurBreakChance, r.Unstable, r.Rules, r.FirstWoundsOnUs, r.FirstWoundsOnThem)
+                r.OurBreakChance, r.Unstable, r.Rules, r.FirstWoundsOnUs, r.FirstWoundsOnThem,
+                r.Breaks?.Select(b => new UnitBreak(b.Name, b.Chance)).ToList())
             : throw new DomainException("The result of the comparison is not valid.");
 
     private static List<PlayerId> Players(LockInRequest req) =>

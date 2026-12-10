@@ -119,8 +119,11 @@
         var r = c.Result;
         if (r.Wiped) return Texts.MeleeCompare.Wiped;
         if (c.Outcome == "draw" || r.Rules?.Contains("Unstable") == true) return Texts.MeleeCompare.NoBreakTest;
-        if (c.Outcome == "win") return string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(r.BreakChance));
-        return r.OurBreakChance is { } ours ? string.Format(Texts.MeleeCompare.WeBreakArg0, Format.Percent(ours)) : "";
+        var total = c.Outcome == "win" ? string.Format(Texts.MeleeCompare.BreaksArg0, Format.Percent(r.BreakChance))
+            : r.OurBreakChance is { } ours ? string.Format(Texts.MeleeCompare.WeBreakArg0, Format.Percent(ours)) : "";
+        return r.Breaks is { Count: > 1 } units
+            ? $"{total} · {string.Join(", ", units.Select(u => $"{u.Name} {Format.Percent(u.Chance)}"))}"
+            : total;
     }
 
     private RenderFragment Wounds(string side, string label, double? first, double last)

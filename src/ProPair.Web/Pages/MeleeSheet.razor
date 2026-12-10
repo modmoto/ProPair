@@ -238,7 +238,8 @@
             await OnSave.InvokeAsync(new SaveCombatRequest(Ours.Player.Id, fight, Stored(Ours), Stored(Theirs),
                 new CombatSummaryDto(result.OurScore, result.TheirScore, result.WoundsOnUs, result.WoundsOnThem,
                     result.BreakChance, result.Holds, result.Wiped, result.OurBreakChance, result.Unstable,
-                    result.Rules, result.FirstWoundsOnUs, result.FirstWoundsOnThem), ""));
+                    result.Rules, result.FirstWoundsOnUs, result.FirstWoundsOnThem,
+                    result.Breaks?.Select(b => new UnitBreakDto(b.Name, b.Chance)).ToList()), ""));
             _savedVersion = version;
         }
         finally { _saving = false; }

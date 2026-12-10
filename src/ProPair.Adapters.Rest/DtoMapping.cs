@@ -100,7 +100,8 @@ internal static class DtoMapping
         new CombatSummaryDto(c.Summary.OurScore, c.Summary.TheirScore, c.Summary.WoundsOnUs, c.Summary.WoundsOnThem,
             c.Summary.BreakChance, c.Summary.Holds, c.Summary.Wiped,
             c.Summary.OurBreakChance, c.Summary.Unstable, c.Summary.Rules, c.Summary.FirstWoundsOnUs,
-            c.Summary.FirstWoundsOnThem),
+            c.Summary.FirstWoundsOnThem,
+            c.Summary.Breaks?.Select(b => new UnitBreakDto(b.Name, b.Chance)).ToList()),
         Camel(c.Summary.Outcome), Camel(c.Summary.Verdict), c.Author, c.UpdatedAt);
 
     private static CombatUnitDto ToDto(Domain.Preparations.CombatUnit u) => new(u.Line, u.LineText, u.Name, u.Models,

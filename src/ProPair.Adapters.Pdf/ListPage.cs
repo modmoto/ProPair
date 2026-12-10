@@ -118,8 +118,8 @@ internal static class ListPage
         var by = Number(Math.Abs(s.OurScore - s.TheirScore));
         return s.Outcome switch
         {
-            CombatOutcome.Win => $"Loses by {by}",
-            CombatOutcome.Loss => $"Wins by {by}",
+            CombatOutcome.Win => $"Opponent loses by {by}",
+            CombatOutcome.Loss => $"Opponent wins by {by}",
             _ => "Draw",
         };
     }
@@ -129,8 +129,10 @@ internal static class ListPage
         var rules = s.Rules is { Count: > 0 } names ? $" ({string.Join(", ", names)})" : "";
         if (s.Wiped) return "Wiped out";
         if (s.Outcome == CombatOutcome.Draw || s.Rules?.Contains("Unstable") == true) return "No break test" + rules;
-        if (s.Outcome == CombatOutcome.Win) return $"Breaks {Number(s.BreakChance * 100, "0")}%{rules}";
-        return s.OurBreakChance is { } ours ? $"We break {Number(ours * 100, "0")}%{rules}" : "";
+        var total = s.Outcome == CombatOutcome.Win ? $"Opponent breaks {Number(s.BreakChance * 100, "0")}%"
+            : s.OurBreakChance is { } ours ? $"We break {Number(ours * 100, "0")}%" : "";
+        if (s.Breaks is not { Count: > 1 } units) return total + rules;
+        return $"{total} · {string.Join(", ", units.Select(u => $"{u.Name} {Number(u.Chance * 100, "0")}%"))}{rules}";
     }
 
     private static string Wounds(double? first, double last) =>

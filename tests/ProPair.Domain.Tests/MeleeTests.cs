@@ -28,6 +28,18 @@ public class MeleeTests
         Assert.Contains("Stubborn", summary.Rules!);
     }
 
+    [Fact]
+    public void Each_loser_unit_keeps_its_break_chance_and_they_add_up_to_the_total()
+    {
+        var a = Side("A", true, new SideUnit(Unit("Knights", 10, att: 5, str: 6)));
+        var b = Side("B", false, new SideUnit(Unit("Levies", 30, str: 3)), new SideUnit(Unit("Archers", 20, str: 3)));
+        var summary = ProPair.Domain.Preparations.CombatSummary.Of(MeleeSimulation.Run(a, b));
+
+        Assert.Equal(["Levies", "Archers"], summary.Breaks!.Select(u => u.Name));
+        var combined = 1 - summary.Breaks!.Aggregate(1.0, (all, u) => all * (1 - u.Chance));
+        Assert.True(Math.Abs(combined - summary.BreakChance) < .001);
+    }
+
     [Theory]
     [InlineData(4, 4, 4)]
     [InlineData(5, 4, 3)]

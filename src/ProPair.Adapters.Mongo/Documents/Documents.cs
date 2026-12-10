@@ -55,6 +55,7 @@ public sealed class CombatDoc
     public double WoundsOnUs { get; set; }
     public double WoundsOnThem { get; set; }
     public double BreakChance { get; set; }
+    public List<UnitBreakDoc>? Breaks { get; set; }
     public string? Holds { get; set; }
     public bool Wiped { get; set; }
     public double? OurBreakChance { get; set; }
@@ -64,6 +65,12 @@ public sealed class CombatDoc
     public double? FirstWoundsOnThem { get; set; }
     public string Author { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public sealed class UnitBreakDoc
+{
+    public string Name { get; set; } = "";
+    public double Chance { get; set; }
 }
 
 public sealed class CombatUnitDoc

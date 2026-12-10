@@ -59,10 +59,10 @@
   <data name="IfChargingArg0" xml:space="preserve"><value>Se carica {0}</value></data>
   <data name="RoundTwoChargedByArg0" xml:space="preserve"><value>Round 2, caricata da {0}</value></data>
   <data name="RoundTwoChargingArg0" xml:space="preserve"><value>Round 2 dopo aver caricato {0}</value></data>
-  <data name="ItLosesByArg0" xml:space="preserve"><value>Perde di {0}</value></data>
-  <data name="ItWinsByArg0" xml:space="preserve"><value>Vince di {0}</value></data>
+  <data name="ItLosesByArg0" xml:space="preserve"><value>L'avversario perde di {0}</value></data>
+  <data name="ItWinsByArg0" xml:space="preserve"><value>L'avversario vince di {0}</value></data>
   <data name="ItDraws" xml:space="preserve"><value>Pareggio</value></data>
-  <data name="BreaksArg0" xml:space="preserve"><value>Rompe {0}</value></data>
+  <data name="BreaksArg0" xml:space="preserve"><value>L'avversario rompe {0}</value></data>
   <data name="WeBreakArg0" xml:space="preserve"><value>Rompiamo {0}</value></data>
   <data name="NoBreakTest" xml:space="preserve"><value>Nessun test di rotta</value></data>
   <data name="Wiped" xml:space="preserve"><value>Annientata</value></data>
