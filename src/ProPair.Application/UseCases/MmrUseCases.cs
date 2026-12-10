@@ -1,5 +1,6 @@
 using ProPair.Application.Ports;
 using ProPair.Domain.Common;
+using ProPair.Domain.GameSystems;
 using ProPair.Domain.Players;
 
 namespace ProPair.Application.UseCases;
@@ -10,12 +11,18 @@ public sealed class SyncMmr(IMmrSource source, IMmrRepository mmr)
     /// <returns>How many players were stored.</returns>
     public async Task<int> ExecuteAsync(CancellationToken ct = default)
     {
-        var accounts = await source.GetAsync(ct);
-        var players = PlayerMmr.Unambiguous(accounts.Select(a => (a.Name, a.Mmr)));
-        if (players.Count == 0)
+        var total = 0;
+        foreach (var system in GameSystem.All)
+        {
+            var accounts = await source.GetAsync(system.Id, ct);
+            var players = PlayerMmr.Unambiguous(system.Id, accounts.Select(x => (x.Name, x.Mmr)));
+            if (players.Count == 0) continue; // keep what we have
+            await mmr.ReplaceAsync(system.Id, players, ct);
+            total += players.Count;
+        }
+        if (total == 0)
             throw new DomainException("The ranking delivered no players – keeping the stored MMR.");
-        await mmr.ReplaceAsync(players, ct);
-        return players.Count;
+        return total;
     }
 }
 
@@ -30,7 +37,7 @@ public sealed class GetOpponentMmr(IMmrRepository mmr)
     public async Task<IReadOnlyDictionary<PlayerId, int>> ExecuteAsync(MatrixView view, CancellationToken ct = default)
     {
         var players = view.Opponent.Roster.Where(p => !p.IsDummy).ToList();
-        var known = await mmr.FindAsync(players.Select(p => PlayerMmr.KeyOf(p.Name)).ToList(), ct);
+        var known = await mmr.FindAsync(view.Tournament.GameSystemId, players.Select(p => PlayerMmr.KeyOf(p.Name)).ToList(), ct);
         return players.Where(p => known.ContainsKey(PlayerMmr.KeyOf(p.Name)))
             .ToDictionary(p => p.Id, p => known[PlayerMmr.KeyOf(p.Name)]);
     }

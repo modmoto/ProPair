@@ -20,19 +20,25 @@ public static partial class ArmyListTranslator
     /// <summary>Fewer lines with a name and points than this: not an army list.</summary>
     private const int MinPointLines = 3;
 
-    public static SourcePlayer Translate(string name, IEnumerable<string?> rawLists)
+    public static SourcePlayer Translate(string name, IEnumerable<string?> rawLists,
+        string gameSystemId = "t9a")
     {
         var raw = rawLists.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l!).ToList();
-        var lists = raw.Where(IsArmyList).SelectMany(Clean).Distinct().ToList();
+        var armyLists = raw.Where(IsArmyList);
+        // the header and total cutting below knows T9A lists only; 40k lists stay as written
+        var lists = (gameSystemId == "t9a" ? armyLists.SelectMany(Clean) : armyLists.Select(Tidy)).Distinct().ToList();
         return lists.Count == 0
             ? new SourcePlayer(name, ArmyDetector.Unknown, "")
-            : new SourcePlayer(name, ArmyDetector.Detect(string.Join("\n\n", raw)), string.Join("\n\n", lists));
+            : new SourcePlayer(name, ArmyDetector.Detect(string.Join("\n\n", raw), gameSystemId), string.Join("\n\n", lists));
     }
 
     private static bool IsArmyList(string raw) =>
         Lines(raw).Count(l => Letter().IsMatch(l) && Points().IsMatch(l)) >= MinPointLines;
 
     /// <summary>One text can hold the same list twice, separated by the total – hence a sequence of parts.</summary>
+    private static string Tidy(string raw) => Join(Lines(raw)
+        .Where(l => !l.TrimStart().StartsWith("Created with", StringComparison.OrdinalIgnoreCase)).ToList());
+
     private static IEnumerable<string> Clean(string raw)
     {
         var lines = Lines(raw).Where(l => !l.TrimStart().StartsWith("Created with", StringComparison.OrdinalIgnoreCase)).ToList();

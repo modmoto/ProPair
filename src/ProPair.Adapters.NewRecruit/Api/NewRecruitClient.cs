@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using ProPair.Adapters.NewRecruit.Acl;
 using ProPair.Application.Ports;
+using ProPair.Domain.GameSystems;
 
 namespace ProPair.Adapters.NewRecruit.Api;
 
@@ -17,32 +18,41 @@ public sealed class NewRecruitClient(HttpClient http, NewRecruitOptions options)
     public async Task<IReadOnlyList<SourceTournamentSummary>> SearchAsync(DateOnly from, DateOnly to, CancellationToken ct = default)
     {
         var result = new Dictionary<string, SourceTournamentSummary>();
-        for (var page = 1; ; page++)
+        foreach (var (gameSystemId, system) in NewRecruitSystems.Ids)
         {
-            var response = await PostAsync<TournamentsResponse>("tournaments", new
+            var total = 0;
+            for (var page = 1; ; page++)
             {
-                start = from.ToString("yyyy-MM-dd"), end = to.ToString("yyyy-MM-dd"),
-                id_game_system = options.GameSystemId, page,
-            }, ct);
-            var items = response?.Tournaments ?? [];
-            var added = 0;
-            foreach (var t in items)
-                if (result.TryAdd(t.Id, new SourceTournamentSummary(t.Id, t.Name.Trim(), ToDate(t.Start), ToDate(t.End),
-                        (SourceStatus)t.Status))) added++;
+                var response = await PostAsync<TournamentsResponse>("tournaments", new
+                {
+                    start = from.ToString("yyyy-MM-dd"), end = to.ToString("yyyy-MM-dd"),
+                    id_game_system = system, page,
+                }, ct);
+                var items = response?.Tournaments ?? [];
+                var added = 0;
+                total += items.Count;
+                foreach (var t in items)
+                    if (result.TryAdd(t.Id, new SourceTournamentSummary(t.Id, t.Name.Trim(), ToDate(t.Start), ToDate(t.End),
+                            (SourceStatus)t.Status, gameSystemId))) added++;
 
-            // stop on a short page, a page with nothing new (paging ignored) or when we have everything
-            if (items.Count < PageSize || added == 0 || result.Count >= (response?.Total ?? 0)) break;
+                // stop on a short page, a page with nothing new (paging ignored) or when we have everything
+                if (items.Count < PageSize || added == 0 || total >= (response?.Total ?? 0)) break;
+            }
         }
         return result.Values.ToList();
     }
 
-    public async Task<SourceTournament?> GetAsync(string externalId, CancellationToken ct = default)
+    public async Task<SourceTournament?> GetAsync(string externalId, string? gameSystemId = null,
+        CancellationToken ct = default)
     {
         var t = await PostAsync<TournamentResponse>("tournament", new { id = externalId }, ct);
         if (t?.Id is null) return null;
+        var players = (t.Teams ?? []).SelectMany(team => team.Players ?? []).ToList();
+        var system = gameSystemId ?? ArmyDetector.SystemOf(players.Select(p => string.Join("\n\n", p.Lists ?? [])));
         return new SourceTournament(t.Id, t.Name.Trim(), null, null, IsTeamTournament: t.Type == 1, ListsVisible: t.ShowLists,
             (t.Teams ?? []).Select(team => new SourceTeam(team.Name.Trim(),
-                (team.Players ?? []).Select(p => ArmyListTranslator.Translate(p.Name.Trim(), p.Lists ?? [])).ToList())).ToList());
+                (team.Players ?? []).Select(p => ArmyListTranslator.Translate(p.Name.Trim(), p.Lists ?? [], system)).ToList())).ToList(),
+            system);
     }
 
     /// <summary>The games played so far (endpoint <c>reports</c>, big answers: up to a few MB per tournament).</summary>

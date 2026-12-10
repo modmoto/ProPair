@@ -228,7 +228,7 @@ public class SyncTournamentsTests
         public Task<IReadOnlyList<SourceTournamentSummary>> SearchAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<SourceTournamentSummary>>(_all.Values.Select(v => v.Summary).ToList());
 
-        public Task<SourceTournament?> GetAsync(string externalId, CancellationToken ct = default) =>
+        public Task<SourceTournament?> GetAsync(string externalId, string? gameSystemId = null, CancellationToken ct = default) =>
             Task.FromResult(_all.TryGetValue(externalId, out var v) ? v.Data : null);
     }
 }

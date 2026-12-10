@@ -36,7 +36,44 @@ public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armie
         T9a("warriors-of-the-dark-gods", "Warriors of the Dark Gods", "WDG"),
     ]);
 
-    public static IReadOnlyList<GameSystem> All => [NinthAge];
+    public static readonly GameSystem Warhammer40k = new("wh40k", "Warhammer 40,000",
+    [
+        new("adepta-sororitas", "Adepta Sororitas", "AS"),
+        new("adeptus-custodes", "Adeptus Custodes", "AC"),
+        new("adeptus-mechanicus", "Adeptus Mechanicus", "AdM"),
+        new("aeldari", "Aeldari", "Ael"),
+        new("agents-of-the-imperium", "Agents of the Imperium", "AoI"),
+        new("astra-militarum", "Astra Militarum", "AM"),
+        new("black-templars", "Black Templars", "BT"),
+        new("blood-angels", "Blood Angels", "BA"),
+        new("chaos-daemons", "Chaos Daemons", "CD"),
+        new("chaos-knights", "Chaos Knights", "CK"),
+        new("chaos-space-marines", "Chaos Space Marines", "CSM"),
+        new("dark-angels", "Dark Angels", "DA"),
+        new("death-guard", "Death Guard", "DG"),
+        new("deathwatch", "Deathwatch", "DW"),
+        new("drukhari", "Drukhari", "Dru"),
+        new("emperors-children", "Emperor's Children", "EC"),
+        new("genestealer-cults", "Genestealer Cults", "GSC"),
+        new("grey-knights", "Grey Knights", "GK"),
+        new("imperial-knights", "Imperial Knights", "IK"),
+        new("leagues-of-votann", "Leagues of Votann", "LoV"),
+        new("necrons", "Necrons", "Nec"),
+        new("orks", "Orks", "Ork"),
+        new("space-marines", "Space Marines", "SM"),
+        new("space-wolves", "Space Wolves", "SW"),
+        new("tau-empire", "T'au Empire", "Tau"),
+        new("thousand-sons", "Thousand Sons", "TS"),
+        new("tyranids", "Tyranids", "Tyr"),
+        new("world-eaters", "World Eaters", "WE"),
+    ]);
+
+    public static IReadOnlyList<GameSystem> All => [NinthAge, Warhammer40k];
+
+    public static GameSystem Of(string id) => All.FirstOrDefault(s => s.Id == id) ?? NinthAge;
+
+    /// <summary>Army ids are unique across the game systems.</summary>
+    public static Army? FindAnyArmy(string id) => All.Select(s => s.FindArmy(id)).FirstOrDefault(a => a is not null);
 
     /// <summary>The 9th Age has an icon for every army, named like the army.</summary>
     private static Army T9a(string id, string name, string shortName) => new(id, name, shortName, $"t9a/{id}.png");

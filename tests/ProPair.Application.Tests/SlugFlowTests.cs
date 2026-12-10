@@ -43,6 +43,6 @@ public class SlugFlowTests
         public Task<IReadOnlyList<SourceTournamentSummary>> SearchAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<SourceTournamentSummary>>([]);
 
-        public Task<SourceTournament?> GetAsync(string externalId, CancellationToken ct = default) => Task.FromResult(Data);
+        public Task<SourceTournament?> GetAsync(string externalId, string? gameSystemId = null, CancellationToken ct = default) => Task.FromResult(Data);
     }
 }

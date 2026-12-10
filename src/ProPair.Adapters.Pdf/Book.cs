@@ -26,7 +26,7 @@ internal sealed class Book(PreparationReport report)
     public static string OpponentSection(Participant team) => $"team-{team.Id.Value:N}";
     public static string ListSection(Player player) => $"list-{player.Id.Value:N}";
 
-    public static Army Army(Player player) => GameSystem.NinthAge.FindArmy(player.ArmyId) ?? GameSystem.UnknownArmy;
+    public static Army Army(Player player) => GameSystem.FindAnyArmy(player.ArmyId) ?? GameSystem.UnknownArmy;
 
     /// <summary>
     /// A missing player has nothing to show unless the team wrote something about them. A summary has no list pages.

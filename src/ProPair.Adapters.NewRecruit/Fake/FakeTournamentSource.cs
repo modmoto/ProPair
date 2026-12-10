@@ -17,7 +17,8 @@ public sealed class FakeTournamentSource : ITournamentSource
             .Select(t => new SourceTournamentSummary(t.ExternalId, t.Name, t.StartDate, t.EndDate, SourceStatus.Open))
             .ToList());
 
-    public Task<SourceTournament?> GetAsync(string externalId, CancellationToken ct = default) =>
+    public Task<SourceTournament?> GetAsync(string externalId, string? gameSystemId = null,
+        CancellationToken ct = default) =>
         Task.FromResult(Tournaments.FirstOrDefault(t => t.ExternalId == externalId));
 
     private static readonly Dictionary<string, string> ArmyByShort = new()

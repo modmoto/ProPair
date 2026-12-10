@@ -26,7 +26,7 @@ internal static class CoverPage
             row.RelativeItem().Column(c =>
             {
                 c.Item().Text("ProPair").FontSize(22).Bold();
-                c.Item().Text("T9A Pairing").FontSize(10).FontColor(Pale);
+                c.Item().Text("Pairing").FontSize(10).FontColor(Pale);
             });
             row.AutoItem().Element(x => MiniMatrix(x, book, Math.Clamp(teamSize, 3, 8)));
         });

@@ -13,20 +13,21 @@ public sealed class LadderClient(HttpClient http, RulesOptions options) : IMmrSo
     private const string Method = "ladder_get_paginated";
     private const int PageSize = 1000;
 
-    public async Task<IReadOnlyList<SourceMmr>> GetAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<SourceMmr>> GetAsync(string gameSystemId, CancellationToken ct = default)
     {
         var result = new List<SourceMmr>();
+        if (!NewRecruitSystems.Ids.TryGetValue(gameSystemId, out var system)) return result;
         for (var offset = 0; ;)
         {
             // system, ranking, page size, country, offset, search
-            var body = new { method = Method, @params = new object?[] { options.GameSystemId, "tourny", PageSize, null, offset, "" } };
+            var body = new { method = Method, @params = new object?[] { system, "tourny", PageSize, null, offset, "" } };
             using var response = await http.PostAsJsonAsync($"{options.WebsiteUrl}?m={Method}", body, ct);
             response.EnsureSuccessStatusCode();
             var page = await response.Content.ReadFromJsonAsync<Page>(ct);
             var entries = page?.Entries ?? [];
 
             foreach (var e in entries)
-                if (e.Login is { } login && e.Elo?.GetValueOrDefault($"{options.GameSystemId}")?.Tourny?.Elo is { } elo)
+                if (e.Login is { } login && e.Elo?.GetValueOrDefault($"{system}")?.Tourny?.Elo is { } elo)
                     result.Add(new SourceMmr(login, elo));
 
             offset += entries.Count;

@@ -50,7 +50,7 @@ public sealed class OpenDemo(ITournamentSource source, ITournamentRepository tou
 
     private async Task<Tournament> CreateAsync(Showcase showcase, CancellationToken ct)
     {
-        var found = await source.GetAsync(showcase.SourceId, ct) ?? throw new NotFoundException("Demo tournament");
+        var found = await source.GetAsync(showcase.SourceId, ct: ct) ?? throw new NotFoundException("Demo tournament");
         var data = found with { ExternalId = showcase.ExternalId, Name = showcase.Name };
         var lineups = SourceMapping.Lineups(data) ?? throw new NotFoundException("Demo tournament");
         var start = DateOnly.FromDateTime(clock.Now.UtcDateTime).AddDays(14);

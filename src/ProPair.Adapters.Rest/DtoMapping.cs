@@ -25,7 +25,7 @@ internal static class DtoMapping
 
     public static PlayerDto ToDto(this Player p)
     {
-        var army = GameSystem.NinthAge.FindArmy(p.ArmyId);
+        var army = GameSystem.FindAnyArmy(p.ArmyId);
         return new(p.Id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, p.ListText, p.ListChangedAt, p.IsDummy,
             army?.Icon, p.FormerIds?.Select(i => i.Value).ToList());
     }
@@ -272,7 +272,7 @@ public static class PracticeMapping
         var opponent = record.Opponent.Players.Select(p => p.Id).ToList();
 
         static List<PracticeExportPlayerDto> Team(Domain.Pairing.Records.RecordedSide side) => side.Players
-            .Select((p, i) => new PracticeExportPlayerDto(i, GameSystem.NinthAge.FindArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
+            .Select((p, i) => new PracticeExportPlayerDto(i, GameSystem.FindAnyArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
         List<IReadOnlyList<T>> Grid<T>(Func<Domain.Common.PlayerId, Domain.Common.PlayerId, T> cell) =>
             own.Select(o => (IReadOnlyList<T>)opponent.Select(p => cell(o, p)).ToList()).ToList();
 
@@ -339,7 +339,7 @@ public static class PracticeMapping
             ids.Select(Domain.Pairing.Quiz.QuizSituation.Position).ToList();
         PlayerDto Player(Domain.Pairing.Quiz.QuizPlayer p, Domain.Common.PlayerId id)
         {
-            var army = GameSystem.NinthAge.FindArmy(p.ArmyId);
+            var army = GameSystem.FindAnyArmy(p.ArmyId);
             return new PlayerDto(id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, "", ArmyIcon: army?.Icon);
         }
         var state = s.State;
@@ -384,7 +384,7 @@ public static class PracticeMapping
         static string Step(Domain.Pairing.PairingStep step) => step.ToString().ToLowerInvariant();
         static int Pos(Domain.Common.PlayerId id) => Domain.Pairing.Quiz.QuizSituation.Position(id);
         List<QuizExportPlayerDto> Team(IReadOnlyList<Domain.Pairing.Quiz.QuizPlayer> team) => team
-            .Select((p, i) => new QuizExportPlayerDto(i, p.Name, GameSystem.NinthAge.FindArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
+            .Select((p, i) => new QuizExportPlayerDto(i, p.Name, GameSystem.FindAnyArmy(p.ArmyId)?.Name ?? p.ArmyId)).ToList();
         // the moves as they were made: ours / theirs per step (choices: the opponent attacker we took / our attacker they took)
         var moves = new List<QuizExportMoveDto>();
         var replay = Domain.Pairing.PairingState.Start(

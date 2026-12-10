@@ -1,6 +1,5 @@
 using ProPair.Application.Ports;
 using ProPair.Domain.Common;
-using ProPair.Domain.GameSystems;
 using ProPair.Domain.Tournaments;
 
 namespace ProPair.Application.UseCases;
@@ -27,13 +26,15 @@ public sealed class ImportTournament(ITournamentSource source, ITournamentReposi
     public async Task<Tournament?> ExecuteAsync(string externalId, SourceTournamentSummary? summary = null,
         CancellationToken ct = default)
     {
-        var data = await source.GetAsync(externalId, ct) ?? throw new NotFoundException($"Tournament {externalId}");
+        var known = await tournaments.FindByExternalIdAsync(externalId, ct);
+        var data = await source.GetAsync(externalId, summary?.GameSystemId ?? known?.GameSystemId, ct)
+                   ?? throw new NotFoundException($"Tournament {externalId}");
         var start = summary?.StartDate ?? data.StartDate;
         var end = summary?.EndDate ?? data.EndDate;
         var lineups = SourceMapping.Lineups(data);
         if (lineups is null) return null; // 2v2 and the like
 
-        var tournament = await tournaments.FindByExternalIdAsync(externalId, ct);
+        var tournament = known;
         if (tournament is null)
         {
             tournament = SourceMapping.NewTournament(data, lineups, start, end, clock.Now);
@@ -72,7 +73,7 @@ internal static class SourceMapping
 
     public static Tournament NewTournament(SourceTournament data, IReadOnlyList<Lineup> lineups, DateOnly? start,
         DateOnly? end, DateTimeOffset now) =>
-        new(TournamentId.New(), data.ExternalId, data.Name, GameSystem.NinthAge.Id, null, start,
+        new(TournamentId.New(), data.ExternalId, data.Name, data.GameSystemId, null, start,
             lineups.Select(l => new Participant(ParticipantId.New(), l.Name, l.Roster, l.LeftOut)),
             end, data.ListsVisible, now,
             isSingle: !data.IsTeamTournament);

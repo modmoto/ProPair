@@ -10,18 +10,18 @@ public class MmrSyncTests
 {
     private sealed class Ranking(params SourceMmr[] accounts) : IMmrSource
     {
-        public Task<IReadOnlyList<SourceMmr>> GetAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<SourceMmr>>(accounts);
+        public Task<IReadOnlyList<SourceMmr>> GetAsync(string gameSystemId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<SourceMmr>>(gameSystemId == "t9a" ? accounts : []);
     }
 
     private sealed class Store : IMmrRepository
     {
         public Dictionary<string, int> Saved { get; private set; } = new() { ["OLD"] = 1500 };
 
-        public Task<IReadOnlyDictionary<string, int>> FindAsync(IReadOnlyCollection<string> keys, CancellationToken ct = default) =>
+        public Task<IReadOnlyDictionary<string, int>> FindAsync(string gameSystemId, IReadOnlyCollection<string> keys, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyDictionary<string, int>>(Saved.Where(s => keys.Contains(s.Key)).ToDictionary());
 
-        public Task ReplaceAsync(IReadOnlyList<PlayerMmr> all, CancellationToken ct = default)
+        public Task ReplaceAsync(string gameSystemId, IReadOnlyList<PlayerMmr> all, CancellationToken ct = default)
         {
             Saved = all.ToDictionary(p => p.Key, p => p.Mmr);
             return Task.CompletedTask;

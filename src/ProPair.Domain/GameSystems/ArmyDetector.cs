@@ -15,7 +15,96 @@ public static class ArmyDetector
 
     private static readonly (string ArmyId, string Alias)[] Aliases = BuildAliases();
 
-    public static string Detect(string listText)
+    /// <summary>The game system most of these lists belong to; T9A if none is recognised.</summary>
+    public static string SystemOf(IEnumerable<string> listTexts)
+    {
+        var texts = listTexts.Where(t => t.Length > 0).ToList();
+        int Known(string system) => texts.Count(t => Detect(t, system) != Unknown);
+        return Known(GameSystem.Warhammer40k.Id) > Known(GameSystem.NinthAge.Id)
+            ? GameSystem.Warhammer40k.Id
+            : GameSystem.NinthAge.Id;
+    }
+
+    public static string Detect(string listText, string gameSystemId = "t9a") =>
+        gameSystemId == GameSystem.Warhammer40k.Id ? Detect40k(listText) : DetectT9a(listText);
+
+    private static readonly string[] Chapters = ["black-templars", "blood-angels", "dark-angels", "deathwatch", "space-wolves"];
+    private const int LinesToCheck40k = 20; // some lists start with a motto
+
+    private static readonly (string ArmyId, string Alias)[] Aliases40k = BuildAliases40k();
+
+    private static string Detect40k(string listText)
+    {
+        var lines = listText.Replace("\r", "").Split('\n').Select(l => Normalize(l.Trim())).Where(l => l.Length > 0).ToList();
+
+        // "+ FACTION KEYWORD: Imperium - Adeptus Astartes - Dark Angels" says it all
+        var keyword = lines.FirstOrDefault(l => l.Contains("faction keyword"));
+        if (keyword is not null && Hit(keyword) is { } stated) return stated;
+
+        var header = lines.Take(LinesToCheck40k).ToList();
+        var army = header.Select(Hit).FirstOrDefault(h => h is not null) ?? ByUnits(lines);
+        // a chapter often stands below "Space Marines"
+        if (army == "space-marines")
+            army = header.Select(Hit).FirstOrDefault(h => h is not null && Chapters.Contains(h)) ?? army;
+        return army;
+
+        // no faction named: its typical units decide (the one with most hits)
+        static string ByUnits(List<string> lines)
+        {
+            var all = string.Join('\n', lines);
+            var best = UnitHints40k.Select(x => (x.Army, Hits: x.Units.Count(u => all.Contains(u, StringComparison.Ordinal))))
+                .MaxBy(x => x.Hits);
+            return best.Hits > 0 ? best.Army : Unknown;
+        }
+
+        static string? Hit(string line)
+        {
+            var hits = Aliases40k.Where(a => Contains(line, a.Alias)).ToList();
+            return hits.OrderByDescending(a => Chapters.Contains(a.ArmyId)).ThenByDescending(a => a.Alias.Length)
+                .Select(a => a.ArmyId).FirstOrDefault();
+        }
+    }
+
+    private static readonly (string Army, string[] Units)[] UnitHints40k =
+    [
+        ("adeptus-custodes", ["shield-captain", "custodian", "venatari", "venetari", "knight-centura"]),
+        ("adeptus-mechanicus", ["tech-priest", "belisarius cawl", "skitarii"]),
+        ("death-guard", ["lord of contagion", "lord of virulence", "blightlord", "plague marines", "deathshroud"]),
+        ("genestealer-cults", ["patriarch", "abominant", "neophyte"]),
+        ("orks", ["ghazghkull", "boss snikrot", "nazdreg", "meganobz", "boyz"]),
+        ("tau-empire", ["farsight", "kroot", "strike team", "crisis battlesuit"]),
+        ("thousand-sons", ["of tzeentch", "rubric marines", "magnus the red"]),
+    ];
+
+    private static (string, string)[] BuildAliases40k()
+    {
+        // English names come from the game system; other languages as seen on New Recruit or common
+        var extra = new Dictionary<string, string[]>
+        {
+            ["adepta-sororitas"] = ["Sisters of Battle", "Sœurs de Bataille"],
+            ["aeldari"] = ["Asuryani", "Craftworlds"],
+            ["agents-of-the-imperium"] = ["Imperial Agents", "Agents de l'Imperium"],
+            ["astra-militarum"] = ["Imperial Guard", "Garde Impériale"],
+            ["chaos-daemons"] = ["Legiones Daemonica", "Démons du Chaos", "Chaosdämonen"],
+            ["chaos-knights"] = ["Chevaliers du Chaos", "Chaosritter"],
+            ["chaos-space-marines"] = ["Heretic Astartes", "Hereticus Astartes"],
+            ["emperors-children"] = ["Emperors Children"],
+            ["genestealer-cults"] = ["Cultes Genestealers", "Culte Genestealer"],
+            ["grey-knights"] = ["Chevaliers Gris"],
+            ["imperial-knights"] = ["Chevaliers Impériaux", "Imperiale Ritter"],
+            ["leagues-of-votann"] = ["Ligues de Votann", "Ligen von Votann"],
+            ["orks"] = ["Orques", "Orkos", "Orki"],
+            ["space-marines"] = ["Adeptus Astartes"],
+            ["tau-empire"] = ["Tau Empire", "T'au", "Empire T'au"],
+            ["tyranids"] = ["Tyranides", "Tyraniden", "Tiránidos", "Tiranidi"],
+        };
+        return GameSystem.Warhammer40k.Armies
+            .SelectMany(a => new[] { a.Name }.Concat(extra.GetValueOrDefault(a.Id, [])).Select(alias => (a.Id, Normalize(alias))))
+            .Distinct()
+            .ToArray();
+    }
+
+    private static string DetectT9a(string listText)
     {
         var lines = listText.Replace("\r", "").Split('\n')
             .Select(l => l.Trim())

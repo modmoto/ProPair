@@ -356,5 +356,6 @@ public sealed class ForeignNamesDoc
 public sealed class PlayerMmrDoc
 {
     [BsonId] public string Key { get; set; } = "";
+    public string GameSystemId { get; set; } = "";
     public int Mmr { get; set; }
 }

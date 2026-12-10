@@ -9,16 +9,18 @@ public interface ITournamentSource
     /// <summary>Tournaments of our game system that overlap the period.</summary>
     Task<IReadOnlyList<SourceTournamentSummary>> SearchAsync(DateOnly from, DateOnly to, CancellationToken ct = default);
 
-    Task<SourceTournament?> GetAsync(string externalId, CancellationToken ct = default);
+    /// <param name="gameSystemId">Null if unknown: the source finds it out from the lists.</param>
+    Task<SourceTournament?> GetAsync(string externalId, string? gameSystemId = null, CancellationToken ct = default);
 }
 
 public enum SourceStatus { Pending = 0, Open = 1, Ongoing = 2, Closed = 3 }
 
-public sealed record SourceTournamentSummary(string ExternalId, string Name, DateOnly? StartDate, DateOnly? EndDate, SourceStatus Status);
+public sealed record SourceTournamentSummary(string ExternalId, string Name, DateOnly? StartDate, DateOnly? EndDate, SourceStatus Status,
+    string GameSystemId = "t9a");
 
 /// <param name="ListsVisible">False while the organiser hides the lists – teams may then come without players.</param>
 public sealed record SourceTournament(string ExternalId, string Name, DateOnly? StartDate, DateOnly? EndDate,
-    bool IsTeamTournament, bool ListsVisible, IReadOnlyList<SourceTeam> Teams);
+    bool IsTeamTournament, bool ListsVisible, IReadOnlyList<SourceTeam> Teams, string GameSystemId = "t9a");
 
 public sealed record SourceTeam(string Name, IReadOnlyList<SourcePlayer> Players);
 
