@@ -155,6 +155,10 @@ else
                         <span class="mmr">(@mmr MMR)</span>
                     }
                     <span class="muted">@opp.ArmyName</span>
+                    @if (opp.Disposition is { } disposition)
+                    {
+                        <span class="muted">· @disposition</span>
+                    }
                 </header>
                 @if (_me is not null)
                 {

@@ -10,8 +10,11 @@ namespace ProPair.Adapters.NewRecruit.Fake;
 /// real names), the singles championship ESC 2026 the same way with the New Recruit names (<c>esc-2026.json</c>), plus
 /// smaller ones with invented teams and players.
 /// </summary>
-public sealed class FakeTournamentSource : ITournamentSource
+public sealed class FakeTournamentSource : ITournamentSource, IGameResultSource
 {
+    public Task<IReadOnlyList<ProPair.Domain.Accuracy.GameResult>> GetGamesAsync(string externalId,
+        CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ProPair.Domain.Accuracy.GameResult>>([]);
+
     public Task<IReadOnlyList<SourceTournamentSummary>> SearchAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<SourceTournamentSummary>>(Tournaments
             .Select(t => new SourceTournamentSummary(t.ExternalId, t.Name, t.StartDate, t.EndDate, SourceStatus.Open))

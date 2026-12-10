@@ -1,10 +1,11 @@
 namespace ProPair.Domain.GameSystems;
 
 /// <summary>Reference data: a game system and its armies.</summary>
-public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armies)
+public sealed class GameSystem(string id, string name, string shortName, IReadOnlyList<Army> armies)
 {
     public string Id { get; } = id;
     public string Name { get; } = name;
+    public string ShortName { get; } = shortName;
     public IReadOnlyList<Army> Armies { get; } = armies;
 
     /// <summary>Army that could not be recognised in a list text.</summary>
@@ -16,7 +17,7 @@ public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armie
             string.Equals(a.Name, idOrName, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(a.Short, idOrName, StringComparison.OrdinalIgnoreCase));
 
-    public static readonly GameSystem NinthAge = new("t9a", "The 9th Age",
+    public static readonly GameSystem NinthAge = new("t9a", "The 9th Age", "9th Age",
     [
         T9a("beast-herds", "Beast Herds", "BH"),
         T9a("daemon-legions", "Daemon Legions", "DL"),
@@ -36,7 +37,7 @@ public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armie
         T9a("warriors-of-the-dark-gods", "Warriors of the Dark Gods", "WDG"),
     ]);
 
-    public static readonly GameSystem Warhammer40k = new("wh40k", "Warhammer 40,000",
+    public static readonly GameSystem Warhammer40k = new("wh40k", "Warhammer 40,000", "40k",
     [
         new("adepta-sororitas", "Adepta Sororitas", "AS"),
         new("adeptus-custodes", "Adeptus Custodes", "AC"),
@@ -71,6 +72,9 @@ public sealed class GameSystem(string id, string name, IReadOnlyList<Army> armie
     public static IReadOnlyList<GameSystem> All => [NinthAge, Warhammer40k];
 
     public static GameSystem Of(string id) => All.FirstOrDefault(s => s.Id == id) ?? NinthAge;
+
+    /// <summary>Army rules and the melee comparison exist for T9A only.</summary>
+    public static bool HasRules(string armyId) => Warhammer40k.Armies.All(a => a.Id != armyId);
 
     /// <summary>Army ids are unique across the game systems.</summary>
     public static Army? FindAnyArmy(string id) => All.Select(s => s.FindArmy(id)).FirstOrDefault(a => a is not null);

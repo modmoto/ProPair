@@ -27,9 +27,12 @@ else
 {
     <div class="comparetoggle">
         @Actions
-        <button class="compare-btn @(_step is Step.Opponent ? "on" : "")" aria-pressed="@(_step is Step.Opponent)" @onclick="Toggle">
-            @(_step is Step.Opponent ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
-        </button>
+        @if (Player.HasRules)
+        {
+            <button class="compare-btn @(_step is Step.Opponent ? "on" : "")" aria-pressed="@(_step is Step.Opponent)" @onclick="Toggle">
+                @(_step is Step.Opponent ? Texts.MeleeCompare.Done : Texts.MeleeCompare.Compare)
+            </button>
+        }
     </div>
     @ChildContent?.Invoke(new MeleeView(_step is Step.Opponent, _oppLines, PickOpponent))
 }

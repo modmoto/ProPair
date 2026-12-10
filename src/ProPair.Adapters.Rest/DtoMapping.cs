@@ -18,7 +18,8 @@ internal static class DtoMapping
 
     public static TournamentSummaryDto ToSummaryDto(this Tournament t) =>
         new(t.Id.Value, t.ExternalId, t.Name, t.TeamSize?.Value, t.StartDate, t.EndDate, t.Participants.Count,
-            t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Participants.Count(p => p.IsIncomplete), t.Slug, IsSingle: t.IsSingle);
+            t.ListsVisible, t.LastSyncedAt, t.IsDemo, t.Participants.Count(p => p.IsIncomplete), t.Slug, IsSingle: t.IsSingle,
+            GameSystemId: t.GameSystemId);
 
     public static ParticipantDto ToDto(this Participant p) =>
         new(p.Id.Value, p.Name, p.Roster.Select(ToDto).ToList(), p.LeftOut, p.Slug);
@@ -27,7 +28,9 @@ internal static class DtoMapping
     {
         var army = GameSystem.FindAnyArmy(p.ArmyId);
         return new(p.Id.Value, p.Name, p.ArmyId, army?.Name ?? p.ArmyId, army?.Short ?? p.ArmyId, p.ListText, p.ListChangedAt, p.IsDummy,
-            army?.Icon, p.FormerIds?.Select(i => i.Value).ToList());
+            army?.Icon, p.FormerIds?.Select(i => i.Value).ToList(),
+            Disposition: GameSystem.HasRules(p.ArmyId) ? null : ForceDisposition.Of(p.ListText),
+            HasRules: GameSystem.HasRules(p.ArmyId));
     }
 
     public static ListRulesDto ToDto(this AnnotatedList list) => new(

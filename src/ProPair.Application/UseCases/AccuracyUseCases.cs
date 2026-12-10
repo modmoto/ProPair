@@ -1,6 +1,7 @@
 using ProPair.Application.Ports;
 using ProPair.Domain.Accuracy;
 using ProPair.Domain.Common;
+using ProPair.Domain.GameSystems;
 using ProPair.Domain.Matrices;
 using ProPair.Domain.Preparations;
 using ProPair.Domain.Tournaments;
@@ -30,7 +31,8 @@ public sealed class SyncGameResults(
         var failed = new List<string>();
         foreach (var tournament in await tournaments.ListAsync(ct))
         {
-            if (tournament.IsDemo) continue;
+            // the results translation knows T9A reports only
+            if (tournament.IsDemo || tournament.GameSystemId != GameSystem.NinthAge.Id) continue;
             var ended = tournament.EndDate ?? tournament.StartDate;
             if (ended is not { } end || end >= today || today.DayNumber - end.DayNumber > ReachBackDays) continue;
             found++;

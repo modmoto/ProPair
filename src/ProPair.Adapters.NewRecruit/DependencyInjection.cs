@@ -11,6 +11,7 @@ public static class DependencyInjection
     public static IServiceCollection AddDemoTournaments(this IServiceCollection services)
     {
         services.AddSingleton<ITournamentSource, FakeTournamentSource>();
+        services.AddSingleton<IGameResultSource, FakeTournamentSource>(); // no games
         return services;
     }
 

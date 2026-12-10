@@ -416,6 +416,7 @@ Tactical DDD after Evans/Vernon:
 | 129 | Global accuracy rating | (100·Σaccuracy + 10·70) / (n + 10): pulled to 70 while games are few, so a singles player with 3 games per tournament accumulates. Confidence Provisional / Growing / Established by game count. Shown on the profile with per tournament bars (T team, S singles). |
 | 130 | Results source | Results are fetched from New Recruit by a daily job (05:00, `sync-results`; also `POST /sync/results[/{externalId}]`), refetched daily for 7 days after the end, up to 90 days back, demos skipped. Stored in `GameResults`. Route `/accuracy/{tour}/{team}` (tabs Ranking / Cloud / Games, author filter via `?author=`), API `GET api/preparations/{t}/{team}/accuracy` and `GET api/me/accuracy`. |
 | 131 | Practice levels and sizes | The random practice matrix (62) has a **size** (3, 5 or 8 players per team) and a **level** (easy, medium, hard), chosen independently on the practice page; every change starts a new game. The level sets the shares of the five ratings (`PracticeMatrix`): easy + 25 / 0/+ 30 / 0 25 / 0/- 13 / - 7 %, medium (as before) 13 / 25 / 32 / 20 / 10 %, hard 10 / 18 / 24 / 25 / 23 %. Every level keeps green, middle and bad matchups, and never more than half bad (hard: 48 %), as a matrix that is mostly red is unrealistic and hard to pair. Matrices of the user's teams are unchanged. The size and level are sent with the request (`Players`, `Level`) and are not recorded with the pairing. |
+| 132 | Warhammer 40k | Second game system, **from New Recruit only** (11th Edition = 827374861; 10th ignored). 28 factions, no icons. Sync, MMR (daily, one ranking per system) and army detection per game system; the tournament keeps its system (36). Army from the list header, else typical units (checked on 2,000 real lists); 40k lists are not cut like T9A lists. Opponent header shows the **Force Disposition** if the list names one. **Rating scale stays the T9A one** (team scales later). T9A only for now: army rules, melee comparison (button hidden), result import for the prediction accuracy. Start page: filter by game system. No manual list entry. Practice and quiz stay T9A. |
 
 ## Open points
 
@@ -444,13 +445,10 @@ Tactical DDD after Evans/Vernon:
 
 ### Warhammer 40k
 
-Researched Dec 2026, nothing decided.
-
-- Tournament tools: Best Coast Pairings (BCP, standard, used by the WTC), Tabletop Herald, TourneyKeeper, T3 (tabletopturniere.de), New Recruit.
+- New Recruit has next to no 40k team events (Dec 2026: one real one, "Serment 2026"). Most are on Best Coast Pairings (BCP, used by the WTC), others on Tabletop Herald, TourneyKeeper, T3.
 - BCP [terms](https://www.bestcoastpairings.com/eula) forbid robots and copying without written permission: ask before any import; no public API found.
 - The [WTC 2026 event pack](https://wtc-belgium.com/wp-content/uploads/2026/06/2026-WTC40K-11th-edition-Event-Pack-v1.1.pdf) (p. 18, "AI assisted pairings") forbids algorithms/apps using AI methods that propose pairing strategies; open whether our solver counts (ask the WTC, else an off switch per tournament).
-- The pairing flow of the GW team companion (3-8 players) matches `PairingState`; new are layout choice by the defender and one Force Disposition per player.
-- Build: `GameSystem` 40k with factions and icons; army detection and list cleanup for Warhammer App exports; sync and MMR per game system; expected battle points (0-20) as rating scale and round win thresholds (8 players: +12); T9A-only features (rules, melee) hidden; names per platform in the profile. No manual list entry (user, Dec 2026).
+- Later: army rules and melee comparison per game system (last), battle points (0-20) scale with round win thresholds (teams set their own scale), names per platform once there is a second source, faction icons.
 
 ### After data collection
 

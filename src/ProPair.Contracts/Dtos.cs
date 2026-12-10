@@ -9,7 +9,7 @@ public sealed record SourceTournamentDto(string ExternalId, string Name, DateOnl
 public sealed record TournamentSummaryDto(
     Guid Id, string ExternalId, string Name, int? TeamSize, DateOnly? StartDate, DateOnly? EndDate, int TeamCount,
     bool ListsVisible, DateTimeOffset? LastSyncedAt, bool IsDemo, int IncompleteTeams = 0, string Slug = "",
-    bool IsSingle = false);
+    bool IsSingle = false, string GameSystemId = "t9a");
 
 public sealed record ImportTournamentRequest(string ExternalId);
 
@@ -18,7 +18,7 @@ public sealed record ImportTournamentRequest(string ExternalId);
 /// <param name="ArmyIcon">Image of the army below img/armies/, if the game system has one.</param>
 public sealed record PlayerDto(Guid Id, string Name, string ArmyId, string ArmyName, string ArmyShort, string ListText,
     DateTimeOffset? ListChangedAt = null, bool IsDummy = false, string? ArmyIcon = null,
-    IReadOnlyList<Guid>? FormerIds = null, int? Mmr = null);
+    IReadOnlyList<Guid>? FormerIds = null, int? Mmr = null, string? Disposition = null, bool HasRules = true);
 
 /// <param name="LeftOut">Players with a list who did not fit into the roster.</param>
 public sealed record ParticipantDto(Guid Id, string Name, IReadOnlyList<PlayerDto> Players, IReadOnlyList<string>? LeftOut = null,

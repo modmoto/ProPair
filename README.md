@@ -1,10 +1,10 @@
 # ProPair
 
-Pairing matrix for tabletop team tournaments (The 9th Age). Design: [docs/design.md](docs/design.md). User guide: [docs/user-guide.md](docs/user-guide.md).
+Pairing matrix for tabletop team tournaments (The 9th Age, Warhammer 40,000). Design: [docs/design.md](docs/design.md). User guide: [docs/user-guide.md](docs/user-guide.md).
 
 ## Key features
 
-- **Pairing matrix** for 3v3 to 8v8, with 16 T9A armies
+- **Pairing matrix** for 3v3 to 8v8, with the T9A armies or 40k factions
 - **Rating in one tap:** tap a cell, pick a value, the team rates together through a link
 - **Single matrix** for single tournaments
 - **New Recruit import:** tournaments, teams and lists, synced daily
@@ -97,7 +97,7 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
 ## New Recruit sync
 
 - Separate process `ProPair.Adapters.Sync` with Hangfire (jobs in Mongo, prefix `hangfire`). The API only enqueues.
-- Daily at 04:00 UTC: team and single tournaments "The 9th Age 3rd Edition" (system 736602462) from today to +12 months.
+- Daily at 04:00 UTC: team and single tournaments "The 9th Age 3rd Edition" (system 736602462) and "Warhammer 40,000 11th Edition" (827374861) from today to +12 months.
 - Skipped: 2-player teams, closed/past tournaments, leagues (> 4 days).
 - Only players with a list are imported: coaches, judges and NPCs are not imported.
 - Team size 3–8 (most common player count). Missing players/lists → "Dummy"; surplus lists stay out; the UI shows "Incomplete roster".
@@ -121,7 +121,7 @@ Reset to a clean state (e.g. after the stored format changed): `/admin` → **Re
   for players or teams, no structured list data. Single: one entry per player, named like the player. `showlists=false` → teams without players.
 - `reports` `{id_tournament}` → structured lists (`id_book`, `report_list`), only after games have been played (not
   used by the app).
-- Game system: only "The 9th Age 3rd Edition" = 736602462.
+- Game systems: "The 9th Age 3rd Edition" = 736602462, "Warhammer 40,000 11th Edition" = 827374861 (`NewRecruitSystems`).
 - Lists are text: a header "Army", "Name - Army" or similar, partly French, a point total, the footer "Created with
   newrecruit.eu". Rarely other export formats.
 
